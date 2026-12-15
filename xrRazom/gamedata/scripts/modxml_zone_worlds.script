@@ -96,7 +96,7 @@ function ZoneBrowser:__init(owner) super()
     self.input=xml:InitEditBox("input",create)
     self.name_hint=label("name_hint",create)
     self.options={}
-    for _,key in ipairs({"difficulty","economy","story","routes"}) do
+    for _,key in ipairs({"difficulty","economy","routes"}) do
         local k=key
         label(k.."_label",create,k)
         if k=="difficulty" or k=="economy" then
