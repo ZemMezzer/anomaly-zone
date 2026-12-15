@@ -80,6 +80,17 @@ class Tests {
         File.WriteAllText(game+"d","one");
         c.Undo();
         Assert(File.ReadAllText(game+"a")=="old" && File.ReadAllText(game+"extra")=="local" && !c.CanUndo);
+        m.version="0.2.0";
+        m.commit="3a2e95375bedf651824a7026581f363481874a8b";
+        c.Apply(c.Check());
+        m.version="0.1.0";
+        m.commit=new string('b',40);
+        c.Apply(c.Check());
+        Assert(c.Installed=="0.1.0");
+        m.version="0.0.9";
+        Reject(()=>c.Check());
+        c.Undo();
+        Assert(c.Installed=="0.2.0");
         Directory.Delete(root,true);
         Console.WriteLine("Updater tests passed");
     }

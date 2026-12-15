@@ -1,12 +1,12 @@
 # Installing and updating anomaly-zone
 
-[Download AnomalyZone.Update.exe for Windows](https://github.com/ZemMezzer/anomaly-zone/releases/download/client-0.2.0/AnomalyZone.Update.exe). This preview requires Anomaly 1.5.3, Windows x64 with .NET Framework 4.8, the x64 Visual C++ runtime, an AVX-capable CPU and DX11. A separate xrRazom installation is unnecessary. Call of Pripyat alone lacks the required Anomaly archives.
+[Download AnomalyZone.Update.exe for Windows](https://github.com/ZemMezzer/anomaly-zone/releases/download/client-0.1.0/AnomalyZone.Update.exe). This release requires Anomaly 1.5.3, Windows x64 with .NET Framework 4.8, the x64 Visual C++ runtime, an AVX-capable CPU and DX11. A separate xrRazom installation is unnecessary. Call of Pripyat alone lacks the required Anomaly archives.
 
 1. Close the game and place the updater beside fsgame.ltx, or select the root of an extracted Anomaly installation. Prefer a separate clean folder.
 2. Review the file list and click Установить. The first download is about 246 MiB. Allow extra disk space for staging and backups.
 3. Clear the shader cache using Anomaly Launcher when changing engine builds. Launch **bin/AnomalyDX11AVX.exe**. Other renderers are untouched. Use the same version on the host and peers.
 
-This channel builds the fork with standalone GameNetworkingSockets 1.5.1 for direct IP and solo play. It has no Steam invitations. Keep your existing Steam installation separate if you need it. The original Steam-enabled build configuration remains available in the repository. The 0.1.0 updater stays on the legacy gamedata-only channel. Replace the utility manually to opt into the full channel.
+This channel builds the fork with standalone GameNetworkingSockets 1.5.1 for direct IP and solo play. It has no Steam invitations. Keep your existing Steam installation separate if you need it. The original Steam-enabled build configuration remains available in the repository. Replace any previous updater manually, including the retired 0.2.0 preview and the original content-only utility. The new updater recognizes the preview by its original source revision.
 
 ## Recovery
 
@@ -21,15 +21,15 @@ Use a full checkout including Optick. The isolated build script expects Visual S
 ```powershell
 ./tools/updater/Build.ps1 -Test
 ./tools/updater/DirectIP.ps1 -GnsSource F:\Games\zone-gns
-python tools/updater/full.py 0.2.1 _build/direct-ip/_build/_game/bin_dbg/AnomalyDX11AVX.exe C:/runtime/GameNetworkingSockets.dll
+python tools/updater/full.py 0.1.1 _build/direct-ip/_build/_game/bin_dbg/AnomalyDX11AVX.exe C:/runtime/GameNetworkingSockets.dll
 ```
 
-Run from a clean repository root after committing game changes. Archive prior build directories before repeating a version. The packer uses committed files in gamedata, client/gamedata and flattened xrRazom/gamedata, in that order. Review updates/client.json and test on a disposable installation. Upload every ZIP in _build/ip-0.2.1 to a release tagged client-0.2.1. Include the updater from _build/updater. Publish the assets before pushing the new manifest to main. Use a higher major.minor.patch version each time and retain published commits. The legacy manifest.py generator targets the old content channel only.
+Run from a clean repository root after committing game changes. Archive prior build directories before repeating a version. The packer uses committed files in gamedata, client/gamedata and flattened xrRazom/gamedata, in that order. Review updates/client.json and test on a disposable installation. Upload every ZIP in _build/ip-0.1.1 to a release tagged client-0.1.1. Include the updater from _build/updater. Publish the assets before pushing the new manifest to main. Use a higher major.minor.patch version each time and retain published commits. The legacy manifest.py generator targets the old content channel only.
 
 
 ## Continuous integration
 
-[Client CI](https://github.com/ZemMezzer/anomaly-zone/actions/workflows/client-ci.yml) builds the standalone DX11 AVX client on pushes and pull requests to main. Run it manually from Actions to specify a package version. The default 0.0.run-number version identifies test builds only.
+[Client CI](https://github.com/ZemMezzer/anomaly-zone/actions/workflows/client-ci.yml) builds the standalone DX11 AVX client on pushes and pull requests to main. Run it manually from Actions to specify a package version. The default package version comes from [client/VERSION](../../client/VERSION). Artifact names include the run number and attempt.
 
 The Windows job tests the updater, builds the engine from the checked-out source and checks the contents of every package. It uses the checksum-pinned DLL in `3rd party/gns/bin/x64` and public GNS headers. No Steamworks credentials are required.
 

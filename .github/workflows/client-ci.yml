@@ -4,6 +4,8 @@ run-name: DX11 AVX and updater · ${{ github.ref_name }} · ${{ github.run_numbe
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - updates/client.json
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -43,7 +45,7 @@ jobs:
           REQUESTED_VERSION: ${{ inputs.version }}
         run: |
           $version = $env:REQUESTED_VERSION
-          if (!$version) { $version = "0.0.$env:GITHUB_RUN_NUMBER" }
+          if (!$version) { $version = (Get-Content client/VERSION -Raw).Trim() }
           if ($version -cnotmatch '\A(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}\z') {
             throw 'Expected a numeric major.minor.patch version'
           }
@@ -94,7 +96,7 @@ jobs:
       - name: Upload verified packages
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: anomaly-zone-dx11-avx-${{ env.PACKAGE_VERSION }}-${{ github.run_attempt }}
+          name: anomaly-zone-dx11-avx-${{ env.PACKAGE_VERSION }}-run-${{ github.run_number }}-${{ github.run_attempt }}
           path: _build/artifacts/
           if-no-files-found: error
           compression-level: 0
