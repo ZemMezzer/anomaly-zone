@@ -1,0 +1,14 @@
+; Check the local device after xrRazom has distributed the effect to each player.
+[xr_effects]
+from_1 = "function kill_actor(actor, npc)"
+to_1 = "function kill_actor(actor, npc) if yan_psi_screen.blocks_emitter(npc) then return end"
+
+; The vanilla trade menu temporarily fills every device. Keep the actual charge here.
+[item_device]
+from_1 = "temp_con[item:id()] = item:condition()"
+to_1 = "if item:section() == 'yan_psi_screen' then return end temp_con[item:id()] = item:condition()"
+
+; Keep other traders from offering a second-hand unit.
+[utils_ui]
+from_1 = "local get_item_trade_status = utils_item.get_item_trade_status"
+to_1 = "local function get_item_trade_status(obj, profile) if yan_psi_screen.hide_from_sale(obj, profile) then return 3 end return utils_item.get_item_trade_status(obj, profile) end"

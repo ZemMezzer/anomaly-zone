@@ -1,0 +1,78 @@
+-- Single deck, dealer stands on soft 17. Card 37 is the shared back.
+-- IDs 1..36 are the Durak faces, 38..53 are the four low ranks per suit.
+local function value(c)
+    if c==37 then return 0 end
+    if c>37 then return 2+(c-38)%4 end
+    local rank=(c-1)%9+6
+    return rank==14 and 1 or math.min(10,rank)
+end
+function score(cards)
+    local total,ace=0,false
+    for _,c in ipairs(cards) do
+        local v=value(c)
+        total=total+v
+        if v==1 then ace=true end
+    end
+    if ace and total<=11 then return total+10,true end
+    return total,false
+end
+function natural(cards) return #cards==2 and score(cards)==21 end
+function can_bet(bet,player,dealer)
+    return player>=bet and dealer>=bet*3/2
+end
+function can_double(bet,player,dealer)
+    return bet>0 and math.min(player,dealer)>=bet*2
+end
+function payout(result,bet,hand)
+    if result==0 then return 0 end
+    if result==2 then return -bet end
+    return natural(hand) and bet*3/2 or bet
+end
+local function take(g,hand) hand[#hand+1]=table.remove(g.deck) end
+function new_game(random)
+    local g={deck={},hand={},dealer={}}
+    for i=1,53 do if i~=37 then table.insert(g.deck,i) end end
+    for i=52,2,-1 do
+        local j=random(i)
+        g.deck[i],g.deck[j]=g.deck[j],g.deck[i]
+    end
+    for i=1,2 do take(g,g.hand);take(g,g.dealer) end
+    local p,d=natural(g.hand),natural(g.dealer)
+    if p or d then g.result=p and (d and 0 or 1) or 2 end
+    return g
+end
+function advance(g,cmd)
+    if g.result then return false end
+    if cmd=="fold" then g.folded=true;g.result=2;return true end
+    if cmd=="double" and #g.hand~=2 then return false end
+    if cmd=="hit" or cmd=="double" then
+        take(g,g.hand)
+        if score(g.hand)>21 then g.result=2;return true end
+        if cmd=="hit" and score(g.hand)<21 then return true end
+    elseif cmd~="stand" then return false end
+    while score(g.dealer)<17 do take(g,g.dealer) end
+    local p,d=score(g.hand),score(g.dealer)
+    g.result=(d>21 or p>d) and 1 or (p==d and 0 or 2)
+    return true
+end
+
+-- Only the host holds the shoe and the face-down card.
+function encode(g)
+    local dealer=g.result and table.concat(g.dealer,",") or (g.dealer[1]..",37")
+    return table.concat(g.hand,","),dealer,g.result or "-",g.folded and 1 or 0
+end
+function decode(t,v)
+    v.bj=true
+    v.mode=t[7]=="bj_lobby" and "lobby" or "play"
+    v.dealer={}
+    if v.mode=="lobby" then return v end
+    for c in t[8]:gmatch("%d+") do table.insert(v.hand,tonumber(c)) end
+    for c in t[9]:gmatch("%d+") do table.insert(v.dealer,tonumber(c)) end
+    v.result=tonumber(t[10])
+    v.folded=t[11]=="1"
+    if v.result then
+        v.mode="end"
+        v.delta=payout(v.result,v.bet,v.hand)
+    end
+    return v
+end

@@ -1,0 +1,471 @@
+-- Zone OS host for the first-person and flat PDA.
+local tab, window, pending, direct_map, hidden_strip
+local shell, current_app, active_page, queued, relayer
+local theme=zos_theme
+local config=zos_storage.settings
+local W,H=theme.width,theme.height
+local white,ink=theme.white,theme.ink
+local shade,tints,accent=theme.shade,theme.tints,theme.accent
+local paper_index=theme.paper_index
+local title=zos.title
+local function tr(key) return game.translate_string("st_zdesk_"..key) end
+local offsets={0,3,2,5,0,3,5,1,4,6,2,4}
+local function status()
+    local y,m,d,h,mi=game.get_game_time():get()
+    local a=y-(m<3 and 1 or 0)
+    local weekday=(a+math.floor(a/4)-math.floor(a/100)+math.floor(a/400)+offsets[m]+d)%7+1
+    local date=tr("date"):gsub("{(%a+)}",{weekday=tr("day"..weekday),month=tr("month"..m),day=tostring(d)})
+    local obj=db.actor:item_in_slot(8)
+    local charge=math.max(0,math.min(100,math.floor((obj and obj:condition() or 0)*100+0.5)))
+    return string.format("%02d:%02d",h,mi),date,charge
+end
+
+local rect,place=zos_controls.rect,zos_controls.place
+
+class "ZoneDesktop" (CUIScriptWnd)
+function ZoneDesktop:__init() super()
+    zos_controls.init(self)
+end
+function ZoneDesktop:__finalize() end
+
+function ZoneDesktop:OnKeyboard(dik,action)
+    local pressed=action==ui_events.WINDOW_KEY_PRESSED
+    local res=zos_input.window_key(self,dik,action) or CUIScriptWnd.OnKeyboard(self,dik,action)
+    if self.web_active and not self.dialog and not ui_events.EDIT_TEXT_COMMIT and
+        pressed and (dik==DIK_keys.DIK_RETURN or dik==DIK_keys.DIK_NUMPADENTER) then
+        local address=self.web_address:GetText() or ""
+        self:Go((not self.web_searching or address~=self.web_location) and "web_go" or "web_search")
+        return true
+    end
+    return res
+end
+
+function ZoneDesktop:Home()
+    self:Wallpaper(0,38,W,H-38,paper_index())
+    do
+        local x=24
+        for i=1,5 do
+            local n=tonumber(self.clock:sub(i,i)) or 10
+            self:Tile(x,74,65,115,1220+n%6*136,704+math.floor(n/6)*192,136,192)
+            x=x+(i==2 and 35 or i==3 and 36 or 49)
+        end
+        self:Text(self.date,37,183,418,32,"heading",shade)
+        self:Text(self.date,36,181,418,32,"heading")
+        if not config.hide_location then
+            self:Tile(35,222,19,25,1690,1100,80,80)
+            self:Text(game.translate_string(level.name()),60,217,424,35)
+        end
+    end
+    local apps=zos.shortcuts()
+    local cols=#apps>8 and 5 or 4
+    local spacing=728/cols
+    for i,app in ipairs(apps) do
+        local cx=18+spacing*((i-1)%cols+0.5)
+        local y=i<=cols and 290 or 462
+        self:Icon(app.icon,cx-39,y,100)
+        self:Text(title(app.id),cx-spacing/2+2,y+99,spacing-2,35,"center",shade)
+        self:Text(title(app.id),cx-spacing/2+1,y+97,spacing-2,35,"center")
+        if app.id=="mail" and config.badge and self.unread>0 then
+            local w=self.unread>9 and 19 or 16
+            self:Tile(cx+14,y+15,w,21,1800,1100,80,80)
+            self:Text(tostring(self.unread),cx+10,y+13,w+8,24,"center")
+        end
+        if self.page~="start" then self:Button(cx-spacing/2+4,y-5,spacing-8,142,app.id) end
+    end
+end
+function ZoneDesktop:Start()
+    self:Home()
+    self:BeginPopup()
+    local items={}
+    for _,key in ipairs({"map","tasks","mail","contacts","browser","programs","settings"}) do
+        if zos.is_installed(key) then items[#items+1]=key end
+    end
+    local w,h=204,10+#items*44
+    self:Hit(w,38,W-w,H-38,"home")
+    self:Hit(0,38+h,w,H-38-h,"home")
+    self:Box(4,43,w,h,GetARGB(88,0,10,22))
+    self:Box(2,41,w,h,GetARGB(68,0,10,22))
+    self:Box(0,38,w,h,accent())
+    self:Box(1,39,w-2,h-2,white)
+    self:Box(1,39,42,h-2,tints[config.theme])
+    self:Box(43,39,1,h-2,GetARGB(255,183,200,214))
+    self:Box(5,44+(#items-2)*44,w-10,1,GetARGB(255,153,176,197))
+    for i,key in ipairs(items) do
+        local n=zos.get(key).icon
+        local y=42+(i-1)*44+(i>#items-2 and 5 or 0)
+        local size=n==11 and 33 or 37
+        self:Icon(n,22-size*0.39,y+(44-size)/2,size)
+        self:Text(title(key),53,y,w-57,44,"label",ink)
+        self:Button(2,y,w-4,44,key)
+    end
+end
+function ZoneDesktop:Paint()
+    self.clock,self.date,self.charge=status()
+    self.unread=zos_notifications.unread_count()
+    self.revision=zos_notifications.revision
+    self.packages=zos.revision
+    self.popup=false
+    self.nt=0
+    self.keys={}
+    self.used={label=0,center=0,heading=0}
+    for _,pic in ipairs(self.portraits) do pic:Show(false) end
+    for _,l in pairs(self.texts) do for _,v in ipairs(l) do v:Show(false) end end
+    if not current_app then
+        active_page=self.page=="detail" and self.source or self.page
+        if shell then shell:Bind(active_page) end
+    end
+    if self.page=="home" then self:Home()
+    elseif self.page=="start" then self:Start()
+    elseif not zos.draw() then
+        self.dialog=nil
+        self:Go("home")
+        return
+    end
+    if self.dialog then self:DrawDialog() end
+    for i=self.nt+1,#self.tiles do self.tiles[i]:Show(false) end
+    for i=#self.keys+1,#self.buttons do self.buttons[i]:Show(false) end
+    self.refresh=time_global()+500
+    self:Hover()
+end
+local function show_strip(show)
+    local menu=ActorMenu.get_pda_menu()
+    local strip=menu and menu:GetTabControl()
+    if strip then
+        if strip.SetHideLock then strip:SetHideLock(not show) end
+        strip:Show(show)
+    end
+    hidden_strip=not show
+end
+-- One root-level toolbar, shared by every page, outside native input handlers.
+-- Process navigation after the engine finishes dispatching the mouse event.
+function request(page,payload)
+    if not (tab and db.actor and shell and hidden_strip) or (window and window.dialog) then return false end
+    if zos.blocked(page) then return false end
+    queued={target=page,section=current_app or tab,payload=payload}
+    return true
+end
+class "ZoneMobileBar" (CUIScriptWnd)
+function ZoneMobileBar:__init() super()
+    self:SetWndRect(rect(28,54,764,38))
+    self:SetAutoDelete(false)
+    local xml=CScriptXmlInit()
+    xml:ParseFile("ui_zone_desktop.xml")
+    local function image(x,y,w,h,u,v,tw,th)
+        local t=xml:InitStatic("tile",self)
+        t:InitTexture([[ui\zone_desktop]])
+        t:SetStretchTexture(true)
+        t:SetTextureRect(rect(u+0.5,v+0.5,tw-1,th-1))
+        place(t,x,y,w,h)
+        return t
+    end
+    local function label(x,w,s,kind)
+        local t=xml:InitTextWnd(kind or "center",self)
+        place(t,x,0,w,38)
+        t:SetEllipsis(true)
+        t:SetText(s)
+        return t
+    end
+    self.bg=image(0,0,764,38,1220,600,248,96)
+    image(7,2,26,34,1220,1100,92,92)
+    image(104,0,1,38,1230,1210,64,64):SetTextureColor(shade)
+    self.badge=image(116,0,30,38,1220,0,160,160)
+    self.frame=image(586,5,35,28,1900,1100,124,80)
+    self.battery=image(590,13,24,12,1230,1210,64,64)
+    label(36,65,tr("start"),"label")
+    self.caption=label(153,268,"","label")
+    self.time=label(510,65,"")
+    self.percent=label(622,58,"")
+    self.mail=image(433,7,20,24,1450,1100,80,80)
+    self.signal=image(461,7,20,24,1530,1100,80,80)
+    self.audio=image(490,7,20,24,1610,1100,80,80)
+    self.controls,self.highlights,self.faces,self.glyphs={},{},{},{}
+    local function control(x,w,key,u)
+        local y,h=u and 2 or 0,u and 34 or 38
+        if u then
+            self.faces[key]=image(x,y,w,h,1220,600,248,96)
+            self.glyphs[key]=image(x+4,y+2,29,30,u,1340,50,50)
+        end
+        local glow=image(x,y,w,h,1230,1210,64,64)
+        glow:SetTextureColor(GetARGB(76,221,244,255))
+        glow:Show(false)
+        self.highlights[key]=glow
+        local b=xml:Init3tButton("hit",self)
+        self.controls[key]=b
+        place(b,x,y,w,h)
+        local name="zdm_"..key
+        self:Register(b,name)
+        self:AddCallback(name,ui_events.BUTTON_CLICKED,function() request(key) end,self)
+    end
+    control(0,104,"start")
+    control(427,31,"mail")
+    control(484,30,"radio")
+    control(582,98,"settings")
+    control(683,37,"programs",1500)
+    control(724,36,"home",1560)
+end
+function ZoneMobileBar:__finalize() end
+function ZoneMobileBar:Hover()
+    for key,b in pairs(self.controls) do
+        local visible=(key~="radio" or self.has_radio) and (key~="mail" or self.has_mail) and (self.app or not self.faces[key])
+        self.highlights[key]:Show(visible and not (window and window.dialog) and b:IsCursorOverWindow() or false)
+    end
+end
+function ZoneMobileBar:Refresh()
+    local clock,_,charge=status()
+    local mail=not config.hide_mail and zos_notifications.unread_count()>0
+    self.has_radio=zos.is_installed("radio")
+    self.audio:Show(self.has_radio)
+    self.controls.radio:Show(self.has_radio)
+    self.controls.radio:Enable(self.has_radio)
+    self.has_mail=mail
+    self.mail:Show(mail)
+    self.controls.mail:Show(mail)
+    self.controls.mail:Enable(mail)
+    self.time:SetText(clock)
+    self.percent:SetText(charge.."%")
+    self.battery:SetTextureColor(charge<15 and GetARGB(255,255,96,40) or GetARGB(255,151,238,81))
+    self.battery:SetWndSize(vector2():set(math.max(1,charge*0.24),12))
+    self.battery:Show(charge>0)
+    self.refresh=time_global()+500
+end
+function ZoneMobileBar:Bind(page)
+    local app=page~="home" and page~="start"
+    self.app=app
+    -- Reserve only the space actually occupied by the window controls.
+    local offset=app and 0 or 80
+    local function shift(w,x,y)
+        w:SetWndPos(vector2():set(x+offset,y))
+    end
+    shift(self.frame,586,5)
+    shift(self.battery,590,13)
+    shift(self.percent,622,0)
+    shift(self.time,510,0)
+    shift(self.audio,490,7)
+    shift(self.signal,461,7)
+    shift(self.mail,433,7)
+    for key,x in pairs({mail=427,radio=484,settings=582}) do
+        shift(self.controls[key],x,0)
+        shift(self.highlights[key],x,0)
+    end
+    self.badge:Show(app)
+    for _,key in ipairs({"programs","home"}) do
+        self.faces[key]:SetTextureRect(rect(1220.5+(config.theme-1)*250,600.5,247,95))
+        self.faces[key]:Show(app)
+        self.glyphs[key]:Show(app)
+        self.controls[key]:Show(app)
+        self.controls[key]:Enable(app)
+    end
+    local item=zos.get(page=="paper" and "settings" or page)
+    if item and self.icon~=item.icon then
+        local icon=item.icon
+        if type(icon)=="string" then
+            self.badge:InitTexture(icon)
+            self.badge:SetStretchTexture(true)
+        else
+            if type(self.icon)=="string" then self.badge:InitTexture([[ui\zone_desktop]]) end
+            local i=icon-1
+            self.badge:SetTextureRect(rect(1220.5+i%5*160,icon==11 and 1340.5 or 0.5+math.floor(i/5)*160,159,159))
+        end
+        self.icon=icon
+    end
+    self.bg:SetTextureRect(rect(1220.5+(config.theme-1)*250,600.5,247,95))
+    self.caption:SetText(app and title(page) or "")
+    self:Refresh()
+    self:Hover()
+end
+function ZoneMobileBar:Update()
+    CUIScriptWnd.Update(self)
+    if db.actor and self.refresh and time_global()>=self.refresh then self:Refresh() end
+    self:Hover()
+end
+local function hide_shell()
+    zos_map.clear()
+    queued=nil
+    if shell then
+        shell:Enable(false)
+        shell:Show(false)
+    end
+end
+local function mount_shell(menu)
+    if not relayer then return end
+    local host=window
+    if current_app then host=menu:GetActiveDialog() end
+    if not host then return end
+    -- The active pane is appended on each native tab change. Put the toolbar
+    -- above it in both draw order and hit testing, without taking mouse capture.
+    local x,y=18,20
+    if host.GetAbsoluteRect and menu.GetAbsoluteRect then
+        local screen,origin=rect(0,0,0,0),rect(0,0,0,0)
+        host:GetAbsoluteRect(screen)
+        menu:GetAbsoluteRect(origin)
+        x,y=screen.x1-origin.x1+28,screen.y1-origin.y1+54
+    end
+    if not shell then
+        shell=ZoneMobileBar()
+    else
+        menu:DetachChild(shell)
+    end
+    shell:SetWndRect(rect(x,y,W,38))
+    menu:AttachChild(shell)
+    shell:Bind(active_page)
+    shell:Enable(true)
+    shell:Show(true)
+    relayer=false
+end
+local function open_app(menu,page)
+    if not zos.is_installed(page) then return end
+    queued=nil
+    show_strip(true)
+    local id=zos.get(page).native
+    menu:SetActiveSubdialog(id)
+    if menu:GetActiveSection()~=id then show_strip(false) return end
+    current_app,active_page,relayer=id,page,true
+    show_strip(false)
+    zos_native.bind(menu,page)
+end
+
+function ZoneDesktop:Go(page,arg)
+    if self.dialog then
+        if page~="apply" and page~="cancel" then return end
+        local d=self.dialog
+        self.dialog=nil
+        self:Paint()
+        if page=="apply" then d.apply() end
+        return
+    end
+    if page=="start" and self.page=="start" then page="home" end
+    if self.page=="paper" and page=="home" then page="back" end
+    local app=type(page)=="string" and zos.get(page)
+    if type(page)=="string" and zos.blocked(page) then return end
+    if app or page=="home" or page=="start" then
+        zos.leave(page=="home")
+        if app and app.native then
+            open_app(ActorMenu.get_pda_menu(),page)
+            return
+        end
+        self.page=page
+        if app and not zos.enter(app,self,arg) then
+            zos.leave(true)
+            self.page="home"
+        end
+    elseif not zos.action(page,arg) then return end
+    if not self.dialog then self:Paint() end
+end
+
+function ZoneDesktop:Update()
+    CUIScriptWnd.Update(self)
+    if not self.refresh or current_app or not hidden_strip then return end
+    local now=time_global()
+    local dirty=not self.dialog and (self.packages~=zos.revision or zos.update(now))
+    if dirty or now>=self.refresh or self.revision~=zos_notifications.revision then
+        local clock,date,charge=status()
+        self.refresh=now+500
+        if dirty or clock~=self.clock or date~=self.date or charge~=self.charge or self.revision~=zos_notifications.revision then
+            self:Paint()
+            return
+        end
+    end
+    self:Hover()
+end
+local function desktop()
+    zos_map.clear()
+    queued,current_app,relayer=nil,nil,true
+    window=window or ZoneDesktop()
+    window.dialog=nil
+    -- A reopened desktop has no active child view to navigate back from.
+    window.page=nil
+    window:Go("home")
+    show_strip(false)
+    return window
+end
+local function close()
+    zos.leave(false)
+    hide_shell()
+    if window then window.dialog=nil end
+    current_app=nil
+    pending=nil
+    if hidden_strip then show_strip(true) end
+end
+local function info(actor,id)
+    if id=="ui_pda" then zos_input.show() pending=true
+    elseif id=="ui_pda_hide" then zos_input.hide() close() end
+end
+local function map_key(key)
+    if dik_to_bind(key)==key_bindings.kCUSTOM20 and zos.is_installed("map") then direct_map=time_global()+2500 end
+end
+local function update()
+    if not (pending or hidden_strip) or not db.actor then return end
+    local menu=ActorMenu.get_pda_menu()
+    if not menu or not menu:GetTabControl() then return end
+    local current=menu:GetActiveSection()
+    if not pending then
+        if current~=tab and current~="eptNPC" and db.actor:active_slot()~=14 and zos.blocked_tab(current) then
+            show_strip(true)
+            menu:SetActiveSubdialog(tab)
+            mount_shell(menu)
+            return
+        end
+        if current~=tab and current~=current_app then
+            hide_shell()
+            if current=="eptNPC" then hidden_strip=false else show_strip(true) end
+            return
+        end
+        local action=queued
+        queued=nil
+        if not action and current_app and current==current_app then
+            if active_page=="map" then zos_map.update() end
+            zos_native.update(active_page)
+        end
+        if action and action.section==current then
+            if current~=tab then
+                show_strip(true)
+                menu:SetActiveSubdialog(tab)
+                if menu:GetActiveSection()~=tab then show_strip(false) return end
+            end
+            window:Go(action.target,action.payload)
+        end
+        mount_shell(menu)
+        return
+    end
+    pending=nil
+    -- The engine also sends ui_pda for a looted device in temporary slot 14.
+    if current=="eptNPC" or db.actor:active_slot()==14 then hide_shell() return end
+    local pda_obj=db.actor:item_in_slot(8)
+    if not pda_obj or item_device.device_npc_pda[pda_obj:section()] then return end
+    -- register() immediately rebuilds the native tab strip. During on_game_start
+    -- level.present() can already be true even though the PDA does not exist yet.
+    if not tab then
+        tab=pda_dynamic_tabs.register("st_zdesk_home",desktop,"eptTasks")
+        local ok,err=pcall(zos_native.install_palette)
+        if not ok then printf("! [ZoneDesktop] palette: %s",tostring(err)) end
+    end
+    local shortcut=direct_map
+    direct_map=nil
+    if shortcut and time_global()<shortcut and zos.is_installed("map") then
+        open_app(menu,"map")
+    elseif current==tab then desktop()
+    else menu:SetActiveSubdialog(tab) end
+    mount_shell(menu)
+end
+
+local function load(data)
+    zos_input.reset()
+    zos_map.reset()
+    zos.reset()
+    zos_storage.restore(data)
+    pending,direct_map,hidden_strip,current_app=nil,nil,nil,nil
+    queued,relayer=nil,nil
+end
+
+function on_game_start()
+    zos_input.install()
+    zos_storage.restore({})
+    zos_controls.install(ZoneDesktop,function() queued=nil end)
+    zos_letters.install()
+    RegisterScriptCallback("on_news_received",zos_notifications.on_news)
+    RegisterScriptCallback("actor_on_info_callback",info)
+    RegisterScriptCallback("actor_on_update",update)
+    RegisterScriptCallback("on_key_release",map_key)
+    RegisterScriptCallback("save_state",zos_storage.save_state)
+    RegisterScriptCallback("load_state",load)
+end

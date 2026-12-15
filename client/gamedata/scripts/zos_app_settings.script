@@ -1,0 +1,176 @@
+local theme=zos_theme
+local config=zos_storage.settings
+local W,H=theme.width,theme.height
+local white,ink,gray,blue=theme.white,theme.ink,theme.gray,theme.blue
+local accent=theme.accent
+local function tr(key) return game.translate_string("st_zdesk_"..key) end
+local tints,colors,papers,paper_index=theme.tints,theme.colors,theme.papers,theme.paper_index
+local function preview_icons(self,x,y,dx,dy,size)
+    local apps=zos.shortcuts()
+    local cols=#apps>8 and 5 or 4
+    for i,app in ipairs(apps) do
+        self:Icon(app.icon,x+(i-1)%cols*dx*4/cols,y+math.floor((i-1)/cols)*dy,size)
+    end
+end
+local function wallpaper(self)
+    local choice=paper_index()
+    self:Box(0,38,W,H-38,white)
+    self:Tile(0,38,W,38,1500,1200,120,120)
+    self:Text(tr("paper_list"),20,38,315,38,"label",ink)
+    self:Text(tr("preview"),370,38,320,38,"label",ink)
+    self:Box(346,76,1,H-76,GetARGB(255,158,186,208))
+    for i,id in ipairs(papers) do
+        local y=91+(i-1)*88
+        local selected=i==choice
+        self:Box(12,y,322,82,selected and accent() or GetARGB(255,234,242,248))
+        self:Wallpaper(22,y+12,77,58,i)
+        self:Text(tr(id),111,y,215,82,"label",selected and white or ink)
+        self:Button(12,y,322,82,"choose",i)
+    end
+    self:Box(366,91,378,324,ink)
+    self:Wallpaper(369,94,372,318,choice)
+    self:Tile(369,94,372,24,1220+(config.theme-1)*250,600,248,96)
+    self:Text(self.clock,388,132,176,47,"heading")
+    self:Text(self.date,388,177,340,28,"label")
+    preview_icons(self,389,250,89,72,60)
+    self:Text(tr(papers[choice]),366,419,378,51,"center",ink)
+end
+local function manager(self)
+    local apps={}
+    for _,app in ipairs(zos.packages()) do
+        if zos.is_installed(app.id) then apps[#apps+1]=app end
+    end
+    local size=6
+    local off=math.min(self.app_offset or 0,math.max(0,math.floor((#apps-1)/size)*size))
+    self.app_offset=off
+    self:Box(0,38,W,H-38,white)
+    self:Box(0,38,W,38,tints[config.theme])
+    self:Text("<   "..tr("system"),16,38,195,38,"label",accent())
+    self:Button(0,38,206,38,"pane","system")
+    self:Pager(off,size,#apps)
+    self:Text(tr("get_apps").."  >",520,38,237,38,"center",accent())
+    self:Button(520,38,237,38,"browser","zone.ua/downloads")
+    self:Text(tr("installed_apps").." ("..#apps..")",23,82,710,54,"heading",ink)
+    if #apps==0 then self:Text(tr("no_packages"),12,230,740,44,"center",gray) end
+    for i=1,math.min(size,#apps-off) do
+        local app=apps[off+i]
+        local y=146+80*(i-1)
+        self:Icon(app.icon,22,y+10,60)
+        self:Text(zos.title(app.id),91,y,431,38,"label",ink)
+        self:Text(app.id=="news" and tr("hud_news") or app.file,91,y+34,442,32,"label",gray)
+        self:Box(558,y+17,177,44,tints[config.theme])
+        self:Text(tr("remove"),558,y+17,177,44,"center",accent())
+        self:Button(558,y+17,177,44,"uninstall",app.id)
+        self:Box(20,y+79,724,1,GetARGB(255,208,220,230))
+    end
+end
+local function settings(self)
+    if self.pane=="manage" then return manager(self) end
+    local pane=self.pane or "display"
+    local line=GetARGB(255,185,207,224)
+    local pale=tints[config.theme]
+    self:Box(0,38,W,H-38,white)
+    for i,name in ipairs({"display","personal","system"}) do
+        local x=(i-1)*255
+        local active=name==pane
+        if active then self:Box(x,38,254,38,pale)
+        else self:Tile(x,38,254,38,1640,1200,120,120) end
+        self:Text(tr(name),x,38,254,38,"center",active and accent() or ink)
+        if active then self:Box(x,73,254,3,accent()) end
+        self:Button(x,38,254,38,"pane",name)
+    end
+    local function section(y,name)
+        self:Box(0,y,W,37,pale)
+        self:Text(tr(name),19,y,702,37,"label",accent())
+    end
+    local function row(y,name,value,key)
+        self:Text(tr(name),23,y,341,62,"label",ink)
+        self:Text(value,382,y,345,62,"label",accent())
+        self:Box(20,y+61,724,1,line)
+        if key then
+            self:Text(">",710,y,40,62,"center",accent())
+            self:Button(12,y,740,62,key)
+        end
+    end
+    local function toggle(y,label,on,key)
+        self:Toggle(y,tr(label),on,key)
+    end
+    if pane=="display" then
+        section(113,"appearance")
+        self:Box(19,167,268,171,ink)
+        self:Wallpaper(22,171,262,163,paper_index())
+        self:Tile(22,171,262,27,1220+(config.theme-1)*250,600,248,96)
+        self:Text(self.clock,35,202,217,52,"heading")
+        preview_icons(self,35,253,64,40,36)
+        self:Text(tr("theme"),314,162,415,36,"label",ink)
+        for i,c in ipairs(colors) do
+            local x=313+(i-1)*142
+            if i==config.theme then self:Box(x,200,134,53,ink) end
+            self:Tile(x+3,204,128,45,1220+(i-1)*250,600,248,96)
+            self:Text(tr(c),x,201,134,51,"center")
+            self:Button(x,200,134,53,"theme",i)
+        end
+        self:Text(tr("paper"),315,274,102,51,"label",ink)
+        self:Tile(412,274,317,51,1640,1200,120,120)
+        self:Text(tr(papers[paper_index()]).."   >",414,274,310,51,"center",accent())
+        self:Button(412,274,317,51,"paper")
+        section(356,"desktop")
+        toggle(394,"location",not config.hide_location,"hide_location")
+    elseif pane=="personal" then
+        section(113,"notifications")
+        toggle(151,"badge",config.badge,"badge")
+        toggle(211,"notify",not config.hide_mail,"hide_mail")
+        section(285,"mail")
+        toggle(323,"large",config.large,"large")
+        self:Tile(21,403,722,113,1640,1200,120,120)
+        self:Icon(3,34,419,80)
+        self:Text(tr("sample"),124,404,594,111,config.large and "heading" or "label",ink)
+    else
+        section(113,"device")
+        local obj=db.actor:item_in_slot(8)
+        local model=obj and ui_item and ui_item.get_sec_name and ui_item.get_sec_name(obj:section())
+        row(151,"device_model",model or tr("device"))
+        row(213,"datetime",self.date.."  "..self.clock)
+        row(275,"battery",self.charge.."%")
+        section(370,"apps")
+        row(408,"installed_apps",tr("manage"),"manage")
+        row(470,"get_apps",tr("browser"),function(ctx) ctx:open("browser","zone.ua/downloads") end)
+        self:Box(460,296,265,19,line)
+        if self.charge>0 then self:Box(461,297,263*self.charge/100,17,self.charge<15 and GetARGB(255,189,66,25) or GetARGB(255,51,135,36)) end
+    end
+end
+
+local function action(ctx,page,arg)
+    local self=ctx.ui
+    if page=="manage" then self.pane="manage"
+    elseif page=="prev" or page=="next" then self.app_offset=self.app_offset+(page=="next" and 6 or -6)
+    elseif page=="uninstall" then
+        local app=zos.get(arg)
+        if not app or not app.file then return end
+        local detail=zos.title(arg).."  /  "..app.file
+        if arg=="news" then detail=zos.title(arg)..". "..tr("disable_hud") end
+        self:MessageBox("apps","remove_question",detail,app.icon,function()
+            zos.uninstall(arg)
+            self:Paint()
+        end)
+    elseif page=="theme" then config.theme=arg or config.theme%3+1
+    elseif page=="pane" then self.pane=arg
+    elseif page=="large" or page=="hide_location" or page=="hide_mail" or page=="badge" then
+        config[page]=not config[page]
+    elseif page=="choose" and papers[arg] then config.wallpaper=arg
+    elseif page=="paper" then self.page="paper"
+    elseif page=="back" then self.page="settings"
+    end
+end
+
+app={
+    id="settings",name="st_zdesk_settings",icon=10,
+    onOpen=function(ctx,payload)
+        ctx.ui.app_offset=0
+        ctx.ui.pane=payload=="manage" and "manage" or "display"
+    end,
+    draw=function(ctx)
+        if ctx.ui.page=="paper" then wallpaper(ctx.ui) else settings(ctx.ui) end
+    end,
+    onAction=action
+}

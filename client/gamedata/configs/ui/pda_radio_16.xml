@@ -1,0 +1,104 @@
+<w>
+    <main x="0" y="0" width="1024" height="768" />
+    <frame1 x="28" y="54" width="764" height="38" stretch="1">
+        <texture>zdm_panel</texture>
+    </frame1>
+    <frame2 x="28" y="92" width="764" height="378" stretch="1">
+        <texture>zdm_paper</texture>
+        <caption x="100" y="108" width="618" height="30">
+            <text font="letterica18" align="c" x="0" y="0" r="10" g="82" b="148" a="255">st_zdesk_tuner</text>
+        </caption>
+    </frame2>
+    <frame3 x="28" y="470" width="764" height="236" stretch="1">
+        <texture>zdm_surface</texture>
+        <caption x="100" y="481" width="618" height="30">
+            <text font="letterica18" align="c" x="0" y="0" r="10" g="82" b="148" a="255">pda_btn_plyr_title</text>
+        </caption>
+    </frame3>
+    <time_left x="354" y="531" width="110" height="25">
+        <text r="10" g="82" b="148" a="255" font="letterica16" align="c" vert_align="c" />
+    </time_left>
+    <suffle_state x="112" y="531" width="200" height="25">
+        <text r="23" g="47" b="69" a="255" font="letterica16" align="c" vert_align="c" />
+    </suffle_state>
+    <loop_state x="505" y="531" width="200" height="25">
+        <text r="23" g="47" b="69" a="255" font="letterica16" align="c" vert_align="c" />
+    </loop_state>
+    <playlist_state x="117" y="558" width="583" height="25">
+        <text r="23" g="47" b="69" a="255" font="letterica16" vert_align="c" />
+    </playlist_state>
+    <playing x="117" y="585" width="583" height="25">
+        <text r="10" g="82" b="148" a="255" font="letterica18" vert_align="c" />
+    </playing>
+    <interface_radio_off x="100" y="218" width="617" height="137" stretch="1">
+        <texture>zdm_dial0</texture>
+    </interface_radio_off>
+    <interface_radio_ch1 x="100" y="218" width="617" height="137" stretch="1">
+        <texture>zdm_dial1</texture>
+    </interface_radio_ch1>
+    <interface_radio_ch2 x="100" y="218" width="617" height="137" stretch="1">
+        <texture>zdm_dial2</texture>
+    </interface_radio_ch2>
+    <interface_plyr x="100" y="525" width="617" height="99" stretch="1">
+        <texture>zdm_player</texture>
+    </interface_plyr>
+    <btn_radio_ch_1 x="100" y="154" width="305" height="47" stretch="1">
+        <texture>zdm_station</texture>
+        <text font="letterica18" align="c" vert_align="c" r="255" g="255" b="255" a="255">st_zdesk_station1</text>
+        <text_color>
+            <e r="255" g="255" b="255" a="255" />
+            <t r="255" g="255" b="255" a="255" />
+            <h r="255" g="255" b="255" a="255" />
+            <d r="255" g="255" b="255" a="255" />
+        </text_color>
+    </btn_radio_ch_1>
+    <btn_radio_ch_2 x="412" y="154" width="305" height="47" stretch="1">
+        <texture>zdm_station</texture>
+        <text font="letterica18" align="c" vert_align="c" r="255" g="255" b="255" a="255">st_zdesk_station2</text>
+        <text_color>
+            <e r="255" g="255" b="255" a="255" />
+            <t r="255" g="255" b="255" a="255" />
+            <h r="255" g="255" b="255" a="255" />
+            <d r="255" g="255" b="255" a="255" />
+        </text_color>
+    </btn_radio_ch_2>
+    <btn_radio_v_down x="175" y="380" width="106" height="57" stretch="1">
+        <texture>zdm_rx_minus</texture>
+    </btn_radio_v_down>
+    <btn_radio_v_up x="290" y="380" width="106" height="57" stretch="1">
+        <texture>zdm_rx_plus</texture>
+    </btn_radio_v_up>
+    <btn_radio_stop x="421" y="380" width="106" height="57" stretch="1">
+        <texture>zdm_rx_stop</texture>
+    </btn_radio_stop>
+    <btn_radio_start x="536" y="380" width="106" height="57" stretch="1">
+        <texture>zdm_rx_play</texture>
+    </btn_radio_start>
+    <btn_plyr_playlist x="100" y="639" width="60" height="49" stretch="1">
+        <texture>zdm_mp_playlist</texture>
+    </btn_plyr_playlist>
+    <btn_plyr_loop x="168" y="639" width="60" height="49" stretch="1">
+        <texture>zdm_mp_loop</texture>
+    </btn_plyr_loop>
+    <btn_plyr_shuffle x="236" y="639" width="60" height="49" stretch="1">
+        <texture>zdm_mp_shuffle</texture>
+    </btn_plyr_shuffle>
+    <btn_plyr_v_down x="311" y="639" width="60" height="49" stretch="1">
+        <texture>zdm_mp_minus</texture>
+    </btn_plyr_v_down>
+    <btn_plyr_v_up x="379" y="639" width="60" height="49" stretch="1">
+        <texture>zdm_mp_plus</texture>
+    </btn_plyr_v_up>
+    <btn_plyr_prev x="453" y="639" width="60" height="49" stretch="1">
+        <texture>zdm_mp_prev</texture>
+    </btn_plyr_prev>
+    <btn_plyr_stop x="521" y="639" width="60" height="49" stretch="1">
+        <texture>zdm_mp_stop</texture>
+    </btn_plyr_stop>
+    <btn_plyr_start x="589" y="639" width="60" height="49" stretch="1">
+        <texture>zdm_mp_play</texture>
+    </btn_plyr_start>
+    <btn_plyr_next x="657" y="639" width="60" height="49" stretch="1">
+        <texture>zdm_mp_next</texture>
+    </btn_plyr_next>
+</w>

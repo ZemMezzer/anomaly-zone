@@ -1,0 +1,8 @@
+-- Add one topic before the standard farewell. Runtime conditions are per NPC.
+function on_xml_read()
+    RegisterScriptCallback("on_specific_character_dialog_list",function(id,topics)
+        if topics:has("dm_universal_dialog") or (id and id:match("^sim_default_")) then
+            topics:add("durak_invite")
+        end
+    end)
+end

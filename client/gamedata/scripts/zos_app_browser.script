@@ -1,0 +1,265 @@
+-- A local browser. History is per session, bookmarks live in the save.
+local web=zos_web
+local function tr(key) return game.translate_string("st_zdesk_"..key) end
+local function rgb(r,g,b) return GetARGB(255,r,g,b) end
+local ink,gray,white=zos_theme.ink,zos_theme.gray,zos_theme.white
+local blue,green,navy=rgb(24,98,184),rgb(20,116,80),rgb(24,51,62)
+local paper,line=rgb(243,246,249),rgb(204,215,225)
+local home="wooble.ua"
+local downloads="zone.ua/downloads"
+local function image(ui,id,x,y,w,h)
+    local tile=ui:Icon("zweb_"..id,x,y,h)
+    tile:SetWndSize(vector2():set(w,h))
+end
+local function link(ui,text,x,y,w,h,key,arg,bg,fg)
+    ui:Box(x,y,w,h,bg or blue)
+    ui:Text(text,x,y,w,h,"center",fg or white)
+    ui:Button(x,y,w,h,key,arg)
+end
+local function paragraph(ui,text,x,y,w,n,color)
+    local lines=zos_controls.lines(ui.measure.label,text,w-5)
+    for i=1,math.min(n,#lines) do
+        ui:Text(lines[i],x,y+(i-1)*26,w,26,"label",color or ink)
+    end
+end
+local function current(ctx) return ctx.state.history[ctx.state.index] end
+local function visit(ctx,url,query)
+    local state=ctx.state
+    local page=current(ctx)
+    if not page or page.url~=url or page.query~=query then
+        while #state.history>state.index do table.remove(state.history) end
+        state.history[#state.history+1]={url=url,query=query,offset=0}
+        if #state.history>32 then table.remove(state.history,1) end
+        state.index=#state.history
+    end
+    state.reload=true
+end
+local function bookmark(ctx,url)
+    for i,v in ipairs(ctx.data.bookmarks) do if v==url then return i end end
+end
+local function blur(ui)
+    if not ui.web_active then return end
+    ui.web_active=false
+    zos_input.blur(ui)
+    for _,input in ipairs({ui.web_input,ui.web_address}) do
+        input:CaptureFocus(false)
+        input:Enable(false)
+        input:Show(false)
+    end
+end
+local function field(ctx,input,value,x,y,w,h)
+    local ui=ctx.ui
+    ui:Box(x,y+2,w,h,line)
+    ui:Box(x,y,w,h,line)
+    ui:Box(x+1,y+1,w-2,h-2,white)
+    if not ui.dialog and not ui.web_active then
+        input:SetText(value)
+        input:Enable(true)
+        zos_controls.place(input,28+x+3,54+y+2,w-6,h-4)
+    end
+end
+local function toolbar(ctx,page)
+    local ui,st=ctx.ui,ctx.state
+    ui:Box(0,38,764,54,rgb(229,235,241))
+    ui:Box(0,91,764,1,line)
+    local function tool(x,icon,action,enabled)
+        image(ui,icon,x+8,49,24,31)
+        if enabled then ui:Button(x,42,40,45,action)
+        else ui:Box(x,43,40,42,GetARGB(180,229,235,241)) end
+    end
+    tool(5,"back","web_back",st.index>1)
+    tool(47,"forward","web_forward",st.index<#st.history)
+    tool(89,"home","web_home",true)
+    ui.web_searching=page.url==home or page.query~=nil
+    ui.web_location=ui.web_searching and home or page.url
+    field(ctx,ui.web_address,ui.web_location,139,46,490,37)
+    link(ui,tr("go"),636,46,72,37,"web_go")
+    tool(716,bookmark(ctx,page.url) and "saved" or "star","web_star",web.get(page.url)~=nil)
+end
+local function start(ctx,page)
+    local ui=ctx.ui
+    image(ui,"word",259,138,246,104)
+    field(ctx,ui.web_input,"",108,271,442,52)
+    link(ui,tr("search"),550,271,106,52,"web_search")
+    ui:Text(tr("web_hint"),55,333,654,35,"center",gray)
+    local bookmarks={}
+    for _,url in ipairs(ctx.data.bookmarks) do
+        local item=web.get(url)
+        if item then bookmarks[#bookmarks+1]=item end
+    end
+    local limit=8
+    page.offset=math.min(page.offset,math.max(0,math.floor((#bookmarks-1)/limit)*limit))
+    ui:Text(tr("bookmarks"),59,397,196,38,"label",gray)
+    ui:Pager(page.offset,limit,#bookmarks,397,"web_prev","web_next")
+    ui:Box(59,437,646,1,line)
+    if #bookmarks==0 then ui:Text(tr("no_bookmarks"),59,463,646,40,"center",gray) end
+    for i=1,math.min(limit,#bookmarks-page.offset) do
+        local item=bookmarks[i+page.offset]
+        local x=59+(i-1)%4*164
+        local y=452+math.floor((i-1)/4)*96
+        ui:Box(x,y,154,85,paper)
+        ui:Icon(item.icon,x+62,y+6,40)
+        ui:Text(item.url=="zone.ua" and item.url or game.translate_string(item.title),x+3,y+47,148,31,"center",ink)
+        ui:Button(x,y,154,85,"web_visit",item.url)
+    end
+end
+local function results(ctx,page)
+    local ui=ctx.ui
+    local items=web.search(page.query)
+    image(ui,"word",22,103,107,45)
+    field(ctx,ui.web_input,page.query,148,104,472,42)
+    link(ui,tr("search"),620,104,113,42,"web_search")
+    ui:Text(tr("found").."  "..#items,27,154,215,38,"label",gray)
+    ui:Pager(page.offset,4,#items,154,"web_prev","web_next")
+    ui:Box(0,195,764,1,line)
+    if #items==0 then
+        ui:Text(tr("no_results"),34,217,695,52,"heading",ink)
+        ui:Text(tr("try_again"),34,273,695,40,"label",gray)
+        link(ui,tr("all_sites"),34,337,193,43,"web_all")
+    end
+    for i=1,math.min(4,#items-page.offset) do
+        local item=items[i+page.offset]
+        local y=199+(i-1)*112
+        ui:Icon(item.icon,25,y+12,49)
+        ui:Text(game.translate_string(item.title),80,y,443,34,"heading",blue)
+        ui:Text(item.host,81,y+34,443,23,"label",green)
+        paragraph(ui,game.translate_string(item.summary),81,y+57,640,2,gray)
+        if item.section then
+            link(ui,game.translate_string(item.section.title).."  >",529,y+10,204,39,
+                "web_visit",item.section.url,paper,blue)
+        end
+        ui:Button(17,y,509,109,"web_visit",item.url)
+    end
+end
+local function site_header(ui,url)
+    ui:Box(0,92,764,65,navy)
+    image(ui,"zone",19,102,35,45)
+    ui:Text("zone.ua",65,92,135,65,"heading")
+    ui:Button(8,93,197,63,"web_visit","zone.ua")
+    for i,item in ipairs({{"zone.ua","site_home"},{"zone.ua/guide","guide"},{downloads,"downloads"}}) do
+        local x=225+(i-1)*176
+        if url==item[1] then
+            ui:Box(x,92,176,65,rgb(36,73,84))
+            ui:Box(x,153,176,4,rgb(252,189,58))
+        end
+        ui:Text(tr(item[2]),x,92,176,65,"center")
+        ui:Button(x,92,176,65,"web_visit",item[1])
+    end
+end
+local function landing(ui)
+    image(ui,"sky",0,157,764,214)
+    ui:Text(tr("zone_heading"),28,190,595,53,"heading")
+    paragraph(ui,tr("zone_intro"),30,252,377,3,white)
+    for i,item in ipairs({{"guide","zone.ua/guide","zone"},{"downloads",downloads,"down"}}) do
+        local x=20+(i-1)*371
+        ui:Box(x,394,353,230,paper)
+        ui:Box(x,394,353,3,i==1 and navy or green)
+        image(ui,item[3],x+18,414,38,49)
+        ui:Text(tr(item[1]),x+70,407,275,60,"heading",ink)
+        paragraph(ui,tr(i==1 and "guide_desc" or "download_desc"),x+18,476,321,3,gray)
+        link(ui,tr(i==1 and "read_guide" or "get_apps").."   >",x+18,567,214,41,"web_visit",item[2],i==1 and navy or green)
+    end
+end
+local function packages(ui,page)
+    local apps=zos.packages()
+    ui:Text(tr("downloads"),22,163,272,52,"heading",ink)
+    ui:Pager(page.offset,6,#apps,170,"web_prev","web_next")
+    ui:Text(tr("manage"),584,171,161,36,"center",blue)
+    ui:Button(584,167,161,44,"settings","manage")
+    for i=1,math.min(6,#apps-page.offset) do
+        local app=apps[i+page.offset]
+        local y=217+(i-1)*71
+        local installed=zos.is_installed(app.id)
+        ui:Box(18,y,728,1,line)
+        ui:Icon(app.icon,29,y+9,54)
+        ui:Text(zos.title(app.id),91,y+2,335,34,"label",ink)
+        ui:Text(app.file,91,y+33,335,30,"label",gray)
+        if installed then
+            ui:Text(tr("installed"),424,y,163,71,"center",green)
+            link(ui,tr("launch"),588,y+15,148,41,app.id,nil,paper,blue)
+        else
+            link(ui,tr("download"),588,y+15,148,41,"web_get",app.id,green)
+        end
+    end
+end
+local function article(ui,item)
+    ui:Text(game.translate_string(item.title),28,168,710,53,"heading",ink)
+    paragraph(ui,game.translate_string(item.summary),30,228,704,2,gray)
+    ui:Box(30,291,704,1,line)
+    for i,key in ipairs(item.paragraphs or {}) do
+        if i>3 then break end
+        paragraph(ui,game.translate_string(key),30,307+(i-1)*86,694,3)
+    end
+    for i,url in ipairs(item.links or {}) do
+        if i>3 then break end
+        local target=web.get(url)
+        if target then
+            link(ui,game.translate_string(target.title),28+(i-1)*239,585,225,44,"web_visit",url,green)
+        end
+    end
+end
+local function draw(ctx)
+    local ui,page=ctx.ui,current(ctx)
+    if ctx.state.reload or ui.dialog then blur(ui) end
+    ctx:clear()
+    toolbar(ctx,page)
+    if page.url==home then start(ctx,page)
+    elseif page.query then results(ctx,page)
+    else
+        if page.url:match("^zone%.ua/") or page.url=="zone.ua" then site_header(ui,page.url) end
+        if page.url=="zone.ua" then landing(ui)
+        elseif page.url==downloads then packages(ui,page)
+        else article(ui,web.get(page.url)) end
+    end
+    if not ui.dialog and not ui.web_active then zos_input.focus(ui) end
+    ui.web_active=not ui.dialog
+    ctx.state.reload=false
+end
+local function action(ctx,key,arg)
+    local ui,st,page=ctx.ui,ctx.state,current(ctx)
+    if key=="web_search" then
+        if ui.web_searching then visit(ctx,"search",ui.web_input:GetText() or "") end
+    elseif key=="web_go" then
+        local q=ui.web_address:GetText() or ""
+        local url=web.normalize(q)
+        if url==home or web.get(url) then visit(ctx,url)
+        else visit(ctx,"search",q) end
+    elseif key=="web_all" then visit(ctx,"search","")
+    elseif key=="web_home" then visit(ctx,home)
+    elseif key=="web_visit" and web.get(arg) then visit(ctx,arg)
+    elseif key=="web_back" or key=="web_forward" then
+        st.index=math.max(1,math.min(#st.history,st.index+(key=="web_back" and -1 or 1)))
+        st.reload=true
+    elseif key=="web_star" and web.get(page.url) then
+        local i=bookmark(ctx,page.url)
+        if i then table.remove(ctx.data.bookmarks,i)
+        else table.insert(ctx.data.bookmarks,page.url) end
+    elseif key=="web_prev" or key=="web_next" then
+        local count=page.url==home and 8 or page.query and 4 or 6
+        page.offset=math.max(0,page.offset+(key=="web_prev" and -count or count))
+    elseif key=="web_get" and page.url==downloads then
+        for _,app in ipairs(zos.packages()) do
+            if app.id==arg and not zos.is_installed(arg) then
+                ui:MessageBox("downloads","install_question",zos.title(arg).."  /  "..app.file,app.icon,function()
+                    zos.install(arg)
+                    ui:Paint()
+                end)
+                return
+            end
+        end
+    end
+end
+app={
+    id="browser",name="st_zdesk_browser",icon="zweb_globe",
+    onCreate=function(ctx)
+        if type(ctx.data.bookmarks)~="table" then ctx.data.bookmarks={"zone.ua"} end
+        ctx.state.history,ctx.state.index={},0
+        visit(ctx,home)
+    end,
+    onOpen=function(ctx,url)
+        if web.get(url) then visit(ctx,url) end
+        ctx.state.reload=true
+    end,
+    onHide=function(ctx) blur(ctx.ui) end,
+    draw=draw,onAction=action
+}

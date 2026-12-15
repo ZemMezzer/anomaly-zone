@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_durak_invite"><text>Предложить сыграть</text></string>
+    <string id="st_durak_which"><text>Во что?</text></string>
+    <string id="st_durak_choose"><text>Подкидной дурак</text></string>
+    <string id="st_blackjack_choose"><text>Блэкджек</text></string>
+    <string id="st_durak_back"><text>Отказаться</text></string>
+    <string id="st_durak_busy"><text>Для игры нужен свободный сталкер за столом.</text></string>
+    <string id="st_durak_abort"><text>Партия прервана. Ставка отменена.</text></string>
+</string_table>

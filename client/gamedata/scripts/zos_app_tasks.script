@@ -1,0 +1,47 @@
+local clean=zos_notifications.clean
+local function tasks()
+    local list={}
+    for id,t in pairs(task_manager.get_task_manager().task_info) do
+        if db.actor:get_task(id,true) then
+            local name=clean(game.translate_string(t.current_title or t.title or id))
+            local desc=clean(game.translate_string(t.current_descr or ""))
+            list[#list+1]={id=id,title=name,body=desc}
+        end
+    end
+    table.sort(list,function(a,b) return a.title<b.title end)
+    return list
+end
+local function track_task(self,id)
+    local task=db.actor:get_task(id,true)
+    if not task then self:Go("tasks") return end
+    if not db.actor:is_active_task(task) then db.actor:set_active_task(task) end
+    self:Paint()
+end
+
+local function action(ctx,page,arg)
+    local self=ctx.ui
+    if page~="track" then return zos_reader.action(ctx,page,arg) end
+    local id=self.row.id
+    local task=db.actor:get_task(id,true)
+    if task and not db.actor:is_active_task(task) then
+        for _,row in ipairs(self.rows) do
+            local other=db.actor:get_task(row.id,true)
+            if other and db.actor:is_active_task(other) then
+                self:MessageBox("tasks","switch_task",self.row.title,2,function() track_task(self,id) end)
+                return "navigated"
+            end
+        end
+    end
+    track_task(self,id)
+    return "navigated"
+end
+
+app={
+    id="tasks",name="st_zdesk_tasks",icon=2,
+    onOpen=function(ctx)
+        ctx.ui.rows=tasks()
+        ctx.ui.offset=0
+    end,
+    draw=zos_reader.draw,
+    onAction=action
+}

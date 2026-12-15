@@ -1,0 +1,67 @@
+<w>
+    <main_wnd x="0" y="0" width="1024" height="768" />
+    <scrollbar x="36" y="150" width="760" height="558" right_ident="0" left_ident="0" top_indent="0" bottom_indent="0" vert_interval="0" always_show_scroll="0" scroll_profile="zdm_scroll">
+        <window_name>zdm_view_scrollbar</window_name>
+    </scrollbar>
+    <temp x="36" y="150" width="748" height="76" />
+    <frame1 x="28" y="54" width="764" height="83" stretch="1">
+        <texture>zdm_panel</texture>
+    </frame1>
+    <frame2 x="28" y="137" width="764" height="571" stretch="1">
+        <texture>zdm_paper</texture>
+    </frame2>
+    <btn_map x="626" y="99" width="25" height="28" stretch="1">
+        <texture>zdm_right</texture>
+        <text x="34" y="4" font="letterica16" r="23" g="47" b="69" a="255">pda_all_levels</text>
+    </btn_map>
+    <faction>
+        <frame x="0" y="0" width="748" height="66" stretch="1">
+            <texture>zdm_surface</texture>
+        </frame>
+        <frame_order x="11" y="14" width="32" height="40" stretch="1">
+            <texture>zdm_chip</texture>
+        </frame_order>
+        <text_order x="11" y="14" width="32" height="40" stretch="1">
+            <text complex_mode="1" r="255" g="255" b="255" align="c" vert_align="c" font="letterica18" a="255" />
+        </text_order>
+        <text_faction x="60" y="14" width="118" height="40" stretch="1">
+            <text complex_mode="1" r="10" g="82" b="148" align="t" vert_align="c" font="letterica18" a="255" />
+        </text_faction>
+        <faction_icon x="640" y="5" width="101" height="56" stretch="1" />
+        <info_squads x="172" y="13" width="126" height="11" stretch="1">
+            <text complex_mode="1" r="23" g="47" b="69" align="t" vert_align="c" font="letterica16" a="255" />
+        </info_squads>
+        <info_captured_smarts x="172" y="27" width="126" height="11" stretch="1">
+            <text complex_mode="1" r="23" g="47" b="69" align="t" vert_align="c" font="letterica16" a="255" />
+        </info_captured_smarts>
+        <info_major_territory x="172" y="41" width="126" height="11" stretch="1">
+            <text complex_mode="1" r="23" g="47" b="69" align="t" vert_align="c" font="letterica16" a="255" />
+        </info_major_territory>
+        <dominance_friend x="316" y="14" width="313" height="40" stretch="1" horz="1" min="0" max="80" pos="0">
+            <progress stretch="1">
+                <texture a="255" r="26" g="146" b="101">zdm_white</texture>
+            </progress>
+        </dominance_friend>
+        <dominance_neutral x="316" y="14" width="313" height="40" stretch="1" horz="1" min="0" max="80" pos="0">
+            <progress stretch="1">
+                <texture a="255" r="236" g="163" b="24">zdm_white</texture>
+            </progress>
+        </dominance_neutral>
+        <dominance_enemy x="316" y="14" width="313" height="40" stretch="1" horz="1" min="0" max="80" pos="0">
+            <progress stretch="1">
+                <texture a="255" r="207" g="66" b="62">zdm_white</texture>
+            </progress>
+        </dominance_enemy>
+        <pic_dominance x="316" y="14" width="313" height="40" stretch="1">
+            <texture a="65">zdm_pale</texture>
+        </pic_dominance>
+    </faction>
+    <hint_wnd x="0" y="0" width="210" height="100">
+        <background x="0" y="0" width="210" height="100">
+            <texture>ui_icons_PDA_tooltips</texture>
+        </background>
+        <text x="20" y="20" width="190" height="100">
+            <text font="letterica16" r="225" g="242" b="255" complex_mode="1" align="l" vert_align="t" a="255" />
+        </text>
+    </hint_wnd>
+</w>

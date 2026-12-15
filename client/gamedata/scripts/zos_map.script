@@ -1,0 +1,49 @@
+-- Fetch jobs get a native destination only when the items are ready.
+-- Keep the giver on the PDA in the meantime, without editing the quest.
+local spot="zos_fetch_giver"
+local shown={}
+local next_sync=0
+
+function reset()
+    shown={}
+    next_sync=0
+end
+
+function clear()
+    for id in pairs(shown) do
+        level.map_remove_object_spot(id,spot)
+    end
+    reset()
+end
+
+function update()
+    local now=time_global()
+    if now<next_sync then return end
+    next_sync=now+500
+    local groups={}
+    for key,t in pairs(task_manager.get_task_manager().task_info) do
+        local id=t.task_giver_id
+        if id and t.target_functor=="general_fetch_task" and t.stage==0 and not t.current_target
+            and db.actor:get_task(key,true) and axr_task_manager.is_task_giver_valid(t) then
+            local group=groups[id] or {}
+            group[#group+1]=zos_notifications.clean(game.translate_string(t.current_title or t.title or key))
+            groups[id]=group
+        end
+    end
+    local wanted={}
+    for id,titles in pairs(groups) do
+        table.sort(titles)
+        local giver=alife_object(id)
+        local name=giver and giver.character_name and giver:character_name() or ""
+        wanted[id]=game.translate_string("st_zdesk_quest_giver").."  "..name.."\\n"..table.concat(titles,"\\n")
+    end
+    for id,label in pairs(shown) do
+        if wanted[id]~=label then level.map_remove_object_spot(id,spot) end
+    end
+    for id,label in pairs(wanted) do
+        if level.map_has_object_spot(id,spot)==0 then
+            level.map_add_object_spot(id,spot,label)
+        end
+    end
+    shown=wanted
+end

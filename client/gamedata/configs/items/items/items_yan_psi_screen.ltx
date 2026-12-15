@@ -1,0 +1,23 @@
+[yan_psi_screen]:identity_immunities,tch_device
+GroupControlSection = spawn_group
+discovery_dependency =
+$spawn = "devices\yan_psi_screen"
+cform = skeleton
+visual = dynamics\equipments\quest\scanner_anomaly.ogf
+radius = 1
+quest_item = false
+can_trade = true
+default_to_ruck = true
+inv_name = st_yan_psi_screen
+inv_name_short = st_yan_psi_screen
+description = st_yan_psi_screen_descr
+inv_grid_width = 1
+inv_grid_height = 2
+inv_grid_x = 0
+inv_grid_y = 11
+inv_weight = 5.5
+cost = 120000
+power_critical = 0.05
+use1_functor = yan_psi_screen.menu_toggle
+use1_action_functor = yan_psi_screen.toggle
+use2_action_functor = yan_psi_screen.remove_battery

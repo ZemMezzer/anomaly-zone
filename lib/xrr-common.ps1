@@ -253,6 +253,7 @@ function Copy-XrrLicenses {
     New-Item -Path $dir -ItemType Directory -Force | Out-Null
     Copy-Item (Join-Path $Xrr.Root 'License.txt'), (Join-Path $Xrr.Root 'NOTICE.txt') $dir -Force
     Copy-Item (Join-Path $Xrr.Root '3rd party\licenses\*.txt') $dir -Force
+    Copy-Item (Join-Path $Xrr.Root 'client\LICENSE') (Join-Path $dir 'anomaly-client.txt') -Force
 }
 
 function New-XrrZip {

@@ -1,0 +1,440 @@
+-- NPC sessions live on the simulation owner. Peers send choices, never deals
+-- or outcomes. The same request/reply path is used offline, without networking.
+local R=durak_rules
+local BJ=blackjack_rules
+local request_name,reply_name="durak:input","durak:state"
+local rooms,owner={},{}
+local choices={ [0]=true,[100]=true,[500]=true,[1000]=true,[5000]=true }
+local local_seat="self"
+local pending,session,seen,offer,chosen
+local chairs={}
+local check_at,probe_at,heartbeat,serial=0,0,0,0
+local registered=false
+local receive,process
+
+local function now() return time_global() end
+local function host() return XrrIsHost() end
+local function cash(o) return math.floor(o:money()) end
+local function generic(n)
+    if not n or not IsStalker(n) or not n:alive() or get_object_story_id(n:id()) then return false end
+    local sec=n:section()
+    return sec and (sec:match("^sim_default_%a+_[0-4]$") or sec=="sim_default_military_3_sniper"
+        or sec=="sim_default_ecolog_01" or sec=="sim_default_ecolog_5")
+        and n:character_community()~="zombied" and not XrrPlayers():IsPlayerDummy(n:id())
+end
+
+local function standing(n)
+    local st=db.storage[n:id()]
+    local mgr=st and st.state_mgr
+    if not mgr then return false end
+    local function table_pose(name)
+        return name and (name=="drunk_stand_table" or name=="drunk_stand_table_2"
+            or name=="animpoint_stay_table" or name:match("^animpoint_stay_table_"))
+    end
+    local function current(a) return a and a.states and a.states.current_state end
+    -- The target alone is not enough: an NPC may still be walking into position.
+    return table_pose(state_mgr.get_state(n)) and
+        (table_pose(current(mgr.animstate)) or table_pose(current(mgr.animation)))
+end
+
+local function player(who)
+    if who==local_seat then return db.actor end
+    local roster=XrrPlayers()
+    for i=1,roster:GetPeerCount() do
+        if tostring(roster:GetPeerNetidAt(i))==who then
+            local id=roster:GetPeerLocalIdAt(i)
+            if id and id>0 and id<65535 then return level.object_by_id(id) end
+        end
+    end
+end
+
+local function nearby(n,p)
+    return p and p:alive() and n and n:alive() and n:position():distance_to_sqr(p:position())<=10.24
+end
+local function available(n,p)
+    return generic(n) and nearby(n,p) and not n:critically_wounded() and not IsWounded(n)
+        and not n:get_enemy() and n:relation(p)<game_object.enemy
+end
+
+-- A greeting can briefly switch the animation to idle. Remember only an
+-- observed table pose while its NPC stays at the same spot through the talk.
+local function at_table(n,from_dialog)
+    if standing(n) then return true end
+    local c=chairs[n:id()]
+    return c and (from_dialog or n:is_talking()) and now()-c.at<2200
+        and c.pos:distance_to_sqr(n:position())<0.16
+end
+local function visit(n)
+    local id=n:id()
+    local st=db.storage[id]
+    if not st or not st.state_mgr then return false end
+    if standing(n) and generic(n) then
+        chairs[id]={at=now(),pos=vector():set(n:position())}
+    elseif chairs[id] and n:is_talking() and at_table(n,true) then
+        chairs[id].at=now()
+    else
+        if chairs[id] and now()-chairs[id].at>2200 then chairs[id]=nil end
+        return false
+    end
+    local meet=st.meet
+    if not meet or meet.meet_section~="no_meet" or owner[id] then return false end
+    if not available(n,db.actor) then
+        local found=false
+        local roster=XrrPlayers()
+        for i=1,roster:GetPeerCount() do
+            local p=player(tostring(roster:GetPeerNetidAt(i)))
+            if p and available(n,p) then found=true;break end
+        end
+        if not found then return false end
+    end
+    if not n:is_talk_enabled() then n:enable_talk() end
+    return true
+end
+local function install_meet()
+    local original=xr_meet.process_npc_usability
+    xr_meet.process_npc_usability=function(n)
+        if host() and n and n:alive() and db.actor then
+            if owner[n:id()] then
+                if n:is_talk_enabled() then n:disable_talk() end
+                return
+            end
+            if visit(n) then return end
+        end
+        return original(n)
+    end
+end
+local function split(s)
+    local t={}
+    for part in s:gmatch("[^|]+") do t[#t+1]=part end
+    return t
+end
+local function emit(who,s)
+    if who==local_seat then receive(s,"host"); return true end
+    return xrr_script_event.send(reply_name,who,s)
+end
+local function send(s)
+    if host() then process(s,local_seat); return true end
+    return xrr_script_event.send(request_name,"host",s)
+end
+local function release(r,n)
+    if not r or rooms[r.who]~=r then return end
+    rooms[r.who],owner[r.id]=nil,nil
+    n=n or level.object_by_id(r.id)
+    if n and n:id()==r.id and IsStalker(n) then n:set_movement_hold(false) end
+end
+local function cancel(r,n)
+    release(r,n)
+    emit(r.who,(r.finished and "closed|" or "abort|")..r.sid)
+end
+local function snapshot(r,n)
+    local t={"state",r.sid,r.seq,r.id,r.bet,cash(n)}
+    if not r.game then
+        t[7]=r.bj and "bj_lobby" or "lobby"
+    elseif r.bj then
+        t[7]="bj"
+        t[8],t[9],t[10],t[11]=BJ.encode(r.game)
+    else
+        local v=R.view(r.game)
+        t[7]=v.mode
+        t[8],t[9],t[10],t[11],t[12],t[13]=v.other,v.deck,v.bottom,v.out,v.limit,v.round
+        for _,c in ipairs(v.hand) do t[#t+1]=(v.legal[c] and "y" or "n")..c end
+        for _,b in ipairs(v.board) do t[#t+1]="b"..b[1]..","..(b[2] or 0) end
+    end
+    return table.concat(t,"|")
+end
+local function unpack_view(t)
+    local v={mode=t[7],bet=tonumber(t[5]),money=tonumber(t[6]),hand={},legal={},board={},
+        other=tonumber(t[8]),deck=tonumber(t[9]),bottom=tonumber(t[10]),
+        out=tonumber(t[11]),limit=tonumber(t[12]),round=tonumber(t[13])}
+    if t[7]=="bj" or t[7]=="bj_lobby" then return BJ.decode(t,v) end
+    for i=14,#t do
+        local tag,c,b=t[i]:match("^(%a)(%d+),?(%d*)$")
+        c,b=tonumber(c),tonumber(b)
+        if tag=="b" then v.board[#v.board+1]={c,b~=0 and b or nil}
+        else v.hand[#v.hand+1]=c; v.legal[c]=tag=="y" end
+    end
+    return v
+end
+
+local function settle(r,n,result)
+    if r.finished then return end
+    local amount=r.bj and BJ.payout(result,r.bet,r.game.hand)
+        or (result==1 and r.bet or result==2 and -r.bet or 0)
+    if amount>cash(n) or (r.who==local_seat and -amount>cash(db.actor)) then return cancel(r,n) end
+    -- Deferred settlement: saving, interruption and loading never strand a pot.
+    if amount~=0 then
+        if r.who==local_seat then
+            if amount>0 then n:transfer_money(amount,db.actor)
+            else db.actor:transfer_money(-amount,n) end
+        else
+            n:give_money(-amount)
+        end
+    end
+    if r.bj then
+        -- Keep the seat reserved briefly for another round. Acknowledging
+        -- the result or leaving the table cannot pay the same hand twice.
+        r.finished=now()
+        if not emit(r.who,snapshot(r,n)) then
+            if amount~=0 then n:give_money(amount) end
+            release(r,n)
+        end
+        return
+    end
+    release(r,n)
+    if not emit(r.who,table.concat({"end",r.sid,result,r.bet,cash(n)},"|")) and amount~=0 then
+        n:give_money(amount)
+    end
+end
+
+process=function(msg,who)
+    if not host() or type(msg)~="string" or #msg>120 then return end
+    if who~=local_seat and (type(who)~="string" or not who:match("^%d+$")) then return end
+    local t=split(msg)
+    local cmd,sid=t[1],t[2]
+    if not sid or not sid:match("^%d+$") or #sid>17 then return end
+    local r=rooms[who]
+    if cmd=="peek" or cmd=="open" then
+        local id=tonumber(t[3])
+        if not id or id<1 or id>=65535 or id~=math.floor(id) then return end
+        local n=level.object_by_id(id)
+        if r or owner[id] or not available(n,player(who)) or n:section()~=t[4]
+            or not at_table(n,cmd=="open") or (cmd=="open" and n:is_talking()) then
+            if cmd=="open" then emit(who,"busy|"..sid) end
+            return
+        end
+        if cmd=="peek" then emit(who,"offer|"..sid.."|"..id); return end
+        r={sid=sid,who=who,id=id,bj=t[5]=="bj",spot=vector():set(n:position()),seq=1,bet=0,last=now(),opened=now()}
+        n:set_movement_hold(true)
+        rooms[who],owner[id]=r,r
+        if not emit(who,snapshot(r,n)) then release(r,n) end
+        return
+    end
+    if not r or r.sid~=sid then return end
+    local n=level.object_by_id(r.id)
+    if not nearby(n,player(who)) or n:get_enemy() or n:critically_wounded() or IsWounded(n) then return cancel(r,n) end
+    if cmd=="ping" then r.last=now();emit(who,"pong|"..sid);return end
+    if cmd=="leave" then
+        if r.game and not r.finished then
+            if r.bj then
+                if tonumber(t[3])~=r.seq then return end
+                BJ.advance(r.game,"fold")
+                r.seq=r.seq+1
+            end
+            settle(r,n,2)
+        else release(r,n);emit(who,"closed|"..sid) end
+        return
+    end
+    if tonumber(t[3])~=r.seq then return end
+    if r.finished then
+        if cmd~="again" then return end
+        r.game,r.finished,r.bet,r.opened=nil,nil,0,now()
+    elseif cmd=="start" and not r.game then
+        local bet=tonumber(t[4])
+        local money=who==local_seat and cash(db.actor) or tonumber(t[5])
+        if not available(n,player(who)) or n:is_talking()
+            or r.spot:distance_to_sqr(n:position())>0.16 then return cancel(r,n) end
+        if not choices[bet] or not money or money<bet or cash(n)<bet
+            or (r.bj and not BJ.can_bet(bet,money,cash(n))) then
+            emit(who,"poor|"..sid.."|"..cash(n));return
+        end
+        r.bet=bet
+        if r.bj then r.game=BJ.new_game(math.random)
+        else
+            r.game=R.new_game(math.random)
+            R.advance(r.game)
+        end
+    elseif cmd=="move" and r.game and r.bj then
+        if t[4]=="double" then
+            local money=who==local_seat and cash(db.actor) or tonumber(t[5])
+            if not money or not BJ.can_double(r.bet,money,cash(n)) then
+                emit(who,"poor|"..sid.."|"..cash(n));return
+            end
+        end
+        if not BJ.advance(r.game,t[4]) then return end
+        if t[4]=="double" then r.bet=r.bet*2 end
+    elseif cmd=="move" and r.game then
+        if not t[4] or not R.advance(r.game,tonumber(t[4]) or t[4]) then return end
+    else return end
+    r.seq=r.seq+1
+    r.last=now()
+    if r.game and r.game.result then return settle(r,n,r.game.result) end
+    if not emit(who,snapshot(r,n)) then release(r,n) end
+end
+
+local function notify(key,seconds)
+    actor_menu.set_msg(1,"st_durak_"..key,seconds or 2)
+end
+
+local function clear_ui()
+    session,pending,offer=nil,nil,nil
+    probe_at=0
+    durak_table.hide()
+end
+receive=function(msg,sender)
+    if sender~="host" or (not host() and not XrrIsConnected()) then return end
+    local t=split(msg)
+    local cmd,sid=t[1],t[2]
+    if cmd=="offer" then
+        if seen and seen.sid==sid and seen.id==tonumber(t[3]) then offer={id=seen.id,at=now()} end
+        return
+    end
+    local s=session or pending
+    if not s or s.sid~=sid then return end
+    s.last=now()
+    if cmd=="pong" then return end
+    if cmd=="abort" or cmd=="busy" or cmd=="closed" then
+        clear_ui()
+        if cmd~="closed" then notify(cmd) end
+        return
+    end
+    if cmd=="poor" and session then
+        s.wait=nil
+        s.view.money=tonumber(t[3])
+        durak_table.draw(s.view,s.name,true)
+    elseif cmd=="state" then
+        local seq=tonumber(t[3])
+        if s.id~=tonumber(t[4]) or seq<=(s.seq or 0) then return end
+        local v=unpack_view(t)
+        if (v.bj or false)~=(s.bj or false) then return end
+        if v.bj and v.mode~="lobby" then
+            if v.bet~=s.expected then return end
+            if v.mode=="end" and not host() and v.delta~=0 then db.actor:give_money(v.delta) end
+        end
+        session,pending=s,nil
+        s.seq,s.wait,s.view=seq,nil,v
+        if s.leaving then return end
+        durak_table.draw(s.view,s.name)
+    elseif cmd=="end" and session then
+        local result,bet=tonumber(t[3]),tonumber(t[4])
+        if not choices[bet] or bet~=s.view.bet then return end
+        session,pending=nil,nil
+        if not host() and result~=0 and bet>0 then db.actor:give_money(result==1 and bet or -bet) end
+        durak_table.draw({mode="end",result=result,bet=bet,money=tonumber(t[5])},s.name)
+    end
+end
+
+function input(cmd,value)
+    local s=session
+    if not s then clear_ui();return end
+    if s.wait then return end
+    if cmd=="start" then
+        if not choices[value] or math.min(cash(db.actor),s.view.money)<value
+            or (s.bj and not BJ.can_bet(value,cash(db.actor),s.view.money)) then
+            durak_table.draw(s.view,s.name,true);return
+        end
+    end
+    if s.bj then
+        local double=cmd=="move" and value=="double"
+        if double and not BJ.can_double(s.view.bet,cash(db.actor),s.view.money) then
+            durak_table.draw(s.view,s.name,true);return
+        end
+        s.expected=cmd=="start" and value or double and s.view.bet*2 or s.view.bet
+    end
+    if cmd=="leave" and not (s.bj and s.view.mode=="play") then s.leaving=true end
+    s.wait=now()
+    send(table.concat({cmd,s.sid,s.seq,value or 0,cash(db.actor)},"|"))
+end
+
+local function target()
+    if not db.actor or not db.actor:alive() or not actor_menu.is_hud_free() or device():is_paused() then return end
+    local n=level.get_target_obj()
+    if generic(n) and nearby(n,db.actor) then return n end
+end
+local function token()
+    serial=(serial+1)%10000
+    return tostring(now())..string.format("%04d",serial)
+end
+function can_invite(a,b)
+    if session or pending or chosen or not a or not b then return false end
+    local n=dialogs.who_is_npc(a,b)
+    if not available(n,db.actor) or owner[n:id()] then return false end
+    if host() then return at_table(n,false) and true or false end
+    return (offer and offer.id==n:id() and now()-offer.at<2500) or standing(n) or false
+end
+
+local function choose(a,b,bj)
+    if not can_invite(a,b) then notify("busy");return end
+    local n=dialogs.who_is_npc(a,b)
+    chosen={bj=bj,id=n:id(),section=n:section(),name=n:character_name(),at=now()}
+    dialogs.break_dialog(a,b)
+end
+
+function choose_durak(a,b) choose(a,b,false) end
+function choose_blackjack(a,b) choose(a,b,true) end
+
+-- Opening a CUIScriptWnd from the phrase callback itself competes with
+-- X-Ray's dialog teardown. Defer until the vanilla window has closed.
+local function after_dialog(tm)
+    local s=chosen
+    local n=level.object_by_id(s.id)
+    if tm-s.at>4000 or not nearby(n,db.actor) or s.section~=n:section() then
+        chosen=nil; notify("busy"); return
+    end
+    if db.actor:is_talking() or n:is_talking() or not actor_menu.is_hud_free() then return end
+    pending,chosen=s,nil
+    s.sid,s.last=token(),tm
+    send(table.concat({"open",s.sid,s.id,s.section,s.bj and "bj" or "durak"},"|"))
+end
+
+local function tick()
+    local tm=now()
+    if tm<check_at then return end
+    check_at=tm+180
+    for who,r in pairs(rooms) do
+        local n=level.object_by_id(r.id)
+        if tm-r.last>12000 or (r.finished and tm-r.finished>60000) or (not r.game and tm-r.opened>60000)
+            or not nearby(n,player(who)) or n:get_enemy() or n:critically_wounded() or IsWounded(n) then cancel(r,n) end
+    end
+    if chosen then after_dialog(tm)
+    elseif pending then
+        if tm-pending.last>4000 then clear_ui();notify("busy") end
+    elseif session then
+        local s=session
+        if tm-s.last>10000 or (s.wait and tm-s.wait>6500) then
+            clear_ui();notify("abort")
+        elseif not durak_table.visible() and not s.leaving then
+            input("leave")
+        elseif tm>=heartbeat then
+            heartbeat=tm+1800
+            send("ping|"..s.sid)
+        end
+    elseif not host() and tm>=probe_at then
+        -- The authoritative animation manager only exists on the host.
+        local n=target()
+        if not n and seen and db.actor and db.actor:is_talking() then
+            n=level.object_by_id(seen.id)
+        end
+        if n and generic(n) and nearby(n,db.actor) then
+            seen={id=n:id(),sid=token()}
+            probe_at=tm+650
+            send(table.concat({"peek",seen.sid,seen.id,n:section()},"|"))
+        else
+            seen,offer=nil,nil
+        end
+    end
+end
+local function forget(n)
+    chairs[n:id()]=nil
+    local r=owner[n:id()]
+    if r then cancel(r,n) end
+end
+local function cleanup()
+    for _,r in pairs(rooms) do release(r) end
+    rooms,owner={},{}
+    check_at,probe_at,heartbeat=0,0,0
+    seen,chosen,chairs=nil,nil,{}
+    clear_ui()
+end
+function on_game_start()
+    if not registered then
+        xrr_script_event.register(request_name,process)
+        xrr_script_event.register(reply_name,receive)
+        xrr_register_cleanup(cleanup)
+        install_meet()
+        registered=true
+    end
+    RegisterScriptCallback("actor_on_update",tick)
+    RegisterScriptCallback("npc_on_net_destroy",forget)
+    RegisterScriptCallback("npc_on_death_callback",forget)
+    RegisterScriptCallback("load_state",cleanup)
+end

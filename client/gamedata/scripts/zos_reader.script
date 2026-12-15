@@ -1,0 +1,106 @@
+local theme=zos_theme
+local config=zos_storage.settings
+local W,H=theme.width,theme.height
+local white,ink,gray,blue=theme.white,theme.ink,theme.gray,theme.blue
+local accent=theme.accent
+local function tr(key) return game.translate_string("st_zdesk_"..key) end
+local rect,place=zos_controls.rect,zos_controls.place
+local function sender(self,row,index,x,y)
+    if row.id then self:Icon(2,x+7,y,62) return end
+    local icon=row.icon or zos_notifications.faction_icon(row.title)
+    local w,h=64,48
+    local pic=self.portraits[index]
+    if row.px then
+        pic:InitTexture([[ui\ui_actor_portrets]])
+        pic:SetTextureRect(rect(row.px,row.py,123,87))
+        h=60
+    elseif icon then
+        pic:InitTexture(icon)
+    elseif row.nx then
+        pic:InitTexture([[ui\ui_actor_newsmanager_icons]])
+        pic:SetTextureRect(rect(row.nx,row.ny,83,47))
+    else
+        self:Icon(4,x+7,y,62)
+        return
+    end
+    pic:SetStretchTexture(true)
+    place(pic,28+x,54+y+(62-h)/2,w,h)
+end
+-- Keep page navigation with the content, only when it spans multiple pages.
+local page_size=6
+local function list(self)
+    self:Box(0,38,W,H-38,white)
+    local mail=self.page=="mail"
+    local top=mail and 82 or 38
+    if #self.rows>page_size then
+        self:Tile(0,top,W,38,1500,1200,120,120)
+        self:Pager(self.offset,page_size,#self.rows,top)
+        top=top+38
+    end
+    if #self.rows==0 then
+        self:Icon(mail and 3 or 2,343,188,100)
+        self:Text(tr(mail and (self.common and "channel_hint" or "empty_mail") or "empty_tasks"),20,310,724,40,"center",ink)
+        if mail and not self.common then self:Text(tr("inbox_hint"),20,352,724,40,"center",gray) end
+    end
+    local height=(H-top)/page_size
+    for i=1,page_size do
+        local row=self.rows[self.offset+i]
+        if not row then break end
+        local y=top+(i-1)*height
+        local mid=y+height/2
+        self:Tile(0,y,W,height,row.unread and 1780 or 1640,1200,120,120)
+        sender(self,row,i,10,mid-31)
+        self:Text(row.title~="" and row.title or tr("mail"),87,mid-36,mail and 565 or 662,35,"label",ink)
+        self:Text(row.body,87,mid,662,35,"label",gray)
+        if mail then self:Text(row.time,663,mid-36,80,35,"center",blue) end
+        self:Button(0,y,W,height,"detail",row)
+    end
+end
+local function detail(self)
+    self:Box(0,38,W,H-38,white)
+    self:Tile(0,38,W,38,1500,1200,120,120)
+    local row=self.row
+    self:Text("<  "..tr(self.source),15,38,232,38,"label",accent())
+    self:Button(0,38,250,38,"back")
+    if row.id then
+        local task=db.actor:get_task(row.id,true)
+        local tracked=task and db.actor:is_active_task(task)
+        self:Text(tr(tracked and "tracked" or "track"),568,38,196,38,"center",accent())
+        if not tracked then self:Button(568,38,196,38,"track") end
+    end
+    sender(self,row,1,12,87)
+    self:Text(row.title~="" and row.title or tr("mail"),93,76,row.time and 552 or 657,84,"heading",ink)
+    if row.time then self:Text(row.time,651,76,98,84,"center",blue) end
+    self:Box(16,160,732,1,GetARGB(255,185,207,224))
+    local large=not row.id and config.large
+    local kind=large and "heading" or "label"
+    local step=large and 36 or 27
+    self.capacity=math.floor((H-180)/step)
+    if not self.content then self.content=zos_controls.lines(self.measure[kind],row.body,712) end
+    self:Pager(self.scroll,self.capacity,#self.content)
+    for i=1,self.capacity do
+        local line=self.content[i+self.scroll]
+        if not line then break end
+        self:Text(line,21,170+(i-1)*step,722,step,kind,ink)
+    end
+end
+
+function draw(ctx)
+    if ctx.ui.page=="detail" then detail(ctx.ui) else list(ctx.ui) end
+end
+
+function action(ctx,page,arg)
+    local self=ctx.ui
+    if page=="next" or page=="prev" then
+        local delta=page=="next" and 1 or -1
+        if self.page=="detail" then
+            self.scroll=self.scroll+delta*self.capacity
+        else self.offset=self.offset+delta*page_size end
+    elseif page=="back" then self.page=self.source
+    elseif page=="detail" then
+        self.content=nil
+        self.row,self.source,self.scroll=arg,self.page,0
+        self.page=page
+        if arg.unread then arg.unread=false zos_notifications.revision=zos_notifications.revision+1 end
+    end
+end

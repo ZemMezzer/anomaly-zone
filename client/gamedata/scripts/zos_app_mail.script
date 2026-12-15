@@ -1,0 +1,55 @@
+local theme=zos_theme
+local function tr(k) return game.translate_string("st_zdesk_"..k) end
+
+local function refresh(ctx)
+    ctx.ui.rows=zos_notifications.rows(ctx.ui.common)
+    ctx.state.revision=zos_notifications.revision
+end
+
+local function draw(ctx)
+    zos_reader.draw(ctx)
+    local ui=ctx.ui
+    if ui.page~="mail" then return end
+    local width=theme.width/2
+    ui:Box(0,38,theme.width,44,theme.tints[zos_storage.settings.theme])
+    for i,key in ipairs({"private","channel"}) do
+        local x=(i-1)*width
+        local selected=ui.common==(i==2)
+        local count=zos_notifications.local_unread(i==2)
+        if selected then
+            ui:Box(x,38,width,44,theme.white)
+            ui:Box(x,79,width,3,theme.accent())
+        else
+            ui:Button(x,38,width,44,"mail_tab",key)
+        end
+        ui:Text(tr(key)..(count>0 and "  ("..count..")" or ""),x,38,width,41,"center",selected and theme.accent() or theme.ink)
+    end
+end
+
+local function action(ctx,key,arg)
+    if key=="mail_tab" then
+        ctx.ui.common=arg=="channel"
+        ctx.ui.offset=0
+        refresh(ctx)
+    else
+        zos_reader.action(ctx,key,arg)
+        if key=="back" then refresh(ctx) end
+    end
+end
+
+app={
+    id="mail",name="st_zdesk_mail",icon=3,
+    onOpen=function(ctx)
+        ctx.ui.offset=0
+        ctx.ui.common=zos_notifications.local_unread()==0 and zos_notifications.local_unread(true)>0
+        ctx.state={}
+        refresh(ctx)
+    end,
+    onUpdate=function(ctx)
+        if ctx.ui.page=="mail" and ctx.state.revision~=zos_notifications.revision then
+            refresh(ctx)
+            return true
+        end
+    end,
+    draw=draw,onAction=action
+}

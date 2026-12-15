@@ -1,0 +1,235 @@
+<w>
+    <main_wnd x="0" y="0" width="1024" height="768" />
+    <background x="28" y="54" width="764" height="191" stretch="1">
+        <texture>zdm_panel</texture>
+        <auto_frameline x="25" y="82" width="715" height="1" vertical="0">
+            <texture>zdm_hline</texture>
+        </auto_frameline>
+        <auto_frameline x="25" y="117" width="715" height="1" vertical="0">
+            <texture>zdm_hline</texture>
+        </auto_frameline>
+        <auto_frameline x="25" y="152" width="715" height="1" vertical="0">
+            <texture>zdm_hline</texture>
+        </auto_frameline>
+        <auto_frameline x="190" y="82" width="1" height="95" vertical="1">
+            <texture>zdm_vline</texture>
+        </auto_frameline>
+        <auto_frameline x="380" y="82" width="1" height="95" vertical="1">
+            <texture>zdm_vline</texture>
+        </auto_frameline>
+        <auto_frameline x="570" y="82" width="1" height="95" vertical="1">
+            <texture>zdm_vline</texture>
+        </auto_frameline>
+        <auto_frameline x="430" y="563" width="319" height="1" vertical="0">
+            <texture>zdm_hline</texture>
+        </auto_frameline>
+    </background>
+    <actor_ch_info x="56" y="92" width="135" height="138">
+        <name_static x="2" y="112" width="131" height="26">
+            <text align="c" vert_align="c" font="letterica16" r="23" g="47" b="69" a="255" />
+        </name_static>
+        <icon x="2" y="2" width="131" height="108" stretch="1" />
+    </actor_ch_info>
+    <actor_icon_over x="56" y="92" width="135" height="138" stretch="1">
+        <texture>zdm_outline</texture>
+    </actor_icon_over>
+    <stat_info>
+        <value r="23" g="47" b="69" a="255" />
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_1</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_2</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_3</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_4</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_5</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_6</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_7</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_8</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_9</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_10</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_11</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_12</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_13</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_14</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_15</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_16</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_17</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="24" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_18</text>
+        </stat>
+        <stat x="-4096" y="-4096" width="80" height="16">
+            <text align="l" font="letterica18" r="23" g="47" b="69" a="255">pda_stat_money</text>
+        </stat>
+    </stat_info>
+    <down_background x="28" y="245" width="764" height="463" stretch="1">
+        <texture>zdm_paper</texture>
+        <auto_frameline x="6" y="15" width="753" height="23" vertical="0">
+            <texture>zdm_head</texture>
+        </auto_frameline>
+    </down_background>
+    <achievements_background x="42" y="294" width="403" height="401">
+        <texture>zdm_surface</texture>
+        <auto_static x="382" y="10" width="15" height="381" stretch="1">
+            <texture>zdm_scroll_paper</texture>
+        </auto_static>
+    </achievements_background>
+    <achievements_wnd x="49" y="304" width="390" height="381" always_show_scroll="1" stretch="1" scroll_profile="zdm_scroll">
+        <window_name>zdm_view_achievements_wnd</window_name>
+    </achievements_wnd>
+    <achievements_itm x="0" y="0" width="374" height="127" inverse_dir="1">
+        <name x="106" y="3" width="255" height="25">
+            <text align="l" font="letterica18" r="10" g="82" b="148" a="255">test</text>
+        </name>
+        <icon x="2" y="3" width="97" height="121" stretch="1" />
+        <descr x="106" y="26" width="256" height="25" complex_mode="1">
+            <text align="l" font="letterica16" r="60" g="88" b="113" a="255">test</text>
+        </descr>
+        <hint_wnd x="0" y="0" width="168" height="120">
+            <background x="0" y="0" width="168" height="100" border="5" stretch="1">
+                <texture a="200">ui_icons_PDA_tooltips</texture>
+            </background>
+            <text x="8" y="10" width="152" height="100">
+                <text font="letterica16" r="225" g="242" b="255" complex_mode="1" align="l" vert_align="t" a="255" />
+            </text>
+        </hint_wnd>
+    </achievements_itm>
+    <coc_ranking_background x="458" y="294" width="319" height="401">
+        <texture>zdm_surface</texture>
+        <auto_static x="299" y="5" width="15" height="311" stretch="1">
+            <texture>zdm_scroll_paper</texture>
+        </auto_static>
+    </coc_ranking_background>
+    <coc_ranking_wnd x="463" y="299" width="309" height="311" always_show_scroll="1" stretch="1" scroll_profile="zdm_scroll">
+        <window_name>zdm_view_coc_ranking_wnd</window_name>
+    </coc_ranking_wnd>
+    <coc_ranking_itm x="0" y="0" width="286" height="80" inverse_dir="1">
+        <name x="70" y="1" width="214" height="22" complex_mode="1">
+            <text align="l" font="letterica18" r="10" g="82" b="148" complex_mode="1" a="255">test</text>
+        </name>
+        <icon x="6" y="7" width="56" height="63" stretch="1" />
+        <descr x="70" y="23" width="214" height="55" complex_mode="1">
+            <text align="l" font="letterica16" r="23" g="47" b="69" complex_mode="1" a="255">test</text>
+        </descr>
+        <hint_wnd x="0" y="0" width="256" height="120">
+            <background x="0" y="0" width="256" height="100" border="5" stretch="1">
+                <texture a="200">ui_icons_PDA_tooltips</texture>
+            </background>
+            <text x="8" y="10" width="252" height="100" complex_mode="1">
+                <text font="letterica16" r="225" g="242" b="255" complex_mode="1" align="l" vert_align="t" a="255" />
+            </text>
+        </hint_wnd>
+        <border x="0" y="0" width="300" height="80" stretch="1">
+            <texture>zdm_outline</texture>
+        </border>
+    </coc_ranking_itm>
+    <coc_ranking_wnd_actor x="463" y="620" width="300" height="80" always_show_scroll="0" stretch="1" />
+    <coc_ranking_itm_actor x="463" y="620" width="300" height="80" inverse_dir="1">
+        <name x="70" y="1" width="214" height="22" complex_mode="1">
+            <text align="l" font="letterica18" r="10" g="82" b="148" complex_mode="1" a="255">test</text>
+        </name>
+        <icon x="6" y="7" width="56" height="63" stretch="1" />
+        <descr x="70" y="23" width="214" height="55" complex_mode="1">
+            <text align="l" font="letterica16" r="23" g="47" b="69" complex_mode="1" a="255">test</text>
+        </descr>
+        <hint_wnd x="0" y="0" width="256" height="120">
+            <background x="0" y="0" width="256" height="100" border="5" stretch="1">
+                <texture a="200">ui_icons_PDA_tooltips</texture>
+            </background>
+            <text x="8" y="10" width="252" height="100" complex_mode="1">
+                <text font="letterica16" r="225" g="242" b="255" complex_mode="1" align="l" vert_align="t" a="255" />
+            </text>
+        </hint_wnd>
+        <border x="0" y="0" width="300" height="80" stretch="1">
+            <texture>zdm_outline</texture>
+        </border>
+    </coc_ranking_itm_actor>
+    <zdm_stat_1 x="32" y="100" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_1>
+    <zdm_stat_2 x="222" y="100" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_2>
+    <zdm_stat_3 x="222" y="176" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_3>
+    <zdm_stat_4 x="32" y="141" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_4>
+    <zdm_stat_5 x="32" y="176" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_5>
+    <zdm_stat_6 x="412" y="141" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_6>
+    <zdm_stat_7 x="222" y="211" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_7>
+    <zdm_stat_8 x="412" y="100" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_8>
+    <zdm_stat_9 x="222" y="141" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_9>
+    <zdm_stat_10 x="32" y="211" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_10>
+    <zdm_stat_11 x="412" y="176" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_11>
+    <zdm_stat_12 x="412" y="211" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_12>
+    <zdm_stat_13 x="602" y="141" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_13>
+    <zdm_stat_14 x="602" y="176" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_14>
+    <zdm_stat_15 x="602" y="211" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_15>
+    <zdm_stat_16 x="516" y="260" width="208" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_16>
+    <zdm_stat_17 x="96" y="260" width="208" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_17>
+    <zdm_stat_18 x="306" y="260" width="208" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_18>
+    <zdm_stat_19 x="602" y="100" width="182" height="23">
+        <text font="letterica18" align="c" vert_align="c" r="10" g="29" b="46" a="255" />
+    </zdm_stat_19>
+</w>

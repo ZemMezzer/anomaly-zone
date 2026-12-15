@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_exo_load_1_name">
+        <text>Грузовая рама (+5 кг)</text>
+    </string>
+    <string id="st_exo_load_1_descr">
+        <text>Переносимый вес +5 кг. Суммарный бонус ветки +5 кг.</text>
+    </string>
+    <string id="st_exo_load_2_name">
+        <text>Усиленные приводы (+45 кг)</text>
+    </string>
+    <string id="st_exo_load_2_descr">
+        <text>Переносимый вес +45 кг. Суммарный бонус ветки +50 кг.</text>
+    </string>
+    <string id="st_exo_load_3_name">
+        <text>Силовой модуль (+100 кг)</text>
+    </string>
+    <string id="st_exo_load_3_descr">
+        <text>Переносимый вес +100 кг. Суммарный бонус ветки +150 кг.</text>
+    </string>
+    <string id="st_exo_guard_1_name">
+        <text>Система замкнутого дыхания</text>
+    </string>
+    <string id="st_exo_guard_1_descr">
+        <text>Защищает от фонового воздействия токсичных зон. Прямое попадание в химическую аномалию по-прежнему опасно.</text>
+    </string>
+    <string id="st_exo_guard_2_name">
+        <text>Диэлектрическая обшивка</text>
+    </string>
+    <string id="st_exo_guard_2_descr">
+        <text>Изолирующий слой повышает защиту от электрических разрядов.</text>
+    </string>
+    <string id="st_exo_guard_3_name">
+        <text>Свинцовая обшивка</text>
+    </string>
+    <string id="st_exo_guard_3_descr">
+        <text>Экранирующий слой повышает защиту от радиации.</text>
+    </string>
+</string_table>

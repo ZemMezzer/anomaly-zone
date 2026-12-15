@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_exo_load_1_name">
+        <text>Load frame (+5 kg)</text>
+    </string>
+    <string id="st_exo_load_1_descr">
+        <text>Carry weight +5 kg. Total branch bonus +5 kg.</text>
+    </string>
+    <string id="st_exo_load_2_name">
+        <text>Reinforced actuators (+45 kg)</text>
+    </string>
+    <string id="st_exo_load_2_descr">
+        <text>Carry weight +45 kg. Total branch bonus +50 kg.</text>
+    </string>
+    <string id="st_exo_load_3_name">
+        <text>Power module (+100 kg)</text>
+    </string>
+    <string id="st_exo_load_3_descr">
+        <text>Carry weight +100 kg. Total branch bonus +150 kg.</text>
+    </string>
+    <string id="st_exo_guard_1_name">
+        <text>Closed-circuit breathing system</text>
+    </string>
+    <string id="st_exo_guard_1_descr">
+        <text>Blocks ambient damage in toxic zones. Direct contact with chemical anomalies remains dangerous.</text>
+    </string>
+    <string id="st_exo_guard_2_name">
+        <text>Dielectric lining</text>
+    </string>
+    <string id="st_exo_guard_2_descr">
+        <text>An insulating layer improves protection against electrical discharges.</text>
+    </string>
+    <string id="st_exo_guard_3_name">
+        <text>Lead shielding</text>
+    </string>
+    <string id="st_exo_guard_3_descr">
+        <text>A shielding layer improves radiation protection.</text>
+    </string>
+</string_table>

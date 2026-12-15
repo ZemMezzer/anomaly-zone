@@ -1,0 +1,19 @@
+-- A PDA-only marker, distinct from quest targets, multiplayer pins and HUD pointers.
+local tags={
+    [ [[ui\map_spots.xml]] ]=true,
+    [ [[ui\map_spots_16.xml]] ]=true,
+    [ [[ui\map_spots_21.xml]] ]=true
+}
+function on_xml_read()
+    RegisterScriptCallback("on_xml_read",function(path,xml)
+        if not tags[path] then return end
+        xml:insertFromXMLString([[
+            <zos_fetch_giver>
+                <level_map spot="zos_fetch_giver_icon"/>
+            </zos_fetch_giver>
+            <zos_fetch_giver_icon width="24" height="24" stretch="1" alignment="c" location_level="6">
+                <texture r="255" g="218" b="58">ui_pda2_quest</texture>
+            </zos_fetch_giver_icon>
+        ]])
+    end)
+end

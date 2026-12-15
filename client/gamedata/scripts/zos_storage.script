@@ -1,0 +1,42 @@
+-- Keep the original save keys. App data survives temporarily missing modules.
+local defaults={theme=1,cold=false,badge=true}
+settings={}
+local data={}
+local legacy
+installed={}
+
+function restore(save)
+    local old=save.zone_desktop or {}
+    for k in pairs(settings) do settings[k]=nil end
+    for k,v in pairs(defaults) do settings[k]=v end
+    for k,v in pairs(old.settings or {}) do settings[k]=v end
+    if settings.theme~=1 and settings.theme~=2 and settings.theme~=3 then settings.theme=1 end
+    installed=type(old.installed)=="table" and old.installed or {}
+    data=type(old.apps)=="table" and old.apps or {}
+    -- Pre-split inbox rows were copies of the native journal, with no source tag.
+    legacy=old.legacy_mail or (not old.mail_version and old.mail)
+    zos_notifications.restore(old.mail_version and old.mail,old.channel)
+end
+
+function for_app(id)
+    if type(data[id])~="table" then data[id]={} end
+    return data[id]
+end
+
+-- Never send live controls, callbacks, or cycles to the game serializer.
+local function copy(value,depth,seen)
+    local t=type(value)
+    if t=="string" or t=="boolean" or t=="number" then return value end
+    if t~="table" or getmetatable(value) or depth>16 or seen[value] then return nil end
+    seen[value]=true
+    local result={}
+    for k,v in pairs(value) do
+        if type(k)=="string" or type(k)=="number" then result[k]=copy(v,depth+1,seen) end
+    end
+    seen[value]=nil
+    return result
+end
+
+function save_state(save)
+    save.zone_desktop={mail_version=2,mail=zos_notifications.rows(),channel=zos_notifications.rows(true),legacy_mail=legacy,settings=copy(settings,0,{}),apps=copy(data,0,{}),installed=copy(installed,0,{})}
+end

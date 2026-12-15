@@ -1,0 +1,358 @@
+-- One persistent window. Draw order is fixed: felt, cards and controls, labels, hit areas.
+GUI=nil
+local per_page=10
+local bets={0,100,500,1000,5000}
+local hints={
+    attack="Ваш ход. Выберите карту.",
+    add="Подкиньте карту того же достоинства или нажмите «Бито».",
+    throw="Соперник берёт. Можно подкинуть ещё карты.",
+    defend="Отбейте последнюю карту или возьмите карты со стола.",
+    collect="Вы берёте карты. Соперник закончил ход.",
+    clear="Бито. Следующий ход ваш."
+}
+local actions={
+    add={"Бито","done"},throw={"Завершить ход","done"},defend={"Беру","take"},
+    collect={"Забрать карты","next"},clear={"Дальше","next"}
+}
+local function rect(x,y,w,h) return Frect():set(x,y,x+w,y+h) end
+local function place(wnd,x,y,w,h)
+    wnd:SetWndPos(vector2():set(x,y))
+    wnd:SetWndSize(vector2():set(w,h))
+end
+local function tint(v) return GetARGB(255,v,v,v) end
+local function sum(v) return tostring(v).." "..xrr_currency.suffix() end
+
+class "UIDurak" (CUIScriptWnd)
+
+function UIDurak:__init() super()
+    self:SetWndRect(rect(0,0,1024,768))
+    self:SetAutoDelete(true)
+    local xml=CScriptXmlInit()
+    self.xml=xml
+    xml:ParseFile("ui_durak.xml")
+    self.felt=xml:InitStatic("tile",self)
+    self.felt:InitTexture([[ui\durak\table]])
+    self.felt:SetStretchTexture(true)
+    self.felt:SetWndRect(rect(0,0,1024,768))
+    self.tiles,self.labels,self.titles,self.buttons={},{},{},{}
+    for i=1,52 do
+        local a=xml:InitStatic("tile",self)
+        a:InitTexture([[ui\durak\deck]])
+        a:SetStretchTexture(true)
+        self.tiles[i]=a
+    end
+    for i=1,24 do self.labels[i]=xml:InitTextWnd("label",self) end
+    for i=1,5 do self.titles[i]=xml:InitTextWnd("heading",self) end
+    for i=1,16 do
+        local b=xml:Init3tButton("hit",self)
+        local id="durak_"..i
+        local ix=i
+        self.buttons[i]=b
+        self:Register(b,id)
+        self:AddCallback(id,ui_events.BUTTON_CLICKED,function() self:Click(ix) end,self)
+    end
+end
+function UIDurak:__finalize() end
+
+function UIDurak:Tile(x,y,w,h,u,v,tw,th,light)
+    self.nt=self.nt+1
+    local a=self.tiles[self.nt]
+    place(a,x,y,w,h)
+    a:SetTextureRect(rect(u+0.5,v+0.5,tw-1,th-1))
+    a:SetTextureColor(tint(light or 255))
+    a:Show(true)
+    return a
+end
+
+function UIDurak:Text(str,cx,y,w,title)
+    local a
+    if title then self.nh=self.nh+1; a=self.titles[self.nh]
+    else self.nl=self.nl+1; a=self.labels[self.nl] end
+    place(a,cx-w/2,y,w,32)
+    a:SetText(str)
+    a:Show(true)
+end
+
+function UIDurak:Hit(x,y,w,h,tile,cmd,arg,card)
+    local i=#self.keys+1
+    self.keys[i]={cmd=cmd,arg=arg,tile=tile,x=x,y=y,w=w,h=h,card=card}
+    place(self.buttons[i],x,y,w,h)
+    self.buttons[i]:Show(true)
+end
+
+function UIDurak:Button(caption,cx,y,w,cmd,arg,primary)
+    local x=cx-w/2
+    local a=self:Tile(x,y,w,46,640,primary and 768 or 832,320,64,cmd and 225 or 90)
+    self:Text(caption,cx,y+7,w)
+    if cmd then self:Hit(x,y,w,46,a,cmd,arg) end
+end
+
+local function card_uv(id)
+    if id>=38 then return ((id-38)%8)*128,1024+math.floor((id-38)/8)*192 end
+    return ((id-1)%8)*128,math.floor((id-1)/8)*192
+end
+
+function UIDurak:Card(id,cx,y,h,playable)
+    local w=h*self.ratio
+    local x=cx-w/2
+    local u,v=card_uv(id)
+    local a=self:Tile(x,y,w,h,u,v,128,192,
+        playable==false and 135 or 255)
+    if playable then self:Hit(x,y,w,h,a,"move",id,true) end
+end
+
+function UIDurak:Lobby(v)
+    local funds=math.floor(db.actor:money())
+    for i,c in ipairs(v.bj and {37,38,9,17,37} or {37,6,16,26,36}) do self:Card(c,512+(i-3)*94,150+math.abs(i-3)*12,161) end
+    self:Text("Выберите ставку",512,353,500,true)
+    self:Text("У вас   "..sum(funds),350,400,300)
+    self:Text("У соперника   "..sum(v.money),674,400,300)
+    for i,b in ipairs(bets) do
+        local can=b<=math.min(funds,v.money) and (not v.bj or blackjack_rules.can_bet(b,funds,v.money))
+        self:Button(b==0 and "Без ставки" or sum(b),512+(i-3)*153,460,143,can and "start",b,can)
+    end
+    self:Text(self.poor and "Недостаточно денег у одного из участников." or
+        v.bj and "За блэкджек с раздачи дилер платит 3 к 2, за обычную победу — 1 к 1." or
+        "Победитель получает сумму ставки. При ничьей деньги остаются у игроков.",512,540,838)
+    self:Text(v.bj and "Туз даёт 1 или 11 очков. Дилер останавливается на 17. При ничьей ставка сохраняется." or "36 карт   /   Первый ход у младшего козыря   /   До шести карт за ход",512,583,860)
+    self:Button("Отмена",512,651,160,"leave")
+end
+
+local function animate_card(tile,id)
+    local u,v=card_uv(id)
+    tile:SetTextureRect(rect(u+0.5,v+0.5,127,191))
+end
+
+-- Local UI audio only. Rotate samples without consuming the game's RNG.
+local banks={deal={size=4,index=0},place={size=3,index=0}}
+local function play_cues(t,ms)
+    local cue
+    -- Drop stale cues after a frame stall instead of playing them in a burst.
+    for _,event in ipairs(t.sounds) do
+        if not event.played and ms>=event.at then
+            event.played=true
+            if not cue or event.at>cue.at then cue=event end
+        end
+    end
+    if not cue or ms-cue.at>130 or not db.actor then return end
+    local bank=banks[cue.kind]
+    local i=bank.index%bank.size+1
+    bank.index=i
+    if not bank[i] then
+        bank[i]=sound_object("interface\\durak\\"..cue.kind.."_"..i)
+    end
+    if bank[i] then bank[i]:play(db.actor,0,sound_object.s2d) end
+end
+
+function UIDurak:Frame(ms)
+    local t=self.motion
+    play_cues(t,ms)
+    if ms>=t.length then
+        self.motion=nil
+        self:Paint()
+        return
+    end
+    local caption=t.caption or "Раздача"
+    if t.reveal and ms>=t.reveal then caption="Карты дилера"
+    elseif t.reply and ms>=t.reply then caption="Ход соперника"
+    elseif t.deal and ms>=t.deal then caption=t.opening and "Раздача" or "Добор карт" end
+    if caption~=t.label then
+        t.label=caption
+        t.title:SetText(caption)
+    end
+    for _,e in ipairs(t.events) do
+        if not e.done and ms>=e.ms then
+            e.done=true
+            t[e.kind]=t[e.kind]+e.by
+            local counter=t.counters[e.kind]
+            counter.item:SetText(counter.prefix..t[e.kind])
+        end
+    end
+    if t.lastTrump and ms>=t.lastTrump then t.trump:Show(false) end
+    if t.lastBack and ms>=t.lastBack then t.stack:Show(false) end
+    for _,tr in ipairs(t.tracks) do
+        if not tr.settled or tr.hide_at then
+            local id,x,y,w,h=durak_motion.sample(tr,ms,self.ratio)
+            if id then
+                if id~=tr.last then
+                    animate_card(tr.tile,id)
+                    tr.tile:Show(true)
+                    tr.last=id
+                end
+                place(tr.tile,x,y,w,h)
+            else tr.tile:Show(false) end
+            tr.settled=ms>=tr.finish
+        end
+    end
+end
+
+function UIDurak:Moving()
+    local t=self.motion
+    if t.bj then
+        blackjack_table.draw(self,self.view)
+        return self:StartTracks(t,351)
+    end
+    local v=t.base
+    t.counters={}
+    local function counter(key,prefix,x,y,w)
+        self:Text(prefix..t[key],x,y,w)
+        t.counters[key]={item=self.labels[self.nl],prefix=prefix}
+    end
+    counter("other","У соперника   ",512,205,370)
+    counter("deck","Колода   ",164,134,168)
+    counter("out","Бито   ",860,134,168)
+    self:Text("Ход "..v.round,860,319,150)
+    if v.deck>0 then
+        self:Card(v.bottom,144,177,114)
+        t.trump=self.tiles[self.nt]
+        if v.deck>1 then
+            self:Card(37,179,177,114)
+            t.stack=self.tiles[self.nt]
+        end
+    end
+    if v.out>0 then
+        self:Card(37,856,173,114)
+        self:Card(37,864,178,114)
+    end
+    self:Tile(149,302,30,38,math.floor((v.bottom-1)/9)*64,960,64,64)
+    self:Text("Козырь",164,340,150)
+    self:StartTracks(t,430)
+end
+
+function UIDurak:StartTracks(t,y)
+    self:Text(" ",512,y,880,true)
+    t.title=self.titles[self.nh]
+    for _,tr in ipairs(t.tracks) do
+        self.nt=self.nt+1
+        tr.tile=self.tiles[self.nt]
+        tr.tile:SetTextureColor(tint(255))
+    end
+    t.start=time_continual()
+    self:Frame(0)
+end
+
+function UIDurak:Play(v)
+    local pages=math.ceil(#v.hand/per_page)
+    self.page=math.max(1,math.min(self.page,pages))
+    local layout=durak_motion.layout(v,self.page,self.ratio)
+    for _,c in ipairs(layout.backs) do self:Card(c.id,c.x,c.y,c.h) end
+    self:Text("У соперника   "..v.other,512,205,370)
+    self:Text("Колода   "..v.deck,164,134,168)
+    self:Text("Бито   "..v.out,860,134,168)
+    if v.deck>0 then
+        self:Card(v.bottom,144,177,114)
+        if v.deck>1 then self:Card(37,179,177,114) end
+    end
+    if v.out>0 then
+        self:Card(37,856,173,114)
+        self:Card(37,864,178,114)
+    end
+    self:Tile(149,302,30,38,((math.floor((v.bottom-1)/9))%4)*64,960,64,64)
+    self:Text("Козырь",164,340,150)
+    self:Text("Ход "..v.round,860,319,150)
+    for _,c in ipairs(layout.board) do self:Card(c.id,c.x,c.y,c.h) end
+    local tip=hints[v.mode]
+    if not self.any then
+        if v.mode=="defend" then tip="Отбиться нечем. Возьмите карты со стола."
+        elseif v.mode=="add" then tip="Больше подкинуть нельзя. Нажмите «Бито»."
+        elseif v.mode=="throw" then tip="Соперник берёт. Завершите ход." end
+    end
+    self:Text(tip,512,430,880,true)
+    for _,c in ipairs(layout.hand) do self:Card(c.id,c.x,c.y,c.h,v.legal[c.id]==true) end
+    if self.confirm then
+        self:Button("Продолжить",313,651,190,"back",nil,true)
+        self:Button(v.bet>0 and "Сдаться  (-"..sum(v.bet)..")" or "Подтвердить сдачу",693,651,243,"leave")
+        return
+    end
+    self:Button("Сдаться",176,651,164,"fold")
+    if pages>1 then
+        self:Button("<",342,651,52,self.page>1 and "page",-1)
+        self:Text(self.page.." / "..pages,408,658,74)
+        self:Button(">",474,651,52,self.page<pages and "page",1)
+    end
+    local a=actions[v.mode]
+    if a then self:Button(a[1],822,651,199,"move",a[2],true) end
+end
+
+function UIDurak:Paint()
+    for _,group in ipairs({self.tiles,self.labels,self.titles,self.buttons}) do
+        for _,item in ipairs(group) do item:Show(false) end
+    end
+    self.nt,self.nl,self.nh,self.keys=0,0,0,{}
+    self.ratio=math.min(0.667,device().height/device().width*8/9)
+    local v=self.view
+    self:Text(v.bj and "БЛЭКДЖЕК" or "ПОДКИДНОЙ ДУРАК",222,60,300,true)
+    self:Text(self.name,512,60,330)
+    self:Text(v.mode=="lobby" and (v.bj and "52 КАРТЫ" or "36 КАРТ") or v.bet==0 and "Без ставки" or "Ставка   "..sum(v.bet),824,60,232)
+    if self.motion then self:Moving()
+    elseif v.mode=="lobby" then self:Lobby(v)
+    elseif v.bj then blackjack_table.draw(self,v)
+    elseif v.mode=="end" then
+        for i=1,3 do self:Card(37,512+(i-2)*44,169+math.abs(i-2)*8,140) end
+        self:Text(v.result==0 and "Ничья" or v.result==1 and "Вы выиграли" or "Вы проиграли",512,366,520,true)
+        if v.bet>0 then
+            self:Text(v.result==0 and "Без изменений" or (v.result==1 and "+" or "-")..sum(v.bet),512,420,340)
+        end
+        self:Text("У вас   "..sum(math.floor(db.actor:money())),512,511,520)
+        self:Button("Закончить игру",512,651,205,"leave",nil,true)
+    else self:Play(v) end
+end
+
+function UIDurak:Click(i)
+    if self.motion then return end
+    local k=self.keys[i]
+    if not k then return end
+    if self.confirm and k.cmd~="back" and k.cmd~="leave" then return end
+    if k.cmd=="page" then self.page=self.page+k.arg
+    elseif k.cmd=="fold" or k.cmd=="back" then self.confirm=k.cmd=="fold"
+    else durak_session.input(k.cmd,k.arg); return end
+    self:Paint()
+end
+
+function UIDurak:Update()
+    CUIScriptWnd.Update(self)
+    if self.motion then self:Frame(time_continual()-self.motion.start); return end
+    for i,k in ipairs(self.keys or {}) do
+        local focus=self.buttons[i]:IsCursorOverWindow()
+        if k.card then
+            local lift=focus and not self.confirm
+            if lift~=k.lift then
+                k.lift=lift
+                k.tile:SetWndPos(vector2():set(k.x,k.y-(lift and 11 or 0)))
+            end
+        else
+            k.tile:SetTextureColor(tint(focus and 255 or 208))
+        end
+    end
+end
+function UIDurak:Close()
+    if self.motion or not self.view then return end
+    if self.view.mode=="lobby" or self.view.mode=="end" then durak_session.input("leave")
+    else self.confirm=not self.confirm; self:Paint() end
+end
+function UIDurak:OnKeyboard(dik,action)
+    if dik==DIK_keys.DIK_ESCAPE then
+        if action==ui_events.WINDOW_KEY_PRESSED then self:Close() end
+        return true
+    end
+    return CUIScriptWnd.OnKeyboard(self,dik,action)
+end
+
+function visible() return GUI and GUI:IsShown() end
+function hide()
+    if GUI then GUI.motion,GUI.view=nil,nil end
+    if visible() then GUI:HideDialog(); Unregister_UI("UIDurak") end
+end
+function draw(v,name,poor)
+    if not GUI then GUI=UIDurak() end
+    local old,old_page,folded=GUI.view,GUI.page,GUI.confirm
+    GUI.view,GUI.name,GUI.poor,GUI.confirm,GUI.page=v,name,poor,false,1
+    GUI.any=false
+    for i,c in ipairs(v.hand or {}) do
+        if v.legal[c] then GUI.any=true; GUI.page=math.ceil(i/per_page); break end
+    end
+    if v.bj then GUI.motion=blackjack_table.plan(old,v,GUI.ratio)
+    else GUI.motion=durak_motion.plan(old,old_page,v,GUI.page,GUI.ratio,folded) end
+    GUI:Paint()
+    if not visible() then GUI:ShowDialog(true); Register_UI("UIDurak","durak_table") end
+end

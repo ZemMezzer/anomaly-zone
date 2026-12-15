@@ -1,0 +1,242 @@
+local theme=zos_theme
+local config=zos_storage.settings
+local W,H=theme.width,theme.height
+local white,ink,gray,blue=theme.white,theme.ink,theme.gray,theme.blue
+local accent=theme.accent
+local function tr(key) return game.translate_string("st_zdesk_"..key) end
+local hovers,tints=theme.hovers,theme.tints
+function rect(x,y,w,h) return Frect():set(x,y,x+w,y+h) end
+function place(wnd,x,y,w,h)
+    wnd:SetWndPos(vector2():set(x,y))
+    wnd:SetWndSize(vector2():set(w,h))
+    wnd:Show(true)
+end
+function lines(measure,text,width)
+    -- The game uses proportional fonts. Measure the actual line in PDA units.
+    local result={}
+    while #text>0 do
+        local lo,hi=1,math.min(#text,512)
+        while lo<hi do
+            local mid=math.ceil((lo+hi)/2)
+            measure:SetText(text:sub(1,mid))
+            measure:AdjustWidthToText()
+            if measure:GetWidth()<=width then lo=mid else hi=mid-1 end
+        end
+        local stop=lo
+        if lo<#text then stop=(text:sub(1,lo+1):match("^.*() ") or (lo+1))-1 end
+        stop=math.max(1,stop)
+        result[#result+1]=text:sub(1,stop)
+        text=text:sub(stop+1):gsub("^ +","")
+    end
+    return result
+end
+
+local body_tiles=88
+local body_texts={center=32,label=31,heading=18}
+function init(self)
+    self:SetWndRect(rect(0,0,1024,768))
+    local xml=CScriptXmlInit()
+    xml:ParseFile("ui_zone_desktop.xml")
+    self.custom={}
+    self.tiles,self.buttons,self.texts={},{},{}
+    local function add_tiles(count)
+        for i=1,count do
+            local s=xml:InitStatic("tile",self)
+            s:InitTexture([[ui\zone_desktop]])
+            s:SetStretchTexture(true)
+            self.tiles[#self.tiles+1]=s
+        end
+    end
+    local function add_texts(kind,count)
+        local pool=self.texts[kind]
+        for i=1,count do
+            local l=xml:InitTextWnd(kind,self)
+            l:SetEllipsis(true)
+            pool[#pool+1]=l
+        end
+    end
+    add_tiles(body_tiles)
+    self.portraits={}
+    for i=1,6 do
+        self.portraits[i]=xml:InitStatic("tile",self)
+    end
+    self.measure={}
+    for kind,count in pairs(body_texts) do
+        self.measure[kind]=xml:InitTextWnd(kind,self)
+        self.measure[kind]:SetEllipsis(false)
+        self.measure[kind]:Show(false)
+        self.texts[kind]={}
+        add_texts(kind,count)
+    end
+    local function edit(id,key)
+        local field=xml:InitEditBox("web_input",self)
+        field:Show(false)
+        field:Enable(false)
+        self:Register(field,id)
+        if ui_events.EDIT_TEXT_COMMIT then
+            self:AddCallback(id,ui_events.EDIT_TEXT_COMMIT,function()
+                if not self.dialog and self.web_active then self:Go(key) end
+            end,self)
+        end
+        return field
+    end
+    self.web_input=edit("zweb_query","web_search")
+    self.web_address=edit("zweb_address","web_go")
+    -- Dialog graphics must be above the page text and below the input layer.
+    add_tiles(22)
+    add_texts("label",8)
+    add_texts("center",2)
+    for i=1,22 do
+        local b=xml:Init3tButton("hit",self)
+        local id="zone_desktop_"..i
+        local ix=i
+        self.buttons[i]=b
+        self:Register(b,id)
+        self:AddCallback(id,ui_events.BUTTON_CLICKED,function()
+            local key=self.keys[ix]
+            if key then self:Go(key.page,key.arg) end
+        end,self)
+    end
+end
+
+function install(ZoneDesktop,cancel_queue)
+    -- All draw coordinates use the native PDA content area in pda_*_16.xml.
+    function ZoneDesktop:Tile(x,y,w,h,u,v,tw,th,tint)
+        assert(self.nt<(self.popup and #self.tiles or body_tiles),"tile budget exceeded")
+        self.nt=self.nt+1
+        local t=assert(self.tiles[self.nt],"tile budget exceeded")
+        if self.custom[self.nt] then
+            t:InitTexture([[ui\zone_desktop]])
+            self.custom[self.nt]=nil
+        end
+        place(t,28+x,54+y,w,h)
+        t:SetTextureRect(rect(u+0.5,v+0.5,tw-1,th-1))
+        t:SetTextureColor(tint or white)
+        return t
+    end
+    function ZoneDesktop:Box(x,y,w,h,c)
+        return self:Tile(x,y,w,h,1230,1210,64,64,c)
+    end
+    function ZoneDesktop:Text(s,x,y,w,h,kind,color)
+        kind=kind or "label"
+        assert(self.used[kind]<(self.popup and #self.texts[kind] or body_texts[kind]),"text budget exceeded")
+        self.used[kind]=self.used[kind]+1
+        local l=self.texts[kind][self.used[kind]]
+        place(l,28+x,54+y,w,h)
+        l:SetTextColor(color or white)
+        l:SetText(s)
+    end
+    function ZoneDesktop:Hit(x,y,w,h,page,arg,light)
+        local i=#self.keys+1
+        assert(i<=#self.buttons,"button budget exceeded")
+        self.keys[i]={page=page,arg=arg,light=light}
+        place(self.buttons[i],28+x,54+y,w,h)
+    end
+    function ZoneDesktop:Button(x,y,w,h,page,arg)
+        local light
+        if w>h*2 then
+            light=self:Box(x,y,w,h,hovers[config.theme])
+        else
+            light=self:Tile(x,y,w,h,1360,1200,120,120)
+        end
+        self:Hit(x,y,w,h,page,arg,light)
+    end
+    function ZoneDesktop:Icon(index,x,y,size)
+        if type(index)=="string" then
+            local t=self:Tile(x,y,size*0.78,size,1230,1210,64,64)
+            self.custom[self.nt]=true
+            t:InitTexture(index)
+            t:SetStretchTexture(true)
+            return t
+        end
+        if index==11 then return self:Tile(x,y,size*0.78,size,1220,1340,160,160) end
+        local i=index-1
+        self:Tile(x,y,size*0.78,size,1220+i%5*160,math.floor(i/5)*160,160,160)
+    end
+    function ZoneDesktop:MessageBox(title_key,question_key,detail,icon,apply,localized)
+        if self.dialog then return end
+        cancel_queue()
+        self.dialog={title=title_key,question=question_key,detail=detail,icon=icon,apply=apply,localized=localized}
+        self:Paint()
+    end
+    function ZoneDesktop:BeginPopup()
+        -- Reuse the hit buttons exclusively for the popup. No mouse capture.
+        for _,key in ipairs(self.keys) do if key.light then key.light:Show(false) end end
+        self.keys={}
+        for i=self.nt+1,body_tiles do self.tiles[i]:Show(false) end
+        self.popup=true
+        self.nt=body_tiles
+        self.used.label,self.used.center=body_texts.label,body_texts.center
+    end
+    function ZoneDesktop:DrawDialog()
+        local d=self.dialog
+        self:BeginPopup()
+        local bar=1220+(config.theme-1)*250
+        self:Box(0,38,W,H-38,GetARGB(116,5,21,37))
+        self:Box(145,234,486,238,GetARGB(95,0,10,21))
+        self:Box(139,227,486,238,accent())
+        self:Box(141,229,482,234,white)
+        self:Tile(141,229,482,39,bar,600,248,96)
+        local resolve=d.localized and game.translate_string or tr
+        self:Text(resolve(d.title),154,229,401,39,"label")
+        self:Tile(588,233,27,30,1560,1340,50,50)
+        self:Button(581,229,42,39,"cancel")
+        self:Icon(d.icon,157,288,76)
+        self:Text(resolve(d.question),228,279,380,38,"label",ink)
+        local text=lines(self.measure.label,d.detail,372)
+        for i=1,math.min(#text,2) do
+            self:Text(text[i]..(i==2 and #text>2 and "..." or ""),228,318+(i-1)*28,380,28,"label",accent())
+        end
+        self:Box(142,389,480,73,tints[config.theme])
+        self:Box(142,389,480,1,GetARGB(255,156,183,205))
+        for i,key in ipairs({"apply","cancel"}) do
+            local x=221+(i-1)*171
+            self:Box(x,404,151,44,accent())
+            if i==1 then self:Tile(x+1,405,149,42,bar,600,248,96)
+            else self:Tile(x+1,405,149,42,1640,1200,120,120) end
+            self:Text(tr(key),x,404,151,44,"center",i==1 and white or ink)
+            self:Button(x,404,151,44,key)
+        end
+    end
+    function ZoneDesktop:Wallpaper(x,y,w,h,index)
+        if index<=2 then
+            self:Tile(x,y,w,h,0,(index-1)*768,1216,752)
+        else
+            self:Box(x,y,w,h,index==3 and GetARGB(255,14,68,107) or GetARGB(255,40,50,59))
+        end
+    end
+    function ZoneDesktop:Toggle(y,label,on,key)
+        self:Text(label,24,y,464,60,"label",ink)
+        self:Box(563,y+11,167,38,on and accent() or gray)
+        self:Box(on and 691 or 566,y+14,36,32,white)
+        self:Text(tr(on and "yes" or "no"),on and 565 or 604,y+10,124,39,"center")
+        self:Box(20,y+59,724,1,GetARGB(255,185,207,224))
+        self:Button(12,y,740,60,key)
+    end
+    function ZoneDesktop:Pager(offset,capacity,count,y,previous,following)
+        y=y or 38
+        if count<=capacity then return end
+        local page=math.floor(offset/capacity)+1
+        local total=math.ceil(count/capacity)
+        self:Text(page.." / "..total,327,y,110,38,"center",ink)
+        if page>1 then
+            self:Text("<",275,y,52,38,"center",accent())
+            self:Button(275,y,52,38,previous or "prev")
+        end
+        if page<total then
+            self:Text(">",437,y,52,38,"center",accent())
+            self:Button(437,y,52,38,following or "next")
+        end
+    end
+    function ZoneDesktop:Hover()
+        for i,k in ipairs(self.keys) do
+            if k.light then
+                local over=self.buttons[i]:IsCursorOverWindow()
+                if over~=k.over then
+                    k.over=over
+                    k.light:Show(over)
+                end
+            end
+        end
+    end
+end

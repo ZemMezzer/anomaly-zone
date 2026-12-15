@@ -1,0 +1,73 @@
+local inbox,channel={},{}
+revision=0
+function clean(s)
+    return (tostring(s or ""):gsub("%%c%[[^%]]*%]",""):gsub("\\n"," "):gsub("%s+"," "):gsub("^ ",""):gsub(" $",""))
+end
+local factions={"army","bandit","csky","dolg","ecolog","freedom","killer","stalker","monolith","greh","renegade","isg"}
+function faction_icon(subject)
+    if not subject or subject=="" then return end
+    for _,id in ipairs(factions) do
+        if subject==game.translate_string(id) or subject==game.translate_string("st_dyn_news_comm_"..id.."_6") then
+            return "ui_icon_news_trx_"..id
+        end
+    end
+end
+local function capture_icon(row,icon)
+    if not (icon and icon.GetTextureRect) then return end
+    local r=icon:GetTextureRect()
+    local w,h=r.x2-r.x1,r.y2-r.y1
+    if w==123 and h==87 and r.x1>=0 and r.y1>=0 and r.x2<=2048 and r.y2<=2048 then
+        row.px,row.py=r.x1,r.y1
+    elseif w==83 and h==47 and r.x1%83==0 and r.y1%47==0 then
+        -- The vanilla news atlas and the faction atlas share a cell size.
+        row.icon=faction_icon(row.title)
+        if not row.icon and r.x2<=2048 and r.y2<=2048 and r.x1>=0 and r.y1>=0 then
+            row.nx,row.ny=r.x1,r.y1
+        end
+    end
+end
+function on_news(view,stamp,caption,body,icon)
+    -- The native journal owns this event. Never copy HUD rows into the inbox.
+    if not zos.is_installed("news") then
+        for _,part in pairs({view,stamp,caption,body,icon}) do
+            if part.Show then part:Show(false) end
+        end
+        if view and view.SetWndSize then view:SetWndSize(vector2():set(0,0)) end
+    end
+end
+function push(subject,text,icon,texture,public)
+    if not text or text=="" then return false end
+    local _,_,_,h,m = game.get_game_time():get()
+    local row={title=clean(subject),body=clean(text):sub(1,4096),
+        time=string.format("%02d:%02d",h,m),unread=true}
+    row.icon=texture
+    if not texture then pcall(capture_icon,row,icon) end
+    local inbox=public and channel or inbox
+    table.insert(inbox,1,row)
+    inbox[41]=nil
+    revision=revision+1
+    return true
+end
+function local_unread(public)
+    local inbox=public and channel or inbox
+    local n=0
+    for _,v in ipairs(inbox) do if v.unread then n=n+1 end end
+    return n
+end
+
+function unread_count()
+    return local_unread()+local_unread(true)
+end
+
+function restore(saved,common)
+    inbox=saved or {}
+    channel=common or {}
+    revision=revision+1
+end
+
+function rows(public)
+    local inbox=public and channel or inbox
+    local list={}
+    for i,v in ipairs(inbox) do list[i]=v end
+    return list
+end

@@ -1,0 +1,10 @@
+<w>
+    <tile x="0" y="0" width="1" height="1"/>
+    <hit x="0" y="0" width="1" height="1"><texture>ui_button_empty</texture></hit>
+    <label x="0" y="0" width="1" height="1">
+        <text font="letterica18" r="235" g="228" b="207" align="c" vert_align="c"/>
+    </label>
+    <heading x="0" y="0" width="1" height="1">
+        <text font="letterica25" r="238" g="190" b="110" align="c" vert_align="c"/>
+    </heading>
+</w>

@@ -1,0 +1,18 @@
+<w>
+    <tile x="0" y="0" width="1" height="1" stretch="1"/>
+    <hit x="0" y="0" width="1" height="1"><texture>ui_button_empty</texture></hit>
+    <grid x="0" y="0" width="37" height="34" stretch="1"><texture>zdm_grid</texture></grid>
+    <exit_app x="0" y="0" width="36" height="34" stretch="1"><texture>zdm_close</texture></exit_app>
+    <label x="0" y="0" width="1" height="1">
+        <text font="letterica18" align="l" vert_align="c" r="255" g="255" b="255"/>
+    </label>
+    <heading x="0" y="0" width="1" height="1">
+        <text font="letterica25" align="l" vert_align="c" r="255" g="255" b="255"/>
+    </heading>
+    <center x="0" y="0" width="1" height="1">
+        <text font="letterica18" align="c" vert_align="c" r="255" g="255" b="255"/>
+    </center>
+    <web_input x="0" y="0" width="414" height="34" max_symb_count="84">
+        <text x="6" font="letterica18" vert_align="c" align="l" r="24" g="43" b="58"/>
+    </web_input>
+</w>

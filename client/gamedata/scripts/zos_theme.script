@@ -1,0 +1,18 @@
+-- Shared desktop palette and wallpaper selection.
+colors = {"blue","green","carbon"}
+papers={"dusk","cold","ocean","slate"}
+function paper_index()
+    local config=zos_storage.settings
+    return config.wallpaper or (config.cold and 2 or 1)
+end
+
+white=GetARGB(255,255,255,255)
+ink=GetARGB(255,22,46,66)
+gray=GetARGB(255,75,99,120)
+blue=GetARGB(255,15,84,154)
+shade=GetARGB(180,4,17,32)
+width,height=764,652
+accents={blue,GetARGB(255,47,100,36),GetARGB(255,48,62,76)}
+tints={GetARGB(255,214,235,254),GetARGB(255,220,240,207),GetARGB(255,218,226,232)}
+hovers={GetARGB(55,72,147,233),GetARGB(62,95,165,74),GetARGB(60,79,98,116)}
+function accent() return accents[zos_storage.settings.theme] or blue end

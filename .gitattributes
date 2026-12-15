@@ -10,3 +10,6 @@
 **/*.gs linguist-language=HLSL
 **/*.vs linguist-language=HLSL
 **/*.cs linguist-language=HLSL
+
+# Preserve the original game encodings and line endings.
+client/gamedata/** -text

@@ -1,4 +1,10 @@
-# xrRazom
+# anomaly-zone
+
+This fork includes the [Anomaly client](https://github.com/ZemMezzer/anomaly/tree/71c8dab0fd40b9bc94b68aa3104b7a11b2bbfa3c) in [client/gamedata](client/gamedata). The standard `build.ps1` packages these files with the engine companion and xrRazom. Install the base game separately. Use the same build on the host and all peers.
+
+The client includes [Zone OS](client/gamedata/ZoneOS.md), card games, dialogue edits, character models, sounds and gameplay changes. See the [Freeplay guide](tools/freeplay/README.md) for worlds, characters and traits.
+
+## Upstream xrRazom
 
 Peer-to-peer co-op for **S.T.A.L.K.E.R. Anomaly 1.5.3**. One player hosts the
 world. Other players join it as peers and play alongside the host in the same

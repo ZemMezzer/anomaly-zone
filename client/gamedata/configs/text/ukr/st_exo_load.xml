@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_exo_load_1_name">
+        <text>Вантажна рама (+5 кг)</text>
+    </string>
+    <string id="st_exo_load_1_descr">
+        <text>Переносна вага +5 кг. Загальний бонус гілки +5 кг.</text>
+    </string>
+    <string id="st_exo_load_2_name">
+        <text>Посилені приводи (+45 кг)</text>
+    </string>
+    <string id="st_exo_load_2_descr">
+        <text>Переносна вага +45 кг. Загальний бонус гілки +50 кг.</text>
+    </string>
+    <string id="st_exo_load_3_name">
+        <text>Силовий модуль (+100 кг)</text>
+    </string>
+    <string id="st_exo_load_3_descr">
+        <text>Переносна вага +100 кг. Загальний бонус гілки +150 кг.</text>
+    </string>
+    <string id="st_exo_guard_1_name">
+        <text>Система замкненого дихання</text>
+    </string>
+    <string id="st_exo_guard_1_descr">
+        <text>Захищає від фонового впливу токсичних зон. Прямий контакт із хімічними аномаліями залишається небезпечним.</text>
+    </string>
+    <string id="st_exo_guard_2_name">
+        <text>Діелектрична обшивка</text>
+    </string>
+    <string id="st_exo_guard_2_descr">
+        <text>Ізоляційний шар посилює захист від електричних розрядів.</text>
+    </string>
+    <string id="st_exo_guard_3_name">
+        <text>Свинцева обшивка</text>
+    </string>
+    <string id="st_exo_guard_3_descr">
+        <text>Екранувальний шар посилює захист від радіації.</text>
+    </string>
+</string_table>

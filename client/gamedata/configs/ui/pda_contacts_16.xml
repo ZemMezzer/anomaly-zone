@@ -1,0 +1,43 @@
+<w>
+    <main_wnd x="0" y="0" width="1024" height="768" />
+    <listbox x="34" y="145" width="753" height="552" can_select="0" always_show_scroll="1" stretch="1" scroll_profile="zdm_scroll">
+        <window_name>zdm_view_listbox</window_name>
+    </listbox>
+    <frame1 x="28" y="54" width="764" height="83" stretch="1">
+        <texture>zdm_panel</texture>
+    </frame1>
+    <frame2 x="28" y="137" width="764" height="571" stretch="1">
+        <texture>zdm_surface</texture>
+        <auto_static x="744" y="8" width="15" height="552" stretch="1">
+            <texture>zdm_scroll_paper</texture>
+        </auto_static>
+    </frame2>
+    <auto_check x="584" y="99" width="30" height="30" stretch="1">
+        <texture>zdm_check</texture>
+        <text x="0" font="letterica16" r="23" g="47" b="69" align="l" a="255" y="0" />
+    </auto_check>
+    <show_all x="48" y="99" width="30" height="30" stretch="1">
+        <texture>zdm_check</texture>
+        <text x="0" font="letterica16" r="23" g="47" b="69" align="l" a="255" y="0" />
+    </show_all>
+    <hint_wnd x="0" y="0" width="210" height="100">
+        <background x="0" y="0" width="210" height="100">
+            <texture>ui_icons_PDA_tooltips</texture>
+        </background>
+        <text x="20" y="20" width="190" height="100">
+            <text font="letterica16" complex_mode="1" align="l" vert_align="t" r="225" g="242" b="255" a="255" />
+        </text>
+    </hint_wnd>
+    <contact_rule x="8" y="75" width="714" height="1" stretch="1">
+        <texture>zdm_pale</texture>
+    </contact_rule>
+    <no_contacts x="60" y="364" width="700" height="42">
+        <text font="letterica18" align="c" vert_align="c" r="60" g="88" b="113" a="255">st_zdesk_no_contacts</text>
+    </no_contacts>
+    <auto_check_label x="619" y="99" width="158" height="30">
+        <text font="letterica16" align="l" vert_align="c" r="23" g="47" b="69" a="255">pda_companions_auto</text>
+    </auto_check_label>
+    <show_all_label x="83" y="99" width="224" height="30">
+        <text font="letterica16" align="l" vert_align="c" r="23" g="47" b="69" a="255">pda_show_known_contacts</text>
+    </show_all_label>
+</w>

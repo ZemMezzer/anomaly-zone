@@ -1,0 +1,260 @@
+-- Each player runs one screen. No equipment slot, quest flag or shared protection.
+local section = "yan_psi_screen"
+local runtime = 3 * 60 * 60
+local active_id, last_time, next_tick
+local draw
+
+-- Only the host controls the mutant AI. Keep the shield tied to the current
+-- target, and restore each controller's own settings when it changes enemies.
+local event = "yan_psi_screen_state"
+local controllers, peers = {}, {}
+local network_ready = false
+local shielded, last_report = false, nil
+local refresh_ms, expiry_ms = 1500, 5000
+
+local function protected_target(enemy)
+    if not enemy then return shielded end
+    local id = enemy:id()
+    if id == 0 then return shielded end
+    if not next(peers) then return false end
+    local players = XrrPlayers()
+    if not players:IsPlayerDummy(id) then return false end
+    return peers[players:PlayerDummyPeerNetid(id)] ~= nil
+end
+
+local function check_controller(mob, enemy)
+    if mob:clsid() ~= clsid.controller_s or not XrrIsHost() then return end
+    local id = mob:id()
+    if not mob:alive() then controllers[id] = nil; return end
+    local state = controllers[id]
+    if not state then
+        local sec = mob:section()
+        state = {
+            blocked = false,
+            see = ini_sys:r_float_ex(sec, "tube_condition_see_duration") or 10,
+            distance = ini_sys:r_float_ex(sec, "tube_condition_min_distance") or 3.5,
+        }
+        controllers[id] = state
+    end
+    if not (shielded or next(peers) or state.blocked) then return end
+    local block = protected_target(enemy or mob:get_enemy())
+    if block == state.blocked then return end
+    -- Prevent the tube sequence from starting. Negative values leave damage
+    -- and cooldown untouched. Melee attacks and the passive aura are separate.
+    mob:set_controller_tube_params(-1, block and 3600000 or state.see,
+        -1, block and 100000 or state.distance)
+    state.blocked = block
+end
+
+local function on_monster(mob)
+    check_controller(mob)
+end
+
+local function forget_monster(mob)
+    controllers[mob:id()] = nil
+end
+
+local function refresh_controllers()
+    for id in pairs(controllers) do
+        local mob = level.object_by_id(id)
+        if mob and mob:clsid() == clsid.controller_s then
+            check_controller(mob)
+        else
+            controllers[id] = nil
+        end
+    end
+end
+
+local function set_shield(value)
+    local changed = value ~= shielded
+    shielded = value
+    if XrrIsHost() then
+        if changed then refresh_controllers() end
+    elseif XrrIsConnected() then
+        local now = time_global()
+        if changed or (value and (not last_report or now < last_report or now - last_report >= refresh_ms)) then
+            last_report = now
+            xrr_script_event.send(event, "host", value and "1" or "0")
+        end
+    end
+end
+
+local function on_peer_state(value, sender)
+    if not XrrIsHost() or sender == "host" then return end
+    if value ~= "0" and value ~= "1" then return end
+    local was_on = peers[sender] ~= nil
+    peers[sender] = value == "1" and time_global() or nil
+    if was_on ~= (value == "1") then refresh_controllers() end
+end
+
+local function update_controllers()
+    if not (shielded or next(peers)) or not XrrIsHost() then return end
+    local now = time_global()
+    for sender, sent in pairs(peers) do
+        if now < sent or now - sent >= expiry_ms then peers[sender] = nil end
+    end
+    refresh_controllers()
+end
+
+local function reset_session()
+    peers, shielded, last_report = {}, false, nil
+    if next(controllers) and level.present() and XrrIsHost() then refresh_controllers() end
+    controllers = {}
+end
+
+local function owned(obj)
+    if not (obj and db.actor and obj:section() == section) then return false end
+    local parent = obj:parent()
+    return parent and parent:id() == db.actor:id()
+end
+
+local function stop()
+    set_shield(false)
+    active_id, last_time, next_tick = nil, nil, nil
+end
+
+local function message(key)
+    actor_menu.set_msg(1, game.translate_string("st_yan_psi_screen_" .. key), 4)
+end
+
+local function sync_charge(obj)
+    if item_device.dev_condition then
+        item_device.dev_condition[obj:id()] = obj:condition()
+    end
+end
+
+-- Bill elapsed game time, including time skips, independently of frame rate.
+local function powered(force)
+    if not active_id then return false end
+    local obj = level.object_by_id(active_id)
+    if not owned(obj) then
+        stop()
+        return false
+    end
+    local now = game.get_game_time()
+    local elapsed = last_time and now:diffSec(last_time) or 0
+    if not last_time or elapsed < 0 then
+        last_time = now
+    elseif elapsed >= 3 or (force and elapsed > 0) then
+        item_device.drain_device(obj, section, elapsed * draw)
+        sync_charge(obj)
+        last_time = now
+    end
+    if item_device.is_device_charged(obj) then return true end
+    stop()
+    message("empty")
+    return false
+end
+
+function hide_from_sale(obj, profile)
+    if not (profile and profile.mode == 2 and obj and obj:section() == section) then return false end
+    return not string.find(profile.cfg or "", "trade_ecolog_sakharov.ltx", 1, true)
+end
+
+function menu_toggle(obj)
+    if not owned(obj) then return end
+    local key = active_id == obj:id() and "off" or "on"
+    return game.translate_string("st_yan_psi_screen_" .. key)
+end
+
+function toggle(obj)
+    if not owned(obj) then return end
+    local was_on = active_id == obj:id()
+    powered(true)
+    if was_on then
+        stop()
+        message("disabled")
+    elseif item_device.is_device_charged(obj) then
+        active_id, last_time, next_tick = obj:id(), game.get_game_time(), nil
+        set_shield(true)
+        message("enabled")
+    else
+        message("empty")
+    end
+end
+
+function remove_battery(obj)
+    if not owned(obj) then return end
+    if obj:id() == active_id then
+        powered(true)
+        stop()
+    end
+    if item_device.is_device_charged(obj) then
+        item_device.func_battery(obj)
+        -- The native inventory manager can defer the condition write a frame.
+        obj:set_condition(0.0001)
+        sync_charge(obj)
+    end
+end
+
+local function before_swap(battery, device)
+    if active_id and device and device:id() == active_id then powered(true) end
+end
+
+local function after_swap(battery, device)
+    if owned(device) then sync_charge(device) end
+end
+
+local function dropped(obj)
+    if obj and obj:id() == active_id then stop() end
+end
+
+local function update()
+    update_controllers()
+    if not active_id then return end
+    local t = time_global()
+    if next_tick and t < next_tick and next_tick - t <= 250 then return end
+    next_tick = t + 250
+    set_shield(powered(false))
+end
+
+local function before_hit(h, bone, flags)
+    if h.type == hit.telepatic and powered(false) then
+        -- arszi_psy reads raw power independently of the engine's return flag.
+        h.power = 0
+        flags.ret_value = false
+    end
+end
+
+function blocks_emitter(npc)
+    if not (active_id and npc and npc.name) then return false end
+    local name = npc:name()
+    return (name == "x16_timer_restrictor" or name == "x10_timer_restrictor") and powered(false)
+end
+
+local function save_state(data)
+    data.yan_psi_screen_id = active_id
+end
+
+local function load_state(data)
+    stop()
+    active_id = data.yan_psi_screen_id
+end
+
+function on_game_start()
+    reset_session()
+    stop()
+    if not network_ready then
+        xrr_script_event.register(event, on_peer_state)
+        xrr_register_cleanup(reset_session)
+        network_ready = true
+    end
+    RegisterScriptCallback("monster_on_net_spawn", on_monster)
+    RegisterScriptCallback("monster_on_update", on_monster)
+    RegisterScriptCallback("monster_on_combat_action", check_controller)
+    RegisterScriptCallback("monster_on_death_callback", forget_monster)
+    RegisterScriptCallback("monster_on_net_destroy", forget_monster)
+    local limit = ini_sys:r_float_ex(section, "power_critical") or 0.05
+    draw = (1 - limit) * 1000 / runtime
+    -- Native drag/drop and power bar, with no passive drain when switched off.
+    item_device.dev_critical[section] = limit
+    item_device.dev_consumption[section] = {}
+    item_device.dev_consumption_act[section] = {}
+    RegisterScriptCallbackPre("actor_on_before_hit", before_hit)
+    RegisterScriptCallbackPre("ActorMenu_on_item_drag_drop", before_swap)
+    RegisterScriptCallbackPost("ActorMenu_on_item_drag_drop", after_swap)
+    RegisterScriptCallback("actor_on_item_drop", dropped)
+    RegisterScriptCallback("actor_on_update", update)
+    RegisterScriptCallback("save_state", save_state)
+    RegisterScriptCallback("load_state", load_state)
+end
