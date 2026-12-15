@@ -57,6 +57,12 @@ function ZoneBrowser:__init(owner) super()
         self:AddCallback(name,ui_events.BUTTON_CLICKED,fn,self)
         return b
     end
+    -- Keep the background and hit area together when rows or pages change.
+    local function action(id,parent,name,fn)
+        local base=xml:InitStatic(id.."_base",parent)
+        button(id,base,name,fn)
+        return base
+    end
     local function label(id,parent,txt)
         local t=xml:InitTextWnd(id,parent)
         if txt then t:SetText(tr(txt)) end
@@ -68,10 +74,10 @@ function ZoneBrowser:__init(owner) super()
     local footer=xml:InitStatic("footer",panel)
     self.footer=footer
     self.page=label("page",footer)
-    self.prev=button("previous",footer,"prev",function(d) d:turn(-1) end)
-    self.nextpage=button("next",footer,"next",function(d) d:turn(1) end)
-    button("back",footer,"back",self.back)
-    self.add=button("add",footer,"add",self.new_character)
+    self.prev=action("previous",footer,"prev",function(d) d:turn(-1) end)
+    self.nextpage=action("next",footer,"next",function(d) d:turn(1) end)
+    action("back",footer,"back",self.back)
+    self.add=action("add",footer,"add",self.new_character)
     self.cards={}
     for i=1,4 do
         local index=i
@@ -79,7 +85,7 @@ function ZoneBrowser:__init(owner) super()
         row:SetWndPos(vector2():set(22,70+(i-1)*96))
         local card={row=row,icon=xml:InitStatic("icon",row),primary=label("primary",row),
             secondary=label("secondary",row),meta=label("meta",row)}
-        card.select=button("select",row,"select"..i,function(d) d:choose(index) end)
+        card.select=action("select",row,"select"..i,function(d) d:choose(index) end)
         self.cards[i]=card
     end
     local create=xml:InitStatic("creation",self)
