@@ -80,7 +80,7 @@ public sealed class Client {
             if(p.Equals("gamedata/configs/localization.ltx",StringComparison.OrdinalIgnoreCase)
                 || p.Equals("gamedata/configs/axr_options.ltx",StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException(p);
-        } else if(!Regex.IsMatch(p,@"\Abin/(AnomalyDX11AVX\.exe|GameNetworkingSockets\.dll|licenses/[A-Za-z0-9_.-]+\.txt)\z"))
+        } else if(!Regex.IsMatch(p,@"\Abin/(AnomalyDX11AVX\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|steam_appid\.txt|licenses/[A-Za-z0-9_.-]+\.txt)\z"))
             throw new InvalidDataException(p);
     }
     string Game(string p) { Target(p); return Resolve(p); }
@@ -163,6 +163,8 @@ public sealed class Client {
         }
         if(m.format==2 && (!seen.Contains("bin/AnomalyDX11AVX.exe") || !seen.Contains("bin/GameNetworkingSockets.dll")
             || !seen.Contains("gamedata/scripts/xrr_core.script"))) throw new InvalidDataException("Неполная сборка.");
+        if(seen.Contains("bin/steam_api64.dll") != seen.Contains("bin/steam_appid.txt"))
+            throw new InvalidDataException("Incomplete Steam runtime");
         return m;
     }
     public bool Pending { get { return File.Exists(Local("pending")); } }

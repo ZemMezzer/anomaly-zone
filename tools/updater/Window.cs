@@ -89,6 +89,9 @@ class Window : Form {
             MessageBox.Show(this,e.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
         } finally {busy=false;RefreshState();}
     }
+    string Transport() {
+        return plan.release.files.Any(f=>f.path=="bin/steam_api64.dll") ? "Steam / IP" : "IP";
+    }
     void Check() {
         plan=null;latest.Text="";changes.Items.Clear();summary.Text="Поиск обновлений…";
         Plan result=null;
@@ -101,14 +104,14 @@ class Window : Form {
             foreach(var c in plan.changes) changes.Items.Add((c.before==null?"+  ":c.after==null?"−  ":"↻  ")+c.path);
             changes.EndUpdate();
             status.Text=plan.preserved>0?"Оставлено изменённых устаревших файлов: "+plan.preserved:
-                count>0?"Клиент DX11 AVX · подключение по IP. Закройте игру перед установкой.":"Проверка завершена.";
+                count>0?"Клиент DX11 AVX · "+Transport()+". Закройте игру перед установкой.":"Проверка завершена.";
         });
     }
     bool Confirm(string s) {
         return MessageBox.Show(this,s,Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;
     }
     void Apply() {
-        if(plan==null||!Confirm("Установить версию "+plan.release.version+" для Anomaly 1.5.3?\n\nDX11 AVX · одиночная игра и подключение по IP. В этой сборке нет подключения через Steam.\n\nФайлы в списке будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
+        if(plan==null||!Confirm("Установить версию "+plan.release.version+" для Anomaly 1.5.3?\n\nDX11 AVX · "+Transport()+".\n\nФайлы в списке будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
         var p=plan;plan=null;
         Run(()=>client.Apply(p),()=>{changes.Items.Clear();summary.Text="Установлена версия "+p.release.version;status.Text="Запускайте bin\\AnomalyDX11AVX.exe. При первом запуске очистите кэш шейдеров.";});
     }

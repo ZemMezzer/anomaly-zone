@@ -6,7 +6,7 @@ import sys
 import zipfile
 from manifest import git, version
 
-def main(number, engine, gns, output):
+def main(number, engine, gns, output, steam=False):
     if output.exists() and version(number)<=version(json.loads(output.read_bytes())["version"]):
         raise ValueError("Increase the client version")
     version(number)
@@ -51,6 +51,11 @@ def main(number, engine, gns, output):
             if archive:
                 archive.close()
     runtime={"AnomalyDX11AVX.exe":engine.read_bytes(),"GameNetworkingSockets.dll":gns.read_bytes()}
+    if steam:
+        if b"steam_api64.dll" not in runtime["AnomalyDX11AVX.exe"].lower():
+            raise ValueError("Expected a Steam-enabled engine")
+        runtime["steam_api64.dll"]=Path("xrRazom/bin/steam_api64.dll").read_bytes()
+        runtime["steam_appid.txt"]=git("show",commit+":xrRazom/bin/steam_appid.txt")
     if b"SetTraitHungerRate" not in runtime["AnomalyDX11AVX.exe"]:
         raise ValueError("Expected the fork's trait binding")
     for p in ["License.txt","NOTICE.txt"]+git("ls-tree","-r","--name-only",commit,"3rd party/licenses").decode().splitlines():
@@ -77,4 +82,11 @@ def main(number, engine, gns, output):
     print(commit,len(entries),"files",sum(sizes.values()),"compressed bytes",dest)
 
 if __name__=="__main__":
-    main(sys.argv[1],Path(sys.argv[2]),Path(sys.argv[3]),Path(sys.argv[4] if len(sys.argv)>4 else "updates/client.json"))
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("number")
+    parser.add_argument("engine",type=Path)
+    parser.add_argument("gns",type=Path)
+    parser.add_argument("output",type=Path,nargs="?",default=Path("updates/client.json"))
+    parser.add_argument("--steam",action="store_true")
+    main(**vars(parser.parse_args()))

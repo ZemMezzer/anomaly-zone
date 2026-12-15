@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    name: Windows x64 / Direct IP
+    name: Windows x64 / Steam and direct IP
     if: github.event.created && !github.event.deleted
     runs-on: windows-2025
     timeout-minutes: 100
@@ -59,24 +59,44 @@ jobs:
           }
           Copy-Item $runtime _build/GameNetworkingSockets.dll
 
+      - name: Restore private Windows build inputs
+        env:
+          AZ_SDK165_01: ${{ secrets.AZ_SDK165_01 }}
+          AZ_SDK165_02: ${{ secrets.AZ_SDK165_02 }}
+          AZ_SDK165_03: ${{ secrets.AZ_SDK165_03 }}
+          AZ_SDK165_04: ${{ secrets.AZ_SDK165_04 }}
+          AZ_SDK165_05: ${{ secrets.AZ_SDK165_05 }}
+          AZ_SDK165_06: ${{ secrets.AZ_SDK165_06 }}
+          AZ_SDK165_07: ${{ secrets.AZ_SDK165_07 }}
+          AZ_SDK165_08: ${{ secrets.AZ_SDK165_08 }}
+          AZ_SDK165_09: ${{ secrets.AZ_SDK165_09 }}
+          AZ_SDK165_10: ${{ secrets.AZ_SDK165_10 }}
+          AZ_SDK165_11: ${{ secrets.AZ_SDK165_11 }}
+          AZ_SDK165_12: ${{ secrets.AZ_SDK165_12 }}
+          AZ_SDK165_13: ${{ secrets.AZ_SDK165_13 }}
+          AZ_SDK165_14: ${{ secrets.AZ_SDK165_14 }}
+          AZ_SDK165_15: ${{ secrets.AZ_SDK165_15 }}
+          AZ_SDK165_16: ${{ secrets.AZ_SDK165_16 }}
+        run: python tools/updater/sdk_payload.py cfb0b479f4c2ba71c5d88495b099ba37bf13ec8912b4157a063ce73ba4ec61ef
+
       - name: Compile the fork with MSVC v143
         run: |
           $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include' -Directory |
             Where-Object { $_.Name -match '^10\.0\.\d+\.0$' -and (Test-Path "$_\um\Windows.h") } |
             Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
           if (!$sdk) { throw 'Windows SDK not found' }
-          ./tools/updater/DirectIP.ps1 -GnsSource _build/gns -WindowsSdk $sdk.Name
+          ./tools/updater/SteamBuild.ps1 -GnsHeaders _build/gns/include/steam -WindowsSdk $sdk.Name
 
       - name: Package and verify the client
         run: |
           $dest = '_build/artifacts'
           New-Item -ItemType Directory -Path $dest | Out-Null
-          $engine = '_build/direct-ip/_build/_game/bin_dbg/AnomalyDX11AVX.exe'
-          python tools/updater/full.py $env:PACKAGE_VERSION $engine _build/GameNetworkingSockets.dll "$dest/client.json"
+          $engine = '_build/_game/bin_dbg/AnomalyDX11AVX.exe'
+          python tools/updater/full.py $env:PACKAGE_VERSION $engine _build/GameNetworkingSockets.dll "$dest/client.json" --steam
           if ($LASTEXITCODE) { throw 'Packaging failed' }
           Copy-Item "_build/ip-$env:PACKAGE_VERSION/*.zip" $dest
           Copy-Item _build/updater/AnomalyZone.Update.exe $dest
-          python tools/updater/verify.py $dest $env:GITHUB_SHA $engine
+          python tools/updater/verify.py $dest $env:GITHUB_SHA $engine --steam
           if ($LASTEXITCODE) { throw 'Package verification failed' }
           Get-ChildItem $dest -File | Get-FileHash | ForEach-Object {
             "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)"

@@ -6,13 +6,23 @@
 2. Review the file list and click Установить. The first download is about 246 MiB. Allow extra disk space for staging and backups.
 3. Clear the shader cache using Anomaly Launcher when changing engine builds. Launch **bin/AnomalyDX11AVX.exe**. Other renderers are untouched. Use the same version on the host and peers.
 
-This channel builds the fork with standalone GameNetworkingSockets 1.5.1 for direct IP and solo play. It has no Steam invitations. Keep your existing Steam installation separate if you need it. The original Steam-enabled build configuration remains available in the repository.
+The published 0.1.0 client supports solo and direct IP. New tagged builds include Steam and direct IP. Steam requires a running Steam client and access to Call of Pripyat. The engine falls back to standalone networking if Steam initialization fails.
 
 ## Recovery
 
 The first scan works without a version record. The utility checks for the base archives and cannot verify every file of the original game. It reads [client.json](../../updates/client.json) from main and checks SHA-256 hashes. It downloads release packages for engine changes and bulk content, or individual files from a pinned commit for small content changes. It verifies selected files before installation. The updater trusts this repository and HTTPS. The executable is unsigned.
 
 Local edits to listed files will be replaced after confirmation. Removed files are deleted only if they match the previous installation. Other files, appdata, the base archives, axr_options.ltx and localization.ltx stay in place. Keep .anomaly-zone for cached downloads, backups and history. Choose Откатить to undo an installation or Восстановить after interruption. Rollback stops if managed files have since been edited. Backups accumulate over time.
+
+## Building with Steam and direct IP
+
+Use the same Visual Studio and GNS prerequisites as the direct IP build. Install the official SDK locally and keep it out of Git. Run from the checkout root.
+
+~~~powershell
+./tools/setup_steamworks.ps1 -Sdk C:/SDK/steamworks_sdk_165.zip
+./tools/updater/SteamBuild.ps1 -GnsHeaders C:/GNS/include/steam
+python tools/updater/full.py 0.1.1 _build/_game/bin_dbg/AnomalyDX11AVX.exe "3rd party/gns/bin/x64/GameNetworkingSockets.dll" _build/client.json --steam
+~~~
 
 ## Building the direct IP release
 
@@ -29,7 +39,7 @@ Run from a clean repository root after committing game changes. Archive prior bu
 
 ## Continuous integration
 
-[Client CI](https://github.com/ZemMezzer/anomaly-zone/actions/workflows/client-ci.yml) builds the standalone DX11 AVX client when a new numeric tag is pushed. The tag supplies the package version. Use three components with no prefix, suffix or leading zeroes.
+[Client CI](https://github.com/ZemMezzer/anomaly-zone/actions/workflows/client-ci.yml) builds the Steam and direct IP DX11 AVX client when a new numeric tag is pushed. The tag supplies the package version. Use three components with no prefix, suffix or leading zeroes.
 
 ```sh
 git tag 0.1.1
@@ -38,6 +48,6 @@ git push origin refs/tags/0.1.1
 
 Branch pushes, pull requests and release tags such as `client-0.1.1` do not trigger this workflow. Keep the `client-` prefix for the separate GitHub release tag used by the updater. Artifact names include the run number and attempt.
 
-The Windows job tests the updater, builds the engine from the checked-out source and checks the contents of every package. It uses the checksum-pinned DLL in `3rd party/gns/bin/x64` and public GNS headers. No Steamworks credentials are required.
+The Windows job tests the updater, builds the engine from the checked-out source and checks the contents of every package. It uses the checksum-pinned DLL in `3rd party/gns/bin/x64` and public GNS headers. The SDK 1.65 headers and import library stay in ignored paths. The job restores 16 encrypted repository secrets in one step and uses the v12 sockets interface shared with standalone GNS. Only the Windows redistributable DLL and project application ID are added to the runtime. No personal Steam login is used in CI.
 
 Download the artifact from the run summary within 14 days. It contains the updater, client.json, runtime and content archives, and SHA256SUMS. The updater still reads the public channel. CI never publishes assets or changes the live channel.

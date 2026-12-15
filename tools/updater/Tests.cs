@@ -52,6 +52,17 @@ class Tests {
             downloads++;
             return Encoding.UTF8.GetBytes(data);
         };
+        var steam=Item("unused","");
+        var app=Item("unused","");
+        steam.path=steam.source="bin/steam_api64.dll";
+        app.path=app.source="bin/steam_appid.txt";
+        steam.pack=app.pack="runtime-01.zip";
+        m.files=new[]{exe,dll,core,steam};
+        Reject(()=>c.Check());
+        m.files=new[]{exe,dll,core,steam,app};
+        Assert(c.Check().changes.Length==2);
+        app.path=app.source="bin/other.dll";
+        Reject(()=>c.Check());
         foreach(string bad in new[]{"../save","configs/localization.ltx","/bad","a:b","CON"}) {
             m.files=new[]{exe,dll,core,Item(bad,data)};
             Reject(()=>c.Check());

@@ -6,7 +6,7 @@ import sys
 from zipfile import ZipFile
 
 
-def check(folder, commit, engine):
+def check(folder, commit, engine, steam=False):
     manifest = json.loads((folder / "client.json").read_bytes())
     if manifest["format"] != 2 or manifest["commit"] != commit:
         raise ValueError("Unexpected manifest revision")
@@ -26,6 +26,14 @@ def check(folder, commit, engine):
                  "gamedata/scripts/zone_traits.script", "bin/licenses/License.txt"):
         if path not in entries:
             raise ValueError(f"Missing required file {path}")
+    if steam:
+        if entries["bin/steam_api64.dll"]["sha256"] != "e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d":
+            raise ValueError("Unexpected Steam runtime")
+        if entries["bin/steam_appid.txt"]["sha256"] != hashlib.sha256(Path("xrRazom/bin/steam_appid.txt").read_bytes()).hexdigest():
+            raise ValueError("Unexpected Steam application ID")
+    for path in entries:
+        if path.lower().endswith((".lib", ".pdb", ".zip")) or (path.lower().endswith(".h") and not path.startswith("gamedata/shaders/")):
+            raise ValueError(f"Unexpected build input {path}")
     packs = manifest["packs"]
     if set(packs) != {p.name for p in folder.glob("*.zip")}:
         raise ValueError("Archive list mismatch")
@@ -45,4 +53,4 @@ def check(folder, commit, engine):
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]))
+    check(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), "--steam" in sys.argv[4:])
