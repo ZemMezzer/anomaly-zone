@@ -116,7 +116,9 @@ function ZoneBrowser:__init(owner) super()
     self.maker=maker
     self.maker_world=label("maker_world",maker)
     label("maker_title",maker,"maker")
-    for _,key in ipairs({"call","group","spawn","kit"}) do label(key.."_title",maker,key) end
+    for _,key in ipairs({"call","group","spawn","kit"}) do
+        self[key.."_title"]=label(key.."_title",maker,key)
+    end
     self.call=xml:InitEditBox("call",maker)
     self.badge=xml:InitStatic("badge",maker)
     self.lore=label("lore",maker)
@@ -132,8 +134,8 @@ function ZoneBrowser:__init(owner) super()
         local k=key
         self[k.."_current"]=label(k.."_current",maker)
         local pick=k=="group" and self.pick_group or self.pick_spawn
-        button(k.."_left",maker,k.."_left",function(d) pick(d,-1) end)
-        button(k.."_right",maker,k.."_right",function(d) pick(d,1) end)
+        self[k.."_left"]=button(k.."_left",maker,k.."_left",function(d) pick(d,-1) end)
+        self[k.."_right"]=button(k.."_right",maker,k.."_right",function(d) pick(d,1) end)
     end
     button("maker_back",maker,"maker_back",self.back)
     button("maker_start",maker,"maker_start",self.begin_character)
@@ -320,11 +322,56 @@ function ZoneBrowser:render()
     end
 end
 
+-- The host already picked the level. A first join needs CHARACTER_SELECT,
+-- while a returning guest has a pending LOAD_LEVEL and can resume directly.
+function open_peer(menu,returning)
+    local picker=ZoneBrowser(menu)
+    menu.peer_faction_dlg=picker
+    picker.remote=true
+    picker.returning=returning
+    for _,key in ipairs({"spawn_title","spawn_current","spawn_left","spawn_right"}) do
+        picker[key]:Show(false)
+    end
+    picker:open("character")
+end
+
+function ZoneBrowser:CloseToMenu()
+    self.owner.peer_faction_dlg=nil
+    zone_profiles.select_character(nil)
+    if self:IsShown() then self:HideDialog() end
+    self.owner:ShowDialog(true)
+    self.owner:Show(true)
+end
+
+function ZoneBrowser:join(id)
+    if self.submitted then return end
+    local gm=XrrNet()
+    if not gm:IsConnected() or gm:IsHost() then self:CloseToMenu() return end
+    local p=zone_profiles.get(id)
+    if not p or not zone_profiles.select_character(id,true) then
+        local msg=self.mode=="maker" and self.maker_error or self.subtitle
+        msg:SetText(tr("invalid"))
+        return
+    end
+    self.submitted=true
+    if self.returning then
+        self.owner:StartGame()
+    else
+        -- The portable profile restores the full inventory on the guest.
+        -- Do not also grant a second loadout through the legacy shop.
+        XrrPlayers():SendCharacterSelect(p.faction,math.max(0,math.floor(p.money or 0)),"")
+    end
+end
+
 function ZoneBrowser:open(mode)
     self.mode=mode
     self.world=nil
     self.current=1
     self.entries=mode=="worlds" and worlds() or {}
+    if self.remote then
+        self.world={title="Freeplay"}
+        self.entries=characters(self.world)
+    end
     if mode=="create" then
         self.settings={difficulty=1,economy=1,story=false,routes=true}
         for k in pairs(self.options) do self:cycle(k,true) end
@@ -353,6 +400,12 @@ function ZoneBrowser:back()
         return
     end
     if self.mode=="maker" then self.mode="character" self:render() return end
+    if self.remote then
+        local gm=XrrNet()
+        self:CloseToMenu()
+        if gm:IsConnected() and not gm:IsHost() then gm:EndSession() end
+        return
+    end
     if self.world then
         self.world=nil
         self.mode=self.parent_mode
@@ -427,6 +480,7 @@ function ZoneBrowser:editor()
 end
 
 function ZoneBrowser:new_character()
+    if self.submitted then return end
     self.traits=""
     self.trait_button:TextControl():SetText(tr("traits"))
     self.edit=self:editor()
@@ -453,7 +507,7 @@ function ZoneBrowser:pick_group(delta)
     self.badge:SetStretchTexture(true)
     self.lore:SetText(tr("lore_"..id))
     self.location=1
-    self:pick_spawn(0)
+    if not self.remote then self:pick_spawn(0) end
     local sections,prices,order,counts={},{},{},{}
     local function add(sec,n)
         if not ini_sys:section_exist(sec) then return end
@@ -489,6 +543,14 @@ function ZoneBrowser:begin_character()
     local name=self.call:GetText():match("^%s*(.-)%s*$")
     if name=="" or #name>32 or name:find('[%c%%";]') then self.maker_error:SetText(tr("badcall")) return end
     local e=self.edit
+    if self.remote then
+        if self.submitted then return end
+        e.character_name:SetText(name)
+        e.selected_map=nil
+        local id=zone_profiles.create_character(e)
+        if id then self:join(id) else self.maker_error:SetText(tr("invalid")) end
+        return
+    end
     local map=e.table_map[self.location+1]
     if not map then self.maker_error:SetText(tr("invalid")) return end
     e.character_name:SetText(name)
@@ -526,6 +588,7 @@ function ZoneBrowser:choose(i)
         self:render()
         return
     end
+    if self.remote then return self:join(row.id) end
     if self.world.file then return self:load(row.id) end
     local p=zone_profiles.get(row.id)
     if not p then self.subtitle:SetText(tr("invalid")) return end

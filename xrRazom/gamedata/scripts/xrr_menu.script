@@ -218,15 +218,7 @@ local function install_methods()
             return orig_show_faction_ui(self, ...)
         end
 
-        if self.peer_faction_dlg == nil then
-            self.peer_faction_dlg = xrr_ui_peer_faction.UIPeerFaction(self)
-        end
-        -- The cached dialog may hold a stale nickname or a previous host's difficulty tier.
-        self.peer_faction_dlg:RefreshPlayerName()
-        self.peer_faction_dlg:UpdateAll()
-        self.peer_faction_dlg:ShowDialog(true)
-        self:HideDialog()
-        self:Show(false)
+        modxml_zone_worlds.open_peer(self, false)
     end
 
     cls.OnMessageQuitGame = function(self, ...)
@@ -242,7 +234,19 @@ local function install_methods()
     -- A replacement, not a wrap: "main_menu off" is dropped from the middle of
     -- the base body.
     cls.StartGame = function(self)
+        local gm = XrrNet()
         clear_connecting(self)
+        -- Returning peers get LOAD_LEVEL directly. Only intercept the first
+        -- host answer, never auto-rejoin or a map transition.
+        if gm:IsConnecting() and not gm:IsHost() then
+            modxml_zone_worlds.open_peer(self, true)
+            return
+        end
+        local picker = self.peer_faction_dlg
+        if picker and picker.submitted then
+            if picker:IsShown() then picker:HideDialog() end
+            self.peer_faction_dlg = nil
+        end
         -- A new game is a new world: the host's session would ride into fake_start,
         -- where a joiner is routed nowhere. A peer's rejoin also comes through here.
         if XrrNet():IsListening() then

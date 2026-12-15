@@ -294,6 +294,8 @@ local function init()
     local p,embedded=entry and entry.profile
     pending_entry=nil
     local id,mode,world=selection()
+    -- The peer can pass through the bootstrap map before the host level.
+    if mode=="peer" and XrrIsConnected() and level.name()=="fake_start" then return end
     if id or entry then select_character(nil) end
     if valid(world) and world~=(alife_storage_manager.get_state().zone_freeplay_world or {}).id then mode=nil end
     if mode=="peer" and XrrIsConnected() then waiting=get(id) wait_until=time_global()+20000
@@ -461,7 +463,7 @@ local function finish(j)
     printf("[ZoneProfile] Restored %s items %s",p.id,tostring(#j.new))
 end
 
-function busy() return pending_entry~=nil or job~=nil end
+function busy() return pending_entry~=nil or waiting~=nil or job~=nil end
 
 local function abort(j,err)
     printf("[ZoneProfile] Import failed: %s",tostring(err))
