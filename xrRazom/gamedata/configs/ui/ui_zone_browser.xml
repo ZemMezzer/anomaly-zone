@@ -1,6 +1,17 @@
 <w>
 <background width="1024" height="768"><auto_static width="1024" height="768" stretch="1"><texture x="0" y="1024" width="1024" height="768">ui\ui_actor_main_menu_one</texture></auto_static></background>
-<panel x="152" y="72" width="720" height="623" stretch="1"><texture>ui_new_game_back</texture></panel>
+<panel x="152" y="72" width="720" height="623" stretch="1">
+    <texture a="239" r="21" g="24" b="23">ui_inGame2_white_rect</texture>
+    <auto_static x="0" y="0" width="720" height="1" stretch="1">
+        <texture a="165" r="139" g="137" b="118">ui_inGame2_white_rect</texture>
+    </auto_static>
+    <auto_static x="0" y="0" width="107" height="2" stretch="1">
+        <texture a="240" r="208" g="158" b="87">ui_inGame2_white_rect</texture>
+    </auto_static>
+    <auto_static x="37" y="537" width="646" height="1" stretch="1">
+        <texture a="135" r="128" g="129" b="112">ui_inGame2_white_rect</texture>
+    </auto_static>
+</panel>
 <title x="38" y="28" width="640" height="35" complex_mode="1"><text font="graffiti22" r="232" g="233" b="221" align="l" vert_align="c" /></title>
 <subtitle x="39" y="65" width="640" height="34" complex_mode="1"><text font="letterica18" r="222" g="177" b="102" align="l" vert_align="c" /></subtitle>
 <row x="0" y="0" width="646" height="98" stretch="1"><texture>ui_new_game_black_back</texture></row>
@@ -13,7 +24,7 @@
 <previous x="246" y="550" width="65" height="30" stretch="1"><text font="letterica18" align="c" r="222" g="224" b="211">&lt;</text><texture>ui_inGame2_button</texture></previous>
 <next x="410" y="550" width="65" height="30" stretch="1"><text font="letterica18" align="c" r="222" g="224" b="211">&gt;</text><texture>ui_inGame2_button</texture></next>
 <page x="311" y="550" width="99" height="30" complex_mode="1"><text font="letterica18" r="232" g="233" b="221" align="c" vert_align="c" /></page>
-<note x="42" y="207" width="636" height="100" complex_mode="1"><text font="letterica18" r="232" g="233" b="221" align="c" vert_align="c" /></note>
+<note x="42" y="272" width="636" height="100" complex_mode="1"><text font="letterica18" r="232" g="233" b="221" align="c" vert_align="c" /></note>
 <creation x="37" y="119" width="646" height="342" stretch="1"><texture>ui_new_game_black_back</texture></creation>
 <name_label x="32" y="32" width="580" height="30" complex_mode="1"><text font="graffiti22" r="232" g="233" b="221" align="l" vert_align="c" /></name_label>
 <input_bg x="32" y="78" width="580" height="42" stretch="1"><texture>ui_new_game_black_back</texture></input_bg>
