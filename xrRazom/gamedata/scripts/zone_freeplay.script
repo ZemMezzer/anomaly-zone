@@ -1,0 +1,279 @@
+-- Zone Online. Run on the local actor only. World state stays with the host.
+local CAMERA, BLACK = 24731, 24732
+local MIN_DISTANCE = 35
+local active, protection, next_check, saved_rescue = nil, 0, 0, nil
+local KEY = "options/xrrazom/xrr_session/zone_freeplay"
+local checkpoint_due
+local ready, advertised = false, nil
+
+function enabled()
+    if not db.actor or not ready then return false end
+    if XrrIsConnected() then
+        local m = XrrMcm()
+        return m:OverlayTag(KEY) >= 0 and m:OverlayBool(KEY)
+    end
+    local state = alife_storage_manager.get_state()
+    return has_alife_info("story_mode_disabled") and not state.enable_azazel_mode
+        and not state.enable_warfare_mode and not (state.ironman and state.ironman.uuid)
+end
+
+local function session()
+    local on = enabled()
+    if not XrrIsConnected() then
+        if not XrrIsHosted() then advertised=nil
+        elseif advertised~=on then
+            advertised=on
+            XrrMcm():AuthoritySetBool(KEY,on and true or false)
+            XrrMcm():AuthorityFlush()
+        end
+        if on and get_console_cmd(1,"xrr_rescue") then
+            saved_rescue = true
+            exec_console_cmd("xrr_rescue off")
+            if XrrIsHosted() then XrrMcm():AuthoritySetBool("options/xrrazom/xrr_session/rescue",false) XrrMcm():AuthorityFlush() end
+        elseif not on and saved_rescue then
+            exec_console_cmd("xrr_rescue on")
+            saved_rescue = nil
+        end
+    end
+end
+
+local function distance(a,b)
+    local x,z = a.x-b.x,a.z-b.z
+    return math.sqrt(x*x+z*z)
+end
+
+-- Never use a trigger centre or the fire itself. Snap to the level navigation mesh.
+local function clear_landing(v)
+    local players=XrrPlayers()
+    for i=1,players:GetPeerCount() do
+        local id=players:GetPeerLocalIdAt(i)
+        local obj=id and id>0 and id~=65535 and level.object_by_id(id)
+        if obj and obj:position():distance_to(v)<3 then return false end
+    end
+    local clear=true
+    level.iterate_nearest(v,7,function(obj)
+        if not obj or obj:id()==db.actor:id() then return false end
+        if (IsAnomaly(obj) and obj:section()~="campfire" and obj:position():distance_to(v)<6) or ((IsStalker(obj) or IsMonster(obj)) and obj:alive()
+            and obj:position():distance_to(v)<2.2) then
+            clear=false
+            return true
+        end
+        return false
+    end)
+    return clear
+end
+
+local function nearby(p, radius, origin, minimum, blocked)
+    for i=0,11 do
+        local angle = (i+(XrrIsConnected() and 6 or 0))*math.pi/6
+        local q = vector():set(p.x+radius*math.cos(angle),p.y,p.z+radius*math.sin(angle))
+        local id = level.vertex_id(q)
+        if id and id>=0 and id<4294967295 then
+            local v = level.vertex_position(id)
+            if math.abs(v.y-q.y)<2.5 and distance(q,v)<2 and distance(origin,v)>=minimum then
+                local ok=true
+                for _,zone in ipairs(blocked) do
+                    if distance(v,zone.pos)<zone.radius and math.abs(v.y-zone.pos.y)<4 then ok=false break end
+                end
+                if ok and clear_landing(v) then return v end
+            end
+        end
+    end
+end
+
+function choose(origin, list, blocked, resolve, strict)
+    table.sort(list,function(a,b)
+        if a.kind~=b.kind then return a.kind<b.kind end
+        return distance(origin,a.pos)<distance(origin,b.pos)
+    end)
+    for _,point in ipairs(list) do
+        if distance(origin,point.pos)>=MIN_DISTANCE then
+            local v=resolve(point.pos,point.radius or 4,origin,MIN_DISTANCE,blocked)
+            if v then return v,point.name,point.kind end
+        end
+    end
+    if strict then return end
+    -- Small or sealed levels may have a single entrance right at the death site.
+    for _,r in ipairs({50,38,25,15,9}) do
+        local v=resolve(origin,r,origin,r-2,blocked)
+        if v then return v,"navigation",4 end
+    end
+end
+
+function destination(origin, first_tier)
+    local sim,gg=alife(),game_graph()
+    local lid=gg:vertex(sim:actor().m_game_vertex_id):level_id()
+    local function here(o)
+        return gg:vertex(o.m_game_vertex_id):level_id()==lid
+    end
+    local list,blocked,entrances={},{},{}
+    local faction=get_actor_true_community()
+    for _,r in pairs(SIMBOARD.smarts) do
+        local o=r.smrt
+        if o and here(o) then
+            local friendly,hostile=false,false
+            for i in pairs(r.squads) do
+                local sq=sim:object(i)
+                if sq then
+                    local c=sq:get_squad_community()
+                    if c=="monster" or c=="zombied" then hostile=true
+                    elseif c and c~="none" then
+                        if c==faction or game_relations.is_factions_friends(c,faction) then friendly=true
+                        elseif game_relations.is_factions_enemies(c,faction) then hostile=true end
+                    end
+                end
+            end
+            if hostile then
+                blocked[#blocked+1]={pos=o.position,radius=24}
+            elseif friendly and ((o.props.base or 0)>0 or db.campfire_table_by_smart_names[o:name()]) then
+                list[#list+1]={pos=o.position,kind=1,name=o:name()}
+            end
+        end
+    end
+    -- Offline campfires are not present in bind_campfire.campfires_all.
+    for i=1,65534 do
+        local o=sim:object(i)
+        if o then
+            local fire=o:section_name()=="campfire"
+            if fire and here(o) then
+                blocked[#blocked+1]={pos=o.position,radius=3}
+                list[#list+1]={pos=o.position,kind=2,name=o:name()}
+            elseif o:clsid()==clsid.level_changer_s or o:clsid()==clsid.level_changer then
+                if here(o) then
+                    blocked[#blocked+1]={pos=o.position,radius=12}
+                    entrances[#entrances+1]={pos=o.position,radius=15,kind=3,name=o:name()}
+                else
+                    entrances[#entrances+1]={changer=o}
+                end
+            end
+        end
+    end
+    -- Only unpack destination records if camps and fires could not place us.
+    local pos,name,kind
+    if first_tier~=3 then pos,name,kind=choose(origin,list,blocked,nearby,true) end
+    if pos then return pos,name,kind end
+    list={}
+    for _,entry in ipairs(entrances) do
+        if entry.changer then
+            local link=utils_stpk.get_level_changer_data(entry.changer)
+            if link and link.dest_level_name==level.name() and link.dest_position then
+                list[#list+1]={pos=link.dest_position,radius=2,kind=3,name=entry.changer:name()}
+            end
+        else
+            list[#list+1]=entry
+        end
+    end
+    return choose(origin,list,blocked,nearby)
+end
+
+local function cleanup()
+    if active then
+        level.remove_cam_effector(CAMERA)
+        level.remove_pp_effector(BLACK)
+        level.enable_input()
+        active=nil
+    end
+end
+
+local function before_death(who,flags)
+    if not flags.ret_value or not enabled() then return end
+    local now=time_global()
+    if active or now<protection then
+        db.actor:set_health_ex(1)
+        flags.ret_value=false
+        return
+    end
+    local origin=db.actor:position()
+    local pos,name,kind=destination(origin)
+    if not pos then
+        printf("[ZoneCoop] No valid respawn point on %s",level.name())
+        return
+    end
+    flags.ret_value=false
+    db.actor:set_health_ex(1)
+    gamemode_azazel.heal_everything()
+    game_statistics.increment_statistic("deaths")
+    active={start=time_global(),pos=pos}
+    hide_hud_inventory()
+    hide_hud_pda()
+    level.disable_input()
+    level.add_pp_effector("black_infinite.ppe",BLACK,true)
+    level.set_pp_effector_factor(BLACK,0.001)
+    level.add_cam_effector("camera_effects\\zone_fall.anm",CAMERA,false,"")
+    printf("[ZoneCoop] %s tier=%s distance=%s",name,tostring(kind),tostring(math.floor(distance(origin,pos))))
+end
+
+local function checkpoint(now)
+    if not checkpoint_due or now<checkpoint_due or active or not enabled()
+        or XrrIsConnected() or not GameLoaded or not db.actor:alive()
+        or level.is_input_captured() or db.actor:is_talking() then return end
+    local state=alife_storage_manager.get_state()
+    if state.enable_campfire_mode or state.enable_conditions_mode or state.enable_timer_mode then return end
+    local world=state.zone_freeplay_world
+    if not world then
+        world={id=tostring(os.time()).."_"..tostring(math.random(10000,99999)),slot=0}
+        state.zone_freeplay_world=world
+    end
+    if not tostring(world.id):match("^%d+_%d+$") then return end
+    world.slot=(world.slot%5)+1
+    checkpoint_due=now+180000
+    local slot="zone_"..world.id.."_"..world.slot
+    printf("[ZoneCoop] Checkpoint %s",slot)
+    exec_console_cmd("save "..slot)
+end
+
+local function tick()
+    local now=time_global()
+    if now>=next_check then
+        next_check=now+1000
+        session()
+        checkpoint(now)
+    end
+    if not active then return end
+    local dt=now-active.start
+    if dt<1600 then
+        level.set_pp_effector_factor(BLACK,math.max(0.001,(dt-850)/750))
+    elseif not active.black then
+        level.set_pp_effector_factor(BLACK,1)
+        active.black=now
+    elseif not active.moved and now-active.black>=250 then
+        if not clear_landing(active.pos) then
+            active.pos=destination(db.actor:position()) or active.pos
+        end
+        db.actor:set_actor_position(active.pos)
+        level.remove_cam_effector(CAMERA)
+        gamemode_azazel.heal_everything()
+        active.moved=now
+        protection=now+5500
+    elseif active.moved then
+        local elapsed=now-active.moved
+        if elapsed>=1700 then
+            cleanup()
+            checkpoint_due=now+2500
+            printf("[ZoneCoop] Respawn complete")
+        elseif elapsed>=700 then
+            level.set_pp_effector_factor(BLACK,(1700-elapsed)/1000)
+        end
+    end
+end
+
+function on_game_start()
+    RegisterScriptCallback("actor_on_first_update",function()
+        ready=true
+        protection=0
+        checkpoint_due=time_global()+180000
+        next_check=0
+        session()
+    end)
+    RegisterScriptCallback("actor_on_net_destroy",function()
+        cleanup()
+        checkpoint_due=nil
+        ready,advertised,protection=false,nil,0
+        if saved_rescue then exec_console_cmd("xrr_rescue on") saved_rescue=nil end
+    end)
+    RegisterScriptCallback("actor_on_before_death",before_death)
+    RegisterScriptCallback("actor_on_update",tick)
+    RegisterScriptCallback("actor_on_before_hit",function(hit,bone,flags)
+        if active or time_global()<protection then flags.ret_value=false hit.power=0 end
+    end)
+end
