@@ -71,7 +71,7 @@ PROTECT_API void CRenderDevice::Initialize()
 
 		// Create the render window
 		m_hWnd = CreateWindowEx(Core.ParamsData.test(ECoreParams::no_focus) ? 0 : WS_EX_TOPMOST,
-		                        wndclass, "S.T.A.L.K.E.R.: Anomaly", m_dwWindowStyle,
+		                        wndclass, "anomaly-zone", m_dwWindowStyle,
 		                        /*rc.left, rc.top, */CW_USEDEFAULT, CW_USEDEFAULT,
 		                        (rc.right - rc.left), (rc.bottom - rc.top), 0L,
 		                        0, hInstance, 0L);

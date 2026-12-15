@@ -386,7 +386,7 @@ static xr_atomic_bool g_mem_stats_async_in_progress = false;
 static void full_memory_stats(bool assert = true)
 {
 	PROF_EVENT("full_memory_stats", PROF_CAT(Debug));
-	Msg("* [x-ray]: Full Memory Stats");
+	Msg("* [anomaly-zone]: Full Memory Stats");
 	Memory.mem_compact();
 	size_t _process_heap = ::Memory.mem_usage(assert);
 #ifdef SEVERAL_ALLOCATORS
@@ -409,22 +409,22 @@ static void full_memory_stats(bool assert = true)
 	Msg("* [ D3D ]: textures[%d K]", (m_base + m_lmaps) / 1024);
 
 #ifndef SEVERAL_ALLOCATORS
-	Msg("* [x-ray]: process heap[%u K]", _process_heap / 1024);
+	Msg("* [anomaly-zone]: process heap[%u K]", _process_heap / 1024);
 #else // SEVERAL_ALLOCATORS
-	Msg("* [x-ray]: process heap[%u K], game lua[%d K], render[%d K]", _process_heap / 1024, _game_lua / 1024, _render / 1024);
+	Msg("* [anomaly-zone]: process heap[%u K], game lua[%d K], render[%d K]", _process_heap / 1024, _game_lua / 1024, _render / 1024);
 #endif // SEVERAL_ALLOCATORS
 
-	Msg("* [x-ray]: shared strings: memory[%ld K], count[%lu], unique[%lu]", _eco_strings / 1024, _eco_strings_count, _eco_strings_unique_count);
+	Msg("* [anomaly-zone]: shared strings: memory[%ld K], count[%lu], unique[%lu]", _eco_strings / 1024, _eco_strings_count, _eco_strings_unique_count);
 	if (_eco_strings_count != _eco_strings_unique_count)
-		Msg("! [x-ray]: shared strings, count != unique");
+		Msg("! [anomaly-zone]: shared strings, count != unique");
 
-	Msg("* [x-ray]: shared memory: memory[%zu K], economy[%lld K]", _smem_usage / 1024, _eco_smem / 1024);
+	Msg("* [anomaly-zone]: shared memory: memory[%zu K], economy[%lld K]", _smem_usage / 1024, _eco_smem / 1024);
 
 	u64 DLTX_total_bytes = 0;
 	u64 DLTX_section_count = 0;
 	u64 DLTX_files_cached = 0;
 	CInifile::GetCacheStats(DLTX_files_cached, DLTX_total_bytes, DLTX_section_count);
-	Msg("* [x-ray]: DLTX Cache: Files Cached: %zu, Sections Total %zu, Usage: %.2f MB", DLTX_files_cached, DLTX_section_count, (double)DLTX_total_bytes / 1024 / 1024);
+	Msg("* [anomaly-zone]: DLTX Cache: Files Cached: %zu, Sections Total %zu, Usage: %.2f MB", DLTX_files_cached, DLTX_section_count, (double)DLTX_total_bytes / 1024 / 1024);
 
 	/*if (Console)
 	{
@@ -432,7 +432,7 @@ static void full_memory_stats(bool assert = true)
 	}*/
 
 #ifdef FS_DEBUG
-	Msg("* [x-ray]: file mapping: memory[%d K], count[%d]", g_file_mapped_memory / 1024, g_file_mapped_count);
+	Msg("* [anomaly-zone]: file mapping: memory[%d K], count[%d]", g_file_mapped_memory / 1024, g_file_mapped_count);
 	dump_file_mappings();
 #endif // DEBUG
 }
@@ -450,7 +450,7 @@ public:
 	{
         if (g_mem_stats_async_in_progress.load(std::memory_order_acquire))
         {
-            Msg("* [x-ray]: stat_memory_async is already running");
+            Msg("* [anomaly-zone]: stat_memory_async is already running");
             return;
         }
 
@@ -485,12 +485,12 @@ public:
 	{
 		if (g_mem_stats_async_in_progress.exchange(true, std::memory_order_acq_rel))
 		{
-			Msg("* [x-ray]: stat_memory_async is already running");
+			Msg("* [anomaly-zone]: stat_memory_async is already running");
 			return;
 		}
 
 		thread_spawn(&mem_stats_async_thread, "stat_memory_async", 0, nullptr);
-		Msg("* [x-ray]: stat_memory_async started");
+		Msg("* [anomaly-zone]: stat_memory_async started");
 	}
 };
 

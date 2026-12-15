@@ -1121,14 +1121,14 @@ void CConsole::DumpHistoryToLog()
 {
 	if (m_cmd_history.empty()) return;
 
-	Msg("~ [x-ray]: console history start");
+	Msg("~ [anomaly-zone]: console history start");
 
 	for (const auto& cmd : m_cmd_history)
 	{
 		Msg("- [history]: %s", cmd.c_str());
 	}
 
-	Msg("~ [x-ray]: console history end");
+	Msg("~ [anomaly-zone]: console history end");
 }
 
 void CConsole::select_for_filter(LPCSTR filter_str, vecTips& in_v, vecTipsEx& out_v)

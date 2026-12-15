@@ -425,7 +425,7 @@ void xrDebug::backend(const char* expression, const char* description, const cha
     FlushLog();
 
 #ifdef XRCORE_STATIC
-    MessageBox (NULL,assertion_info,"X-Ray error",MB_OK|MB_ICONERROR|MB_SYSTEMMODAL);
+    MessageBox (NULL,assertion_info,"anomaly-zone error",MB_OK|MB_ICONERROR|MB_SYSTEMMODAL);
 #else
 # ifdef USE_OWN_ERROR_MESSAGE_WINDOW
     ShowCursor(true);
@@ -601,7 +601,7 @@ XRCORE_API full_memory_stats_callback_type g_full_memory_stats_callback = 0;
 
 int out_of_memory_handler(size_t size)
 {
-	Msg("* [x-ray]: OOM requesting %lld bytes", size);
+	Msg("* [anomaly-zone]: OOM requesting %lld bytes", size);
 
 	if (g_full_memory_stats_callback)
 		g_full_memory_stats_callback(true);
@@ -614,9 +614,9 @@ int out_of_memory_handler(size_t size)
 		int eco_strings = (int)g_pStringContainer->stat_economy(eco_strings_count, eco_strings_unique_count);
 		size_t smem_usage = 0;
 		s64 eco_smem = g_pSharedMemoryContainer->stat_economy(&smem_usage);
-		Msg("* [x-ray]: process heap[%llu K]", process_heap / 1024);
-		Msg("* [x-ray]: strings: memory[%ld K], count[%lu], unique[%lu]", eco_strings / 1024, eco_strings_count, eco_strings_unique_count);
-		Msg("* [x-ray]: shared memory: memory[%zu K], economy[%lld K]", smem_usage / 1024, eco_smem / 1024);
+		Msg("* [anomaly-zone]: process heap[%llu K]", process_heap / 1024);
+		Msg("* [anomaly-zone]: strings: memory[%ld K], count[%lu], unique[%lu]", eco_strings / 1024, eco_strings_count, eco_strings_unique_count);
+		Msg("* [anomaly-zone]: shared memory: memory[%zu K], economy[%lld K]", smem_usage / 1024, eco_smem / 1024);
 	}
 
 	Debug.fatal(DEBUG_INFO, "Out of memory. Memory request: %lld K", size / 1024);
@@ -682,14 +682,14 @@ void SetupExceptionHandler(const bool& dedicated)
     BT_SetDialogMessage(
         BTDM_INTRO2,
         "\
-                                                This is X-Ray Engine v1.6 crash reporting client. \
+                                                This is anomaly-zone crash reporting client. \
                                                                                                                                                                         To help the development process, \
                                                                                                                                                                                                                                                                                                                                                                                                                                                                 please Submit Bug or save report and email it manually (button More...).\
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 \r\nMany thanks in advance and sorry for the inconvenience."
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 );
 
     BT_SetPreErrHandler(PreErrorHandler, 0);
-    BT_SetAppName("XRay Engine");
+    BT_SetAppName("anomaly-zone");
     BT_SetReportFormat(BTRF_TEXT);
     BT_SetFlags(/**/BTF_DETAILEDMODE | /**BTF_EDIETMAIL | /**/BTF_ATTACHREPORT /**| BTF_LISTPROCESSES /**| BTF_SHOWADVANCEDUI /**| BTF_SCREENCAPTURE/**/);
 

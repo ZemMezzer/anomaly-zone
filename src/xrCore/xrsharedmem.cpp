@@ -92,7 +92,7 @@ s64 smem_container::stat_economy(size_t* memory_usage)
 
 #ifdef USE_ROBINHOOD
 	const auto buckets = container.bucket_statistics();
-	Msg("* [x-ray]: shared memory: count[%zu], load factor[%.2f], max_collisions[%zu]",
+	Msg("* [anomaly-zone]: shared memory: count[%zu], load factor[%.2f], max_collisions[%zu]",
 		container.size(), container.load_factor(), buckets.max_collisions);
 #else
 	size_t collisions = 0;
@@ -105,7 +105,7 @@ s64 smem_container::stat_economy(size_t* memory_usage)
 		max_collisions = (std::max)(max_collisions, size);
 	}
 	// Standard unordered containers expose bucket occupancy, but no probe distance.
-	Msg("* [x-ray]: shared memory: count[%zu], load factor[%.2f], max_collisions[%zu]",
+	Msg("* [anomaly-zone]: shared memory: count[%zu], load factor[%.2f], max_collisions[%zu]",
 		container.size(), container.load_factor(), max_collisions);
 #endif
 
