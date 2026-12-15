@@ -5,7 +5,6 @@
     <string id="ui_zone_world"><text>World</text></string>
     <string id="ui_zone_worlds"><text>Select world</text></string>
     <string id="ui_zone_character"><text>Select character</text></string>
-    <string id="ui_zone_archive"><text>Archive</text></string>
     <string id="ui_zone_original"><text>Saved character</text></string>
     <string id="ui_zone_original_hint"><text>Continue with the character from this world</text></string>
     <string id="ui_zone_money"><text>Money</text></string>
@@ -25,11 +24,9 @@
     <string id="ui_zone_empty"><text>No worlds</text></string>
     <string id="ui_zone_mode"><text>Freeplay</text></string>
     <string id="ui_zone_badname"><text>Enter 1 to 32 characters without %.</text></string>
-    <string id="ui_zone_checkpoint"><text>From this world</text></string>
     <string id="ui_zone_last"><text>Last visit</text></string>
     <string id="ui_zone_unknown"><text>No data</text></string>
     <string id="ui_zone_profile"><text>Local profile</text></string>
-    <string id="ui_zone_archive_label"><text>Legacy save</text></string>
     <string id="ui_zone_resume"><text>Enter</text></string>
     <string id="ui_zone_exit_failed"><text>Save failed. Repeat exit within 15 seconds to leave without saving.</text></string>
 </string_table>

@@ -3,6 +3,7 @@ local BLACK = 24732
 local MIN_DISTANCE = 35
 local active, protection, next_check, saved_rescue = nil, 0, 0, nil
 local KEY = "options/xrrazom/xrr_session/zone_freeplay"
+local arrival
 local checkpoint_due
 local ready, advertised = false, nil
 
@@ -229,7 +230,7 @@ end
 local function before_death(who,flags)
     if not flags.ret_value or not enabled() then return end
     local now=time_global()
-    if active or zone_profiles.busy() or now<protection then
+    if active or arrival or zone_profiles.busy() or now<protection then
         db.actor:set_health_ex(1)
         flags.ret_value=false
         return
@@ -261,6 +262,56 @@ function arrive()
     if pos then db.actor:set_actor_position(pos) end
     protection=time_global()+5500
     checkpoint_due=time_global()+10000
+end
+
+-- Only a character selection requests an arrival. Level travel consumes it once.
+function queue_arrival(faction)
+    arrival={faction=faction}
+end
+
+local function faction_camp(faction)
+    local cfg=ini_file("plugins\\new_game_start_locations.ltx")
+    local section=faction.."_start_locations"
+    if not cfg:section_exist(section) then return end
+    local best
+    for i=0,cfg:line_count(section)-1 do
+        local ok,key,value=cfg:r_line(section,i,"","")
+        if ok and cfg:section_exist(key) then
+            local lv,gv=cfg:r_float_ex(key,"lvid"),cfg:r_float_ex(key,"gvid")
+            local x,y,z=cfg:r_float_ex(key,"x"),cfg:r_float_ex(key,"y"),cfg:r_float_ex(key,"z")
+            if lv and gv and x and y and z then
+                local map=alife():level_name(game_graph():vertex(gv):level_id())
+                local pos=vector():set(x,y,z)
+                local rank=map==level.name() and distance(pos,db.actor:position())
+                    or (value:find(",%s*true") and 100000 or 200000)+i
+                if not best or rank<best.rank then
+                    best={map=map,pos=pos,lv=lv,gv=gv,key=key,rank=rank}
+                end
+            end
+        end
+    end
+    return best
+end
+
+local function enter_camp(now)
+    local faction=arrival.faction or get_actor_true_community()
+    arrival=nil
+    local camp=faction_camp(faction)
+    if not camp then arrive() return end
+    printf("[ZoneCoop] Enter %s camp %s on %s",faction,camp.key,camp.map)
+    if camp.map~=level.name() then
+        local world=alife_storage_manager.get_state().zone_freeplay_world
+        world.camp_entry=camp.map
+        ChangeLevel(camp.pos,camp.lv,camp.gv,VEC_ZERO)
+        return
+    end
+    local pos=camp.pos
+    if not clear_landing(pos) then
+        pos=nearby(pos,3,pos,0,{}) or nearby(pos,6,pos,0,{}) or pos
+    end
+    db.actor:set_actor_position(pos)
+    protection=now+5500
+    checkpoint_due=now+10000
 end
 
 local function rotate_slot(state,now)
@@ -371,6 +422,10 @@ end
 
 local function tick()
     local now=time_global()
+    if arrival and GameLoaded and not active and not zone_profiles.busy() and not pending then
+        enter_camp(now)
+        return
+    end
     if pending then update_exit(now) elseif now>=next_check then
         next_check=now+1000
         session()
@@ -413,11 +468,20 @@ function on_game_start()
         protection=0
         checkpoint_due=time_global()+180000
         if zone_profiles.enter() then checkpoint_due=time_global()+10000 end
+        local world=alife_storage_manager.get_state().zone_freeplay_world
+        if world and world.camp_entry and not XrrIsConnected() then
+            if world.camp_entry==level.name() then
+                protection=time_global()+5500
+                checkpoint_due=time_global()+10000
+            end
+            world.camp_entry=nil
+        end
         next_check=0
         session()
     end)
     RegisterScriptCallback("actor_on_net_destroy",function()
         cleanup()
+        arrival=nil
         pending,skip_until=nil,nil
         checkpoint_due=nil
         ready,advertised,protection=false,nil,0
@@ -426,6 +490,6 @@ function on_game_start()
     RegisterScriptCallback("actor_on_before_death",before_death)
     RegisterScriptCallback("actor_on_update",tick)
     RegisterScriptCallback("actor_on_before_hit",function(hit,bone,flags)
-        if active or zone_profiles.busy() or time_global()<protection then flags.ret_value=false hit.power=0 end
+        if active or arrival or zone_profiles.busy() or time_global()<protection then flags.ret_value=false hit.power=0 end
     end)
 end

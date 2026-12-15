@@ -5,7 +5,6 @@
     <string id="ui_zone_world"><text>Мир</text></string>
     <string id="ui_zone_worlds"><text>Выбор мира</text></string>
     <string id="ui_zone_character"><text>Выбор персонажа</text></string>
-    <string id="ui_zone_archive"><text>Архив</text></string>
     <string id="ui_zone_original"><text>Персонаж сохранения</text></string>
     <string id="ui_zone_original_hint"><text>Продолжить с персонажем из этого мира</text></string>
     <string id="ui_zone_money"><text>Деньги</text></string>
@@ -25,11 +24,9 @@
     <string id="ui_zone_empty"><text>Нет миров</text></string>
     <string id="ui_zone_mode"><text>Свободная игра</text></string>
     <string id="ui_zone_badname"><text>Введите от 1 до 32 символов без знака %.</text></string>
-    <string id="ui_zone_checkpoint"><text>Из этого мира</text></string>
     <string id="ui_zone_last"><text>Последний визит</text></string>
     <string id="ui_zone_unknown"><text>Нет данных</text></string>
     <string id="ui_zone_profile"><text>Личный профиль</text></string>
-    <string id="ui_zone_archive_label"><text>Старое сохранение</text></string>
     <string id="ui_zone_resume"><text>Войти</text></string>
     <string id="ui_zone_exit_failed"><text>Не удалось сохранить игру. Повторите выход в течение 15 секунд, чтобы выйти без сохранения.</text></string>
 </string_table>

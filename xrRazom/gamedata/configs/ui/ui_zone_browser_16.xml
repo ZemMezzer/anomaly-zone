@@ -12,7 +12,6 @@
 <note x="22" y="70" width="576" height="88"><text font="letterica18" r="191" g="194" b="181" align="c" vert_align="c"/></note>
 <footer x="22" y="463" width="576" height="30"/>
 <back x="0" y="0" width="108" height="30" stretch="1"><text font="letterica18" align="c" vert_align="c" r="230" g="227" b="207">ui_zone_back</text><texture>ui_inGame2_button</texture></back>
-<archive x="468" y="0" width="108" height="30" stretch="1"><text font="letterica18" align="c" vert_align="c" r="230" g="227" b="207">ui_zone_archive</text><texture>ui_inGame2_button</texture></archive>
 <previous x="200" y="0" width="48" height="30" stretch="1"><text font="letterica18" align="c" vert_align="c" r="230" g="227" b="207">&lt;</text><texture>ui_inGame2_button</texture></previous>
 <next x="328" y="0" width="48" height="30" stretch="1"><text font="letterica18" align="c" vert_align="c" r="230" g="227" b="207">&gt;</text><texture>ui_inGame2_button</texture></next>
 <page x="248" y="0" width="80" height="30"><text font="letterica18" r="235" g="233" b="218" align="c" vert_align="c"/></page>

@@ -10,26 +10,25 @@ end
 local function worlds()
     local files=getFS():file_list_open_ex("$game_saves$",bit_or(FS.FS_ListFiles,FS.FS_RootOnly),"*.scop")
     files:Sort(FS.FS_sort_by_modif_down)
-    local out,seen,archive={},{},{}
+    local out,seen={},{}
     for i=0,files:Size()-1 do
         local f=files:GetAt(i)
         local file=f:NameFull():sub(1,-6)
         local id=file:match("^zone_(%d+_%d+)_%d+$")
-        if not seen[id or file] and valid_saved_game(file) then
+        if id and not seen[id] and valid_saved_game(file) then
             local info=zone_profiles.world_info(id)
             local title=info and info.title or (id and tr("world").." "..id:sub(-5) or file)
-            local target=id and out or archive
-            target[#target+1]={file=file,title=title,date=f:ModifDigitOnly(),info=info}
-            seen[id or file]=true
+            out[#out+1]={file=file,title=title,date=f:ModifDigitOnly(),info=info}
+            seen[id]=true
         end
     end
-    return out,archive
+    return out
 end
 
 local function characters(world)
     local info=world.info
     local list={{title=info and info.name or tr("original"),icon=zone_profiles.portrait(info),
-        sub=info and faction(info.faction) or tr("unknown"),meta=tr("checkpoint")}}
+        sub=info and faction(info.faction) or tr("unknown")}}
     for _,p in ipairs(zone_profiles.list()) do
         if not info or info.character~=p.id or info.rev~=p.rev then
             list[#list+1]={id=p.id,title=p.name,icon=zone_profiles.portrait(p),sub=faction(p.faction),
@@ -69,11 +68,6 @@ function ZoneBrowser:__init(owner) super()
     self.prev=button("previous",footer,"prev",function(d) d:turn(-1) end)
     self.nextpage=button("next",footer,"next",function(d) d:turn(1) end)
     button("back",footer,"back",self.back)
-    self.archive=button("archive",footer,"archive",function(d)
-        d.last_world_page=d.current
-        d.mode,d.entries,d.current="archive",d.legacy,1
-        d:render()
-    end)
     self.cards={}
     for i=1,4 do
         local index=i
@@ -110,7 +104,6 @@ function ZoneBrowser:render()
     local pages=math.max(1,math.ceil(count/4))
     self.title:SetText(tr(self.mode))
     self.subtitle:SetText(self.world and self.world.title or "")
-    self.archive:Show(self.mode=="worlds" and #self.legacy>0)
     self.note:Show(not create and count==0)
     self.note:SetText(tr("empty"))
     self.prev:Show(self.current>1)
@@ -122,9 +115,7 @@ function ZoneBrowser:render()
         card.row:Show(r~=nil)
         if r then
             if r.file then
-                local sg=CSavedGameWrapper(r.file)
-                r.sub=game.translate_string(sg:level_name())
-                r.meta=tr("last").."  "..r.date
+                r.sub=tr("last").."  "..r.date
                 if ui_load_dialog.file_exist(r.file..".dds") then
                     card.icon:InitTexture(r.file)
                     card.icon:SetTextureRect(Frect():set(0,0,128,128))
@@ -133,8 +124,12 @@ function ZoneBrowser:render()
                 card.icon:InitTexture(r.icon)
             end
             card.primary:SetText(#r.title>37 and r.title:sub(1,34).."..." or r.title)
+            local offset=r.meta and 0 or 10
+            card.primary:SetWndPos(vector2():set(card.primary:GetWndPos().x,7+offset))
+            card.secondary:SetWndPos(vector2():set(card.secondary:GetWndPos().x,35+offset))
             card.secondary:SetText(r.sub)
-            card.meta:SetText(r.meta)
+            card.meta:Show(r.meta~=nil)
+            card.meta:SetText(r.meta or "")
         end
     end
 end
@@ -143,9 +138,7 @@ function ZoneBrowser:open(mode)
     self.mode=mode
     self.world=nil
     self.current=1
-    self.entries,self.legacy={},{}
-    if mode=="worlds" then self.entries,self.legacy=worlds() end
-    self.world_entries=self.entries
+    self.entries=mode=="worlds" and worlds() or {}
     if mode=="create" then
         self.input:SetText(tr("world").." "..os.date("%d.%m.%Y %H-%M"))
         self.name_hint:SetText("")
@@ -172,11 +165,6 @@ function ZoneBrowser:back()
         self:render()
         return
     end
-    if self.mode=="archive" then
-        self.mode,self.entries,self.current="worlds",self.world_entries,self.last_world_page
-        self:render()
-        return
-    end
     self:HideDialog()
     self.owner:ShowDialog(true)
     self.owner:Show(true)
@@ -194,7 +182,7 @@ end
 function ZoneBrowser:choose(i)
     local row=self.entries[(self.current-1)*4+i]
     if not row then return end
-    if self.mode=="worlds" or self.mode=="archive" then
+    if self.mode=="worlds" then
         self.parent_mode=self.mode
         self.world=row
         self.saved,self.previous=self.entries,self.current
@@ -203,7 +191,7 @@ function ZoneBrowser:choose(i)
         return
     end
     if not valid_saved_game(self.world.file) then self.subtitle:SetText(tr("invalid")) return end
-    if not zone_profiles.select_character(row.id) and row.id then self.subtitle:SetText(tr("invalid")) return end
+    if not zone_profiles.select_character(row.id,false,true) then self.subtitle:SetText(tr("invalid")) return end
     zone_profiles.prepare_world(nil)
     exec_console_cmd("disconnect")
     exec_console_cmd("start server("..self.world.file.."/single/alife/load) client(localhost)")

@@ -23,7 +23,7 @@ The host rotates five checkpoints every three minutes and schedules one after lo
 
 Enter the Zone opens the world name editor, then the original faction and character editor. Use Freeplay. The name is consumed after the fake_start transition. The host schedules a first checkpoint after ten seconds, subject to normal saving restrictions.
 
-Return to the Zone shows the newest valid rotating checkpoint per world. Archive lists standalone and legacy saves. Select a world to see its embedded character and available local profiles. Left and right arrows turn pages. Escape goes back. Portraits use the equipped outfit's character_portrait or the No Data texture. The local character name is independent of the network nickname.
+Return to the Zone shows the newest valid rotating checkpoint per world. Standalone and legacy saves remain on disk and are hidden in the browser. Select a world to see its embedded character and available local profiles. Left and right arrows turn pages. Escape goes back. Portraits use the equipped outfit's character_portrait or the No Data texture. The local character name is independent of the network nickname. Selecting either kind of character sends the player to the nearest configured faction start on the current level or to the primary faction start on another level. Ordinary level transitions and death use separate rules.
 
 Keep appdata/zone_characters with your saves. It contains the profile index, two generations per character and world display metadata. A profile includes identity, faction, rank, reputation, funds, portable gear and supported PDA preferences. Tasks and world history stay with the world. Loading an older embedded character forks progress when a newer local revision exists.
 
@@ -33,4 +33,4 @@ The menu no longer offers direct IP entry. Steam invitations keep the native xrR
 
 ## Checks
 
-Run tools/freeplay/spawn_test.lua from the repository root with Lua 5.1. In an isolated game create a named world, reach Freeplay, wait for its first checkpoint, restart and verify the world name, profile cards, paging and Archive navigation. Logs use [ZoneCoop] and [ZoneProfile].
+Run tools/freeplay/spawn_test.lua from the repository root with Lua 5.1. In an isolated game create a named world, reach Freeplay, wait for its first checkpoint, restart and verify the world name, profile cards, paging and faction camp arrival. Logs use [ZoneCoop] and [ZoneProfile].

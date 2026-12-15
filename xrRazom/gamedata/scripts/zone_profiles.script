@@ -144,12 +144,14 @@ function capture()
     printf("[ZoneProfile] Write failed")
 end
 
-function select_character(id,remote)
+function select_character(id,remote,enter_world)
+    if enter_world then lfs.mkdir(root()) end
     local request=io.open(root().."next.txt","wb")
     if not request then return false end
     if id and valid(id) then request:write(id.." "..os.time().." "..(remote and "peer" or "local")) end
+    if enter_world and not id then request:write("0_0 "..os.time().." embedded") end
     request:close()
-    return id~=nil
+    return enter_world or id~=nil
 end
 
 local function init()
@@ -158,7 +160,7 @@ local function init()
     guest,waiting,guest_name=nil,nil,nil
     job=nil
     next_write=time_global()+30000
-    local p
+    local p,embedded
     local request=io.open(root().."next.txt","rb")
     if request then
         local id,stamp,mode=request:read("*a"):match("^(%d+_%d+) (%d+) (%a+)$")
@@ -166,6 +168,7 @@ local function init()
         select_character(nil)
         if id and math.abs(os.time()-tonumber(stamp))<300 then
             if mode=="peer" and XrrIsConnected() then waiting=get(id) wait_until=time_global()+20000
+            elseif mode=="embedded" then embedded=true
             elseif mode=="local" and not XrrIsConnected() then p=get(id) end
         end
     end
@@ -196,6 +199,7 @@ local function init()
         profile_name=profile_name or w.profile_name or (saved and saved.rev==w.revision and saved.name) or nil
         w.profile_name=profile_name
         w.character=profile
+        if embedded then zone_freeplay.queue_arrival() end
     end
     return title~=nil
 end
@@ -302,7 +306,7 @@ local function equip(j)
         XrrPlayers():ReportFactionChange(p.faction)
         next_write=time_global()+5000
     end
-    zone_freeplay.arrive()
+    if guest then zone_freeplay.arrive() else zone_freeplay.queue_arrival(p.faction) end
     level.enable_input()
     profile=p.id
     job=nil
