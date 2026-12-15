@@ -171,7 +171,13 @@ static bool is_kb_key(int key)
 
 static bool is_text_field_receiving_keys()
 {
-	return !g_bDisableAllInput && CurrentGameUI() && CurrentGameUI()->IsTextInputFocused();
+	auto* ui = CurrentGameUI();
+	if (g_bDisableAllInput || !ui || !ui->IsTextInputFocused())
+		return false;
+
+	// ZoneOS handles press, hold and release together via level_input.
+	// The native shortcut bypasses its repeat timer and routes 3D PDA keys to item actions.
+	return ui->TopInputReceiver() != &ui->GetPdaMenu();
 }
 
 void CLevel::IR_OnKeyboardPress(int key)
