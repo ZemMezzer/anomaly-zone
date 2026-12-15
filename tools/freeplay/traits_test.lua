@@ -33,6 +33,15 @@ assert(not valid("psi_weak,psi_resist") and not valid("hunger_weak,hunger_weak")
 assert(evaluate("").points==4 and evaluate("").limit==6)
 assert(valid("psi_resist,hunger_resist") and evaluate("psi_resist,hunger_resist").points==0)
 assert(not valid("psi_resist,hunger_resist,heat_resist"))
+for _,axis in ipairs({"chemical","radiation"}) do
+    assert(evaluate(axis.."_resist").points==3 and evaluate(axis.."_weak").points==5)
+    assert(evaluate(axis.."_resist").scale[axis]==0.95 and evaluate(axis.."_weak").scale[axis]==1.05)
+end
+assert(evaluate("chemical_resist,radiation_resist,psi_resist").points==0)
+local legacy="psi_resist,heat_resist,electric_resist,chemical_weak"
+assert(not valid(legacy))
+enter(legacy)
+assert(active()==legacy)
 local full="psi_weak,chemical_weak,radiation_weak,heat_weak,hunger_weak,electric_weak"
 assert(valid(full) and evaluate(full).count==6)
 assert(valid("psi_weak,chemical_weak,radiation_resist,heat_resist,hunger_resist,electric_resist"))
@@ -82,6 +91,17 @@ events[wire[1]](wire[3],"43")
 assert(active()=="")
 events[wire[1]](wire[3],"host")
 assert(active()=="psi_resist,hunger_weak" and actor.rate==1.2)
+client=false
+local previous=wire
+events[request[1]]("1"..legacy,"99")
+assert(wire==previous)
+state.zone_peer_traits.peer42=legacy
+events[request[1]]("1","42")
+assert(wire[3]=="1"..legacy)
+client=true
+enter(legacy)
+events[wire[1]](wire[3],"host")
+assert(active()==legacy)
 cb.actor_on_net_destroy()
 assert(active()=="")
 print("Traits: validation, all effects, host approval and reconnect passed")
