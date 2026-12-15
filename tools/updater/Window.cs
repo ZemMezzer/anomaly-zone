@@ -5,8 +5,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Reflection;
-[assembly:AssemblyProduct("anomaly-zone")]
-[assembly:AssemblyTitle("anomaly-zone • Обновление клиента")]
+[assembly:AssemblyProduct("Anomaly Zone")]
+[assembly:AssemblyTitle("Anomaly Zone")]
 [assembly:AssemblyVersion("2.0.0.0")]
 namespace AnomalyZone {
 class Window : Form {
@@ -34,12 +34,13 @@ class Window : Form {
     public Window(string path) {
         Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.Dpi;
         AutoScaleDimensions=new SizeF(96,96);
-        Text="anomaly-zone   /   Обновление клиента";
+        Text=Application.ProductName;
+        Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.FromArgb(20,24,22);ForeColor=Color.FromArgb(237,238,228);
         ClientSize=new Size(674,507);StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.FixedSingle; MaximizeBox=false;
         Put(new Panel {BackColor=Gold},0,0,138,4);
-        Caption("anomaly-zone",22,13,320,45,21,ForeColor);
+        Caption(Application.ProductName,22,13,320,45,21,ForeColor);
         Caption("ОБНОВЛЕНИЕ КЛИЕНТА",418,22,236,30,10,Gold).TextAlign=ContentAlignment.MiddleRight;
         folder=Put(new TextBox{ReadOnly=true,BackColor=PanelColor,ForeColor=ForeColor,BorderStyle=BorderStyle.FixedSingle},26,76,490,28);
         choose=ActionButton("Папка игры…",526,69,122,Choose);
