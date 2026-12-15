@@ -145,6 +145,11 @@ local function bind_scroll(view)
         theme_button(bar,"zdm_"..direction,"zdm_scroll_"..direction)
     end
 end
+local map_buttons={
+    legend="playlist",up="up",zoom_in="plus",
+    left="left",center="focus",right="right",
+    zoom_out="minus",down="down",zmreset="reset"
+}
 local function bind_controls(host,key)
     thumbs={}
     if key=="news" then
@@ -152,6 +157,11 @@ local function bind_controls(host,key)
         theme_button(host,"btn_prev_period","zdm_period_left")
         theme_button(host,"btn_next_period","zdm_period_right")
     elseif host and host.FindChild then
+        if key=="map" then
+            for name,glyph in pairs(map_buttons) do
+                theme_button(host,"btn_nav_"..name,"zdm_nav_"..glyph)
+            end
+        end
         for _,name in ipairs(scroll_views[key] or {}) do
             -- Script registration can rename list boxes to their callback ID.
             bind_scroll(host:FindChild("zdm_view_"..name) or host:FindChild(name))

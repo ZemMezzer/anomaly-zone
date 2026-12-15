@@ -695,6 +695,7 @@ _G.OnMutantLootState  = OnMutantLootState
 _G.OnMutantLootedEdge = OnMutantLootedEdge
 
 local function OnSessionEnd()
+    zone_profiles.save_before_disconnect()
     log("[xrRazom] OnSessionEnd — local cleanup")
     xrr_session_cleanup()
 end
@@ -711,6 +712,7 @@ end
 
 -- The menu shows msg once the deferred disconnect lands there.
 local function disconnect_with_error(msg, kick_event)
+    zone_profiles.save_before_disconnect()
     xrr_session_cleanup()
     XrrNet():SetPendingError(msg)
     if db.actor then
@@ -757,6 +759,7 @@ local function OnCoopBootLost()
 end
 
 local function OnSessionLost(reason)
+    zone_profiles.save_before_disconnect()
     log("[xrRazom] OnSessionLost — connection to host dropped"
         .. (reason and reason ~= "" and (": " .. reason) or ""))
 

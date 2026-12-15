@@ -189,14 +189,32 @@ local function snapshot(id)
     return p
 end
 
-function capture()
-    if zone_freeplay.falling() or not profile or job or not db.actor or not db.actor:alive() or (guest and not XrrIsConnected()) or (not guest and XrrIsConnected()) then return end
+local final_saved
+local function capture_current(disconnecting)
+    if final_saved or zone_freeplay.falling() or not profile or job or not db.actor or not db.actor:alive() or (guest and not disconnecting and not XrrIsConnected()) or (not guest and XrrIsConnected()) then return end
     local p=snapshot(profile)
     if put(p) then
         printf("[ZoneProfile] Saved %s rev %s items %s",p.id,tostring(p.rev),tostring(#p.items))
         return p
     end
     printf("[ZoneProfile] Write failed")
+end
+
+function capture()
+    return capture_current(false)
+end
+
+-- The transport can already be down while the local actor is still intact.
+-- Reset, end and loss callbacks can all fire for the same session.
+function save_before_disconnect()
+    if not guest or final_saved or not profile or job then return end
+    local ok,p=pcall(capture_current,true)
+    if ok and p then
+        final_saved=true
+        printf("[ZoneProfile] Guest saved before disconnect")
+    else
+        printf("! [ZoneProfile] Guest disconnect save skipped or failed: %s",tostring(p))
+    end
 end
 
 local peer_modes={peer="host",peercamp="camp",peerfire="fire"}
@@ -312,6 +330,7 @@ local function init()
     profile=nil
     profile_name=nil
     guest,waiting,guest_name=nil,nil,nil
+    final_saved=nil
     job=nil
     next_write=time_global()+30000
     local entry=pending_entry
@@ -599,6 +618,6 @@ function start()
             record_world(state.zone_freeplay_world,p)
         end
     end)
-    RegisterScriptCallback("actor_on_net_destroy",function() if job then level.enable_input() end profile=nil job=nil waiting=nil guest=nil end)
+    RegisterScriptCallback("actor_on_net_destroy",function() if job then level.enable_input() end profile=nil job=nil waiting=nil guest=nil final_saved=nil end)
 end
 function enter() return init() end
