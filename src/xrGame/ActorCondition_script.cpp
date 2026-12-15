@@ -145,6 +145,7 @@ void CActorCondition::script_register(lua_State *L)
 			.def("ApplyItemEffects", &CActorCondition::ApplyItemEffects) // xrRazom
 			.def("BoosterForEach", &BoosterForEach)
 			.def("WoundForEach", &WoundForEach)
+			.def("SetTraitHungerRate", &CActorCondition::SetTraitHungerRate)
 			.def("V_Satiety", &CActorCondition::V_Satiety)
 			.def("V_SatietyPower", &CActorCondition::V_SatietyPower)
 			.def("V_SatietyHealth", &CActorCondition::V_SatietyHealth)

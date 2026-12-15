@@ -117,6 +117,7 @@ public:
 	virtual void save(NET_Packet& output_packet);
 	virtual void load(IReader& input_packet);
 	//	IC		float const&	Satiety					()	{ return m_fSatiety; }
+	void SetTraitHungerRate(float rate) { m_traitHungerRate = rate >= 0.25f && rate <= 4.f ? rate : 1.f; }
 	IC float const& V_Satiety() { return IsSleeping() ? m_fV_SatietySleep : m_fV_Satiety; }
 	IC float const& V_SatietyPower() { return IsSleeping() ? m_fV_SatietyPowerSleep : m_fV_SatietyPower; }
 	IC float const& V_SatietyHealth() { return IsSleeping() ? m_fV_SatietyHealthSleep : m_fV_SatietyHealth; }
@@ -150,6 +151,7 @@ protected:
 	float m_fSatiety;
 	float m_fSatietyChange;
 	float m_fV_Satiety;
+	float m_traitHungerRate = 1.f;
 	float m_fV_SatietySleep;
 	float m_fV_SatietyPower;
 	float m_fV_SatietyPowerSleep;

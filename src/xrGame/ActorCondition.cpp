@@ -510,7 +510,7 @@ void CActorCondition::UpdateSatiety()
 	if (m_fSatiety > 0)
 	{
 		float v_satiety = IsSleeping() ? m_fV_SatietySleep : m_fV_Satiety;
-		m_fSatiety -= v_satiety * m_fDeltaTime;
+		m_fSatiety -= v_satiety * m_traitHungerRate * m_fDeltaTime;
 		clamp(m_fSatiety, 0.0f, 1.0f);
 	}
 

@@ -34,3 +34,11 @@ The menu no longer offers direct IP entry. With the rebuilt engine, Steam guests
 ## Checks
 
 Run tools/freeplay/spawn_test.lua from the repository root with Lua 5.1. In an isolated game create a named world, reach Freeplay, wait for its first checkpoint, restart and verify the world name, profile cards, paging, first arrival at a faction camp and independent return positions after switching profiles. For cross-map selections check that the log shows one Loading HOM for the target map and no intermediate player autosave. Logs use [ZoneCoop] and [ZoneProfile].
+
+## Character traits
+
+Use Traits in the faction editor. Each axis accepts one choice. A new character starts with zero points and can take up to three drawbacks. Empty builds are valid. A second click removes a choice. Fixed IDs in `plugins/zone_traits.ltx` determine point costs and factors. For example, 1.20 increases passive hunger by 20% per game second. An effect of 0.85 multiplies the remaining positive hit power by 0.85 after outfit and booster calculations. Direct script writes to health or radiation bypass the hit hook.
+
+The engine exposes SetTraitHungerRate on actor conditions. Released builds without this binding use a Lua correction based on game time and V_Satiety. This fallback runs on actor updates, so sleep transitions and frame boundaries may differ slightly. Neither path scales food.
+
+Portable profiles and embedded worlds save trait IDs. Old characters default to no traits. The host validates guest requests against its rules and pins the first valid build by xrRazom nickname in world state. Steam invitations without a profile selection use the newest local profile matching the network name. With no match, the default request is empty. A guest uses neutral effects pending approval. Install matching configs and scripts on both ends. Survival simulation remains client-side, so this protocol assumes cooperative clients. Run tools/freeplay/traits_test.lua from the repository root with Lua 5.1.

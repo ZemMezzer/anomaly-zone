@@ -1,0 +1,144 @@
+-- Each axis has two mutually exclusive choices. Persist stable IDs only.
+local axes={"hunger","psi","chemical","radiation","heat","electric"}
+local rules,order={},{}
+local function config()
+    if #order>0 then return end
+    local ini=ini_file("plugins\\zone_traits.ltx")
+    for _,axis in ipairs(axes) do
+        for _,side in ipairs({"resist","weak"}) do
+            local id=axis.."_"..side
+            local r={id=id,axis=axis,points=tonumber(ini:r_string(id,"points")),factor=tonumber(ini:r_string(id,"factor"))}
+            rules[id]=r
+            order[#order+1]=r
+        end
+    end
+end
+
+function choices()
+    config()
+    return order
+end
+
+function evaluate(code)
+    config()
+    if type(code)~="string" or #code>160 then return end
+    local result={points=0,negative=0,ids={},scale={}}
+    if code=="" then return result end
+    for id in (code..","):gmatch("([^,]*),") do
+        local r=rules[id]
+        if not r or result.scale[r.axis] then return end
+        result.ids[r.axis]=id
+        result.scale[r.axis]=r.factor
+        result.points=result.points+r.points
+        if r.points>0 then result.negative=result.negative+1 end
+    end
+    return result
+end
+
+function valid(code)
+    local r=evaluate(code)
+    return r and r.points>=0 and r.negative<=3
+end
+
+function toggle(code,id)
+    local r=evaluate(code)
+    local axis=rules[id].axis
+    if r.ids[axis]==id then r.ids[axis]=nil else r.ids[axis]=id end
+    local out={}
+    for _,key in ipairs(axes) do
+        if r.ids[key] then out[#out+1]=r.ids[key] end
+    end
+    return table.concat(out,",")
+end
+
+local current,scale,clock,native="",{},nil,false
+local pending,retry
+local function apply(code)
+    current=valid(code) and code or ""
+    scale=evaluate(current).scale
+    clock=nil
+    native=false
+    local a=db.actor and db.actor:cast_Actor()
+    local c=a and a:conditions()
+    if c and c.SetTraitHungerRate then
+        c:SetTraitHungerRate(scale.hunger or 1)
+        native=true
+    end
+end
+
+function active() return current end
+
+local request,reply="zone:traits1","zone:approved1"
+local function approve(code,sender)
+    if not XrrIsHost() or sender=="host" or not valid(code) then return end
+    local name=XrrPlayers():PeerNickByNetid(sender)
+    if not name or name=="" then return end
+    local state=alife_storage_manager.get_state()
+    state.zone_peer_traits=state.zone_peer_traits or {}
+    local records=state.zone_peer_traits
+    if not valid(records[name]) then records[name]=code end
+    xrr_script_event.send(reply,sender,"1"..records[name])
+end
+
+local function receive(data,sender)
+    if sender~="host" or not XrrIsConnected() or not pending or data:sub(1,1)~="1" then return end
+    local code=data:sub(2)
+    if not valid(code) then return end
+    pending=nil
+    apply(code)
+end
+
+function enter(code)
+    pending=nil
+    if not XrrIsConnected() then apply(code) return end
+    apply("")
+    -- Steam invitations bypass the local picker. Match only the current nickname.
+    if not code then
+        local name=XrrNet():GetNickName()
+        for _,p in ipairs(zone_profiles.list()) do
+            if p.name==name then code=p.traits or "" break end
+        end
+    end
+    pending=valid(code) and code or ""
+    retry=0
+end
+
+local function update()
+    if pending and GameLoaded and XrrIsConnected() and time_global()>=retry then
+        retry=time_global()+3000
+        xrr_script_event.send(request,"host","1"..pending)
+    end
+    if native or not scale.hunger then return end
+    local a=db.actor
+    if not a or not a:alive() or not GameLoaded then clock=nil return end
+    -- Compatibility with the released engine. Only adjust passive loss, never food.
+    local now=game.get_game_time()
+    local dt=clock and now:diffSec(clock) or 0
+    clock=now
+    if dt<=0 then return end
+    local c=a:cast_Actor():conditions()
+    if c:GetSatiety()>0 then
+        a:change_satiety((1-scale.hunger)*c:V_Satiety()*dt)
+    end
+end
+
+local damage
+local function after_hit(h,target)
+    if not target or not db.actor or target:id()~=db.actor:id() or h.power<=0 then return end
+    local factor=scale[damage[h.type]]
+    if factor then h.power=h.power*factor end
+end
+
+function start()
+    damage={[hit.telepatic]="psi",[hit.chemical_burn]="chemical",[hit.radiation]="radiation",
+        [hit.burn]="heat",[hit.light_burn]="heat",[hit.shock]="electric"}
+    xrr_script_event.register(request,function(data,sender)
+        if data:sub(1,1)=="1" then approve(data:sub(2),sender) end
+    end)
+    xrr_script_event.register(reply,receive)
+    RegisterScriptCallback("actor_on_update",update)
+    RegisterScriptCallback("on_before_hit_after_calcs",after_hit)
+    RegisterScriptCallback("actor_on_net_destroy",function()
+        pending,clock,current,scale,native=nil,nil,"",{},false
+    end)
+end

@@ -137,9 +137,42 @@ function ZoneBrowser:__init(owner) super()
     end
     button("maker_back",maker,"maker_back",self.back)
     button("maker_start",maker,"maker_start",self.begin_character)
+    self.trait_button=button("trait_open",maker,"trait_open",function(d)
+        d.mode="traits"
+        d:render()
+    end)
+    local page=xml:InitStatic("traits",self)
+    self.trait_page=page
+    label("trait_title",page,"traits")
+    self.balance=label("trait_points",page)
+    label("trait_good",page,"good")
+    label("trait_bad",page,"bad")
+    self.trait_rows={}
+    for i,r in ipairs(zone_traits.choices()) do
+        local id=r.id
+        self.trait_rows[i]=button("trait_"..i,page,"trait_"..i,function(d)
+            d.traits=zone_traits.toggle(d.traits,id)
+            d:render()
+        end)
+    end
+    button("trait_clear",page,"trait_clear",function(d) d.traits="" d:render() end)
+    button("trait_done",page,"trait_done",self.back)
 end
 
 function ZoneBrowser:render()
+    local picking=self.mode=="traits"
+    self.trait_page:Show(picking)
+    if picking then
+        self.maker:Show(false)
+        local r=zone_traits.evaluate(self.traits)
+        self.balance:SetText(tr("points").." "..r.points.."   /   "..tr("bad").." "..r.negative.."/3")
+        for i,opt in ipairs(zone_traits.choices()) do
+            local marker=r.ids[opt.axis]==opt.id and "[x]  " or "[  ]  "
+            local effect=string.format("%+.0f%%",100*(opt.factor-1))
+            self.trait_rows[i]:TextControl():SetText(marker..tr(opt.id).."  "..effect..string.format("  (%+d)",opt.points))
+        end
+        return
+    end
     local create=self.mode=="create"
     self.maker:Show(self.mode=="maker")
     self.panel:Show(not create and self.mode~="maker")
@@ -211,6 +244,13 @@ function ZoneBrowser:turn(delta)
 end
 
 function ZoneBrowser:back()
+    if self.mode=="traits" then
+        self.mode="maker"
+        self.maker_error:SetText(zone_traits.valid(self.traits) and "" or tr("badtraits"))
+        self.trait_button:TextControl():SetText(tr("traits").." ("..zone_traits.evaluate(self.traits).points..")")
+        self:render()
+        return
+    end
     if self.mode=="maker" then self.mode="character" self:render() return end
     if self.world then
         self.world=nil
@@ -286,6 +326,8 @@ function ZoneBrowser:editor()
 end
 
 function ZoneBrowser:new_character()
+    self.traits=""
+    self.trait_button:TextControl():SetText(tr("traits"))
     self.edit=self:editor()
     self.groups={}
     for _,id in ipairs({"stalker","dolg","freedom","csky","ecolog","killer","army","bandit","monolith","renegade","greh","isg"}) do
@@ -341,6 +383,8 @@ function ZoneBrowser:pick_spawn(delta)
 end
 
 function ZoneBrowser:begin_character()
+    if not zone_traits.valid(self.traits) then self.maker_error:SetText(tr("badtraits")) return end
+    self.edit.zone_traits=self.traits
     local name=self.call:GetText():match("^%s*(.-)%s*$")
     if name=="" or #name>32 or name:find('[%c%%";]') then self.maker_error:SetText(tr("badcall")) return end
     local e=self.edit
@@ -396,7 +440,7 @@ end
 function ZoneBrowser:OnKeyboard(dik,action)
     if action==ui_events.WINDOW_KEY_PRESSED then
         if dik==DIK_keys.DIK_ESCAPE then self:back() return true end
-        if self.mode~="create" and self.mode~="maker" then
+        if self.mode~="create" and self.mode~="maker" and self.mode~="traits" then
             if dik==DIK_keys.DIK_LEFT then self:turn(-1) return true end
             if dik==DIK_keys.DIK_RIGHT then self:turn(1) return true end
         end
@@ -449,7 +493,7 @@ function bind_menu(menu)
                 cfg:w_value("character_creation","new_game_loadout")
                 cfg:save()
             end
-            if not zone_profiles.prepare_world(self.zone_title,editor.character_name:GetText(),self.zone_profile) then return end
+            if not zone_profiles.prepare_world(self.zone_title,editor.character_name:GetText(),self.zone_profile,editor.zone_traits) then return end
             self.zone_profile=nil
             self.zone_title=nil
         end

@@ -52,11 +52,11 @@ function portrait(p)
     return "ui_inGame2_no_data"
 end
 
-function prepare_world(name,actor_name,id)
+function prepare_world(name,actor_name,id,traits)
     lfs.mkdir(root())
     local f=io.open(root().."create.txt","wb")
     if not f then return false end
-    if name then f:write(os.time().." "..name.."\n"..(actor_name or "").."\n"..(id or "")) end
+    if name then f:write(os.time().." "..name.."\n"..(actor_name or "").."\n"..(id or "").."\n"..(traits or "")) end
     f:close()
     return true
 end
@@ -102,7 +102,7 @@ end
 
 -- Build a new portable character without running the new-world initializer.
 function create_character(e)
-    local p={version=1,id=uid(),rev=1,time=os.time(),items={},name=e.character_name:GetText(),
+    local p={version=1,id=uid(),traits=e.zone_traits or "",rev=1,time=os.time(),items={},name=e.character_name:GetText(),
         faction=e.selected_faction,money=e.selected_money or 0,rank=0,rep=0,icon=e.selected_icon}
     local slots={}
     for _,cell in pairs(e.CC.inventory.cell) do
@@ -133,7 +133,7 @@ end
 local function snapshot(id)
     local a=db.actor
     local prev=get(id)
-    local p={version=1,id=id,rev=(prev and prev.rev or 0)+1,time=os.time(),items={},
+    local p={version=1,id=id,traits=zone_traits.active(),rev=(prev and prev.rev or 0)+1,time=os.time(),items={},
         name=alife():actor():character_name(),faction=get_actor_true_community(),
         money=a:money(),rank=a:character_rank(),rep=a:character_reputation(),icon=a:character_icon()}
     if guest then p.name=guest_name elseif profile_name then p.name=profile_name end
@@ -301,14 +301,14 @@ local function init()
     elseif mode=="local" and not XrrIsConnected() then p=p or get(id) end
     if level.name()=="fake_start" then return end
     local create=io.open(root().."create.txt","rb")
-    local title
+    local title,traits
     if create then
         local stamp,name=create:read("*a"):match("^(%d+) (.+)$")
         create:close()
         prepare_world(nil)
         if stamp and math.abs(os.time()-tonumber(stamp))<600 then
             local selected
-            title,profile_name,selected=name:match("^([^\n]+)\n([^\n]*)\n(.*)$")
+            title,profile_name,selected,traits=name:match("^([^\n]+)\n([^\n]*)\n([^\n]*)\n?(.*)$")
             if valid(selected) then
                 p=get(selected)
                 if not p then exec_console_cmd("disconnect") return end
@@ -317,7 +317,7 @@ local function init()
             if profile_name=="" then profile_name=nil end
         end
     end
-    if XrrIsConnected() then return end
+    if XrrIsConnected() then zone_traits.enter(waiting and waiting.traits) return end
     local state=alife_storage_manager.get_state()
     if not title and not state.zone_freeplay_world and not zone_freeplay.enabled() then return end
     if not state.zone_freeplay_world then state.zone_freeplay_world={id=uid(),slot=0} end
@@ -328,6 +328,7 @@ local function init()
         remember(w,w.character)
     end
     if p then
+        zone_traits.enter(p.traits)
         job={p=p,at=0,initial_map=entry and entry.map}
         level.disable_input()
     else
@@ -335,6 +336,8 @@ local function init()
         local saved=get(w.character)
         profile=(saved and saved.rev==w.revision) and saved.id or uid()
         profile_name=profile_name or w.profile_name or (saved and saved.rev==w.revision and saved.name) or nil
+        w.traits=traits or w.traits or (saved and saved.rev==w.revision and saved.traits) or ""
+        zone_traits.enter(w.traits)
         w.profile_name=profile_name
         w.character=profile
         -- Continue the embedded actor at the engine's saved position.
@@ -443,6 +446,7 @@ local function finish(j)
     end
     if not guest then
         profile_name=p.name
+        state.zone_freeplay_world.traits=zone_traits.active()
         state.zone_freeplay_world.character=p.id
         state.zone_freeplay_world.profile_name=p.name
     end
@@ -546,6 +550,7 @@ function save_guest()
 end
 
 function start()
+    zone_traits.start()
     RegisterScriptCallback("load_state",preload)
     RegisterScriptCallback("actor_on_update",tick)
     RegisterScriptCallback("save_state",function(state)

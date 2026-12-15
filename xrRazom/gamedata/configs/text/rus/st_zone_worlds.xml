@@ -56,4 +56,23 @@
     <string id="ui_zone_lore_renegade"><text>Ренегаты прячутся на окраинах Зоны. Без постоянного снабжения они живут за счёт случайных находок и налётов.</text></string>
     <string id="ui_zone_lore_greh"><text>«Грех» почитает Зону как святыню. Его последователи избегают чужаков и собирают реликвии в опасных районах.</text></string>
     <string id="ui_zone_lore_isg"><text>Международная исследовательская группа ведёт закрытые экспедиции. Её задачи включают разведку и сбор научных данных.</text></string>
+    <string id="ui_zone_traits"><text>Черты персонажа</text></string>
+    <string id="ui_zone_good"><text>Положительные</text></string>
+    <string id="ui_zone_bad"><text>Отрицательные</text></string>
+    <string id="ui_zone_points"><text>Очки</text></string>
+    <string id="ui_zone_clear"><text>Сбросить</text></string>
+    <string id="ui_zone_done"><text>Готово</text></string>
+    <string id="ui_zone_badtraits"><text>Баланс должен быть не ниже нуля. До трёх отрицательных черт.</text></string>
+    <string id="ui_zone_hunger_resist"><text>Голод</text></string>
+    <string id="ui_zone_hunger_weak"><text>Голод</text></string>
+    <string id="ui_zone_psi_resist"><text>Пси-урон</text></string>
+    <string id="ui_zone_psi_weak"><text>Пси-урон</text></string>
+    <string id="ui_zone_chemical_resist"><text>Химический урон</text></string>
+    <string id="ui_zone_chemical_weak"><text>Химический урон</text></string>
+    <string id="ui_zone_radiation_resist"><text>Облучение</text></string>
+    <string id="ui_zone_radiation_weak"><text>Облучение</text></string>
+    <string id="ui_zone_heat_resist"><text>Ожоги</text></string>
+    <string id="ui_zone_heat_weak"><text>Ожоги</text></string>
+    <string id="ui_zone_electric_resist"><text>Электротравмы</text></string>
+    <string id="ui_zone_electric_weak"><text>Электротравмы</text></string>
 </string_table>

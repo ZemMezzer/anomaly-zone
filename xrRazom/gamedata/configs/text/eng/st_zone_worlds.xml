@@ -56,4 +56,23 @@
     <string id="ui_zone_lore_renegade"><text>Renegades hide on the fringes of the Zone, relying on scavenging and raids for supplies.</text></string>
     <string id="ui_zone_lore_greh"><text>Sin reveres the Zone. Its followers shun outsiders and collect relics in dangerous areas.</text></string>
     <string id="ui_zone_lore_isg"><text>The International Scientific Group conducts covert expeditions to scout sites and gather research data.</text></string>
+    <string id="ui_zone_traits"><text>Traits</text></string>
+    <string id="ui_zone_good"><text>Positive</text></string>
+    <string id="ui_zone_bad"><text>Negative</text></string>
+    <string id="ui_zone_points"><text>Points</text></string>
+    <string id="ui_zone_clear"><text>Reset</text></string>
+    <string id="ui_zone_done"><text>Done</text></string>
+    <string id="ui_zone_badtraits"><text>Keep a non-negative balance and at most three negative traits.</text></string>
+    <string id="ui_zone_hunger_resist"><text>Hunger rate</text></string>
+    <string id="ui_zone_hunger_weak"><text>Hunger rate</text></string>
+    <string id="ui_zone_psi_resist"><text>Psi damage</text></string>
+    <string id="ui_zone_psi_weak"><text>Psi damage</text></string>
+    <string id="ui_zone_chemical_resist"><text>Chemical damage</text></string>
+    <string id="ui_zone_chemical_weak"><text>Chemical damage</text></string>
+    <string id="ui_zone_radiation_resist"><text>Radiation intake</text></string>
+    <string id="ui_zone_radiation_weak"><text>Radiation intake</text></string>
+    <string id="ui_zone_heat_resist"><text>Burn damage</text></string>
+    <string id="ui_zone_heat_weak"><text>Burn damage</text></string>
+    <string id="ui_zone_electric_resist"><text>Shock damage</text></string>
+    <string id="ui_zone_electric_weak"><text>Shock damage</text></string>
 </string_table>
