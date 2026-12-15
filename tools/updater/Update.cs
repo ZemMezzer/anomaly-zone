@@ -40,6 +40,8 @@ public class Plan {
     public long Bytes { get { return changes.Sum(f => (long)f.size); } }
 }
 public sealed class Client {
+    const string Releases="https://github.com/ZemMezzer/anomaly-zone/releases/";
+    const string Latest=Releases+"latest/download/client.json";
     const string Site="https://raw.githubusercontent.com/ZemMezzer/anomaly-zone/";
     const string State=".anomaly-zone";
     readonly string root;
@@ -101,9 +103,16 @@ public sealed class Client {
                 req.UserAgent="AnomalyZone-Updater/2.0";
                 req.Timeout=30000; req.ReadWriteTimeout=60000;
                 using(var res=(HttpWebResponse)req.GetResponse())
-                if((int)res.StatusCode==302 && url.StartsWith("https://github.com/ZemMezzer/anomaly-zone/releases/download/")) {
-                    var redirect=new Uri(res.Headers["Location"]);
-                    if(redirect.Scheme!="https" || redirect.Host!="release-assets.githubusercontent.com" || !redirect.IsDefaultPort)
+                if((int)res.StatusCode==302) {
+                    var redirect=new Uri(new Uri(url),res.Headers["Location"]);
+                    if(redirect.Scheme!="https" || !redirect.IsDefaultPort || redirect.UserInfo.Length!=0)
+                        throw new InvalidDataException("Unexpected release redirect");
+                    if(url==Latest) {
+                        if(!Regex.IsMatch(redirect.AbsoluteUri,Regex.Escape(Releases)+@"download/client-[0-9]+\.[0-9]+\.[0-9]+/client\.json\z")
+                            || !redirect.AbsoluteUri.StartsWith(Releases,StringComparison.Ordinal))
+                            throw new InvalidDataException("Unexpected release manifest");
+                    } else if(!url.StartsWith(Releases+"download/",StringComparison.Ordinal)
+                        || redirect.Host!="release-assets.githubusercontent.com")
                         throw new InvalidDataException("Unexpected release host");
                     return Download(redirect.AbsoluteUri,limit);
                 } else using(var stream=res.GetResponseStream())
@@ -177,7 +186,7 @@ public sealed class Client {
         Status("Получение списка файлов…");
         var p=new Plan();
         p.previous=Read(Local("installed.json"));
-        p.json=Encoding.UTF8.GetString(Fetch(Site+"main/updates/client.json",4194304));
+        p.json=Encoding.UTF8.GetString(Fetch(Latest,4194304));
         p.release=Parse(p.json);
         if(p.release.format!=2) throw new InvalidDataException("Нужен полный канал клиента.");
         var old=p.previous==null?null:Parse(p.previous);
@@ -239,7 +248,7 @@ public sealed class Client {
         var needed=new HashSet<string>(plan.changes.Where(c=>c.after!=null).Select(c=>c.path));
         var list=m.files.Where(f=>f.pack==name && needed.Contains(f.path) && Digest(Local("cache/"+f.path))!=f.sha256).ToList();
         if(list.Count==0) return;
-        var url="https://github.com/ZemMezzer/anomaly-zone/releases/download/client-"+m.version+"/"+name;
+        var url=Releases+"download/client-"+m.version+"/"+name;
         byte[] data=Fetch(url,m.packs[name]);
         if(data.Length!=m.packs[name]) throw new InvalidDataException(name);
         using(var zip=new ZipArchive(new MemoryStream(data),ZipArchiveMode.Read)) {

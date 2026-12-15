@@ -48,7 +48,7 @@ class Tests {
         string data="one";
         int downloads=0;
         c.Fetch=(url,max)=>{
-            if(url.EndsWith("/client.json"))return Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(m));
+            if(url=="https://github.com/ZemMezzer/anomaly-zone/releases/latest/download/client.json")return Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(m));
             downloads++;
             return Encoding.UTF8.GetBytes(data);
         };
