@@ -13,6 +13,29 @@ local function read(path)
     if ok and type(t)=="table" then return t end
 end
 
+-- LTX uses zero-based slots. Inventory events and item_in_slot are one-based.
+local function gear_slot(sec)
+    if not ini_sys:section_exist(sec) then return end
+    local slot=ini_sys:r_float_ex(sec,"slot")
+    if slot==6 or slot==11 or slot==12 then return slot+1 end
+end
+
+-- Old starters could put a PDA in the suit slot and a pack in the helmet slot.
+-- Repair only affected profiles, preserving deliberately unequipped gear.
+local function repair_slots(p)
+    local used={}
+    for _,row in ipairs(p.items) do
+        local slot=row.slot
+        if slot==7 or slot==12 or slot==13 then
+            if gear_slot(row.sec)~=slot or used[slot] then
+                row.slot=nil
+            else
+                used[slot]=true
+            end
+        end
+    end
+end
+
 function get(id)
     if not valid(id) then return end
     local best
@@ -21,6 +44,7 @@ function get(id)
         if p and p.version==1 and p.id==id and type(p.items)=="table" and type(p.rev)=="number"
           and (not best or best.rev<p.rev) then best=p end
     end
+    if best then repair_slots(best) end
     return best
 end
 
@@ -104,15 +128,13 @@ end
 function create_character(e)
     local p={version=1,id=uid(),traits=e.zone_traits or "",rev=1,time=os.time(),items={},name=e.character_name:GetText(),
         faction=e.selected_faction,money=e.selected_money or 0,rank=0,rep=0,icon=e.selected_icon}
-    local slots={}
+    -- Starter items are inventory, not a record of what was worn.
     for _,cell in pairs(e.CC.inventory.cell) do
         if cell:IsShown() and cell.section then
             local sec=cell.section
             if sec~="bolt" and sec~="device_torch" and sec~="device_pda" and sec~="hand_radio" then
                 for i=1,cell:CountChilds()+1 do
                     local row={sec=sec,cond=1,up={}}
-                    local slot=ini_sys:r_float_ex(sec,"slot")
-                    if (slot==7 or slot==12) and not slots[slot] then row.slot=slot slots[slot]=true end
                     p.items[#p.items+1]=row
                 end
             end
@@ -177,13 +199,15 @@ function capture()
     printf("[ZoneProfile] Write failed")
 end
 
-function select_character(id,remote,enter_world,file)
+local peer_modes={peer="host",peercamp="camp",peerfire="fire"}
+function select_character(id,remote,enter_world,file,spawn)
     if enter_world then lfs.mkdir(root()) end
     local request=io.open(root().."next.txt","wb")
     if not request then return false end
     if valid(id) then
         local world=file and file:match("^zone_(%d+_%d+)_%d+$")
-        request:write(id.." "..os.time().." "..(remote and "peer" or "local")..(world and " "..world or ""))
+        local mode=spawn=="camp" and "peercamp" or spawn=="fire" and "peerfire" or "peer"
+        request:write(id.." "..os.time().." "..(remote and mode or "local")..(world and " "..world or ""))
     end
     if enter_world and not id then request:write("0_0 "..os.time().." embedded") end
     request:close()
@@ -295,10 +319,13 @@ local function init()
     pending_entry=nil
     local id,mode,world=selection()
     -- The peer can pass through the bootstrap map before the host level.
-    if mode=="peer" and XrrIsConnected() and level.name()=="fake_start" then return end
+    if peer_modes[mode] and XrrIsConnected() and level.name()=="fake_start" then return end
     if id or entry then select_character(nil) end
     if valid(world) and world~=(alife_storage_manager.get_state().zone_freeplay_world or {}).id then mode=nil end
-    if mode=="peer" and XrrIsConnected() then waiting=get(id) wait_until=time_global()+20000
+    if peer_modes[mode] and XrrIsConnected() then
+        waiting=get(id)
+        if waiting then waiting.join_spawn=peer_modes[mode] end
+        wait_until=time_global()+20000
     elseif mode=="embedded" then embedded=true
     elseif mode=="local" and not XrrIsConnected() then p=p or get(id) end
     if level.name()=="fake_start" then return end
@@ -414,6 +441,14 @@ end
 local function equip(j)
     local a=db.actor
     local p=j.p
+    -- Creation can auto-slot items. Undo that before restoring explicit slots.
+    local by_id={}
+    for i,id in ipairs(j.new) do by_id[id]=p.items[i] end
+    for slot=1,13 do
+        local o=a:item_in_slot(slot)
+        local row=o and by_id[o:id()]
+        if row and not row.slot then a:move_to_ruck(o) end
+    end
     for id,owner in pairs(j.attach or {}) do
         local o,item=level.object_by_id(owner),level.object_by_id(id)
         if o and item then o:weapon_addon_attach(item) end
@@ -456,7 +491,7 @@ local function finish(j)
         XrrPlayers():ReportFactionChange(p.faction)
         next_write=time_global()+5000
     end
-    if guest then zone_freeplay.arrive() else zone_freeplay.queue_arrival(p.faction,p.id,j.initial_map) end
+    if guest then zone_freeplay.arrive_guest(p.join_spawn) else zone_freeplay.queue_arrival(p.faction,p.id,j.initial_map) end
     level.enable_input()
     profile=p.id
     job=nil
@@ -506,7 +541,7 @@ local function advance(j)
         return equip(j)
     end
     for i,row in ipairs(j.p.items) do
-        if row.slot==7 or row.slot==12 then
+        if row.slot==7 or row.slot==12 or row.slot==13 then
             local worn=a:item_in_slot(row.slot)
             if not worn or worn:id()~=j.new[i] then return end
         end

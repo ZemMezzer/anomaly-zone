@@ -101,7 +101,7 @@ function choose(origin, list, blocked, resolve, strict)
     end
 end
 
-function destination(origin, first_tier)
+function destination(origin, first_tier, join_kind)
     local sim,gg=alife(),game_graph()
     local lid=gg:vertex(sim:actor().m_game_vertex_id):level_id()
     local function here(o)
@@ -148,6 +148,18 @@ function destination(origin, first_tier)
                 end
             end
         end
+    end
+    -- A guest is not respawning after death. Nearby sites are valid and
+    -- unavailable choices fall back to the host instead of a distant entrance.
+    if join_kind then
+        table.sort(list,function(a,b) return distance(origin,a.pos)<distance(origin,b.pos) end)
+        for _,point in ipairs(list) do
+            if point.kind==join_kind then
+                local v=nearby(point.pos,4,origin,0,blocked)
+                if v then return v end
+            end
+        end
+        return
     end
     -- Only unpack destination records if camps and fires could not place us.
     local pos,name,kind
@@ -262,6 +274,35 @@ local function before_death(who,flags)
 end
 
 function falling() return active~=nil end
+
+function arrive_guest(spawn)
+    local players=XrrPlayers()
+    local origin=db.actor:position()
+    for i=1,players:GetPeerCount() do
+        if players:IsPeerHostAt(i) then
+            local id=players:GetPeerLocalIdAt(i)
+            local host=id and id>0 and id~=65535 and level.object_by_id(id)
+            if host then origin=host:position() end
+            break
+        end
+    end
+    local kind=spawn=="camp" and 1 or spawn=="fire" and 2
+    -- Peers may not have the host's full squad registry. Prefer the
+    -- faction's configured base when it exists on this shared level.
+    local pos
+    if kind==1 then
+        local camp=faction_camp(get_actor_true_community(),level.name(),origin)
+        if camp and camp.map==level.name() then
+            pos=clear_landing(camp.pos) and camp.pos or nearby(camp.pos,4,origin,0,{})
+        end
+    end
+    if kind and not pos then pos=destination(origin,nil,kind) end
+    if not pos then
+        pos=nearby(origin,4,origin,3,{}) or nearby(origin,6,origin,3,{})
+    end
+    if pos then db.actor:set_actor_position(pos) end
+    protection=time_global()+5500
+end
 
 function arrive()
     local pos=destination(db.actor:position())

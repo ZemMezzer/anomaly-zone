@@ -102,4 +102,7 @@
     <string id="ui_zone_desc_heat_weak"><text>Exposure to flames causes more severe burns.</text></string>
     <string id="ui_zone_desc_electric_resist"><text>Electrical discharges cause less harm to you.</text></string>
     <string id="ui_zone_desc_electric_weak"><text>Even mild electric shocks are painful for you.</text></string>
+    <string id="ui_zone_spawn_host"><text>Near the host</text></string>
+    <string id="ui_zone_spawn_camp"><text>Friendly camp</text></string>
+    <string id="ui_zone_spawn_fire"><text>Campfire</text></string>
 </string_table>

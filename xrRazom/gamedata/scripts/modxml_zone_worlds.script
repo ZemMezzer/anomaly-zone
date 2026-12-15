@@ -329,9 +329,6 @@ function open_peer(menu,returning)
     menu.peer_faction_dlg=picker
     picker.remote=true
     picker.returning=returning
-    for _,key in ipairs({"spawn_title","spawn_current","spawn_left","spawn_right"}) do
-        picker[key]:Show(false)
-    end
     picker:open("character")
 end
 
@@ -343,12 +340,12 @@ function ZoneBrowser:CloseToMenu()
     self.owner:Show(true)
 end
 
-function ZoneBrowser:join(id)
+function ZoneBrowser:join(id,spawn)
     if self.submitted then return end
     local gm=XrrNet()
     if not gm:IsConnected() or gm:IsHost() then self:CloseToMenu() return end
     local p=zone_profiles.get(id)
-    if not p or not zone_profiles.select_character(id,true) then
+    if not p or not zone_profiles.select_character(id,true,nil,nil,spawn) then
         local msg=self.mode=="maker" and self.maker_error or self.subtitle
         msg:SetText(tr("invalid"))
         return
@@ -507,7 +504,7 @@ function ZoneBrowser:pick_group(delta)
     self.badge:SetStretchTexture(true)
     self.lore:SetText(tr("lore_"..id))
     self.location=1
-    if not self.remote then self:pick_spawn(0) end
+    self:pick_spawn(0)
     local sections,prices,order,counts={},{},{},{}
     local function add(sec,n)
         if not ini_sys:section_exist(sec) then return end
@@ -530,7 +527,13 @@ function ZoneBrowser:pick_group(delta)
     end
 end
 
+local guest_spawns={"host","camp","fire"}
 function ZoneBrowser:pick_spawn(delta)
+    if self.remote then
+        self.location=(self.location-1+delta)%#guest_spawns+1
+        self.spawn_current:SetText(tr("spawn_"..guest_spawns[self.location]))
+        return
+    end
     local maps=self.edit.table_map
     if #maps<2 then return end
     self.location=(self.location-1+delta)%(#maps-1)+1
@@ -548,7 +551,7 @@ function ZoneBrowser:begin_character()
         e.character_name:SetText(name)
         e.selected_map=nil
         local id=zone_profiles.create_character(e)
-        if id then self:join(id) else self.maker_error:SetText(tr("invalid")) end
+        if id then self:join(id,guest_spawns[self.location]) else self.maker_error:SetText(tr("invalid")) end
         return
     end
     local map=e.table_map[self.location+1]

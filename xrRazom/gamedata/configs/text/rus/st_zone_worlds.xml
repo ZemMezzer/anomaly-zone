@@ -102,4 +102,7 @@
     <string id="ui_zone_desc_heat_weak"><text>При контакте с огнём вы получаете более тяжёлые ожоги.</text></string>
     <string id="ui_zone_desc_electric_resist"><text>Электрические разряды причиняют вам меньше вреда.</text></string>
     <string id="ui_zone_desc_electric_weak"><text>Даже слабые разряды тока болезненны для вас.</text></string>
+    <string id="ui_zone_spawn_host"><text>Рядом с хостом</text></string>
+    <string id="ui_zone_spawn_camp"><text>Дружественный лагерь</text></string>
+    <string id="ui_zone_spawn_fire"><text>У костра</text></string>
 </string_table>
