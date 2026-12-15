@@ -1,7 +1,7 @@
 {
   "format": 2,
-  "version": "0.2.0",
-  "commit": "3a2e95375bedf651824a7026581f363481874a8b",
+  "version": "0.1.0",
+  "commit": "57067021ade113a926f444df30212712f198dd3e",
   "packs": {
     "content-01.zip": 36380967,
     "content-02.zip": 35375181,
@@ -11,15 +11,15 @@
     "content-06.zip": 36917059,
     "content-07.zip": 25066029,
     "content-08.zip": 4858445,
-    "runtime-01.zip": 15929684
+    "runtime-01.zip": 15909406
   },
   "files": [
     {
       "path": "bin/AnomalyDX11AVX.exe",
       "source": "bin/AnomalyDX11AVX.exe",
       "pack": "runtime-01.zip",
-      "size": 29672448,
-      "sha256": "9d6112ffe972a765a50a724cfe72c91d7b1466b9738f4312000a58d21dabeb87"
+      "size": 30604288,
+      "sha256": "55d2ad36ae896631111cc180a051ec42ba17dfdb1fcd06429f53b57f9fde0ed5"
     },
     {
       "path": "bin/GameNetworkingSockets.dll",
