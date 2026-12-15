@@ -48,6 +48,7 @@ function ZoneBrowser:__init(owner) super()
     xml:ParseFile("ui_zone_browser.xml")
     xml:InitStatic("background",self)
     local panel=xml:InitStatic("panel",self)
+    self.panel=panel
     local function button(id,parent,name,fn)
         local b=xml:Init3tButton(id,parent)
         self:Register(b,name)
@@ -62,11 +63,13 @@ function ZoneBrowser:__init(owner) super()
     self.title=label("title",panel)
     self.subtitle=label("subtitle",panel)
     self.note=label("note",panel)
-    self.page=label("page",panel)
-    self.prev=button("previous",panel,"prev",function(d) d:turn(-1) end)
-    self.nextpage=button("next",panel,"next",function(d) d:turn(1) end)
-    button("back",panel,"back",self.back)
-    self.archive=button("archive",panel,"archive",function(d)
+    local footer=xml:InitStatic("footer",panel)
+    self.footer=footer
+    self.page=label("page",footer)
+    self.prev=button("previous",footer,"prev",function(d) d:turn(-1) end)
+    self.nextpage=button("next",footer,"next",function(d) d:turn(1) end)
+    button("back",footer,"back",self.back)
+    self.archive=button("archive",footer,"archive",function(d)
         d.last_world_page=d.current
         d.mode,d.entries,d.current="archive",d.legacy,1
         d:render()
@@ -75,37 +78,44 @@ function ZoneBrowser:__init(owner) super()
     for i=1,4 do
         local index=i
         local row=xml:InitStatic("row",panel)
-        row:SetWndPos(vector2():set(37,108+(i-1)*107))
+        row:SetWndPos(vector2():set(22,70+(i-1)*96))
         local card={row=row,icon=xml:InitStatic("icon",row),primary=label("primary",row),
             secondary=label("secondary",row),meta=label("meta",row)}
         card.select=button("select",row,"select"..i,function(d) d:choose(index) end)
         self.cards[i]=card
     end
-    local create=xml:InitStatic("creation",panel)
+    local create=xml:InitStatic("creation",self)
     self.create=create
+    label("create_title",create,"create")
     label("name_label",create,"worldname")
     xml:InitStatic("input_bg",create)
     self.input=xml:InitEditBox("input",create)
-    self.name_hint=label("name_hint",create,"worldtip")
-    label("mode",create,"mode")
-    label("tip",create,"modetip")
-    self.continue=button("continue",panel,"proceed",self.proceed)
+    self.name_hint=label("name_hint",create)
+    button("cancel",create,"cancel",self.back)
+    button("continue",create,"proceed",self.proceed)
 end
 
 function ZoneBrowser:render()
     local create=self.mode=="create"
+    self.panel:Show(not create)
+    self.create:Show(create)
+    if create then return end
     local count=#self.entries
+    -- Keep pagination stationary, including on a short final page.
+    local footer_y=174+(math.min(4,math.max(1,count))-1)*96
+    local height=footer_y+50
+    self.panel:SetWndSize(vector2():set(self.panel:GetWidth(),height))
+    self.panel:SetWndPos(vector2():set((1024-self.panel:GetWidth())/2,(768-height)/2))
+    self.footer:SetWndPos(vector2():set(22,footer_y))
     local pages=math.max(1,math.ceil(count/4))
     self.title:SetText(tr(self.mode))
-    self.subtitle:SetText(create and tr("newhint") or self.world and self.world.title or self.mode=="archive" and tr("archivetip") or tr("hint"))
-    self.create:Show(create)
-    self.continue:Show(create)
+    self.subtitle:SetText(self.world and self.world.title or "")
     self.archive:Show(self.mode=="worlds" and #self.legacy>0)
     self.note:Show(not create and count==0)
     self.note:SetText(tr("empty"))
     self.prev:Show(self.current>1)
     self.nextpage:Show(self.current<pages)
-    self.page:Show(not create and count>0)
+    self.page:Show(pages>1)
     self.page:SetText(self.current.." / "..pages)
     for i,card in ipairs(self.cards) do
         local r=self.entries[(self.current-1)*4+i]
@@ -138,7 +148,7 @@ function ZoneBrowser:open(mode)
     self.world_entries=self.entries
     if mode=="create" then
         self.input:SetText(tr("world").." "..os.date("%d.%m.%Y %H-%M"))
-        self.name_hint:SetText(tr("worldtip"))
+        self.name_hint:SetText("")
     end
     self:render()
     self:ShowDialog(true)
@@ -175,6 +185,7 @@ end
 function ZoneBrowser:proceed()
     local name=self.input:GetText():match("^%s*(.-)%s*$")
     if name=="" or #name>32 or name:find("[%c%%]") then self.name_hint:SetText(tr("badname")) return end
+    self.name_hint:SetText("")
     self.owner.zone_title=name
     self:back()
     self.owner:ShowFactionUI()

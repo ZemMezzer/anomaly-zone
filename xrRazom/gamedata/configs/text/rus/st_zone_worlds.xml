@@ -22,18 +22,13 @@
     <string id="ui_zone_next"><text>Далее</text></string>
     <string id="ui_zone_pick"><text>Выбрать</text></string>
     <string id="ui_zone_back"><text>Назад</text></string>
-    <string id="ui_zone_empty"><text>Здесь пока нет миров. Создайте мир через «Войти в Зону» или откройте архив.</text></string>
-    <string id="ui_zone_hint"><text>Выберите мир, затем персонажа для входа.</text></string>
-    <string id="ui_zone_newhint"><text>Далее вы сможете создать персонажа и выбрать группировку.</text></string>
+    <string id="ui_zone_empty"><text>Нет миров</text></string>
     <string id="ui_zone_mode"><text>Свободная игра</text></string>
-    <string id="ui_zone_modetip"><text>Для отдельных профилей и возрождения оставьте сюжетный режим выключенным.</text></string>
-    <string id="ui_zone_badname"><text>Введите название длиной от 1 до 32 символов.</text></string>
+    <string id="ui_zone_badname"><text>Введите от 1 до 32 символов без знака %.</text></string>
     <string id="ui_zone_checkpoint"><text>Из этого мира</text></string>
     <string id="ui_zone_last"><text>Последний визит</text></string>
     <string id="ui_zone_unknown"><text>Нет данных</text></string>
     <string id="ui_zone_profile"><text>Личный профиль</text></string>
     <string id="ui_zone_archive_label"><text>Старое сохранение</text></string>
-    <string id="ui_zone_worldtip"><text>Название можно изменить перед переходом к выбору группировки.</text></string>
     <string id="ui_zone_resume"><text>Войти</text></string>
-    <string id="ui_zone_archivetip"><text>Сохранения прежних версий и отдельные сохранения игры.</text></string>
 </string_table>
