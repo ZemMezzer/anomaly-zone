@@ -5,7 +5,7 @@
     <string id="ui_zone_world"><text>World</text></string>
     <string id="ui_zone_worlds"><text>Select world</text></string>
     <string id="ui_zone_character"><text>Select character</text></string>
-    <string id="ui_zone_archive"><text>All saves</text></string>
+    <string id="ui_zone_archive"><text>Archive</text></string>
     <string id="ui_zone_original"><text>Saved character</text></string>
     <string id="ui_zone_original_hint"><text>Continue with the character from this world</text></string>
     <string id="ui_zone_money"><text>Money</text></string>
@@ -17,4 +17,23 @@
     <string id="ui_zone_native"><text>Use my character on this host</text></string>
     <string id="ui_zone_native_hint"><text>Standard xrRazom connection without a local profile</text></string>
     <string id="ui_zone_unsupported"><text>Host does not support character transfer. Your profile is unchanged.</text></string>
+    <string id="ui_zone_create"><text>Create world</text></string>
+    <string id="ui_zone_worldname"><text>World name</text></string>
+    <string id="ui_zone_next"><text>Next</text></string>
+    <string id="ui_zone_pick"><text>Select</text></string>
+    <string id="ui_zone_back"><text>Back</text></string>
+    <string id="ui_zone_empty"><text>No worlds yet. Use Enter the Zone to create one or open the archive.</text></string>
+    <string id="ui_zone_hint"><text>Choose a world, then a character.</text></string>
+    <string id="ui_zone_newhint"><text>Next, create your character and choose a faction.</text></string>
+    <string id="ui_zone_mode"><text>Freeplay</text></string>
+    <string id="ui_zone_modetip"><text>Keep Story mode disabled for separate profiles and respawning.</text></string>
+    <string id="ui_zone_badname"><text>Enter a name between 1 and 32 characters.</text></string>
+    <string id="ui_zone_checkpoint"><text>From this world</text></string>
+    <string id="ui_zone_last"><text>Last visit</text></string>
+    <string id="ui_zone_unknown"><text>No data</text></string>
+    <string id="ui_zone_profile"><text>Local profile</text></string>
+    <string id="ui_zone_archive_label"><text>Legacy save</text></string>
+    <string id="ui_zone_worldtip"><text>Edit the name before continuing to faction selection.</text></string>
+    <string id="ui_zone_resume"><text>Enter</text></string>
+    <string id="ui_zone_archivetip"><text>Earlier versions and standalone saves.</text></string>
 </string_table>

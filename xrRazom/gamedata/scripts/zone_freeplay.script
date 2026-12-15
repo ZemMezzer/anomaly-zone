@@ -324,7 +324,7 @@ function on_game_start()
         ready=true
         protection=0
         checkpoint_due=time_global()+180000
-        zone_profiles.enter()
+        if zone_profiles.enter() then checkpoint_due=time_global()+10000 end
         next_check=0
         session()
     end)

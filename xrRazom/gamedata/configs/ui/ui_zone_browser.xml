@@ -1,0 +1,26 @@
+<w>
+<background width="1024" height="768"><auto_static width="1024" height="768" stretch="1"><texture x="0" y="1024" width="1024" height="768">ui\ui_actor_main_menu_one</texture></auto_static></background>
+<panel x="152" y="72" width="720" height="623" stretch="1"><texture>ui_new_game_back</texture></panel>
+<title x="38" y="28" width="640" height="35" complex_mode="1"><text font="graffiti22" r="232" g="233" b="221" align="l" vert_align="c" /></title>
+<subtitle x="39" y="65" width="640" height="34" complex_mode="1"><text font="letterica18" r="222" g="177" b="102" align="l" vert_align="c" /></subtitle>
+<row x="0" y="0" width="646" height="98" stretch="1"><texture>ui_new_game_black_back</texture></row>
+<icon x="12" y="11" width="106" height="76" stretch="1"><texture>ui_inGame2_no_data</texture></icon>
+<primary x="129" y="14" width="375" height="30" complex_mode="1"><text font="graffiti22" r="232" g="233" b="221" align="l" vert_align="c" /></primary>
+<secondary x="130" y="46" width="372" height="23" complex_mode="1"><text font="letterica18" r="222" g="177" b="102" align="l" vert_align="c" /></secondary>
+<meta x="130" y="69" width="375" height="20" complex_mode="1"><text font="letterica16" r="196" g="200" b="191" align="l" vert_align="c" /></meta>
+<select x="515" y="34" width="115" height="30" stretch="1"><text font="letterica18" align="c" r="222" g="224" b="211">ui_zone_pick</text><texture>ui_inGame2_button</texture></select>
+<back x="38" y="550" width="116" height="30" stretch="1"><text font="letterica18" align="c" r="222" g="224" b="211">ui_zone_back</text><texture>ui_inGame2_button</texture></back>
+<previous x="246" y="550" width="65" height="30" stretch="1"><text font="letterica18" align="c" r="222" g="224" b="211">&lt;</text><texture>ui_inGame2_button</texture></previous>
+<next x="410" y="550" width="65" height="30" stretch="1"><text font="letterica18" align="c" r="222" g="224" b="211">&gt;</text><texture>ui_inGame2_button</texture></next>
+<page x="311" y="550" width="99" height="30" complex_mode="1"><text font="letterica18" r="232" g="233" b="221" align="c" vert_align="c" /></page>
+<note x="42" y="207" width="636" height="100" complex_mode="1"><text font="letterica18" r="232" g="233" b="221" align="c" vert_align="c" /></note>
+<creation x="37" y="119" width="646" height="342" stretch="1"><texture>ui_new_game_black_back</texture></creation>
+<name_label x="32" y="32" width="580" height="30" complex_mode="1"><text font="graffiti22" r="232" g="233" b="221" align="l" vert_align="c" /></name_label>
+<input_bg x="32" y="78" width="580" height="42" stretch="1"><texture>ui_new_game_black_back</texture></input_bg>
+<input x="45" y="85" width="551" height="28"><text font="letterica18" r="235" g="235" b="216" align="l" vert_align="c" /></input>
+<name_hint x="32" y="130" width="585" height="48" complex_mode="1"><text font="letterica18" r="196" g="200" b="191" align="l" vert_align="c" /></name_hint>
+<mode x="32" y="199" width="570" height="32" complex_mode="1"><text font="graffiti22" r="222" g="177" b="102" align="l" vert_align="c" /></mode>
+<tip x="32" y="237" width="570" height="73" complex_mode="1"><text font="letterica18" r="196" g="200" b="191" align="l" vert_align="c" /></tip>
+<archive x="566" y="550" width="116" height="30" stretch="1"><text font="letterica18" align="c" r="222" g="224" b="211">ui_zone_archive</text><texture>ui_inGame2_button</texture></archive>
+<continue x="566" y="550" width="116" height="30" stretch="1"><text font="letterica18" align="c" r="222" g="224" b="211">ui_zone_next</text><texture>ui_inGame2_button</texture></continue>
+</w>

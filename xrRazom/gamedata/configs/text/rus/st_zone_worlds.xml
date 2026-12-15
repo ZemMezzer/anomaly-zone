@@ -5,8 +5,8 @@
     <string id="ui_zone_world"><text>Мир</text></string>
     <string id="ui_zone_worlds"><text>Выбор мира</text></string>
     <string id="ui_zone_character"><text>Выбор персонажа</text></string>
-    <string id="ui_zone_archive"><text>Все сохранения</text></string>
-    <string id="ui_zone_original"><text>Персонаж из сохранения</text></string>
+    <string id="ui_zone_archive"><text>Архив</text></string>
+    <string id="ui_zone_original"><text>Персонаж сохранения</text></string>
     <string id="ui_zone_original_hint"><text>Продолжить с персонажем из этого мира</text></string>
     <string id="ui_zone_money"><text>Деньги</text></string>
     <string id="ui_zone_items"><text>Предметы</text></string>
@@ -17,4 +17,23 @@
     <string id="ui_zone_native"><text>Персонаж хоста по моему нику</text></string>
     <string id="ui_zone_native_hint"><text>Обычное подключение xrRazom без переноса профиля</text></string>
     <string id="ui_zone_unsupported"><text>Хост не поддерживает перенос персонажа. Профиль не изменён.</text></string>
+    <string id="ui_zone_create"><text>Создание мира</text></string>
+    <string id="ui_zone_worldname"><text>Название мира</text></string>
+    <string id="ui_zone_next"><text>Далее</text></string>
+    <string id="ui_zone_pick"><text>Выбрать</text></string>
+    <string id="ui_zone_back"><text>Назад</text></string>
+    <string id="ui_zone_empty"><text>Здесь пока нет миров. Создайте мир через «Войти в Зону» или откройте архив.</text></string>
+    <string id="ui_zone_hint"><text>Выберите мир, затем персонажа для входа.</text></string>
+    <string id="ui_zone_newhint"><text>Далее вы сможете создать персонажа и выбрать группировку.</text></string>
+    <string id="ui_zone_mode"><text>Свободная игра</text></string>
+    <string id="ui_zone_modetip"><text>Для отдельных профилей и возрождения оставьте сюжетный режим выключенным.</text></string>
+    <string id="ui_zone_badname"><text>Введите название длиной от 1 до 32 символов.</text></string>
+    <string id="ui_zone_checkpoint"><text>Из этого мира</text></string>
+    <string id="ui_zone_last"><text>Последний визит</text></string>
+    <string id="ui_zone_unknown"><text>Нет данных</text></string>
+    <string id="ui_zone_profile"><text>Личный профиль</text></string>
+    <string id="ui_zone_archive_label"><text>Старое сохранение</text></string>
+    <string id="ui_zone_worldtip"><text>Название можно изменить перед переходом к выбору группировки.</text></string>
+    <string id="ui_zone_resume"><text>Войти</text></string>
+    <string id="ui_zone_archivetip"><text>Сохранения прежних версий и отдельные сохранения игры.</text></string>
 </string_table>

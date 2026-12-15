@@ -1,6 +1,6 @@
 -- Portable player data. Keep the last two complete generations per character.
 local job,profile,next_write,guest,waiting
-local guest_name,wait_until
+local guest_name,wait_until,profile_name
 local function root() return getFS():update_path("$app_data_root$","").."zone_characters\\" end
 local function uid() return tostring(os.time()).."_"..math.random(10000,99999) end
 local function valid(id) return type(id)=="string" and id:match("^%d+_%d+$") end
@@ -41,6 +41,37 @@ function list()
     return out
 end
 
+function portrait(p)
+    if p and p.portrait then return p.portrait end
+    for _,row in ipairs(p and p.items or {}) do
+        if row.slot==7 and ini_sys:section_exist(row.sec) then
+            local icon=ini_sys:r_string_ex(row.sec,"character_portrait")
+            if icon and icon~="" then return icon end
+        end
+    end
+    return "ui_inGame2_no_data"
+end
+
+function prepare_world(name,actor_name)
+    lfs.mkdir(root())
+    local f=io.open(root().."create.txt","wb")
+    if not f then return false end
+    if name then f:write(os.time().." "..name.."\n"..(actor_name or "")) end
+    f:close()
+    return true
+end
+
+function world_info(id)
+    if valid(id) then return read(root()..id..".world") end
+end
+
+local function record_world(w,p)
+    if not valid(w.id) then return end
+    local info={title=w.title,character=p.id,name=p.name,faction=p.faction,portrait=portrait(p),rev=p.rev}
+    local f=io.open(root()..w.id..".world","wb")
+    if f then f:write(marshal.encode(info)) f:close() end
+end
+
 local function put(p)
     lfs.mkdir(root())
     if p.rev==1 then
@@ -72,7 +103,7 @@ local function snapshot(id)
     local p={version=1,id=id,rev=(prev and prev.rev or 0)+1,time=os.time(),items={},
         name=alife():actor():character_name(),faction=get_actor_true_community(),
         money=a:money(),rank=a:character_rank(),rep=a:character_reputation(),icon=a:character_icon()}
-    if guest then p.name=guest_name end
+    if guest then p.name=guest_name elseif profile_name then p.name=profile_name end
     local slots={}
     for i=1,13 do local o=a:item_in_slot(i) if o then slots[o:id()]=i end end
     a:iterate_inventory(function(_,o)
@@ -93,6 +124,7 @@ local function snapshot(id)
         row.meta=xrr_item_mdata_capture(o:id(),true)
         p.items[#p.items+1]=row
     end,nil)
+    p.portrait=portrait(p)
     if zos_storage then
         local tmp={}
         zos_storage.save_state(tmp)
@@ -122,6 +154,7 @@ end
 
 local function init()
     profile=nil
+    profile_name=nil
     guest,waiting,guest_name=nil,nil,nil
     job=nil
     next_write=time_global()+30000
@@ -136,10 +169,23 @@ local function init()
             elseif mode=="local" and not XrrIsConnected() then p=get(id) end
         end
     end
+    if level.name()=="fake_start" then return end
+    local create=io.open(root().."create.txt","rb")
+    local title
+    if create then
+        local stamp,name=create:read("*a"):match("^(%d+) (.+)$")
+        create:close()
+        prepare_world(nil)
+        if stamp and math.abs(os.time()-tonumber(stamp))<600 then
+            title,profile_name=name:match("^([^\n]+)\n(.*)$")
+            if profile_name=="" then profile_name=nil end
+        end
+    end
     if XrrIsConnected() or not zone_freeplay.enabled() then return end
     local state=alife_storage_manager.get_state()
     if not state.zone_freeplay_world then state.zone_freeplay_world={id=uid(),slot=0} end
     local w=state.zone_freeplay_world
+    if title and not w.title then w.title=title end
     if p then
         job={p=p,at=time_global()+1200}
         level.disable_input()
@@ -147,8 +193,11 @@ local function init()
         -- Loading an old checkpoint must not overwrite a newer portable character.
         local saved=get(w.character)
         profile=(saved and saved.rev==w.revision) and saved.id or uid()
+        profile_name=profile_name or w.profile_name or (saved and saved.rev==w.revision and saved.name) or nil
+        w.profile_name=profile_name
         w.character=profile
     end
+    return title~=nil
 end
 
 local function stage(j)
@@ -244,7 +293,11 @@ local function equip(j)
         state.zone_desktop=z
         zos_storage.restore(state)
     end
-    if not guest then state.zone_freeplay_world.character=p.id end
+    if not guest then
+        profile_name=p.name
+        state.zone_freeplay_world.character=p.id
+        state.zone_freeplay_world.profile_name=p.name
+    end
     if guest then
         XrrPlayers():ReportFactionChange(p.faction)
         next_write=time_global()+5000
@@ -310,8 +363,11 @@ function start()
     RegisterScriptCallback("actor_on_update",tick)
     RegisterScriptCallback("save_state",function(state)
         local p=capture()
-        if p and state.zone_freeplay_world then state.zone_freeplay_world.revision=p.rev end
+        if p and state.zone_freeplay_world then
+            state.zone_freeplay_world.revision=p.rev
+            record_world(state.zone_freeplay_world,p)
+        end
     end)
     RegisterScriptCallback("actor_on_net_destroy",function() if job then level.enable_input() end profile=nil job=nil waiting=nil guest=nil end)
 end
-function enter() init() end
+function enter() return init() end

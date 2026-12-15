@@ -1,132 +1,256 @@
--- Host-side Freeplay picker. Reuse the native save list and keyboard navigation.
-local installed
+-- Freeplay menu. Native game controls keep their original focus and input handling.
 local function tr(key) return game.translate_string("ui_zone_"..key) end
-local function selected(d)
-    local n=d.list_box:GetSelectedIndex()
-    if n and n>=0 then return n+1 end
+local function faction(id)
+    if not id then return tr("unknown") end
+    local key="st_faction_"..id
+    local value=game.translate_string(key)
+    return value~=key and value or game.translate_string(id)
 end
-local function rows(d,entries)
-    d.list_box:RemoveAll()
-    d.zone_rows=entries
-    for _,r in ipairs(entries) do d:AddItemToList(r.title,r.detail or "") end
-    if #entries>0 then d.list_box:SetSelectedIndex(0) d:OnListItemClicked() end
+
+local function worlds()
+    local files=getFS():file_list_open_ex("$game_saves$",bit_or(FS.FS_ListFiles,FS.FS_RootOnly),"*.scop")
+    files:Sort(FS.FS_sort_by_modif_down)
+    local out,seen,archive={},{},{}
+    for i=0,files:Size()-1 do
+        local f=files:GetAt(i)
+        local file=f:NameFull():sub(1,-6)
+        local id=file:match("^zone_(%d+_%d+)_%d+$")
+        if not seen[id or file] and valid_saved_game(file) then
+            local info=zone_profiles.world_info(id)
+            local title=info and info.title or (id and tr("world").." "..id:sub(-5) or file)
+            local target=id and out or archive
+            target[#target+1]={file=file,title=title,date=f:ModifDigitOnly(),info=info}
+            seen[id or file]=true
+        end
+    end
+    return out,archive
 end
-local function install()
+
+local function characters(world)
+    local info=world.info
+    local list={{title=info and info.name or tr("original"),icon=zone_profiles.portrait(info),
+        sub=info and faction(info.faction) or tr("unknown"),meta=tr("checkpoint")}}
+    for _,p in ipairs(zone_profiles.list()) do
+        if not info or info.character~=p.id or info.rev~=p.rev then
+            list[#list+1]={id=p.id,title=p.name,icon=zone_profiles.portrait(p),sub=faction(p.faction),
+                meta=tr("profile").."  #"..p.id:sub(-5).."     "..tr("money").." "..tostring(p.money)}
+        end
+    end
+    return list
+end
+
+class "ZoneBrowser" (CUIScriptWnd)
+
+function ZoneBrowser:__init(owner) super()
+    self.owner=owner
+    self:SetWndRect(Frect():set(0,0,1024,768))
+    local xml=CScriptXmlInit()
+    xml:ParseFile("ui_zone_browser.xml")
+    xml:InitStatic("background",self)
+    local panel=xml:InitStatic("panel",self)
+    local function button(id,parent,name,fn)
+        local b=xml:Init3tButton(id,parent)
+        self:Register(b,name)
+        self:AddCallback(name,ui_events.BUTTON_CLICKED,fn,self)
+        return b
+    end
+    local function label(id,parent,txt)
+        local t=xml:InitTextWnd(id,parent)
+        if txt then t:SetText(tr(txt)) end
+        return t
+    end
+    self.title=label("title",panel)
+    self.subtitle=label("subtitle",panel)
+    self.note=label("note",panel)
+    self.page=label("page",panel)
+    self.prev=button("previous",panel,"prev",function(d) d:turn(-1) end)
+    self.nextpage=button("next",panel,"next",function(d) d:turn(1) end)
+    button("back",panel,"back",self.back)
+    self.archive=button("archive",panel,"archive",function(d)
+        d.last_world_page=d.current
+        d.mode,d.entries,d.current="archive",d.legacy,1
+        d:render()
+    end)
+    self.cards={}
+    for i=1,4 do
+        local index=i
+        local row=xml:InitStatic("row",panel)
+        row:SetWndPos(vector2():set(37,108+(i-1)*107))
+        local card={row=row,icon=xml:InitStatic("icon",row),primary=label("primary",row),
+            secondary=label("secondary",row),meta=label("meta",row)}
+        card.select=button("select",row,"select"..i,function(d) d:choose(index) end)
+        self.cards[i]=card
+    end
+    local create=xml:InitStatic("creation",panel)
+    self.create=create
+    label("name_label",create,"worldname")
+    xml:InitStatic("input_bg",create)
+    self.input=xml:InitEditBox("input",create)
+    self.name_hint=label("name_hint",create,"worldtip")
+    label("mode",create,"mode")
+    label("tip",create,"modetip")
+    self.continue=button("continue",panel,"proceed",self.proceed)
+end
+
+function ZoneBrowser:render()
+    local create=self.mode=="create"
+    local count=#self.entries
+    local pages=math.max(1,math.ceil(count/4))
+    self.title:SetText(tr(self.mode))
+    self.subtitle:SetText(create and tr("newhint") or self.world and self.world.title or self.mode=="archive" and tr("archivetip") or tr("hint"))
+    self.create:Show(create)
+    self.continue:Show(create)
+    self.archive:Show(self.mode=="worlds" and #self.legacy>0)
+    self.note:Show(not create and count==0)
+    self.note:SetText(tr("empty"))
+    self.prev:Show(self.current>1)
+    self.nextpage:Show(self.current<pages)
+    self.page:Show(not create and count>0)
+    self.page:SetText(self.current.." / "..pages)
+    for i,card in ipairs(self.cards) do
+        local r=self.entries[(self.current-1)*4+i]
+        card.row:Show(r~=nil)
+        if r then
+            if r.file then
+                local sg=CSavedGameWrapper(r.file)
+                r.sub=game.translate_string(sg:level_name())
+                r.meta=tr("last").."  "..r.date
+                if ui_load_dialog.file_exist(r.file..".dds") then
+                    card.icon:InitTexture(r.file)
+                    card.icon:SetTextureRect(Frect():set(0,0,128,128))
+                else card.icon:InitTexture("ui_inGame2_no_data") end
+            else
+                card.icon:InitTexture(r.icon)
+            end
+            card.primary:SetText(#r.title>37 and r.title:sub(1,34).."..." or r.title)
+            card.secondary:SetText(r.sub)
+            card.meta:SetText(r.meta)
+        end
+    end
+end
+
+function ZoneBrowser:open(mode)
+    self.mode=mode
+    self.world=nil
+    self.current=1
+    self.entries,self.legacy={},{}
+    if mode=="worlds" then self.entries,self.legacy=worlds() end
+    self.world_entries=self.entries
+    if mode=="create" then
+        self.input:SetText(tr("world").." "..os.date("%d.%m.%Y %H-%M"))
+        self.name_hint:SetText(tr("worldtip"))
+    end
+    self:render()
+    self:ShowDialog(true)
+    self.owner:HideDialog()
+    self.owner:Show(false)
+end
+
+function ZoneBrowser:turn(delta)
+    local page=self.current+delta
+    if page<1 or page>math.ceil(#self.entries/4) then return end
+    self.current=page
+    self:render()
+end
+
+function ZoneBrowser:back()
+    if self.world then
+        self.world=nil
+        self.mode=self.parent_mode
+        self.entries=self.saved
+        self.current=self.previous
+        self:render()
+        return
+    end
+    if self.mode=="archive" then
+        self.mode,self.entries,self.current="worlds",self.world_entries,self.last_world_page
+        self:render()
+        return
+    end
+    self:HideDialog()
+    self.owner:ShowDialog(true)
+    self.owner:Show(true)
+end
+
+function ZoneBrowser:proceed()
+    local name=self.input:GetText():match("^%s*(.-)%s*$")
+    if name=="" or #name>32 or name:find("[%c%%]") then self.name_hint:SetText(tr("badname")) return end
+    self.owner.zone_title=name
+    self:back()
+    self.owner:ShowFactionUI()
+end
+
+function ZoneBrowser:choose(i)
+    local row=self.entries[(self.current-1)*4+i]
+    if not row then return end
+    if self.mode=="worlds" or self.mode=="archive" then
+        self.parent_mode=self.mode
+        self.world=row
+        self.saved,self.previous=self.entries,self.current
+        self.mode,self.entries,self.current="character",characters(row),1
+        self:render()
+        return
+    end
+    if not valid_saved_game(self.world.file) then self.subtitle:SetText(tr("invalid")) return end
+    if not zone_profiles.select_character(row.id) and row.id then self.subtitle:SetText(tr("invalid")) return end
+    zone_profiles.prepare_world(nil)
+    exec_console_cmd("disconnect")
+    exec_console_cmd("start server("..self.world.file.."/single/alife/load) client(localhost)")
+end
+
+function ZoneBrowser:OnKeyboard(dik,action)
+    if action==ui_events.WINDOW_KEY_PRESSED then
+        if dik==DIK_keys.DIK_ESCAPE then self:back() return true end
+        if self.mode~="create" then
+            if dik==DIK_keys.DIK_LEFT then self:turn(-1) return true end
+            if dik==DIK_keys.DIK_RIGHT then self:turn(1) return true end
+        end
+    end
+    return CUIScriptWnd.OnKeyboard(self,dik,action)
+end
+
+function bind_menu(menu)
+    if level.present() then
+        if XrrIsConnected and XrrIsConnected() then zone_profiles.save_guest() end
+        return
+    end
     zone_profiles.select_character(nil)
-    if installed then return end
-    installed=true
-    local main=ui_main_menu.main_menu
-    local show=main.Show
-    function main:Show(visible,...)
-        if visible and level.present() and XrrIsConnected() then zone_profiles.save_guest() end
-        return show(self,visible,...)
+    zone_profiles.prepare_world(nil)
+    function menu:zone_open(mode)
+        if not self.zone_browser then self.zone_browser=ZoneBrowser(self) end
+        self.zone_browser:open(mode)
     end
-    local cls=ui_load_dialog.UILoadDialog
-    local fill,click,load,back,del=cls.FillList,cls.OnListItemClicked,cls.OnButton_load_clicked,cls.OnButton_back_clicked,cls.OnButton_del_clicked
-    function cls:FillList()
-        self.zone_rows=nil
-        self.zone_world=nil
-        self.zone_peer=nil
-        if alife() then return fill(self) end
-        local files=getFS():file_list_open_ex("$game_saves$",bit_or(FS.FS_ListFiles,FS.FS_RootOnly),"*.scop")
-        files:Sort(FS.FS_sort_by_modif_down)
-        local entries,seen={},{}
-        for i=0,files:Size()-1 do
-            local f=files:GetAt(i)
-            local name=f:NameFull():sub(1,-6)
-            local id=name:match("^zone_(%d+_%d+)_%d+$")
-            if id and not seen[id] and valid_saved_game(name) then
-                seen[id]=true
-                entries[#entries+1]={file=name,title=tr("world").." "..id:sub(-5),detail=f:ModifDigitOnly()}
-            elseif not id then
-                entries[#entries+1]={file=name,title=name,detail=f:ModifDigitOnly()}
-            end
+    menu:AddCallback("btn_newgame",ui_events.BUTTON_CLICKED,function(m) m:zone_open("create") end,menu)
+    menu:AddCallback("btn_load",ui_events.BUTTON_CLICKED,function(m) m:zone_open("worlds") end,menu)
+    local start=menu.StartGame
+    function menu:StartGame(...)
+        if self.zone_title and not (XrrNet and XrrNet():IsConnected()) then
+            local editor=self.new_game_dlg
+            zone_profiles.prepare_world(self.zone_title,editor and editor.character_name:GetText())
+            self.zone_title=nil
         end
-        entries[#entries+1]={peer=true,title=tr("peer"),info=tr("peer_hint")}
-        entries[#entries+1]={archive=true,title=tr("archive")}
-        rows(self,entries)
-    end
-    function cls:OnListItemClicked()
-        if not self.zone_rows then return click(self) end
-        local r=self.zone_rows[selected(self)]
-        if not r then return end
-        self.file_caption:SetText((self.zone_world or self.zone_peer) and tr("character") or tr("worlds"))
-        self.file_data:SetText(r.info or r.title)
-        local file=self.zone_world or r.file
-        local rect=self.picture:GetTextureRect()
-        self.picture:InitTexture(file and ui_load_dialog.file_exist(file..".dds") and file or "ui\\ui_noise")
-        self.picture:SetTextureRect(Frect():set(rect.x1,rect.y1,rect.x2,rect.y2))
-    end
-    function cls:OnButton_load_clicked()
-        if not self.zone_rows then return load(self) end
-        local r=self.zone_rows[selected(self)]
-        if not r then return end
-        if r.archive then self.zone_rows=nil return fill(self) end
-        if not self.zone_world and not self.zone_peer then
-            if not r.peer and not valid_saved_game(r.file) then self.file_data:SetText(tr("invalid")) return end
-            self.zone_world=r.file
-            self.zone_peer=r.peer
-            local options={{title=tr(r.peer and "native" or "original"),info=tr(r.peer and "native_hint" or "original_hint")}}
-            for _,p in ipairs(zone_profiles.list()) do
-                options[#options+1]={id=p.id,title=p.name.."  #"..p.id:sub(-5),
-                    detail=game.translate_string(p.faction),
-                    info=p.name.."\\n"..tr("money").." "..tostring(p.money).."\\n"..tr("items").." "..#p.items}
-            end
-            rows(self,options)
-            return
-        end
-        if self.zone_peer then
-            local owner=self.owner
-            back(self)
-            local open=owner.OnButton_multiplayer_clicked
-            local yes=owner.OnMsgYes
-            owner:AddCallback("btn_multiplayer",ui_events.BUTTON_CLICKED,function(menu)
-                zone_profiles.select_character(nil)
-                menu:AddCallback("msg_box",ui_events.MESSAGE_BOX_YES_CLICKED,yes,menu)
-                open(menu)
-            end,owner)
-            open(owner)
-            function owner:zone_confirm_ip(...)
-                local menu=self
-                if menu.mbox_mode==4 then
-                    zone_profiles.select_character(r.id,true)
-                end
-                return yes(menu,...)
-            end
-            owner:AddCallback("msg_box",ui_events.MESSAGE_BOX_YES_CLICKED,owner.zone_confirm_ip,owner)
-            return
-        end
-        if r.id and not zone_profiles.select_character(r.id) then self.file_data:SetText(tr("invalid")) return end
-        if not r.id then zone_profiles.select_character(nil) end
-        exec_console_cmd("disconnect")
-        exec_console_cmd("start server("..self.zone_world.."/single/alife/load) client(localhost)")
-    end
-    function cls:OnButton_back_clicked()
-        if self.zone_world or self.zone_peer then return self:FillList() end
-        return back(self)
-    end
-    function cls:OnButton_del_clicked()
-        if self.zone_rows then self.file_data:SetText(tr("delete_hint")) return end
-        return del(self)
+        return start(self,...)
     end
 end
 
 local function buttons(file,xml)
     if file~="ui\\ui_mm_main_16.xml" and file~="ui\\ui_mm_main.xml" then return end
-    for _,key in ipairs({"menu_main","menu_main_last_save"}) do
+    for _,key in ipairs({"menu_main","menu_main_last_save","menu_main_logout","menu_main_single","menu_main_single_dead","menu_main_mm"}) do
         local parent=xml:query(key)[1]
+        local remove={}
         if parent then
             xml:iterateChildren(parent,function(v)
                 local el=xml:getElement(v)
                 local name=el and el.attr and el.attr.name
                 if name=="btn_newgame" then xml:setElementAttr(v,{caption="ui_zone_enter"}) end
-                if name=="btn_load" then xml:setElementAttr(v,{caption="ui_zone_return"}) end
+                if name=="btn_load" and not key:find("single") and key~="menu_main_mm" then xml:setElementAttr(v,{caption="ui_zone_return"}) end
+                if name=="btn_lastsave" or name=="btn_originals" or name=="btn_multiplayer" then remove[#remove+1]=v end
             end)
+            for i=#remove,1,-1 do xml:removeElement(remove[i]) end
         end
     end
 end
 
 function on_xml_read()
-    RegisterScriptCallback("main_menu_on_init",install)
     RegisterScriptCallback("on_xml_read",buttons)
 end
