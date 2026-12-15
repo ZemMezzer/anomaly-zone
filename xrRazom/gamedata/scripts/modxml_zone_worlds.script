@@ -191,7 +191,7 @@ function ZoneBrowser:choose(i)
         return
     end
     if not valid_saved_game(self.world.file) then self.subtitle:SetText(tr("invalid")) return end
-    if not zone_profiles.select_character(row.id,false,true) then self.subtitle:SetText(tr("invalid")) return end
+    if not zone_profiles.select_character(row.id,false,true,self.world.file) then self.subtitle:SetText(tr("invalid")) return end
     zone_profiles.prepare_world(nil)
     exec_console_cmd("disconnect")
     exec_console_cmd("start server("..self.world.file.."/single/alife/load) client(localhost)")

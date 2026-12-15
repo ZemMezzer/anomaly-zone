@@ -267,12 +267,23 @@ end
 -- Only a character selection requests an arrival. Level travel consumes it once.
 function relocating() return arrival~=nil or active~=nil end
 
-function queue_arrival(faction,id)
+function queue_arrival(faction,id,initial_map)
     local w=alife_storage_manager.get_state().zone_freeplay_world
-    arrival={faction=faction,id=id,point=w.positions and w.positions[id]}
+    local point=w.positions and w.positions[id]
+    if initial_map and initial_map==level.name() then
+        local pos=db.actor:position()
+        if not point and not clear_landing(pos) then
+            local safe=nearby(pos,3,pos,0,{}) or nearby(pos,6,pos,0,{})
+            if safe then db.actor:set_actor_position(safe) end
+        end
+        protection=time_global()+5500
+        checkpoint_due=time_global()+10000
+        return
+    end
+    arrival={faction=faction,id=id,point=point}
 end
 
-local function faction_camp(faction)
+function faction_camp(faction,current,origin)
     local cfg=ini_file("plugins\\new_game_start_locations.ltx")
     local section=faction.."_start_locations"
     if not cfg:section_exist(section) then return end
@@ -285,7 +296,7 @@ local function faction_camp(faction)
             if lv and gv and x and y and z then
                 local map=alife():level_name(game_graph():vertex(gv):level_id())
                 local pos=vector():set(x,y,z)
-                local rank=map==level.name() and distance(pos,db.actor:position())
+                local rank=map==current and distance(pos,origin)
                     or (value:find(",%s*true") and 100000 or 200000)+i
                 if not best or rank<best.rank then
                     best={map=map,pos=pos,lv=lv,gv=gv,key=key,rank=rank}
@@ -306,7 +317,7 @@ local function enter_world(now)
         printf("[ZoneCoop] Resume %s on %s",request.id,point.map)
     else
         local faction=request.faction or get_actor_true_community()
-        camp=faction_camp(faction)
+        camp=faction_camp(faction,level.name(),db.actor:position())
         if not camp then arrive() return end
         printf("[ZoneCoop] Enter %s camp %s on %s",faction,camp.key,camp.map)
     end

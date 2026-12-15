@@ -144,11 +144,14 @@ function capture()
     printf("[ZoneProfile] Write failed")
 end
 
-function select_character(id,remote,enter_world)
+function select_character(id,remote,enter_world,file)
     if enter_world then lfs.mkdir(root()) end
     local request=io.open(root().."next.txt","wb")
     if not request then return false end
-    if id and valid(id) then request:write(id.." "..os.time().." "..(remote and "peer" or "local")) end
+    if valid(id) then
+        local world=file and file:match("^zone_(%d+_%d+)_%d+$")
+        request:write(id.." "..os.time().." "..(remote and "peer" or "local")..(world and " "..world or ""))
+    end
     if enter_world and not id then request:write("0_0 "..os.time().." embedded") end
     request:close()
     return enter_world or id~=nil
@@ -167,24 +170,102 @@ local function remember(w,id)
     w.positions[id]={map=level.name(),lv=lv,gv=gv,x=pos.x,y=pos.y,z=pos.z}
 end
 
+local function selection()
+    local request=io.open(root().."next.txt","rb")
+    if not request then return end
+    local id,stamp,mode,world=request:read("*a"):match("^(%d+_%d+) (%d+) (%a+) ?([%d_]*)$")
+    request:close()
+    if id and math.abs(os.time()-tonumber(stamp))<300 then return id,mode,world end
+end
+
+-- The graph registry selects the first map before actor registration.
+-- Only redirect the saved server actor during a local world selection.
+local pending_entry
+local function preload(state)
+    pending_entry=nil
+    local w=state.zone_freeplay_world
+    if not w or w.camp_entry or XrrIsConnected() then return end
+    local id,mode,world=selection()
+    if mode~="local" or not valid(world) or world~=w.id then return end
+    local p=get(id)
+    if not p or type(p.faction)~="string" then return end
+    local class=se_actor.se_actor
+    local read_actor,register=class.STATE_Read,class.on_register
+    function class:STATE_Read(packet,size)
+        if self.id~=0 then return read_actor(self,packet,size) end
+        class.STATE_Read=read_actor
+        local start=packet:r_tell()
+        if start<2 or packet:r_elapsed()+2~=size or size<16 then return read_actor(self,packet,size) end
+        local gv=packet:r_u16()
+        packet:r_seek(start+10)
+        local lv=packet:r_u32()
+        packet:r_seek(start)
+        local graph=game_graph()
+        if not graph:valid_vertex_id(gv) then return read_actor(self,packet,size) end
+        local map=alife():level_name(graph:vertex(gv):level_id())
+        local old=self.position
+        w.positions=w.positions or {}
+        if valid(w.character) and not w.positions[w.character] then
+            w.positions[w.character]={map=map,gv=gv,lv=lv,x=old.x,y=old.y,z=old.z}
+        end
+        local point=w.positions[id]
+        local target
+        if point then
+            if type(point.gv)~="number" or point.gv<0 or point.gv>=65535
+                or type(point.lv)~="number" or point.lv<0 or point.lv>=4294967295
+                or type(point.x)~="number" or type(point.y)~="number" or type(point.z)~="number" then
+                return read_actor(self,packet,size)
+            end
+            target={gv=point.gv,lv=point.lv,map=point.map,pos=vector():set(point.x,point.y,point.z)}
+        else
+            target=zone_freeplay.faction_camp(p.faction,map,old)
+        end
+        if not target or not graph:valid_vertex_id(target.gv)
+            or alife():level_name(graph:vertex(target.gv):level_id())~=target.map then
+            return read_actor(self,packet,size)
+        end
+        -- CSE_ALifeObject stores graph ID, distance, direct control and node ID.
+        -- Preserve every other byte, including the offsets used by save markers.
+        local copy=net_packet()
+        packet:r_seek(0)
+        copy:w_begin(packet:r_u16())
+        for i=2,start-1 do copy:w_u8(packet:r_u8()) end
+        copy:w_u16(target.gv)
+        packet:r_seek(start+2)
+        for i=1,8 do copy:w_u8(packet:r_u8()) end
+        copy:w_u32(target.lv)
+        packet:r_seek(start+14)
+        while not packet:r_eof() do copy:w_u8(packet:r_u8()) end
+        copy:r_seek(start)
+        read_actor(self,copy,size)
+        packet:r_seek(copy:r_tell())
+        self.position=target.pos
+        -- UPDATE_Read restores the old coordinates after STATE_Read.
+        function class:on_register()
+            class.on_register=register
+            self.position=target.pos
+            register(self)
+        end
+        pending_entry={profile=p,map=target.map}
+        printf("[ZoneProfile] Initial map %s for %s",target.map,id)
+    end
+end
+
 local function init()
     profile=nil
     profile_name=nil
     guest,waiting,guest_name=nil,nil,nil
     job=nil
     next_write=time_global()+30000
-    local p,embedded
-    local request=io.open(root().."next.txt","rb")
-    if request then
-        local id,stamp,mode=request:read("*a"):match("^(%d+_%d+) (%d+) (%a+)$")
-        request:close()
-        select_character(nil)
-        if id and math.abs(os.time()-tonumber(stamp))<300 then
-            if mode=="peer" and XrrIsConnected() then waiting=get(id) wait_until=time_global()+20000
-            elseif mode=="embedded" then embedded=true
-            elseif mode=="local" and not XrrIsConnected() then p=get(id) end
-        end
-    end
+    local entry=pending_entry
+    local p,embedded=entry and entry.profile
+    pending_entry=nil
+    local id,mode,world=selection()
+    if id or entry then select_character(nil) end
+    if valid(world) and world~=(alife_storage_manager.get_state().zone_freeplay_world or {}).id then mode=nil end
+    if mode=="peer" and XrrIsConnected() then waiting=get(id) wait_until=time_global()+20000
+    elseif mode=="embedded" then embedded=true
+    elseif mode=="local" and not XrrIsConnected() then p=p or get(id) end
     if level.name()=="fake_start" then return end
     local create=io.open(root().."create.txt","rb")
     local title
@@ -207,7 +288,7 @@ local function init()
         remember(w,w.character)
     end
     if p then
-        job={p=p,at=time_global()+1200}
+        job={p=p,at=time_global()+1200,initial_map=entry and entry.map}
         level.disable_input()
     else
         -- Loading an old checkpoint must not overwrite a newer portable character.
@@ -324,7 +405,7 @@ local function equip(j)
         XrrPlayers():ReportFactionChange(p.faction)
         next_write=time_global()+5000
     end
-    if guest then zone_freeplay.arrive() else zone_freeplay.queue_arrival(p.faction,p.id) end
+    if guest then zone_freeplay.arrive() else zone_freeplay.queue_arrival(p.faction,p.id,j.initial_map) end
     level.enable_input()
     profile=p.id
     job=nil
@@ -336,7 +417,7 @@ function busy() return job~=nil end
 local function abort(j,err)
     printf("[ZoneProfile] Import failed: %s",tostring(err))
     level.enable_input()
-    if j.committing then
+    if j.committing or j.initial_map then
         j.at=math.huge
         exec_console_cmd("disconnect")
         return
@@ -389,6 +470,7 @@ function save_guest()
 end
 
 function start()
+    RegisterScriptCallback("load_state",preload)
     RegisterScriptCallback("actor_on_update",tick)
     RegisterScriptCallback("save_state",function(state)
         local w=state.zone_freeplay_world
