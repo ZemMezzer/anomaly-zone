@@ -151,21 +151,29 @@ function ZoneBrowser:__init(owner) super()
     self.trait_notice=label("trait_notice",page)
     self.trait_selected={}
     self.chosen_rows={}
+    self.chosen_effects={}
     for i=1,6 do
         local index=i
+        self.chosen_effects[i]=label("chosen_effect_"..i,page)
         self.chosen_rows[i]=button("chosen_"..i,page,"chosen_"..i,function(d)
             if d.trait_selected[index] then d:change_trait(d.trait_selected[index]) end
         end)
     end
     self.trait_rows={}
+    self.trait_slots={}
+    self.trait_meta={}
     for i,r in ipairs(zone_traits.choices()) do
         local id=r.id
-        local effect=string.format("%+.0f%%",100*(r.factor-1))
-        label("effect_"..i,page):SetText(tr(id).." "..effect)
-        label("cost_"..i,page):SetText(string.format("%+d",r.points))
-        self.trait_rows[i]=button("trait_"..i,page,"trait_"..i,function(d)
-            d:change_trait(id)
+        local effect=tr(id).." "..string.format("%+.0f%%",100*(r.factor-1))
+        self.trait_meta[id]={effect=effect,cost=string.format("%+d",r.points)}
+        local slot=xml:InitStatic("available_"..i,page)
+        local row={base=slot,effect=label("effect_"..i,slot),cost=label("cost_"..i,slot)}
+        local index=i
+        row.button=button("trait_"..i,slot,"trait_"..i,function(d)
+            local available=d.trait_slots[index]
+            if available then d:change_trait(available) end
         end)
+        self.trait_rows[i]=row
     end
     button("trait_clear",page,"trait_clear",function(d) d.traits="" d:render() end)
     button("trait_done",page,"trait_done",self.back)
@@ -192,18 +200,38 @@ function ZoneBrowser:render()
         self.trait_count:SetText(tr("selected").."   "..r.count.." / "..r.limit)
         self.trait_notice:SetText("")
         self.trait_selected={}
-        for i,opt in ipairs(zone_traits.choices()) do
-            local selected=r.ids[opt.axis]==opt.id
-            local marker=selected and "[x]   " or "[  ]   "
-            self.trait_rows[i]:TextControl():SetText(marker..tr("name_"..opt.id))
-            if selected then
+        -- Odd slots hold advantages and even slots hold drawbacks.
+        self.trait_slots={}
+        local good,bad=1,2
+        for _,opt in ipairs(zone_traits.choices()) do
+            if r.ids[opt.axis]==opt.id then
                 self.trait_selected[#self.trait_selected+1]=opt.id
+            elseif opt.points<0 then
+                self.trait_slots[good]=opt.id
+                good=good+2
+            else
+                self.trait_slots[bad]=opt.id
+                bad=bad+2
+            end
+        end
+        for i,row in ipairs(self.trait_rows) do
+            local id=self.trait_slots[i]
+            row.base:Show(id~=nil)
+            if id then
+                row.button:TextControl():SetText(tr("name_"..id))
+                row.effect:SetText(self.trait_meta[id].effect)
+                row.cost:SetText(self.trait_meta[id].cost)
             end
         end
         for i,row in ipairs(self.chosen_rows) do
             local id=self.trait_selected[i]
             row:Show(id~=nil)
-            if id then row:TextControl():SetText(tr("name_"..id).."    [x]") end
+            self.chosen_effects[i]:Show(id~=nil)
+            if id then
+                local meta=self.trait_meta[id]
+                row:TextControl():SetText(tr("name_"..id))
+                self.chosen_effects[i]:SetText(meta.effect.."     ("..meta.cost..")")
+            end
         end
         return
     end
