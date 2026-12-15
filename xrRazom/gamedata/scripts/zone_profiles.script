@@ -62,12 +62,20 @@ function prepare_world(name,actor_name)
 end
 
 function world_info(id)
-    if valid(id) then return read(root()..id..".world") end
+    if not valid(id) then return end
+    local info=read(root()..id..".world")
+    if info and info.money==nil and valid(info.character) then
+        -- Older indexes did not record money. Prefer the matching generation.
+        local p=info.rev and read(root()..info.character.."."..(info.rev%2))
+        if not p or p.rev~=info.rev then p=get(info.character) end
+        info.money=p and p.money
+    end
+    return info
 end
 
 local function record_world(w,p)
     if not valid(w.id) then return end
-    local info={title=w.title,character=p.id,name=p.name,faction=p.faction,portrait=portrait(p),rev=p.rev}
+    local info={title=w.title,character=p.id,money=p.money,name=p.name,faction=p.faction,portrait=portrait(p),rev=p.rev}
     local f=io.open(root()..w.id..".world","wb")
     if f then f:write(marshal.encode(info)) f:close() end
 end
@@ -288,7 +296,7 @@ local function init()
         remember(w,w.character)
     end
     if p then
-        job={p=p,at=time_global()+1200,initial_map=entry and entry.map}
+        job={p=p,at=0,initial_map=entry and entry.map}
         level.disable_input()
     else
         -- Loading an old checkpoint must not overwrite a newer portable character.
@@ -324,7 +332,7 @@ local function stage(j)
         if not o then error("Failed to stage "..row.sec) end
         j.new[i]=o.id
     end
-    j.at=time_global()+1000
+    j.deadline=time_global()+30000
 end
 
 local function restore(j)
@@ -363,7 +371,7 @@ local function restore(j)
         if o and o.parent_id==0 then alife_release(o) end
     end
     j.ready=true
-    j.at=time_global()+750
+    j.deadline=time_global()+10000
 end
 
 local function equip(j)
@@ -383,6 +391,11 @@ local function equip(j)
         local o=level.object_by_id(id)
         if o and p.items[i].belt then a:move_to_belt(o) end
     end
+    j.equipped=true
+end
+
+local function finish(j)
+    local a,p=db.actor,j.p
     a:give_money(p.money-a:money())
     if not guest then alife():actor():set_character_name(p.name) end
     a:set_character_rank(p.rank)
@@ -412,7 +425,7 @@ local function equip(j)
     printf("[ZoneProfile] Restored %s items %s",p.id,tostring(#j.new))
 end
 
-function busy() return job~=nil end
+function busy() return pending_entry~=nil or job~=nil end
 
 local function abort(j,err)
     printf("[ZoneProfile] Import failed: %s",tostring(err))
@@ -432,6 +445,37 @@ local function abort(j,err)
     actor_menu.set_msg(1,game.translate_string("ui_zone_invalid"),8)
 end
 
+-- Advance on engine acknowledgements. Never release control with missing armor.
+local function advance(j)
+    if not j.new then return stage(j) end
+    if time_global()>j.deadline then error("Inventory synchronization timed out") end
+    local a=db.actor
+    if not j.ready then
+        for _,id in ipairs(j.new) do
+            local o=level.object_by_id(id)
+            if not o or not o:parent() or o:parent():id()~=a:id() then return end
+        end
+        return restore(j)
+    end
+    if not j.equipped then
+        for _,id in ipairs(j.old) do
+            local o=level.object_by_id(id)
+            if o and o:parent() and o:parent():id()==a:id() then return end
+        end
+        for id in pairs(j.attach or {}) do
+            if not level.object_by_id(id) then return end
+        end
+        return equip(j)
+    end
+    for i,row in ipairs(j.p.items) do
+        if row.slot==7 or row.slot==12 then
+            local worn=a:item_in_slot(row.slot)
+            if not worn or worn:id()~=j.new[i] then return end
+        end
+    end
+    finish(j)
+end
+
 local function tick()
     local now=time_global()
     if waiting and GameLoaded and now>wait_until and not zone_freeplay.enabled() then
@@ -445,9 +489,9 @@ local function tick()
         waiting=nil
         level.disable_input()
     end
-    if job and now>=job.at and GameLoaded then
+    if job and now>=job.at and (GameLoaded or job.initial_map) then
         local j=job
-        local ok,err=pcall(not j.new and stage or not j.ready and restore or equip,j)
+        local ok,err=pcall(advance,j)
         if not ok then abort(j,err) end
     elseif profile and now>=next_write and not level.is_input_captured() then
         next_write=now+(guest and 10000 or 30000)

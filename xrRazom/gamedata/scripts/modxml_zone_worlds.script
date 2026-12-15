@@ -27,12 +27,15 @@ end
 
 local function characters(world)
     local info=world.info
-    local list={{title=info and info.name or tr("original"),icon=zone_profiles.portrait(info),
+    local function balance(amount)
+        return tr("money").." "..(amount~=nil and tostring(amount) or tr("unknown"))
+    end
+    local list={{meta=balance(info and info.money),title=info and info.name or tr("original"),icon=zone_profiles.portrait(info),
         sub=info and faction(info.faction) or tr("unknown")}}
     for _,p in ipairs(zone_profiles.list()) do
         if not info or info.character~=p.id or info.rev~=p.rev then
             list[#list+1]={id=p.id,title=p.name,icon=zone_profiles.portrait(p),sub=faction(p.faction),
-                meta=tr("profile").."  #"..p.id:sub(-5).."     "..tr("money").." "..tostring(p.money)}
+                meta=balance(p.money)}
         end
     end
     return list

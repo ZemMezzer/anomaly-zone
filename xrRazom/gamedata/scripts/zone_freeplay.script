@@ -228,9 +228,15 @@ local function cleanup()
 end
 
 local function before_death(who,flags)
-    if not flags.ret_value or not enabled() then return end
+    if not flags.ret_value then return end
+    if zone_profiles.busy() then
+        if db.actor then db.actor:set_health_ex(1) end
+        flags.ret_value=false
+        return
+    end
+    if not enabled() then return end
     local now=time_global()
-    if active or arrival or zone_profiles.busy() or now<protection then
+    if active or arrival or now<protection then
         db.actor:set_health_ex(1)
         flags.ret_value=false
         return
@@ -378,6 +384,11 @@ local function finish_exit()
     exec_console_cmd(command)
 end
 
+local function hide_save_notice()
+    local hud=get_hud()
+    if hud and hud:GetCustomStatic("game_saved") then hud:RemoveCustomStatic("game_saved") end
+end
+
 local function update_exit(now)
     local q=pending
     if q.done then
@@ -404,6 +415,7 @@ local function update_exit(now)
     state.zone_exit_token=q.token
     printf("[ZoneExit] Saving %s",q.slot)
     exec_console_cmd("save "..q.slot)
+    hide_save_notice()
 end
 
 -- This hook runs after the engine closes the save and writes peer data.
@@ -440,10 +452,12 @@ local function checkpoint(now)
     if not slot then return end
     printf("[ZoneCoop] Checkpoint %s",slot)
     exec_console_cmd("save "..slot)
+    hide_save_notice()
 end
 
 local function tick()
     local now=time_global()
+    if ready and GameLoaded and XrrIsConnected() and enabled() then hide_save_notice() end
     if arrival and GameLoaded and not active and not zone_profiles.busy() and not pending then
         enter_world(now)
         return
@@ -491,6 +505,7 @@ function on_game_start()
         checkpoint_due=time_global()+180000
         if zone_profiles.enter() then checkpoint_due=time_global()+10000 end
         local world=alife_storage_manager.get_state().zone_freeplay_world
+        if world and enabled() then protection=time_global()+5500 end
         if world and world.camp_entry and not XrrIsConnected() then
             if world.camp_entry==level.name() then
                 protection=time_global()+5500
@@ -511,7 +526,7 @@ function on_game_start()
     end)
     RegisterScriptCallback("actor_on_before_death",before_death)
     RegisterScriptCallback("actor_on_update",tick)
-    RegisterScriptCallback("actor_on_before_hit",function(hit,bone,flags)
+    RegisterScriptCallbackPre("actor_on_before_hit",function(hit,bone,flags)
         if active or arrival or zone_profiles.busy() or time_global()<protection then flags.ret_value=false hit.power=0 end
     end)
 end
