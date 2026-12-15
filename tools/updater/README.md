@@ -25,3 +25,12 @@ python tools/updater/full.py 0.2.1 _build/direct-ip/_build/_game/bin_dbg/Anomaly
 ```
 
 Run from a clean repository root after committing game changes. Archive prior build directories before repeating a version. The packer uses committed files in gamedata, client/gamedata and flattened xrRazom/gamedata, in that order. Review updates/client.json and test on a disposable installation. Upload every ZIP in _build/ip-0.2.1 to a release tagged client-0.2.1. Include the updater from _build/updater. Publish the assets before pushing the new manifest to main. Use a higher major.minor.patch version each time and retain published commits. The legacy manifest.py generator targets the old content channel only.
+
+
+## Continuous integration
+
+[Client CI](https://github.com/ZemMezzer/anomaly-zone/actions/workflows/client-ci.yml) builds the standalone DX11 AVX client on pushes and pull requests to main. Run it manually from Actions to specify a package version. The default 0.0.run-number version identifies test builds only.
+
+The Windows job tests the updater, builds the engine from the checked-out source and checks the contents of every package. It uses the networking DLL from the checksum-pinned 0.2.0 runtime and public GNS headers. No Steamworks credentials are required.
+
+Download the artifact from the run summary within 14 days. It contains the updater, client.json, runtime and content archives, and SHA256SUMS. The updater still reads the public channel. CI never publishes assets or changes the live channel.
