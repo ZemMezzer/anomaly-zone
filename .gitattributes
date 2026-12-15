@@ -13,3 +13,6 @@
 
 # Preserve the original game encodings and line endings.
 client/gamedata/** -text
+
+tools/updater/*.cs linguist-language=C#
+tools/updater/*.patch -whitespace text eol=lf

@@ -2,7 +2,7 @@ param([switch]$Test, [string]$Output = "$PSScriptRoot\..\..\_build\updater")
 $ErrorActionPreference = 'Stop'
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $null = New-Item -ItemType Directory -Force -Path $Output
-$common = @('/nologo','/optimize+','/codepage:65001','/r:System.Web.Extensions.dll',"$PSScriptRoot\Update.cs")
+$common = @('/nologo','/optimize+','/codepage:65001','/r:System.IO.Compression.dll','/r:System.Web.Extensions.dll',"$PSScriptRoot\Update.cs")
 & $csc /target:winexe "/out:$Output\AnomalyZone.Update.exe" @common "$PSScriptRoot\Window.cs"
 if ($LASTEXITCODE) { throw 'Updater compilation failed' }
 if ($Test) {

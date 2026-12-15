@@ -1,25 +1,27 @@
-# Updating anomaly-zone
+# Installing and updating anomaly-zone
 
-Close the game. Download [AnomalyZone.Update.exe](https://github.com/ZemMezzer/anomaly-zone/releases/download/client-0.1.0/AnomalyZone.Update.exe) from the project release. The unsigned Windows utility requires .NET Framework 4.8. Run it next to fsgame.ltx or select the game directory. Review the changed files and confirm installation. Repeat on the host and every peer before playing together.
+[Download AnomalyZone.Update.exe for Windows](https://github.com/ZemMezzer/anomaly-zone/releases/download/client-0.2.0/AnomalyZone.Update.exe). This preview requires Anomaly 1.5.3, Windows x64 with .NET Framework 4.8, the x64 Visual C++ runtime, an AVX-capable CPU and DX11. A separate xrRazom installation is unnecessary. Call of Pripyat alone lacks the required Anomaly archives.
 
-Install Anomaly and a matching xrRazom runtime separately. The updater checks for xrr_core.script but cannot verify engine compatibility. Version 0.1.0 covers the client gamedata overlay and fork-specific xrRazom game files. It leaves the engine, launcher, base archives, language selection, saves and user settings under appdata alone.
+1. Close the game and place the updater beside fsgame.ltx, or select the root of an extracted Anomaly installation. Prefer a separate clean folder.
+2. Review the file list and click Установить. The first download is about 246 MiB. Allow extra disk space for staging and backups.
+3. Clear the shader cache using Anomaly Launcher when changing engine builds. Launch **bin/AnomalyDX11AVX.exe**. Other renderers are untouched. Use the same version on the host and peers.
 
-The first scan works without a version record. The updater reads [stable.json](../../updates/stable.json) from main, compares SHA-256 hashes and fetches individual changed files from the pinned Git commit. Local edits to files in the list will be replaced on confirmation. Files dropped from the channel are removed only when they still match the last installation. Unmanaged files are left alone.
+This channel builds the fork with standalone GameNetworkingSockets 1.5.1 for direct IP and solo play. It has no Steam invitations. Keep your existing Steam installation separate if you need it. The original Steam-enabled build configuration remains available in the repository. The 0.1.0 updater stays on the legacy gamedata-only channel. Replace the utility manually to opt into the full channel.
 
-Keep the hidden-by-name .anomaly-zone directory for cached downloads, backups and rollback history. Use Откатить to undo an installation or Восстановить after interruption. Rollback stops if a file has since been edited. Backups accumulate until manually archived. Never remove state during recovery. The channel trusts the GitHub repository and HTTPS. Hashes detect inconsistent downloads. There is no independent release signature.
+## Recovery
 
-## Maintainers
+The first scan works without a version record. The utility checks for the base archives and cannot verify every file of the original game. It reads [client.json](../../updates/client.json) from main and checks SHA-256 hashes. It downloads release packages for engine changes and bulk content, or individual files from a pinned commit for small content changes. It verifies selected files before installation. The updater trusts this repository and HTTPS. The executable is unsigned.
 
-Run `./tools/updater/Build.ps1 -Test` from PowerShell on Windows with the .NET Framework compiler. Output goes to _build/updater. Only distribute AnomalyZone.Update.exe. Its version is separate from the content version.
+Local edits to listed files will be replaced after confirmation. Removed files are deleted only if they match the previous installation. Other files, appdata, the base archives, axr_options.ltx and localization.ltx stay in place. Keep .anomaly-zone for cached downloads, backups and history. Choose Откатить to undo an installation or Восстановить after interruption. Rollback stops if managed files have since been edited. Backups accumulate over time.
 
-For each content release, commit game changes first. Use a clone containing the upstream baseline and all game blobs. Run from the repository root with Python 3.
+## Building the direct IP release
 
-```sh
-python tools/updater/manifest.py 0.1.1
-git diff -- updates/stable.json
-git add updates/stable.json
-git commit -m "Release client content 0.1.1"
-git push origin main
+Use a full checkout including Optick. The isolated build script expects Visual Studio 2022 with the v143 C++ toolset and Windows SDK 10.0.22621.0. Supply Valve's [GNS v1.5.1](https://github.com/ValveSoftware/GameNetworkingSockets/tree/v1.5.1) source tree and the matching standalone Windows x64 DLL. The release includes the runtime notices in bin/licenses.
+
+```powershell
+./tools/updater/Build.ps1 -Test
+./tools/updater/DirectIP.ps1 -GnsSource F:\Games\zone-gns
+python tools/updater/full.py 0.2.1 _build/direct-ip/_build/_game/bin_dbg/AnomalyDX11AVX.exe C:/runtime/GameNetworkingSockets.dll
 ```
 
-Use a higher major.minor.patch number each time. Review additions and removals, test on a disposable client and ensure all raw blobs are accessible before publishing. The generator flattens xrRazom scripts and includes only changes relative to the pinned upstream revision. Review that baseline before integrating a new runtime. Never rewrite published game commits. GitHub raw caches may delay visibility.
+Run from a clean repository root after committing game changes. Archive prior build directories before repeating a version. The packer uses committed files in gamedata, client/gamedata and flattened xrRazom/gamedata, in that order. Review updates/client.json and test on a disposable installation. Upload every ZIP in _build/ip-0.2.1 to a release tagged client-0.2.1. Include the updater from _build/updater. Publish the assets before pushing the new manifest to main. Use a higher major.minor.patch version each time and retain published commits. The legacy manifest.py generator targets the old content channel only.

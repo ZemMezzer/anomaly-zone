@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using System.Reflection;
 [assembly:AssemblyProduct("anomaly-zone")]
 [assembly:AssemblyTitle("anomaly-zone • Обновление клиента")]
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyVersion("2.0.0.0")]
 namespace AnomalyZone {
 class Window : Form {
     static readonly Color PanelColor=Color.FromArgb(37,43,40), Gold=Color.FromArgb(238,183,95);
@@ -96,21 +96,21 @@ class Window : Form {
             plan=result;latest.Text="Доступно   "+plan.release.version;
             int count=plan.changes.Length;
             summary.Text=count==0?"Файлы соответствуют версии "+plan.release.version:
-                String.Format("Изменений   {0}      Загрузка   {1:N1} КБ",count,plan.Bytes/1024.0);
+                String.Format("Изменений   {0}      Загрузка   {1:N1} МБ",count,plan.Transfer/1048576.0);
             changes.BeginUpdate();
             foreach(var c in plan.changes) changes.Items.Add((c.before==null?"+  ":c.after==null?"−  ":"↻  ")+c.path);
             changes.EndUpdate();
             status.Text=plan.preserved>0?"Оставлено изменённых устаревших файлов: "+plan.preserved:
-                count>0?"Изменения затрагивают только файлы мода. Закройте игру перед установкой.":"Проверка завершена.";
+                count>0?"Клиент DX11 AVX · подключение по IP. Закройте игру перед установкой.":"Проверка завершена.";
         });
     }
     bool Confirm(string s) {
         return MessageBox.Show(this,s,Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;
     }
     void Apply() {
-        if(plan==null||!Confirm("Установить версию "+plan.release.version+"?\n\nЛокальные правки в перечисленных файлах будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
+        if(plan==null||!Confirm("Установить версию "+plan.release.version+" для Anomaly 1.5.3?\n\nDX11 AVX · одиночная игра и подключение по IP. В этой сборке нет подключения через Steam.\n\nФайлы в списке будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
         var p=plan;plan=null;
-        Run(()=>client.Apply(p),()=>{changes.Items.Clear();summary.Text="Установлена версия "+p.release.version;status.Text="Можно запускать игру.";});
+        Run(()=>client.Apply(p),()=>{changes.Items.Clear();summary.Text="Установлена версия "+p.release.version;status.Text="Запускайте bin\\AnomalyDX11AVX.exe. При первом запуске очистите кэш шейдеров.";});
     }
     void Undo() {
         if(!Confirm("Вернуть файлы к состоянию до последнего обновления?"))return;

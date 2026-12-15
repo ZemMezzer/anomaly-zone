@@ -1,0 +1,325 @@
+--- a/src/xrGame/xrRazom/net/xrr_net_sockets.h
++++ b/src/xrGame/xrRazom/net/xrr_net_sockets.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ #include <atomic>
+ #include "xrr_transport.h"
++using PFN_SteamNetConnectionStatusChanged = FnSteamNetConnectionStatusChanged;
+ 
+ // A reliable send that does not fit the GNS send buffer (512 KB default) is
+ // dropped, not queued. A cap, not an allocation: it must hold a whole world cut.
+--- a/src/xrGame/xrRazom/net/xrr_transport.cpp
++++ b/src/xrGame/xrRazom/net/xrr_transport.cpp
+@@ -1,11 +1,6 @@
+ #include "stdafx.h"
+ #include "xrr_transport.h"
+ 
+-// Only here: steam_api.h carries the inline SteamAPI_Init wrapper and its
+-// interface-version check.
+-#include <steam/steam_api.h>
+-#include <steam/isteamuser.h>
+-#include <steam/isteamfriends.h>
+ 
+ #include <atomic>
+ #include <chrono>
+@@ -71,59 +66,6 @@
+         }
+     }
+ 
+-    pcstr steam_init_result_name(ESteamAPIInitResult result)
+-    {
+-        switch (result)
+-        {
+-            case k_ESteamAPIInitResult_OK:              return "OK";
+-            case k_ESteamAPIInitResult_FailedGeneric:   return "FailedGeneric";
+-            case k_ESteamAPIInitResult_NoSteamClient:   return "NoSteamClient";
+-            case k_ESteamAPIInitResult_VersionMismatch: return "VersionMismatch";
+-        }
+-        return "Unknown";
+-    }
+-
+-    // Writes the file's first line into `out`, or "MISSING" / "(empty)".
+-    void read_steam_appid(pcstr dir, string64& out)
+-    {
+-        string_path path{};
+-        xr_strconcat(path, dir, "\\steam_appid.txt");
+-
+-        FILE* file = fopen(path, "rb");
+-        if (!file)
+-        {
+-            xr_strcpy(out, "MISSING");
+-            return;
+-        }
+-        out[0] = 0;
+-        fgets(out, sizeof(out), file);
+-        fclose(file);
+-        out[strcspn(out, " \t\r\n")] = 0;
+-        if (!out[0]) xr_strcpy(out, "(empty)");
+-    }
+-
+-    // A launcher, MO2 or a debugger can start the exe with a cwd other than bin\,
+-    // so both candidate folders are reported with what each file actually holds.
+-    void log_steam_appid_context()
+-    {
+-        string_path cwd{};
+-        GetCurrentDirectoryA(sizeof(cwd), cwd);
+-
+-        string_path exe_dir{};
+-        GetModuleFileNameA(nullptr, exe_dir, sizeof(exe_dir));
+-        if (char* slash = strrchr(exe_dir, '\\')) *slash = 0;
+-
+-        string64 cwd_appid, exe_appid;
+-        read_steam_appid(cwd, cwd_appid);
+-        read_steam_appid(exe_dir, exe_appid);
+-
+-        char env[32]{};
+-        const DWORD env_len = GetEnvironmentVariableA("SteamAppId", env, sizeof(env));
+-
+-        Msg("[xrRazom] steam init context: exe_dir=\"%s\" cwd=\"%s\" steam_appid.txt: exe_dir=%s cwd=%s SteamAppId=%s",
+-            exe_dir, cwd, exe_appid, cwd_appid, env_len ? env : "(unset)");
+-    }
+-
+     void pump_loop()
+     {
+         PROF_THREAD("xrRazom Net Pump");
+@@ -131,9 +73,7 @@
+         {
+             {
+                 PROF_EVENT("xrr::net_callbacks");
+-                if (g_mode == xrr::transport::Mode::Steam)
+-                    SteamAPI_RunCallbacks();
+-                else if (auto* sockets = SteamNetworkingSockets_LibV12())
++                if (auto* sockets = SteamNetworkingSockets_LibV12())
+                     sockets->RunCallbacks();   // standalone GNS has no SteamAPI pipe
+             }
+             std::this_thread::sleep_for(std::chrono::milliseconds(100));
+@@ -164,20 +104,6 @@
+ {
+     if (g_mode != Mode::None) return true;
+ 
+-    SteamErrMsg               steam_err{};
+-    const ESteamAPIInitResult steam_res = SteamAPI_InitEx(&steam_err);
+-    if (steam_res == k_ESteamAPIInitResult_OK)
+-    {
+-        g_mode = Mode::Steam;
+-        Msg("[xrRazom] transport=Steam (steam_api64.dll, full P2P/SDR/Friends)");
+-        start_pump();
+-        return true;
+-    }
+-
+-    Msg("[xrRazom] SteamAPI_Init failed (%s): %s", steam_init_result_name(steam_res), steam_err);
+-    log_steam_appid_context();
+-    Msg("[xrRazom] falling back to standalone GameNetworkingSockets");
+-
+     SteamNetworkingErrMsg err{};
+     if (!GameNetworkingSockets_Init(nullptr, err))
+     {
+@@ -198,7 +124,6 @@
+     stop_pump();
+     switch (g_mode)
+     {
+-        case Mode::Steam: SteamAPI_Shutdown();             break;
+         case Mode::Gns:   GameNetworkingSockets_Kill();    break;
+         case Mode::None:                                   break;
+     }
+@@ -212,14 +137,6 @@
+ 
+ u64 self_id()
+ {
+-    if (g_mode == Mode::Steam)
+-    {
+-        if (auto* user = ::SteamUser())
+-        {
+-            u64 id = user->GetSteamID().ConvertToUint64();
+-            if (id != 0) return id;
+-        }
+-    }
+     return lan_id();
+ }
+ 
+@@ -231,10 +148,6 @@
+ 
+ pcstr nickname()
+ {
+-    if (g_mode == Mode::Steam)
+-    {
+-        if (auto* friends = ::SteamFriends()) return friends->GetPersonaName();
+-    }
+     return "Player";
+ }
+ 
+@@ -242,7 +155,6 @@
+ {
+     switch (g_mode)
+     {
+-        case Mode::Steam: return SteamNetworkingSockets_SteamAPI();
+         case Mode::Gns:   return SteamNetworkingSockets_LibV12();
+         case Mode::None:  return nullptr;
+     }
+@@ -253,7 +165,6 @@
+ {
+     switch (g_mode)
+     {
+-        case Mode::Steam: return SteamNetworkingUtils_SteamAPI();
+         case Mode::Gns:   return SteamNetworkingUtils_LibV4();
+         case Mode::None:  return nullptr;
+     }
+@@ -264,7 +175,6 @@
+ {
+     switch (g_mode)
+     {
+-        case Mode::Steam: return SteamNetworkingMessages_SteamAPI();
+         case Mode::Gns:   return SteamNetworkingMessages_LibV2();
+         case Mode::None:  return nullptr;
+     }
+--- a/src/xrGame/xrRazom/net/xrr_link.cpp
++++ b/src/xrGame/xrRazom/net/xrr_link.cpp
+@@ -2,8 +2,6 @@
+ #include "xrr_link.h"
+ #include "xrr_net_handshake.h"
+ #include "xrr_transport.h"
+-#include <steam/isteamuser.h>
+-#include <steam/isteamfriends.h>
+ #include <steam/isteamnetworkingutils.h>
+ #include <chrono>
+ 
+@@ -56,52 +54,6 @@
+ 
+ // Steam overlay "Join Game"
+ 
+-// Fires on the Steam callback thread. A free listener so xrr_link.h need not
+-// include <steam/isteamfriends.h>.
+-struct XrrOverlayJoinListener
+-{
+-    STEAM_CALLBACK_MANUAL(XrrOverlayJoinListener, on_join_requested,
+-                          GameRichPresenceJoinRequested_t,
+-                          m_cb_join_requested);
+-    // Register/Unregister are the only ordering between m_link's writer (main
+-    // thread) and its reader (Steam callback thread).
+-    void arm(XrrLink* link)
+-    {
+-        m_link  = link;
+-        m_armed = true;
+-        m_cb_join_requested.Register(this, &XrrOverlayJoinListener::on_join_requested);
+-    }
+-
+-    // Must run before SteamAPI_Shutdown(); the static's own destructor would run
+-    // after it, at CRT teardown.
+-    void disarm()
+-    {
+-        if (!m_armed) return;
+-        m_armed = false;
+-        m_cb_join_requested.Unregister();
+-        m_link = nullptr;
+-    }
+-
+-    bool     m_armed{ false };
+-    XrrLink* m_link{ nullptr };
+-};
+-static XrrOverlayJoinListener s_overlay_join;
+-
+-void XrrOverlayJoinListener::on_join_requested(GameRichPresenceJoinRequested_t* request)
+-{
+-    const char* arg = request ? request->m_rgchConnect : nullptr;
+-    if (!arg || strncmp(arg, "+connect ", 9) != 0)
+-    {
+-        Msg("[xrRazom] on_join_requested: unrecognized connect string '%s'",
+-            arg ? arg : "(null)");
+-        return;
+-    }
+-    u64 id = strtoull(arg + 9, nullptr, 10);
+-    if (!id) return;
+-    Msg("[xrRazom] join_requested via Steam overlay: steam64=%llu", id);
+-    if (s_overlay_join.m_link)
+-        s_overlay_join.m_link->set_pending_join_steam64(id);
+-}
+ 
+ // Lifetime
+ 
+@@ -110,8 +62,6 @@
+     s_instance = this;
+     m_lan_id = xrr::transport::lan_id();
+ 
+-    if (xrr::transport::has_friends())
+-        s_overlay_join.arm(this);
+ 
+     m_poll_running = true;
+     m_poll_thread  = std::thread(&XrrLink::poll_loop, this);
+@@ -120,7 +70,6 @@
+ XrrLink::~XrrLink()
+ {
+     // Order matters: no callback may reach a half-destroyed link.
+-    s_overlay_join.disarm();
+     m_poll_running = false;
+     if (m_poll_thread.joinable())
+         m_poll_thread.join();
+@@ -167,15 +116,6 @@
+ 
+ u64 XrrLink::self_id() const
+ {
+-    if (!m_is_lan)
+-    {
+-        auto* user = SteamUser();
+-        if (user)
+-        {
+-            u64 id = user->GetSteamID().ConvertToUint64();
+-            if (id != 0) return id;
+-        }
+-    }
+     return m_lan_id;
+ }
+ 
+@@ -278,7 +218,7 @@
+ bool XrrLink::start_trial_steam(u64 host_steam64, u16 virtual_port)
+ {
+     close_trial(nullptr);
+-    const u64 steam_id = SteamUser() ? SteamUser()->GetSteamID().ConvertToUint64() : 0;
++    const u64 steam_id = 0;
+     m_trial_self_id = steam_id ? steam_id : m_lan_id;
+     m_trial_lan     = false;
+ 
+--- a/src/xrGame/xrRazom/net/xrr_net_manager.cpp
++++ b/src/xrGame/xrRazom/net/xrr_net_manager.cpp
+@@ -86,7 +86,6 @@
+ #include "../core/xrr_buf.h"
+ #include "../player/xrr_player_roster.h"
+ #include "ui/UIMessageBoxEx.h"
+-#include <steam/isteamfriends.h>
+ #include <algorithm>
+ #include <random>
+ 
+@@ -1651,10 +1650,6 @@
+     xrr_force_always_active();
+     sync_lua_session_flags(true);
+ 
+-    // "status" is shown verbatim, so friends read it in this player's language.
+-    if (auto* friends = SteamFriends())
+-        friends->SetRichPresence("status",
+-            xr_ToUTF8(CStringTable().translate(presence_id).c_str(), k_cchMaxRichPresenceValueLength - 1));
+ }
+ 
+ void XrrNetManager::start_host(u16 virtual_port)
+@@ -1671,14 +1666,6 @@
+     xrr::idspace::log_high_water("host session start (steam)");
+     xrr::idspace::host_reserve_wire_sentinels("session start");
+ 
+-    // Only a Steam-hosted session is joinable from the overlay.
+-    if (auto* friends = SteamFriends())
+-    {
+-        char buf[64];
+-        snprintf(buf, sizeof(buf), "+connect %llu",
+-                 static_cast<unsigned long long>(get_my_snetid()));
+-        friends->SetRichPresence("connect", buf);
+-    }
+ }
+ 
+ bool XrrNetManager::join_host(u64 host_steam64, u16 virtual_port)
+@@ -1846,8 +1833,6 @@
+         Msg("[xrRazom] SESSION_RESET sent to %u peers", (u32)conns.size());
+     }
+ 
+-    if (auto* friends = SteamFriends())
+-        friends->ClearRichPresence();
+ 
+     // Before the teardown, while alife and level objects are still valid.
+     if (L)

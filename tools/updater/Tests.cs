@@ -10,7 +10,7 @@ class Tests {
     static Entry Item(string name,string data) {
         byte[] bytes=Encoding.UTF8.GetBytes(data);
         using(var sha=SHA256.Create()) return new Entry {
-            path=name,source="client/gamedata/"+name,size=bytes.Length,
+            path="gamedata/"+name,pack="content-01.zip",source="client/gamedata/"+name,size=bytes.Length,
             sha256=BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant()
         };
     }
@@ -25,6 +25,10 @@ class Tests {
         string root=Path.Combine(Path.GetTempPath(),"az-test-"+Guid.NewGuid().ToString("N"));
         string game=root+@"\gamedata\", state=root+@"\.anomaly-zone\";
         Directory.CreateDirectory(game+"scripts");
+        Directory.CreateDirectory(root+@"\db\configs");
+        Directory.CreateDirectory(root+@"\db\levels");
+        File.WriteAllText(root+@"\db\configs\scripts.db0","");
+        File.WriteAllText(root+@"\db\levels\level_l01_escape.db0","");
         Directory.CreateDirectory(root+@"\bin");
         File.WriteAllText(root+@"\fsgame.ltx","");
         File.WriteAllText(game+"scripts/xrr_core.script","");
@@ -32,24 +36,32 @@ class Tests {
         File.WriteAllText(game+"b","one");
         File.WriteAllText(game+"extra","local");
         var c=new Client(root);
-        var m=new Manifest{format=1,commit=new string('a',40),version="0.1.0"};
+        var m=new Manifest{format=2,packs=new System.Collections.Generic.Dictionary<string,int>{{"content-01.zip",500},{"runtime-01.zip",500}},commit=new string('a',40),version="0.1.0"};
+        var core=Item("scripts/xrr_core.script","");
+        var exe=Item("unused","");
+        var dll=Item("unused","");
+        exe.path=exe.source="bin/AnomalyDX11AVX.exe";
+        dll.path=dll.source="bin/GameNetworkingSockets.dll";
+        exe.pack=dll.pack="runtime-01.zip";
+        File.WriteAllText(Path.Combine(root,exe.path),"");
+        File.WriteAllText(Path.Combine(root,dll.path),"");
         string data="one";
         int downloads=0;
         c.Fetch=(url,max)=>{
-            if(url.EndsWith("/stable.json"))return Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(m));
+            if(url.EndsWith("/client.json"))return Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(m));
             downloads++;
             return Encoding.UTF8.GetBytes(data);
         };
         foreach(string bad in new[]{"../save","configs/localization.ltx","/bad","a:b","CON"}) {
-            m.files=new[]{Item(bad,data)};
+            m.files=new[]{exe,dll,core,Item(bad,data)};
             Reject(()=>c.Check());
         }
-        m.files=new[]{Item("a",data),Item("b",data),Item("c",data),Item("d",data)};
+        m.files=new[]{exe,dll,core,Item("a",data),Item("b",data),Item("c",data),Item("d",data)};
         c.Apply(c.Check());
         Assert(downloads==3 && c.Check().changes.Length==0);
         File.WriteAllText(game+"d","custom");
         m.version="0.2.0";
-        m.files=new[]{Item("a","two"),Item("b","two")};
+        m.files=new[]{exe,dll,core,Item("a","two"),Item("b","two")};
         var plan=c.Check();
         Assert(plan.preserved==1 && plan.changes.Length==3);
         Reject(()=>c.Apply(plan));

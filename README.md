@@ -1,6 +1,6 @@
 # anomaly-zone
 
-[Update an existing client](tools/updater/README.md) with the Windows updater. The host and all peers should use the same content version.
+[Install or update on clean Anomaly 1.5.3](tools/updater/README.md) with the Windows updater (DX11 AVX, solo and direct IP only). The host and all peers should use the same content version.
 
 This fork includes the [Anomaly client](https://github.com/ZemMezzer/anomaly/tree/71c8dab0fd40b9bc94b68aa3104b7a11b2bbfa3c) in [client/gamedata](client/gamedata). The standard `build.ps1` packages these files with the engine companion and xrRazom. Install the base game separately. Use the same build on the host and all peers.
 

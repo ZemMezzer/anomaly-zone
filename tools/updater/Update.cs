@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Security.Cryptography;
@@ -11,13 +12,14 @@ using System.Web.Script.Serialization;
 
 namespace AnomalyZone {
 public class Entry {
-    public string path, source, sha256;
+    public string path, source, sha256, pack;
     public int size;
 }
 public class Manifest {
     public int format;
     public string version, commit;
     public Entry[] files;
+    public Dictionary<string,int> packs;
 }
 public class Change {
     public string path, before, after;
@@ -26,12 +28,15 @@ public class Change {
 public class Journal {
     public Change[] changes;
     public string previous, priorLast;
+    public int format;
 }
 public class Plan {
     public string json, previous;
     public Manifest release;
     public Change[] changes;
     public int preserved;
+    public long Transfer;
+    public HashSet<string> bundles=new HashSet<string>();
     public long Bytes { get { return changes.Sum(f => (long)f.size); } }
 }
 public sealed class Client {
@@ -44,8 +49,9 @@ public sealed class Client {
     public Client(string folder) {
         root=Path.GetFullPath(folder);
         if (!File.Exists(Path.Combine(root,"fsgame.ltx")) || !Directory.Exists(Path.Combine(root,"bin"))
-            || !File.Exists(Path.Combine(root,"gamedata","scripts","xrr_core.script")))
-            throw new IOException("Выберите папку Anomaly с установленным xrRazom.");
+            || !File.Exists(Path.Combine(root,"db","configs","scripts.db0"))
+            || !File.Exists(Path.Combine(root,"db","levels","level_l01_escape.db0")))
+            throw new IOException("Выберите корневую папку Anomaly 1.5.3. Проверьте наличие архивов db.");
         Safe(root);
     }
     static void Safe(string file) {
@@ -68,7 +74,16 @@ public sealed class Client {
         foreach(string part in relative.Split('/')) { p=Path.Combine(p,part); Safe(p); }
         return p;
     }
-    string Game(string p) { return Resolve("gamedata/"+p); }
+    static void Target(string p) {
+        Validate(p);
+        if(p.StartsWith("gamedata/",StringComparison.Ordinal)) {
+            if(p.Equals("gamedata/configs/localization.ltx",StringComparison.OrdinalIgnoreCase)
+                || p.Equals("gamedata/configs/axr_options.ltx",StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException(p);
+        } else if(!Regex.IsMatch(p,@"\Abin/(AnomalyDX11AVX\.exe|GameNetworkingSockets\.dll|licenses/[A-Za-z0-9_.-]+\.txt)\z"))
+            throw new InvalidDataException(p);
+    }
+    string Game(string p) { Target(p); return Resolve(p); }
     string Local(string p) { return Resolve(State+"/"+p); }
     static string Hash(Stream s) {
         using(var h=SHA256.Create()) return BitConverter.ToString(h.ComputeHash(s)).Replace("-","").ToLowerInvariant();
@@ -83,16 +98,21 @@ public sealed class Client {
             try {
                 var req=(HttpWebRequest)WebRequest.Create(url);
                 req.AllowAutoRedirect=false;
-                req.UserAgent="AnomalyZone-Updater/1.0";
+                req.UserAgent="AnomalyZone-Updater/2.0";
                 req.Timeout=30000; req.ReadWriteTimeout=60000;
                 using(var res=(HttpWebResponse)req.GetResponse())
-                using(var stream=res.GetResponseStream())
+                if((int)res.StatusCode==302 && url.StartsWith("https://github.com/ZemMezzer/anomaly-zone/releases/download/")) {
+                    var redirect=new Uri(res.Headers["Location"]);
+                    if(redirect.Scheme!="https" || redirect.Host!="release-assets.githubusercontent.com" || !redirect.IsDefaultPort)
+                        throw new InvalidDataException("Unexpected release host");
+                    return Download(redirect.AbsoluteUri,limit);
+                } else using(var stream=res.GetResponseStream())
                 using(var buffer=new MemoryStream()) {
-                    if(res.StatusCode!=HttpStatusCode.OK || res.ContentLength>limit) throw new InvalidDataException(url);
+                    if(res.StatusCode!=HttpStatusCode.OK || res.ContentLength>limit) throw new InvalidDataException("Ошибка загрузки из GitHub.");
                     byte[] block=new byte[65536];
                     int n;
                     while((n=stream.Read(block,0,block.Length))>0) {
-                        if(buffer.Length+n>limit) throw new InvalidDataException(url);
+                        if(buffer.Length+n>limit) throw new InvalidDataException("Превышен размер файла.");
                         buffer.Write(block,0,n);
                     }
                     return buffer.ToArray();
@@ -121,19 +141,28 @@ public sealed class Client {
     Manifest Parse(string json) {
         var m=codec.Deserialize<Manifest>(json);
         var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if(m==null || m.format!=1 || !Regex.IsMatch(m.commit??"",@"\A[0-9a-f]{40}\z")
+        if(m==null || (m.format!=1 && m.format!=2) || !Regex.IsMatch(m.commit??"",@"\A[0-9a-f]{40}\z")
             || !Regex.IsMatch(m.version??"",@"\A\d+\.\d+\.\d+\z") || m.files==null || m.files.Length==0)
             throw new InvalidDataException("Неизвестный формат обновления.");
         foreach(var f in m.files) {
             Validate(f.path); Validate(f.source);
+            if(m.format==1) f.path="gamedata/"+f.path;
+            Target(f.path);
             if(!seen.Add(f.path) || !Regex.IsMatch(f.sha256??"",@"\A[0-9a-f]{64}\z")
-                || f.size<0 || f.size>104857600 || !Regex.IsMatch(f.source,@"^((client|xrRazom)/)?gamedata/"))
+                || f.size<0 || f.size>64000000) throw new InvalidDataException(f.path);
+            if(m.format==2 && (m.packs==null || !Regex.IsMatch(f.pack??"",@"\A(runtime|content)-\d{2}\.zip\z")
+                || !m.packs.ContainsKey(f.pack) || m.packs[f.pack]<1 || m.packs[f.pack]>67000000))
                 throw new InvalidDataException(f.path);
-            string path=f.source.Substring(f.source.IndexOf("gamedata/",StringComparison.Ordinal)+9);
-            if(f.source.StartsWith("xrRazom/gamedata/scripts/")) path="scripts/"+Path.GetFileName(path);
-            if(path!=f.path || path.Equals("configs/localization.ltx",StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException(f.path);
+            if(f.path.StartsWith("bin/")) {
+                if(m.format!=2 || f.source!=f.path || !f.pack.StartsWith("runtime-")) throw new InvalidDataException(f.path);
+                continue;
+            }
+            string path=Regex.Replace(f.source,@"^(client|xrRazom)/(?=gamedata/)","");
+            if(f.source.StartsWith("xrRazom/gamedata/scripts/")) path="gamedata/scripts/"+Path.GetFileName(path);
+            if(path!=f.path) throw new InvalidDataException(f.path);
         }
+        if(m.format==2 && (!seen.Contains("bin/AnomalyDX11AVX.exe") || !seen.Contains("bin/GameNetworkingSockets.dll")
+            || !seen.Contains("gamedata/scripts/xrr_core.script"))) throw new InvalidDataException("Неполная сборка.");
         return m;
     }
     public bool Pending { get { return File.Exists(Local("pending")); } }
@@ -146,8 +175,9 @@ public sealed class Client {
         Status("Получение списка файлов…");
         var p=new Plan();
         p.previous=Read(Local("installed.json"));
-        p.json=Encoding.UTF8.GetString(Fetch(Site+"main/updates/stable.json",4194304));
+        p.json=Encoding.UTF8.GetString(Fetch(Site+"main/updates/client.json",4194304));
         p.release=Parse(p.json);
+        if(p.release.format!=2) throw new InvalidDataException("Нужен полный канал клиента.");
         var old=p.previous==null?null:Parse(p.previous);
         if(old!=null && new Version(old.version)>new Version(p.release.version))
             throw new IOException("Установленная версия новее опубликованной.");
@@ -168,12 +198,22 @@ public sealed class Client {
             else p.preserved++;
         }
         p.changes=changes.ToArray();
+        var needed=new HashSet<string>(changes.Where(c=>c.after!=null).Select(c=>c.path));
+        foreach(var group in p.release.files.Where(f=>needed.Contains(f.path)).GroupBy(f=>f.pack)) {
+            long bytes=group.Sum(f=>(long)f.size);
+            if(group.Key.StartsWith("runtime-") || bytes>=p.release.packs[group.Key] || group.Count()>40) {
+                p.bundles.Add(group.Key);
+                p.Transfer+=p.release.packs[group.Key];
+            } else p.Transfer+=bytes;
+        }
         return p;
     }
     IDisposable Lock() {
         foreach(var process in Process.GetProcesses()) using(process) {
-            if(process.ProcessName.StartsWith("AnomalyDX",StringComparison.OrdinalIgnoreCase)
-               || process.ProcessName=="VerifiedDX11") throw new IOException("Сначала закройте игру.");
+            string name;
+            try { name=process.ProcessName; } catch(InvalidOperationException) { continue; }
+            if(name.StartsWith("AnomalyDX",StringComparison.OrdinalIgnoreCase)
+               || name=="VerifiedDX11") throw new IOException("Сначала закройте игру.");
         }
         Directory.CreateDirectory(Resolve(State));
         return new FileStream(Local("lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
@@ -184,21 +224,50 @@ public sealed class Client {
     void Stage(Entry f,string commit,string dest) {
         if(Digest(dest)==f.sha256) return;
         string url=Site+commit+"/"+String.Join("/",f.source.Split('/').Select(Uri.EscapeDataString));
-        byte[] data=Fetch(url,f.size);
+        Save(f,Fetch(url,f.size),dest);
+    }
+    void Save(Entry f,byte[] data,string dest) {
         if(data.Length!=f.size || Hash(new MemoryStream(data))!=f.sha256) throw new InvalidDataException("Ошибка SHA-256: "+f.path);
         Directory.CreateDirectory(Path.GetDirectoryName(dest));
-        File.WriteAllBytes(dest,data);
+        string tmp=Local(Guid.NewGuid().ToString("N"));
+        try { File.WriteAllBytes(tmp,data); Replace(tmp,dest); } finally { File.Delete(tmp); }
+    }
+    void StagePack(Plan plan,string name) {
+        var m=plan.release;
+        var needed=new HashSet<string>(plan.changes.Where(c=>c.after!=null).Select(c=>c.path));
+        var list=m.files.Where(f=>f.pack==name && needed.Contains(f.path) && Digest(Local("cache/"+f.path))!=f.sha256).ToList();
+        if(list.Count==0) return;
+        var url="https://github.com/ZemMezzer/anomaly-zone/releases/download/client-"+m.version+"/"+name;
+        byte[] data=Fetch(url,m.packs[name]);
+        if(data.Length!=m.packs[name]) throw new InvalidDataException(name);
+        using(var zip=new ZipArchive(new MemoryStream(data),ZipArchiveMode.Read)) {
+            foreach(var f in list) {
+                var entry=zip.GetEntry(f.path);
+                if(entry==null || entry.Length!=f.size) throw new InvalidDataException(f.path);
+                using(var stream=entry.Open())
+                using(var reader=new BinaryReader(stream)) {
+                    var bytes=reader.ReadBytes(f.size);
+                    if(stream.ReadByte()!=-1) throw new InvalidDataException(f.path);
+                    Save(f,bytes,Local("cache/"+f.path));
+                }
+            }
+        }
     }
     public void Apply(Plan plan) {
         using(Lock()) {
             if(Pending || Read(Local("installed.json"))!=plan.previous) throw new IOException("Повторите проверку.");
             string id=Guid.NewGuid().ToString("N");
             var files=plan.release.files.ToDictionary(f=>f.path);
-            var journal=new Journal{changes=plan.changes,previous=plan.previous,priorLast=Read(Local("last"))};
+            var journal=new Journal{format=2,changes=plan.changes,previous=plan.previous,priorLast=Read(Local("last"))};
+            int index=0;
+            foreach(var name in plan.bundles) {
+                Status("Загрузка   "+(++index)+" / "+plan.bundles.Count+"   "+name);
+                StagePack(plan,name);
+            }
             int n=0;
             foreach(var c in plan.changes) {
                 Status("Подготовка   "+(++n)+" / "+plan.changes.Length+"   "+Path.GetFileName(c.path));
-                if(c.after!=null) Stage(files[c.path],plan.release.commit,Local("cache/"+c.path));
+                if(c.after!=null && !plan.bundles.Contains(files[c.path].pack)) Stage(files[c.path],plan.release.commit,Local("cache/"+c.path));
             }
             foreach(var c in plan.changes) {
                 string path=Game(c.path);
@@ -237,6 +306,7 @@ public sealed class Client {
     void Restore(string id) {
         if(!Regex.IsMatch(id??"",@"\A[0-9a-f]{32}\z")) throw new IOException("Нет копии для отката.");
         var j=codec.Deserialize<Journal>(File.ReadAllText(Local(id+"/journal.json")));
+        if(j.format==0) foreach(var c in j.changes) c.path="gamedata/"+c.path;
         if(j.previous!=null) Parse(j.previous);
         foreach(var c in j.changes) {
             string path=Game(c.path);
