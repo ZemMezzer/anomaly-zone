@@ -151,10 +151,10 @@ function ZoneBrowser:__init(owner) super()
     self.trait_notice=label("trait_notice",page)
     self.trait_selected={}
     self.chosen_rows={}
-    self.chosen_effects={}
+    self.chosen_costs={}
     for i=1,6 do
         local index=i
-        self.chosen_effects[i]=label("chosen_effect_"..i,page)
+        self.chosen_costs[i]=label("chosen_cost_"..i,page)
         self.chosen_rows[i]=button("chosen_"..i,page,"chosen_"..i,function(d)
             if d.trait_selected[index] then d:change_trait(d.trait_selected[index]) end
         end)
@@ -167,7 +167,7 @@ function ZoneBrowser:__init(owner) super()
         local effect=tr(id).." "..string.format("%+.0f%%",100*(r.factor-1))
         self.trait_meta[id]={effect=effect,cost=string.format("%+d",r.points)}
         local slot=xml:InitStatic("available_"..i,page)
-        local row={base=slot,effect=label("effect_"..i,slot),cost=label("cost_"..i,slot)}
+        local row={base=slot,cost=label("cost_"..i,slot)}
         local index=i
         row.button=button("trait_"..i,slot,"trait_"..i,function(d)
             local available=d.trait_slots[index]
@@ -177,6 +177,44 @@ function ZoneBrowser:__init(owner) super()
     end
     button("trait_clear",page,"trait_clear",function(d) d.traits="" d:render() end)
     button("trait_done",page,"trait_done",self.back)
+    local tip=xml:InitStatic("trait_hint",self)
+    self.trait_hint=tip
+    self.hint_title=label("hint_title",tip)
+    self.hint_desc=label("hint_desc",tip)
+    self.hint_effect=label("hint_effect",tip)
+    tip:Show(false)
+end
+
+function ZoneBrowser:hovered_trait()
+    for i,row in ipairs(self.trait_rows) do
+        if self.trait_slots[i] and row.base:IsCursorOverWindow() then return self.trait_slots[i] end
+    end
+    for i,row in ipairs(self.chosen_rows) do
+        if self.trait_selected[i] and row:IsCursorOverWindow() then return self.trait_selected[i] end
+    end
+end
+
+function ZoneBrowser:Update()
+    CUIScriptWnd.Update(self)
+    if self.mode~="traits" then return end
+    local id=self:hovered_trait()
+    if self.hover_trait~=id then
+        self.hover_trait=id
+        self.hover_due=time_global()+220
+        self.trait_hint:Show(false)
+    end
+    if not id or time_global()<self.hover_due then return end
+    local tip=self.trait_hint
+    if not tip:IsShown() then
+        self.hint_title:SetText(tr("name_"..id))
+        self.hint_desc:SetText(tr("desc_"..id))
+        self.hint_effect:SetText(self.trait_meta[id].effect)
+        tip:Show(true)
+    end
+    local pos=GetCursorPosition()
+    local x=pos.x+20
+    if x+tip:GetWidth()>1016 then x=pos.x-tip:GetWidth()-16 end
+    tip:SetWndPos(vector2():set(math.max(8,x),math.max(8,math.min(pos.y+14,760-tip:GetHeight()))))
 end
 
 function ZoneBrowser:change_trait(id)
@@ -191,6 +229,8 @@ function ZoneBrowser:change_trait(id)
 end
 
 function ZoneBrowser:render()
+    self.hover_trait=nil
+    self.trait_hint:Show(false)
     local picking=self.mode=="traits"
     self.trait_page:Show(picking)
     if picking then
@@ -219,18 +259,17 @@ function ZoneBrowser:render()
             row.base:Show(id~=nil)
             if id then
                 row.button:TextControl():SetText(tr("name_"..id))
-                row.effect:SetText(self.trait_meta[id].effect)
                 row.cost:SetText(self.trait_meta[id].cost)
             end
         end
         for i,row in ipairs(self.chosen_rows) do
             local id=self.trait_selected[i]
             row:Show(id~=nil)
-            self.chosen_effects[i]:Show(id~=nil)
+            self.chosen_costs[i]:Show(id~=nil)
             if id then
                 local meta=self.trait_meta[id]
                 row:TextControl():SetText(tr("name_"..id))
-                self.chosen_effects[i]:SetText(meta.effect.."     ("..meta.cost..")")
+                self.chosen_costs[i]:SetText(meta.cost)
             end
         end
         return

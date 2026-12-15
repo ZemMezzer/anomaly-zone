@@ -136,42 +136,36 @@
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="40" g="46" b="43">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="174" g="213" b="154">ui_inGame2_white_rect</texture></auto_static>
 </available_1>
-<effect_1 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_1>
 <cost_1 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="174" g="213" b="154"></text></cost_1>
 <trait_1 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_1>
 <available_3 x="22" y="130" width="466" height="31">
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="34" g="39" b="37">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="174" g="213" b="154">ui_inGame2_white_rect</texture></auto_static>
 </available_3>
-<effect_3 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_3>
 <cost_3 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="174" g="213" b="154"></text></cost_3>
 <trait_3 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_3>
 <available_5 x="22" y="162" width="466" height="31">
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="40" g="46" b="43">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="174" g="213" b="154">ui_inGame2_white_rect</texture></auto_static>
 </available_5>
-<effect_5 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_5>
 <cost_5 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="174" g="213" b="154"></text></cost_5>
 <trait_5 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_5>
 <available_7 x="22" y="194" width="466" height="31">
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="34" g="39" b="37">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="174" g="213" b="154">ui_inGame2_white_rect</texture></auto_static>
 </available_7>
-<effect_7 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_7>
 <cost_7 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="174" g="213" b="154"></text></cost_7>
 <trait_7 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_7>
 <available_9 x="22" y="226" width="466" height="31">
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="40" g="46" b="43">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="174" g="213" b="154">ui_inGame2_white_rect</texture></auto_static>
 </available_9>
-<effect_9 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_9>
 <cost_9 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="174" g="213" b="154"></text></cost_9>
 <trait_9 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_9>
 <available_11 x="22" y="258" width="466" height="31">
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="34" g="39" b="37">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="174" g="213" b="154">ui_inGame2_white_rect</texture></auto_static>
 </available_11>
-<effect_11 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_11>
 <cost_11 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="174" g="213" b="154"></text></cost_11>
 <trait_11 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_11>
 <trait_bad x="22" y="296" width="466" height="28"><text font="letterica18" align="l" vert_align="c" r="234" g="160" b="133"></text></trait_bad>
@@ -179,60 +173,64 @@
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="40" g="46" b="43">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="234" g="160" b="133">ui_inGame2_white_rect</texture></auto_static>
 </available_2>
-<effect_2 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_2>
 <cost_2 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="234" g="160" b="133"></text></cost_2>
 <trait_2 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_2>
 <available_4 x="22" y="360" width="466" height="31">
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="34" g="39" b="37">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="234" g="160" b="133">ui_inGame2_white_rect</texture></auto_static>
 </available_4>
-<effect_4 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_4>
 <cost_4 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="234" g="160" b="133"></text></cost_4>
 <trait_4 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_4>
 <available_6 x="22" y="392" width="466" height="31">
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="40" g="46" b="43">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="234" g="160" b="133">ui_inGame2_white_rect</texture></auto_static>
 </available_6>
-<effect_6 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_6>
 <cost_6 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="234" g="160" b="133"></text></cost_6>
 <trait_6 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_6>
 <available_8 x="22" y="424" width="466" height="31">
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="34" g="39" b="37">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="234" g="160" b="133">ui_inGame2_white_rect</texture></auto_static>
 </available_8>
-<effect_8 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_8>
 <cost_8 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="234" g="160" b="133"></text></cost_8>
 <trait_8 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_8>
 <available_10 x="22" y="456" width="466" height="31">
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="40" g="46" b="43">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="234" g="160" b="133">ui_inGame2_white_rect</texture></auto_static>
 </available_10>
-<effect_10 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_10>
 <cost_10 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="234" g="160" b="133"></text></cost_10>
 <trait_10 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_10>
 <available_12 x="22" y="488" width="466" height="31">
 <auto_static x="0" y="0" width="466" height="31" stretch="1"><texture a="255" r="34" g="39" b="37">ui_inGame2_white_rect</texture></auto_static>
 <auto_static x="0" y="0" width="2" height="31" stretch="1"><texture a="255" r="234" g="160" b="133">ui_inGame2_white_rect</texture></auto_static>
 </available_12>
-<effect_12 x="263" y="0" width="146" height="31"><text font="letterica16" align="r" vert_align="c" r="193" g="199" b="190"></text></effect_12>
 <cost_12 x="415" y="0" width="39" height="31"><text font="letterica18" align="r" vert_align="c" r="234" g="160" b="133"></text></cost_12>
 <trait_12 x="10" y="0" width="452" height="31"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_12>
 <trait_count x="506" y="66" width="252" height="28"><text font="letterica18" align="l" vert_align="c" r="231" g="179" b="99"></text></trait_count>
-<chosen_effect_1 x="512" y="132" width="240" height="23"><text font="letterica16" align="c" vert_align="c" r="219" g="185" b="132"/></chosen_effect_1>
-<chosen_1 x="512" y="105" width="240" height="58"><text font="letterica18" align="c" vert_align="t" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_1>
-<chosen_effect_2 x="512" y="202" width="240" height="23"><text font="letterica16" align="c" vert_align="c" r="219" g="185" b="132"/></chosen_effect_2>
-<chosen_2 x="512" y="175" width="240" height="58"><text font="letterica18" align="c" vert_align="t" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_2>
-<chosen_effect_3 x="512" y="272" width="240" height="23"><text font="letterica16" align="c" vert_align="c" r="219" g="185" b="132"/></chosen_effect_3>
-<chosen_3 x="512" y="245" width="240" height="58"><text font="letterica18" align="c" vert_align="t" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_3>
-<chosen_effect_4 x="512" y="342" width="240" height="23"><text font="letterica16" align="c" vert_align="c" r="219" g="185" b="132"/></chosen_effect_4>
-<chosen_4 x="512" y="315" width="240" height="58"><text font="letterica18" align="c" vert_align="t" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_4>
-<chosen_effect_5 x="512" y="412" width="240" height="23"><text font="letterica16" align="c" vert_align="c" r="219" g="185" b="132"/></chosen_effect_5>
-<chosen_5 x="512" y="385" width="240" height="58"><text font="letterica18" align="c" vert_align="t" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_5>
-<chosen_effect_6 x="512" y="482" width="240" height="23"><text font="letterica16" align="c" vert_align="c" r="219" g="185" b="132"/></chosen_effect_6>
-<chosen_6 x="512" y="455" width="240" height="58"><text font="letterica18" align="c" vert_align="t" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_6>
+<chosen_cost_1 x="720" y="98" width="30" height="65"><text font="letterica18" align="r" vert_align="c" r="219" g="185" b="132"/></chosen_cost_1>
+<chosen_1 x="512" y="98" width="240" height="65"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_1>
+<chosen_cost_2 x="720" y="168" width="30" height="65"><text font="letterica18" align="r" vert_align="c" r="219" g="185" b="132"/></chosen_cost_2>
+<chosen_2 x="512" y="168" width="240" height="65"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_2>
+<chosen_cost_3 x="720" y="238" width="30" height="65"><text font="letterica18" align="r" vert_align="c" r="219" g="185" b="132"/></chosen_cost_3>
+<chosen_3 x="512" y="238" width="240" height="65"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_3>
+<chosen_cost_4 x="720" y="308" width="30" height="65"><text font="letterica18" align="r" vert_align="c" r="219" g="185" b="132"/></chosen_cost_4>
+<chosen_4 x="512" y="308" width="240" height="65"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_4>
+<chosen_cost_5 x="720" y="378" width="30" height="65"><text font="letterica18" align="r" vert_align="c" r="219" g="185" b="132"/></chosen_cost_5>
+<chosen_5 x="512" y="378" width="240" height="65"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_5>
+<chosen_cost_6 x="720" y="448" width="30" height="65"><text font="letterica18" align="r" vert_align="c" r="219" g="185" b="132"/></chosen_cost_6>
+<chosen_6 x="512" y="448" width="240" height="65"><text font="letterica18" align="l" vert_align="c" r="235" g="233" b="218"></text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></chosen_6>
 <trait_notice x="164" y="550" width="452" height="32"><text font="letterica18" align="c" vert_align="c" r="234" g="160" b="133"></text></trait_notice>
 <trait_clear x="22" y="550" width="138" height="32"><text font="letterica18" align="c" vert_align="c" r="235" g="233" b="218">ui_zone_clear</text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_clear>
 <trait_done x="620" y="550" width="138" height="32"><text font="letterica18" align="c" vert_align="c" r="235" g="233" b="218">ui_zone_done</text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="253" b="243" a="255"/></text_color></trait_done>
+<trait_hint x="0" y="0" width="354" height="118">
+    <auto_static x="3" y="4" width="351" height="114" stretch="1"><texture a="130" r="0" g="0" b="0">ui_inGame2_white_rect</texture></auto_static>
+    <auto_static x="0" y="0" width="350" height="114" stretch="1"><texture a="255" r="93" g="91" b="72">ui_inGame2_white_rect</texture></auto_static>
+    <auto_static x="1" y="1" width="348" height="112" stretch="1"><texture a="255" r="19" g="23" b="21">ui_inGame2_white_rect</texture></auto_static>
+    <auto_static x="0" y="0" width="68" height="2" stretch="1"><texture a="255" r="231" g="179" b="99">ui_inGame2_white_rect</texture></auto_static>
+    <auto_static x="13" y="78" width="324" height="1" stretch="1"><texture a="255" r="66" g="72" b="63">ui_inGame2_white_rect</texture></auto_static>
+</trait_hint>
+<hint_title x="13" y="5" width="324" height="25"><text font="letterica18" align="l" vert_align="c" r="237" g="188" b="105"/></hint_title>
+<hint_desc complex_mode="1" x="13" y="32" width="324" height="45"><text font="letterica16" align="l" vert_align="t" r="213" g="219" b="208"/></hint_desc>
+<hint_effect x="13" y="81" width="324" height="28"><text font="letterica18" align="l" vert_align="c" r="242" g="239" b="221"/></hint_effect>
 <maker_back x="22" y="534" width="108" height="30"><text font="letterica18" align="c" vert_align="c" r="235" g="233" b="218">ui_zone_back</text><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></maker_back>
 <maker_start x="460" y="534" width="138" height="30"><text font="letterica18" align="c" vert_align="c" r="247" g="210" b="149">ui_zone_begin</text><text_color><e r="247" g="210" b="149" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></maker_start>
 </w>

@@ -82,7 +82,7 @@
     <string id="ui_zone_name_hunger_weak"><text>Big appetite</text></string>
     <string id="ui_zone_name_psi_resist"><text>Strong mind</text></string>
     <string id="ui_zone_name_psi_weak"><text>Impressionable</text></string>
-    <string id="ui_zone_name_chemical_resist"><text>Chemical tolerance</text></string>
+    <string id="ui_zone_name_chemical_resist"><text>Non-reactive</text></string>
     <string id="ui_zone_name_chemical_weak"><text>Sensitive skin</text></string>
     <string id="ui_zone_name_radiation_resist"><text>Radioresistant</text></string>
     <string id="ui_zone_name_radiation_weak"><text>Radiosensitive</text></string>
@@ -90,4 +90,16 @@
     <string id="ui_zone_name_heat_weak"><text>Heat sensitivity</text></string>
     <string id="ui_zone_name_electric_resist"><text>Shock resistance</text></string>
     <string id="ui_zone_name_electric_weak"><text>Shock sensitivity</text></string>
+    <string id="ui_zone_desc_hunger_resist"><text>You stay full longer after a meal.</text></string>
+    <string id="ui_zone_desc_hunger_weak"><text>You get hungry quickly, even after a hearty meal.</text></string>
+    <string id="ui_zone_desc_psi_resist"><text>You can withstand stronger psi fields.</text></string>
+    <string id="ui_zone_desc_psi_weak"><text>Psi fields take a heavier toll on your mind.</text></string>
+    <string id="ui_zone_desc_chemical_resist"><text>Corrosive substances leave shallower burns.</text></string>
+    <string id="ui_zone_desc_chemical_weak"><text>Your skin is especially sensitive to corrosive substances.</text></string>
+    <string id="ui_zone_desc_radiation_resist"><text>You accumulate radiation more slowly in contaminated areas.</text></string>
+    <string id="ui_zone_desc_radiation_weak"><text>You accumulate radiation faster in contaminated areas.</text></string>
+    <string id="ui_zone_desc_heat_resist"><text>You withstand the heat of thermal anomalies better.</text></string>
+    <string id="ui_zone_desc_heat_weak"><text>Exposure to flames causes more severe burns.</text></string>
+    <string id="ui_zone_desc_electric_resist"><text>Electrical discharges cause less harm to you.</text></string>
+    <string id="ui_zone_desc_electric_weak"><text>Even mild electric shocks are painful for you.</text></string>
 </string_table>

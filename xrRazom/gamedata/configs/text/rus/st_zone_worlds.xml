@@ -82,7 +82,7 @@
     <string id="ui_zone_name_hunger_weak"><text>Прожорливый</text></string>
     <string id="ui_zone_name_psi_resist"><text>Крепкая психика</text></string>
     <string id="ui_zone_name_psi_weak"><text>Впечатлительный</text></string>
-    <string id="ui_zone_name_chemical_resist"><text>Стойкость к химии</text></string>
+    <string id="ui_zone_name_chemical_resist"><text>Нереактивный</text></string>
     <string id="ui_zone_name_chemical_weak"><text>Чувствительная кожа</text></string>
     <string id="ui_zone_name_radiation_resist"><text>Радиостойкость</text></string>
     <string id="ui_zone_name_radiation_weak"><text>Радиочувствительность</text></string>
@@ -90,4 +90,16 @@
     <string id="ui_zone_name_heat_weak"><text>Непереносимость жары</text></string>
     <string id="ui_zone_name_electric_resist"><text>Электростойкость</text></string>
     <string id="ui_zone_name_electric_weak"><text>Чувствительность к току</text></string>
+    <string id="ui_zone_desc_hunger_resist"><text>После еды вы дольше остаётесь сытым.</text></string>
+    <string id="ui_zone_desc_hunger_weak"><text>Даже после плотного обеда вы быстро проголодаетесь.</text></string>
+    <string id="ui_zone_desc_psi_resist"><text>Вам легче переносить воздействие пси-полей.</text></string>
+    <string id="ui_zone_desc_psi_weak"><text>Пси-поля сильнее действуют на вашу психику.</text></string>
+    <string id="ui_zone_desc_chemical_resist"><text>Едкие вещества оставляют менее глубокие ожоги.</text></string>
+    <string id="ui_zone_desc_chemical_weak"><text>Кожа особенно уязвима к действию едких веществ.</text></string>
+    <string id="ui_zone_desc_radiation_resist"><text>В заражённых местах вы медленнее накапливаете радиацию.</text></string>
+    <string id="ui_zone_desc_radiation_weak"><text>В заражённых местах вы быстрее накапливаете радиацию.</text></string>
+    <string id="ui_zone_desc_heat_resist"><text>Вы легче переносите жар термических аномалий.</text></string>
+    <string id="ui_zone_desc_heat_weak"><text>При контакте с огнём вы получаете более тяжёлые ожоги.</text></string>
+    <string id="ui_zone_desc_electric_resist"><text>Электрические разряды причиняют вам меньше вреда.</text></string>
+    <string id="ui_zone_desc_electric_weak"><text>Даже слабые разряды тока болезненны для вас.</text></string>
 </string_table>
