@@ -3,28 +3,20 @@ run-name: DX11 AVX and updater · ${{ github.ref_name }} · ${{ github.run_numbe
 
 on:
   push:
-    branches: [main]
-    paths-ignore:
-      - updates/client.json
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      version:
-        description: Optional package version (major.minor.patch)
-        required: false
-        type: string
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: read
 
 concurrency:
-  group: client-ci-${{ github.event.pull_request.number || github.ref }}
+  group: client-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     name: Windows x64 / Direct IP
+    if: github.event.created && !github.event.deleted
     runs-on: windows-2025
     timeout-minutes: 100
     defaults:
@@ -40,12 +32,9 @@ jobs:
           submodules: true
           persist-credentials: false
 
-      - name: Set package version
-        env:
-          REQUESTED_VERSION: ${{ inputs.version }}
+      - name: Read package version from tag
         run: |
-          $version = $env:REQUESTED_VERSION
-          if (!$version) { $version = (Get-Content client/VERSION -Raw).Trim() }
+          $version = $env:GITHUB_REF_NAME
           if ($version -cnotmatch '\A(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}\z') {
             throw 'Expected a numeric major.minor.patch version'
           }

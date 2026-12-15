@@ -29,7 +29,14 @@ Run from a clean repository root after committing game changes. Archive prior bu
 
 ## Continuous integration
 
-[Client CI](https://github.com/ZemMezzer/anomaly-zone/actions/workflows/client-ci.yml) builds the standalone DX11 AVX client on pushes and pull requests to main. Run it manually from Actions to specify a package version. The default package version comes from [client/VERSION](../../client/VERSION). Artifact names include the run number and attempt.
+[Client CI](https://github.com/ZemMezzer/anomaly-zone/actions/workflows/client-ci.yml) builds the standalone DX11 AVX client when a new numeric tag is pushed. The tag supplies the package version. Use three components with no prefix, suffix or leading zeroes.
+
+```sh
+git tag 0.1.1
+git push origin refs/tags/0.1.1
+```
+
+Branch pushes, pull requests and release tags such as `client-0.1.1` do not trigger this workflow. Keep the `client-` prefix for the separate GitHub release tag used by the updater. Artifact names include the run number and attempt.
 
 The Windows job tests the updater, builds the engine from the checked-out source and checks the contents of every package. It uses the checksum-pinned DLL in `3rd party/gns/bin/x64` and public GNS headers. No Steamworks credentials are required.
 
