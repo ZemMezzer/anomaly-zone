@@ -289,7 +289,7 @@ function queue_arrival(faction,id,initial_map)
     arrival={faction=faction,id=id,point=point}
 end
 
-function faction_camp(faction,current,origin)
+function faction_camp(faction,current,origin,preferred)
     local cfg=ini_file("plugins\\new_game_start_locations.ltx")
     local section=faction.."_start_locations"
     if not cfg:section_exist(section) then return end
@@ -304,6 +304,7 @@ function faction_camp(faction,current,origin)
                 local pos=vector():set(x,y,z)
                 local rank=map==current and distance(pos,origin)
                     or (value:find(",%s*true") and 100000 or 200000)+i
+                if preferred==key then rank=-1 end
                 if not best or rank<best.rank then
                     best={map=map,pos=pos,lv=lv,gv=gv,key=key,rank=rank}
                 end
@@ -389,6 +390,11 @@ local function hide_save_notice()
     if hud and hud:GetCustomStatic("game_saved") then hud:RemoveCustomStatic("game_saved") end
 end
 
+-- Local story worlds share checkpoint storage, not Freeplay respawn rules.
+local function managed()
+    return ready and not XrrIsConnected() and alife_storage_manager.get_state().zone_freeplay_world~=nil
+end
+
 local function update_exit(now)
     local q=pending
     if q.done then
@@ -404,7 +410,7 @@ local function update_exit(now)
     end
     if XrrIsConnected() then fail_exit() return end
     local state=alife_storage_manager.get_state()
-    if enabled() then
+    if managed() or enabled() then
         q.slot=rotate_slot(state,now)
     elseif not (state.ironman and state.ironman.uuid) then
         q.slot="zone_exit_autosave"
@@ -435,7 +441,7 @@ local function watch_save()
         if not ok or type(data)~="table" or not valid_saved_game(q.slot) then return end
         if data.zone_exit_token~=q.token then return end
         local w=data.zone_freeplay_world
-        if enabled() and (not w or "zone_"..w.id.."_"..w.slot~=q.slot) then return end
+        if (managed() or enabled()) and (not w or "zone_"..w.id.."_"..w.slot~=q.slot) then return end
         alife_storage_manager.get_state().zone_exit_token=nil
         q.done=time_global()
         printf("[ZoneExit] Committed %s",fname)
@@ -443,7 +449,7 @@ local function watch_save()
 end
 
 local function checkpoint(now)
-    if zone_profiles.busy() or not checkpoint_due or now<checkpoint_due or active or not enabled()
+    if zone_profiles.busy() or not checkpoint_due or now<checkpoint_due or active or not managed()
         or XrrIsConnected() or not GameLoaded or not db.actor:alive()
         or level.is_input_captured() or db.actor:is_talking() then return end
     local state=alife_storage_manager.get_state()
@@ -505,7 +511,7 @@ function on_game_start()
         checkpoint_due=time_global()+180000
         if zone_profiles.enter() then checkpoint_due=time_global()+10000 end
         local world=alife_storage_manager.get_state().zone_freeplay_world
-        if world and enabled() then protection=time_global()+5500 end
+        if world and (managed() or enabled()) then protection=time_global()+5500 end
         if world and world.camp_entry and not XrrIsConnected() then
             if world.camp_entry==level.name() then
                 protection=time_global()+5500

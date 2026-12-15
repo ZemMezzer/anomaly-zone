@@ -29,4 +29,12 @@
     <string id="ui_zone_profile"><text>Личный профиль</text></string>
     <string id="ui_zone_resume"><text>Войти</text></string>
     <string id="ui_zone_exit_failed"><text>Не удалось сохранить игру. Повторите выход в течение 15 секунд, чтобы выйти без сохранения.</text></string>
+    <string id="ui_zone_add"><text>Создать персонажа</text></string>
+    <string id="ui_zone_none"><text>Нет персонажей</text></string>
+    <string id="ui_zone_difficulty"><text>Сложность игры</text></string>
+    <string id="ui_zone_economy"><text>Сложность экономики</text></string>
+    <string id="ui_zone_story"><text>Сюжетный режим</text></string>
+    <string id="ui_zone_routes"><text>Открытая Зона</text></string>
+    <string id="ui_zone_yes"><text>Вкл.</text></string>
+    <string id="ui_zone_no"><text>Выкл.</text></string>
 </string_table>

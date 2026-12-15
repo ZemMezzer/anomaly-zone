@@ -52,11 +52,11 @@ function portrait(p)
     return "ui_inGame2_no_data"
 end
 
-function prepare_world(name,actor_name)
+function prepare_world(name,actor_name,id)
     lfs.mkdir(root())
     local f=io.open(root().."create.txt","wb")
     if not f then return false end
-    if name then f:write(os.time().." "..name.."\n"..(actor_name or "")) end
+    if name then f:write(os.time().." "..name.."\n"..(actor_name or "").."\n"..(id or "")) end
     f:close()
     return true
 end
@@ -75,7 +75,9 @@ end
 
 local function record_world(w,p)
     if not valid(w.id) then return end
-    local info={title=w.title,character=p.id,money=p.money,name=p.name,faction=p.faction,portrait=portrait(p),rev=p.rev}
+    local state=alife_storage_manager.get_state()
+    local info={difficulty=(state.diff_game or {}).type,economy=(state.diff_eco or {}).type,
+        story=not has_alife_info("story_mode_disabled"),routes=state.opened_routes or false,title=w.title,character=p.id,money=p.money,name=p.name,faction=p.faction,portrait=portrait(p),rev=p.rev}
     local f=io.open(root()..w.id..".world","wb")
     if f then f:write(marshal.encode(info)) f:close() end
 end
@@ -96,6 +98,29 @@ local function put(p)
     f:close()
     local check=read(file)
     return check and check.id==p.id and check.rev==p.rev and #check.items==#p.items
+end
+
+-- Build a new portable character without running the new-world initializer.
+function create_character(e)
+    local p={version=1,id=uid(),rev=1,time=os.time(),items={},name=e.character_name:GetText(),
+        faction=e.selected_faction,money=e.selected_money or 0,rank=0,rep=0,icon=e.selected_icon}
+    local slots={}
+    for _,cell in pairs(e.CC.inventory.cell) do
+        if cell:IsShown() and cell.section then
+            local sec=cell.section
+            if sec~="bolt" and sec~="device_torch" and sec~="device_pda" and sec~="hand_radio" then
+                for i=1,cell:CountChilds()+1 do
+                    local row={sec=sec,cond=1,up={}}
+                    local slot=ini_sys:r_float_ex(sec,"slot")
+                    if (slot==7 or slot==12) and not slots[slot] then row.slot=slot slots[slot]=true end
+                    p.items[#p.items+1]=row
+                end
+            end
+        end
+    end
+    if e.selected_map and e.selected_map~="random_location" then p.start=e.selected_map end
+    p.portrait=portrait(p)
+    if put(p) then return p.id end
 end
 
 -- Quest and engine-owned objects belong to the world.
@@ -226,7 +251,7 @@ local function preload(state)
             end
             target={gv=point.gv,lv=point.lv,map=point.map,pos=vector():set(point.x,point.y,point.z)}
         else
-            target=zone_freeplay.faction_camp(p.faction,map,old)
+            target=zone_freeplay.faction_camp(p.faction,map,old,p.start)
         end
         if not target or not graph:valid_vertex_id(target.gv)
             or alife():level_name(graph:vertex(target.gv):level_id())~=target.map then
@@ -282,12 +307,19 @@ local function init()
         create:close()
         prepare_world(nil)
         if stamp and math.abs(os.time()-tonumber(stamp))<600 then
-            title,profile_name=name:match("^([^\n]+)\n(.*)$")
+            local selected
+            title,profile_name,selected=name:match("^([^\n]+)\n([^\n]*)\n(.*)$")
+            if valid(selected) then
+                p=get(selected)
+                if not p then exec_console_cmd("disconnect") return end
+                entry={map=level.name()}
+            end
             if profile_name=="" then profile_name=nil end
         end
     end
-    if XrrIsConnected() or not zone_freeplay.enabled() then return end
+    if XrrIsConnected() then return end
     local state=alife_storage_manager.get_state()
+    if not title and not state.zone_freeplay_world and not zone_freeplay.enabled() then return end
     if not state.zone_freeplay_world then state.zone_freeplay_world={id=uid(),slot=0} end
     local w=state.zone_freeplay_world
     if title and not w.title then w.title=title end

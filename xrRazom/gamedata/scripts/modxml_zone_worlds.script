@@ -30,8 +30,8 @@ local function characters(world)
     local function balance(amount)
         return tr("money").." "..(amount~=nil and tostring(amount) or tr("unknown"))
     end
-    local list={{meta=balance(info and info.money),title=info and info.name or tr("original"),icon=zone_profiles.portrait(info),
-        sub=info and faction(info.faction) or tr("unknown")}}
+    local list=world.file and {{meta=balance(info and info.money),title=info and info.name or tr("original"),icon=zone_profiles.portrait(info),
+        sub=info and faction(info.faction) or tr("unknown")}} or {}
     for _,p in ipairs(zone_profiles.list()) do
         if not info or info.character~=p.id or info.rev~=p.rev then
             list[#list+1]={id=p.id,title=p.name,icon=zone_profiles.portrait(p),sub=faction(p.faction),
@@ -71,6 +71,7 @@ function ZoneBrowser:__init(owner) super()
     self.prev=button("previous",footer,"prev",function(d) d:turn(-1) end)
     self.nextpage=button("next",footer,"next",function(d) d:turn(1) end)
     button("back",footer,"back",self.back)
+    self.add=button("add",footer,"add",self.new_character)
     self.cards={}
     for i=1,4 do
         local index=i
@@ -88,6 +89,12 @@ function ZoneBrowser:__init(owner) super()
     xml:InitStatic("input_bg",create)
     self.input=xml:InitEditBox("input",create)
     self.name_hint=label("name_hint",create)
+    self.options={}
+    for _,key in ipairs({"difficulty","economy","story","routes"}) do
+        local k=key
+        label(k.."_label",create,k)
+        self.options[k]=button(k,create,k,function(d) d:cycle(k) end)
+    end
     button("cancel",create,"cancel",self.back)
     button("continue",create,"proceed",self.proceed)
 end
@@ -108,7 +115,8 @@ function ZoneBrowser:render()
     self.title:SetText(tr(self.mode))
     self.subtitle:SetText(self.world and self.world.title or "")
     self.note:Show(not create and count==0)
-    self.note:SetText(tr("empty"))
+    self.add:Show(self.mode=="character")
+    self.note:SetText(tr(self.mode=="character" and "none" or "empty"))
     self.prev:Show(self.current>1)
     self.nextpage:Show(self.current<pages)
     self.page:Show(pages>1)
@@ -143,6 +151,8 @@ function ZoneBrowser:open(mode)
     self.current=1
     self.entries=mode=="worlds" and worlds() or {}
     if mode=="create" then
+        self.settings={difficulty=1,economy=1,story=false,routes=true}
+        for k in pairs(self.options) do self:cycle(k,true) end
         self.input:SetText(tr("world").." "..os.date("%d.%m.%Y %H-%M"))
         self.name_hint:SetText("")
     end
@@ -177,9 +187,118 @@ function ZoneBrowser:proceed()
     local name=self.input:GetText():match("^%s*(.-)%s*$")
     if name=="" or #name>32 or name:find("[%c%%]") then self.name_hint:SetText(tr("badname")) return end
     self.name_hint:SetText("")
-    self.owner.zone_title=name
-    self:back()
-    self.owner:ShowFactionUI()
+    self.parent_mode,self.saved,self.previous="create",{},1
+    self.world={title=name,settings=self.settings}
+    self.mode,self.entries,self.current="character",characters(self.world),1
+    self:render()
+end
+
+function ZoneBrowser:cycle(key,initial)
+    local v=self.settings[key]
+    if not initial then
+        if type(v)=="number" then v=v%3+1 else v=not v end
+        self.settings[key]=v
+    end
+    local text
+    if type(v)=="number" then
+        text=game.translate_string((key=="difficulty" and "st_diff_" or "st_econ_")..v)
+    else text=tr(v and "yes" or "no") end
+    self.options[key]:TextControl():SetText(text)
+end
+
+local function apply_settings(e,s)
+    e.selected_difficulty=e.table_difficulty[s.difficulty or 1]
+    e.selected_economy=e.table_economy[s.economy or 1]
+    e.ck_story:SetCheck(s.story==true)
+    e.ck_routes:SetCheck(s.routes~=false)
+end
+
+function ZoneBrowser:editor()
+    local owner=self.owner
+    local e=ui_mm_faction_select.UINewGame(owner)
+    owner.new_game_dlg=e
+    local s=self.world.settings or self.world.info or {}
+    apply_settings(e,s)
+    for _,k in ipairs({"list_difficulty","list_economy","ck_story","ck_routes"}) do
+        e[k]:Show(false)
+        e[k.."_cap"]:Show(false)
+        e.ck_states[k]=nil
+    end
+    if self.world.file then e.scroll_options:Show(false) end
+    if s.story then
+        for _,k in ipairs({"ck_azazel_mode","ck_warfare","ck_survival"}) do e[k]:Enable(false) end
+    end
+    local load=e.LoadLoadout
+    function e:LoadLoadout(rand)
+        apply_settings(self,s)
+        load(self,false)
+        self.points_left=1600
+        if rand then
+            local src=self.CC["loadout"]
+            for i=1,100 do
+                local keys={}
+                for k,c in pairs(src.cell) do
+                    if c:IsShown() and c.section and c.flags.value<=self.points_left then keys[#keys+1]=k end
+                end
+                if #keys==0 then break end
+                local c=src.cell[keys[math.random(#keys)]]
+                self.points_used=self.points_used+c.flags.value
+                self.points_left=self.points_left-c.flags.value
+                src:TransferItem(self.CC["inventory"],nil,c.section)
+            end
+        end
+        self.text_points_used:SetText(tostring(self.points_used))
+        self.text_points_left:SetText(tostring(self.points_left))
+    end
+    local random=e.OnRandomize
+    function e:OnRandomize()
+        if not self.access then return end
+        random(self)
+        apply_settings(self,s)
+    end
+    e:AddCallback("btn_random",ui_events.BUTTON_CLICKED,e.OnRandomize,e)
+    e:UpdateAll(false,"stalker")
+    return e
+end
+
+function ZoneBrowser:new_character()
+    local e=self:editor()
+    local browser=self
+    function e:OnQuit()
+        if not self.access then return end
+        self:HideDialog()
+        self:Show(false)
+        browser:ShowDialog(true)
+        browser:Show(true)
+    end
+    e:AddCallback("btn_back",ui_events.BUTTON_CLICKED,e.OnQuit,e)
+    local start=e.OnStartGame
+    function e:OnStartGame()
+        if not self.access or not self.character_name:GetText():find("%S") then return end
+        if browser.world.file then
+            if not valid_saved_game(browser.world.file) then self:OnQuit() browser.subtitle:SetText(tr("invalid")) return end
+            local id=zone_profiles.create_character(self)
+            if id then browser:load(id) else self:OnQuit() browser.subtitle:SetText(tr("invalid")) end
+            return
+        end
+        apply_settings(self,browser.settings)
+        browser.owner.zone_title=browser.world.title
+        browser.owner.zone_profile=nil
+        self:HideDialog()
+        self:Show(false)
+        start(self)
+    end
+    e:AddCallback("btn_start",ui_events.BUTTON_CLICKED,e.OnStartGame,e)
+    self:HideDialog()
+    e:ShowDialog(true)
+end
+
+function ZoneBrowser:load(id)
+    if not valid_saved_game(self.world.file) then self.subtitle:SetText(tr("invalid")) return end
+    if not zone_profiles.select_character(id,false,true,self.world.file) then self.subtitle:SetText(tr("invalid")) return end
+    zone_profiles.prepare_world(nil)
+    exec_console_cmd("disconnect")
+    exec_console_cmd("start server("..self.world.file.."/single/alife/load) client(localhost)")
 end
 
 function ZoneBrowser:choose(i)
@@ -193,11 +312,15 @@ function ZoneBrowser:choose(i)
         self:render()
         return
     end
-    if not valid_saved_game(self.world.file) then self.subtitle:SetText(tr("invalid")) return end
-    if not zone_profiles.select_character(row.id,false,true,self.world.file) then self.subtitle:SetText(tr("invalid")) return end
-    zone_profiles.prepare_world(nil)
-    exec_console_cmd("disconnect")
-    exec_console_cmd("start server("..self.world.file.."/single/alife/load) client(localhost)")
+    if self.world.file then return self:load(row.id) end
+    local p=zone_profiles.get(row.id)
+    if not p then self.subtitle:SetText(tr("invalid")) return end
+    local e=self:editor()
+    e:OnFactionSelect(p.faction)
+    e.character_name:SetText(p.name)
+    e.selected_icon=p.icon or e.selected_icon
+    self.owner.zone_title,self.owner.zone_profile=self.world.title,p.id
+    e:OnStartGame()
 end
 
 function ZoneBrowser:OnKeyboard(dik,action)
@@ -240,7 +363,19 @@ function bind_menu(menu)
     function menu:StartGame(...)
         if self.zone_title and not (XrrNet and XrrNet():IsConnected()) then
             local editor=self.new_game_dlg
-            zone_profiles.prepare_world(self.zone_title,editor and editor.character_name:GetText())
+            if self.zone_profile then
+                local cfg=axr_main.config
+                local ini=ini_file("plugins\\new_game_start_locations.ltx")
+                local section=editor.selected_faction.."_start_locations"
+                for i=0,ini:line_count(section)-1 do
+                    local ok,key,value=ini:r_line(section,i,"","")
+                    if ok and value:find(",%s*true") then cfg:w_value("character_creation","new_game_map",key) break end
+                end
+                cfg:w_value("character_creation","new_game_loadout")
+                cfg:save()
+            end
+            if not zone_profiles.prepare_world(self.zone_title,editor.character_name:GetText(),self.zone_profile) then return end
+            self.zone_profile=nil
             self.zone_title=nil
         end
         return start(self,...)

@@ -29,4 +29,12 @@
     <string id="ui_zone_profile"><text>Local profile</text></string>
     <string id="ui_zone_resume"><text>Enter</text></string>
     <string id="ui_zone_exit_failed"><text>Save failed. Repeat exit within 15 seconds to leave without saving.</text></string>
+    <string id="ui_zone_add"><text>Create character</text></string>
+    <string id="ui_zone_none"><text>No characters yet</text></string>
+    <string id="ui_zone_difficulty"><text>Gameplay difficulty</text></string>
+    <string id="ui_zone_economy"><text>Economy difficulty</text></string>
+    <string id="ui_zone_story"><text>Story mode</text></string>
+    <string id="ui_zone_routes"><text>Open Zone</text></string>
+    <string id="ui_zone_yes"><text>On</text></string>
+    <string id="ui_zone_no"><text>Off</text></string>
 </string_table>
