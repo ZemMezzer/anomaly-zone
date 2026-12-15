@@ -31,6 +31,6 @@ Run from a clean repository root after committing game changes. Archive prior bu
 
 [Client CI](https://github.com/ZemMezzer/anomaly-zone/actions/workflows/client-ci.yml) builds the standalone DX11 AVX client on pushes and pull requests to main. Run it manually from Actions to specify a package version. The default 0.0.run-number version identifies test builds only.
 
-The Windows job tests the updater, builds the engine from the checked-out source and checks the contents of every package. It uses the networking DLL from the checksum-pinned 0.2.0 runtime and public GNS headers. No Steamworks credentials are required.
+The Windows job tests the updater, builds the engine from the checked-out source and checks the contents of every package. It uses the checksum-pinned DLL in `3rd party/gns/bin/x64` and public GNS headers. No Steamworks credentials are required.
 
 Download the artifact from the run summary within 14 days. It contains the updater, client.json, runtime and content archives, and SHA256SUMS. The updater still reads the public channel. CI never publishes assets or changes the live channel.

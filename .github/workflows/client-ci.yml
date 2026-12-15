@@ -33,7 +33,7 @@ jobs:
       DOTNET_CLI_UI_LANGUAGE: en
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           submodules: true
           persist-credentials: false
@@ -53,7 +53,7 @@ jobs:
         run: ./tools/updater/Build.ps1 -Test
 
       - name: Get GameNetworkingSockets v1.5.1 headers
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: ValveSoftware/GameNetworkingSockets
           ref: fa489fd2cb0fc86ef2503e330935d3eb03a6a064
@@ -62,17 +62,11 @@ jobs:
 
       - name: Verify standalone networking runtime
         run: |
-          $url = 'https://github.com/ZemMezzer/anomaly-zone/releases/download/client-0.2.0/runtime-01.zip'
-          Invoke-WebRequest $url -OutFile _build/runtime.zip -MaximumRetryCount 3
-          if ((Get-FileHash _build/runtime.zip).Hash -ne 'CDE21BE5D9A1837029FDCB2B0EC251E89E08951A1DA12EE0D1840E15692348C5') {
-            throw 'Runtime archive checksum mismatch'
+          $runtime = '3rd party/gns/bin/x64/GameNetworkingSockets.dll'
+          if ((Get-FileHash $runtime).Hash -ne '329D4188DD82135A0016D794FB7DCB4AD3FC3DD380523345CABE81CA95A6F0D8') {
+            throw 'Networking DLL checksum mismatch'
           }
-          [IO.Compression.ZipFile]::OpenRead("$PWD/_build/runtime.zip") | ForEach-Object {
-            try {
-              $entry = $_.GetEntry('bin/GameNetworkingSockets.dll')
-              [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, "$PWD/_build/GameNetworkingSockets.dll")
-            } finally { $_.Dispose() }
-          }
+          Copy-Item $runtime _build/GameNetworkingSockets.dll
 
       - name: Compile the fork with MSVC v143
         run: |
@@ -98,7 +92,7 @@ jobs:
           } | Set-Content "$dest/SHA256SUMS" -Encoding ascii
 
       - name: Upload verified packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: anomaly-zone-dx11-avx-${{ env.PACKAGE_VERSION }}-${{ github.run_attempt }}
           path: _build/artifacts/
