@@ -35,7 +35,7 @@ local function on_hit(h, target)
     local now = time_global()
     -- Small periodic ticks build up, with a cap to keep the scene readable.
     local previous = c.started and now - c.started < 550 and c.peak or 0
-    c.peak = math.min(0.85, 0.24 + 2.4 * math.sqrt(h.power) + 0.38 * previous)
+    c.peak = math.min(0.42, 0.10 + 1.15 * math.sqrt(h.power) + 0.22 * previous)
     c.started = now
 end
 
@@ -49,10 +49,10 @@ local function update()
     for _, c in ipairs(channels) do
         if c.started then
             local age = now - c.started
-            local fade = math.max(0, math.min(1, (age - 350) / 1050))
+            local fade = math.max(0, math.min(1, (age - 250) / 800))
             local target = c.peak * (1 - fade * fade * (3 - 2 * fade))
             c.alpha = target + ((c.alpha or 0) - target) * math.exp(-dt / 75)
-            if age < 0 or age >= 1400 then
+            if age < 0 or age >= 1050 then
                 c.started, c.alpha = nil, nil
             else
                 visible = true
@@ -68,8 +68,7 @@ local function update()
         for _, c in ipairs(channels) do
             c.view:Show(c.started ~= nil)
             if c.started then
-                local pulse = 0.94 + 0.06 * math.sin(now * 0.007)
-                c.view:SetTextureColor(GetARGB(math.floor(255 * pulse * c.alpha), 255, 255, 255))
+                c.view:SetTextureColor(GetARGB(math.floor(255 * c.alpha), 255, 255, 255))
             end
         end
     elseif overlay and overlay.visible then
