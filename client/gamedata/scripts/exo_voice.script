@@ -1,0 +1,146 @@
+-- Local suit audio. Each firmware directory implements the same event names.
+local banks = { vivian_en = "interface\\exo\\vivian_en\\" }
+local acid = { cue = "chemicals", influence = "infl_acid" }
+local heat = { cue = "heat", influence = "infl_fire" }
+local fields = {
+    { cue = "radiation", influence = "infl_rad" },
+    acid,
+    { cue = "psi", influence = "infl_psi" },
+    heat,
+}
+local REARM_MS = 90000
+local SAMPLE_MS = 100
+local initialized, equipped, bank, next_sample
+local voice, current, quiet_until
+local surge_announced, blood_announced, blood_after, tracking
+
+-- Compatibility for clients without the ambient sensor API.
+local function on_hit(h, target)
+    if h.power <= 0 or not target or not db.actor or target:id() ~= db.actor:id() then return end
+    local field
+    if h.type == hit.chemical_burn then
+        field = acid
+    elseif h.type == hit.light_burn or h.type == hit.burn then
+        field = heat
+    else
+        return
+    end
+    field.contact_until = time_global() + 1050
+end
+
+local function silence()
+    if voice then voice:stop() end
+    voice, current, quiet_until = nil, nil, nil
+end
+
+local function reset()
+    silence()
+    initialized, equipped, bank, next_sample = false, nil, nil, nil
+    surge_announced, blood_announced, tracking = false, false, false
+    blood_after = nil
+    for _, field in ipairs(fields) do
+        field.contact_until = nil
+        field.outside_since, field.announced = nil, false
+    end
+end
+
+local function play(cue)
+    silence()
+    voice = sound_object(bank .. cue)
+    current = cue
+    voice:play(db.actor, 0, sound_object.s2d)
+end
+
+-- Keep sampling after removal until previously reported hazards have cleared.
+-- Changing suits must not restart warnings for the same exposure.
+local function sample_fields(actor, now)
+    local ambient = level.get_ambient_zone_power
+    local conditions = not ambient and actor:cast_Actor():conditions()
+    local best, highest = nil, 0
+    for _, field in ipairs(fields) do
+        if field.outside_since and now - field.outside_since >= REARM_MS then
+            field.announced = false
+            field.outside_since = nil
+        end
+        local influence = CActorCondition[field.influence]
+        local danger = ambient and ambient(influence) or conditions:GetZoneDanger(influence)
+        field.active = danger > 0 or (not ambient and field.contact_until and now < field.contact_until)
+        if field.active then
+            field.outside_since = nil
+            if not best or danger > highest then best, highest = field, danger end
+        elseif field.announced and not field.outside_since then
+            field.outside_since = now
+        end
+        tracking = tracking or field.announced
+    end
+    return best
+end
+
+local function update()
+    local actor = db.actor
+    if not actor or not GameLoaded or not actor:alive()
+        or zone_profiles.busy() or zone_freeplay.relocating() then
+        if initialized then reset() end
+        return
+    end
+
+    local outfit = actor:item_in_slot(7)
+    local id = outfit and outfit:id()
+    local changed = initialized and equipped ~= id
+    if not initialized or changed then
+        silence()
+        initialized, equipped = true, id
+        bank = outfit and banks[ini_sys:r_string_ex(outfit:section(), "exo_firmware")]
+        next_sample = nil
+    end
+
+    if not bank and not tracking then return end
+    local now = time_global()
+    if next_sample and now < next_sample then return end
+    next_sample = now + SAMPLE_MS
+
+    local surge = surge_manager.is_started()
+    local bleeding = actor.bleeding > 0
+    if not surge then surge_announced = false end
+    if not bleeding then blood_announced = false end
+    tracking = bank ~= nil or surge_announced or blood_announced
+    local best = sample_fields(actor, now)
+    if not bank then return end
+
+    -- Re-evaluate live conditions instead of queuing stale warnings.
+    if surge and not surge_announced then
+        play("emission")
+        surge_announced = true
+        return
+    end
+    if voice and not voice:playing() then
+        voice, current, quiet_until = nil, nil, now + 500
+    end
+    if voice and current ~= "systems_online" then return end
+    if quiet_until and now < quiet_until then return end
+
+    -- A fading field can briefly overlap the next one. Only rearm cues we played.
+    if best and not best.announced then
+        play(best.cue)
+        best.announced = true
+        return
+    end
+    if bleeding and not blood_announced then
+        blood_announced = true
+        -- A new wound in the cooldown is silent for its whole episode.
+        if not blood_after or now >= blood_after then
+            play("bleeding")
+            blood_after = now + REARM_MS
+        end
+    elseif changed then
+        play("systems_online")
+    end
+end
+
+function on_game_start()
+    if not level.get_ambient_zone_power then
+        RegisterScriptCallback("on_before_hit_after_calcs", on_hit)
+    end
+    RegisterScriptCallback("actor_on_update", update)
+    RegisterScriptCallback("actor_on_net_destroy", reset)
+end

@@ -2146,6 +2146,30 @@ Fvector2 get_texture_size(LPCSTR name)
 	return size;
 }
 
+// The HUD compares this power against equipment and boosters. A bare actor
+// sees yellow or red for every visible positive reading.
+static float get_ambient_zone_power(u32 influence)
+{
+	auto* ui = CurrentGameUI();
+	if (!ui || !ui->UIMainIngameWnd)
+		return 0.f;
+	auto* states = ui->UIMainIngameWnd->get_hud_states();
+	if (!states)
+		return 0.f;
+
+	ALife::EHitType type;
+	switch (influence)
+	{
+	case ALife::infl_rad:  type = ALife::eHitTypeRadiation; break;
+	case ALife::infl_fire: type = ALife::eHitTypeBurn; break;
+	case ALife::infl_acid: type = ALife::eHitTypeChemicalBurn; break;
+	case ALife::infl_psi:  type = ALife::eHitTypeTelepatic; break;
+	default: return 0.f;
+	}
+	const float power = states->get_zone_cur_power(type);
+	return power >= EPS ? power : 0.f;
+}
+
 const float get_env_rads()
 {
 	if (!CurrentGameUI())
@@ -3204,6 +3228,7 @@ void CLevel::script_register(lua_State* L)
 
 			def("actor_moving_state", &ActorMovingState),
 			def("get_env_rads", &get_env_rads),
+			def("get_ambient_zone_power", &get_ambient_zone_power),
 			def("get_texture_size", &get_texture_size),
 			def("iterate_nearest", &iterate_nearest),
 			def("nearest_object", &nearest_object, pure_out_value<3>()),
