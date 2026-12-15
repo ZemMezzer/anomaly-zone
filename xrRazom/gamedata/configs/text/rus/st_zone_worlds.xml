@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="ui_zone_enter"><text>Войти в Зону</text></string>
+    <string id="ui_zone_return"><text>Вернуться в Зону</text></string>
+    <string id="ui_zone_world"><text>Мир</text></string>
+    <string id="ui_zone_worlds"><text>Выбор мира</text></string>
+    <string id="ui_zone_character"><text>Выбор персонажа</text></string>
+    <string id="ui_zone_archive"><text>Все сохранения</text></string>
+    <string id="ui_zone_original"><text>Персонаж из сохранения</text></string>
+    <string id="ui_zone_original_hint"><text>Продолжить с персонажем из этого мира</text></string>
+    <string id="ui_zone_money"><text>Деньги</text></string>
+    <string id="ui_zone_items"><text>Предметы</text></string>
+    <string id="ui_zone_invalid"><text>Не удалось загрузить данные</text></string>
+    <string id="ui_zone_delete_hint"><text>Удаление доступно в списке всех сохранений</text></string>
+</string_table>

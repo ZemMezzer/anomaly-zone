@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="ui_zone_enter"><text>Enter the Zone</text></string>
+    <string id="ui_zone_return"><text>Return to the Zone</text></string>
+    <string id="ui_zone_world"><text>World</text></string>
+    <string id="ui_zone_worlds"><text>Select world</text></string>
+    <string id="ui_zone_character"><text>Select character</text></string>
+    <string id="ui_zone_archive"><text>All saves</text></string>
+    <string id="ui_zone_original"><text>Saved character</text></string>
+    <string id="ui_zone_original_hint"><text>Continue with the character from this world</text></string>
+    <string id="ui_zone_money"><text>Money</text></string>
+    <string id="ui_zone_items"><text>Items</text></string>
+    <string id="ui_zone_invalid"><text>Unable to load data</text></string>
+    <string id="ui_zone_delete_hint"><text>Delete saves under All saves</text></string>
+</string_table>

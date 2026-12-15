@@ -1,0 +1,102 @@
+-- Host-side Freeplay picker. Reuse the native save list and keyboard navigation.
+local installed
+local function tr(key) return game.translate_string("ui_zone_"..key) end
+local function selected(d)
+    local n=d.list_box:GetSelectedIndex()
+    if n and n>=0 then return n+1 end
+end
+local function rows(d,entries)
+    d.list_box:RemoveAll()
+    d.zone_rows=entries
+    for _,r in ipairs(entries) do d:AddItemToList(r.title,r.detail or "") end
+    if #entries>0 then d.list_box:SetSelectedIndex(0) d:OnListItemClicked() end
+end
+local function install()
+    zone_profiles.select_character(nil)
+    if installed then return end
+    installed=true
+    local cls=ui_load_dialog.UILoadDialog
+    local fill,click,load,back,del=cls.FillList,cls.OnListItemClicked,cls.OnButton_load_clicked,cls.OnButton_back_clicked,cls.OnButton_del_clicked
+    function cls:FillList()
+        self.zone_rows=nil
+        self.zone_world=nil
+        if alife() then return fill(self) end
+        local files=getFS():file_list_open_ex("$game_saves$",bit_or(FS.FS_ListFiles,FS.FS_RootOnly),"*.scop")
+        files:Sort(FS.FS_sort_by_modif_down)
+        local entries,seen={},{}
+        for i=0,files:Size()-1 do
+            local f=files:GetAt(i)
+            local name=f:NameFull():sub(1,-6)
+            local id=name:match("^zone_(%d+_%d+)_%d+$")
+            if id and not seen[id] and valid_saved_game(name) then
+                seen[id]=true
+                entries[#entries+1]={file=name,title=tr("world").." "..id:sub(-5),detail=f:ModifDigitOnly()}
+            elseif not id then
+                entries[#entries+1]={file=name,title=name,detail=f:ModifDigitOnly()}
+            end
+        end
+        entries[#entries+1]={archive=true,title=tr("archive")}
+        rows(self,entries)
+    end
+    function cls:OnListItemClicked()
+        if not self.zone_rows then return click(self) end
+        local r=self.zone_rows[selected(self)]
+        if not r then return end
+        self.file_caption:SetText(self.zone_world and tr("character") or tr("worlds"))
+        self.file_data:SetText(r.info or r.title)
+        local file=self.zone_world or r.file
+        local rect=self.picture:GetTextureRect()
+        self.picture:InitTexture(file and ui_load_dialog.file_exist(file..".dds") and file or "ui\\ui_noise")
+        self.picture:SetTextureRect(Frect():set(rect.x1,rect.y1,rect.x2,rect.y2))
+    end
+    function cls:OnButton_load_clicked()
+        if not self.zone_rows then return load(self) end
+        local r=self.zone_rows[selected(self)]
+        if not r then return end
+        if r.archive then self.zone_rows=nil return fill(self) end
+        if not self.zone_world then
+            if not valid_saved_game(r.file) then self.file_data:SetText(tr("invalid")) return end
+            self.zone_world=r.file
+            local options={{title=tr("original"),info=tr("original_hint")}}
+            for _,p in ipairs(zone_profiles.list()) do
+                options[#options+1]={id=p.id,title=p.name.."  #"..p.id:sub(-5),
+                    detail=game.translate_string(p.faction),
+                    info=p.name.."\\n"..tr("money").." "..tostring(p.money).."\\n"..tr("items").." "..#p.items}
+            end
+            rows(self,options)
+            return
+        end
+        if r.id and not zone_profiles.select_character(r.id) then self.file_data:SetText(tr("invalid")) return end
+        if not r.id then zone_profiles.select_character(nil) end
+        exec_console_cmd("disconnect")
+        exec_console_cmd("start server("..self.zone_world.."/single/alife/load) client(localhost)")
+    end
+    function cls:OnButton_back_clicked()
+        if self.zone_world then return self:FillList() end
+        return back(self)
+    end
+    function cls:OnButton_del_clicked()
+        if self.zone_rows then self.file_data:SetText(tr("delete_hint")) return end
+        return del(self)
+    end
+end
+
+local function buttons(file,xml)
+    if file~="ui\\ui_mm_main_16.xml" and file~="ui\\ui_mm_main.xml" then return end
+    for _,key in ipairs({"menu_main","menu_main_last_save"}) do
+        local parent=xml:query(key)[1]
+        if parent then
+            xml:iterateChildren(parent,function(v)
+                local el=xml:getElement(v)
+                local name=el and el.attr and el.attr.name
+                if name=="btn_newgame" then xml:setElementAttr(v,{caption="ui_zone_enter"}) end
+                if name=="btn_load" then xml:setElementAttr(v,{caption="ui_zone_return"}) end
+            end)
+        end
+    end
+end
+
+function on_xml_read()
+    RegisterScriptCallback("main_menu_on_init",install)
+    RegisterScriptCallback("on_xml_read",buttons)
+end

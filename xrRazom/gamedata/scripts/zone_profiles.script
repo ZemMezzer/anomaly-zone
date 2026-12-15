@@ -1,0 +1,289 @@
+-- Portable player data. Keep the last two complete generations per character.
+local job,profile,next_write
+local function root() return getFS():update_path("$app_data_root$","").."zone_characters\\" end
+local function uid() return tostring(os.time()).."_"..math.random(10000,99999) end
+local function valid(id) return type(id)=="string" and id:match("^%d+_%d+$") end
+local function read(path)
+    local f=io.open(path,"rb")
+    if not f then return end
+    local raw=f:read("*a")
+    f:close()
+    local ok,t=pcall(marshal.decode,raw)
+    if ok and type(t)=="table" then return t end
+end
+
+function get(id)
+    if not valid(id) then return end
+    local best
+    for i=0,1 do
+        local p=read(root()..id.."."..i)
+        if p and p.version==1 and p.id==id and type(p.items)=="table" and type(p.rev)=="number"
+          and (not best or best.rev<p.rev) then best=p end
+    end
+    return best
+end
+
+function list()
+    local out,seen={},{}
+    local index=io.open(root().."index.txt","rb")
+    if not index then return out end
+    for line in index:lines() do
+        local id=line:match("^(%d+_%d+)$")
+        if id and not seen[id] then
+            seen[id]=true
+            local p=get(id)
+            if p then out[#out+1]=p end
+        end
+    end
+    index:close()
+    table.sort(out,function(a,b) return a.time>b.time end)
+    return out
+end
+
+local function put(p)
+    lfs.mkdir(root())
+    if p.rev==1 then
+        local index=io.open(root().."index.txt","ab")
+        if not index then return false end
+        index:write(p.id.."\n")
+        index:close()
+    end
+    local bytes=marshal.encode(p)
+    local file=root()..p.id.."."..(p.rev%2)
+    local f=io.open(file,"wb")
+    if not f then return false end
+    f:write(bytes)
+    f:close()
+    local check=read(file)
+    return check and check.id==p.id and check.rev==p.rev and #check.items==#p.items
+end
+
+-- Quest and engine-owned objects belong to the world.
+local function portable(o)
+    local s=o:section()
+    return not (IsItem("quest",s) or s=="bolt" or s=="device_torch" or s=="device_pda" or s=="hand_radio"
+        or s:match("^anim_") or s:match("^fake_") or s:match("^item_hand_"))
+end
+
+local function snapshot(id)
+    local a=db.actor
+    local prev=get(id)
+    local p={version=1,id=id,rev=(prev and prev.rev or 0)+1,time=os.time(),items={},
+        name=alife():actor():character_name(),faction=get_actor_true_community(),
+        money=a:money(),rank=a:character_rank(),rep=a:character_reputation(),icon=a:character_icon()}
+    local slots={}
+    for i=1,13 do local o=a:item_in_slot(i) if o then slots[o:id()]=i end end
+    a:iterate_inventory(function(_,o)
+        if not portable(o) then return end
+        local row={sec=o:section(),cond=o:condition(),slot=slots[o:id()],belt=a:is_on_belt(o),up={}}
+        if IsItem("multiuse",row.sec) then row.uses=o:get_remaining_uses() end
+        if o:is_ammo() then row.ammo=o:ammo_get_count() end
+        if o:is_weapon_magazined() then
+            row.mag=o:get_ammo_in_magazine()
+            row.ammo_type=o:get_ammo_type()
+            row.addons={}
+            for _,fn in ipairs({utils_item.get_attached_scope,utils_item.get_attached_silencer,utils_item.get_attached_gl}) do
+                local sec=fn(o)
+                if type(sec)=="string" and system_ini():section_exist(sec) then row.addons[#row.addons+1]=sec end
+            end
+        end
+        o:iterate_installed_upgrades(function(u) row.up[#row.up+1]=u return false end)
+        row.meta=xrr_item_mdata_capture(o:id(),true)
+        p.items[#p.items+1]=row
+    end,nil)
+    if zos_storage then
+        local tmp={}
+        zos_storage.save_state(tmp)
+        local z=tmp.zone_desktop
+        p.desktop={settings=z.settings,apps=z.apps,installed=z.installed}
+    end
+    return p
+end
+
+function capture()
+    if zone_freeplay.falling() or not profile or job or not db.actor or not db.actor:alive() or XrrIsConnected() then return end
+    local p=snapshot(profile)
+    if put(p) then
+        printf("[ZoneProfile] Saved %s rev %s items %s",p.id,tostring(p.rev),tostring(#p.items))
+        return p
+    end
+    printf("[ZoneProfile] Write failed")
+end
+
+function select_character(id)
+    local request=io.open(root().."next.txt","wb")
+    if not request then return false end
+    if id and valid(id) then request:write(id.." "..os.time()) end
+    request:close()
+    return id~=nil
+end
+
+local function init()
+    profile=nil
+    job=nil
+    next_write=time_global()+30000
+    local p
+    local request=io.open(root().."next.txt","rb")
+    if request then
+        local id,stamp=request:read("*a"):match("^(%d+_%d+) (%d+)$")
+        request:close()
+        select_character(nil)
+        if id and math.abs(os.time()-tonumber(stamp))<180 then p=get(id) end
+    end
+    if XrrIsConnected() or not zone_freeplay.enabled() then return end
+    local state=alife_storage_manager.get_state()
+    if not state.zone_freeplay_world then state.zone_freeplay_world={id=uid(),slot=0} end
+    local w=state.zone_freeplay_world
+    if p then
+        job={p=p,at=time_global()+1200}
+        level.disable_input()
+    else
+        -- Loading an old checkpoint must not overwrite a newer portable character.
+        local saved=get(w.character)
+        profile=(saved and saved.rev==w.revision) and saved.id or uid()
+        w.character=profile
+    end
+end
+
+local function stage(j)
+    local a=db.actor
+    local p=j.p
+    j.old={}
+    j.new={}
+    for _,row in ipairs(p.items) do
+        for _,sec in ipairs(row.addons or {}) do
+            if not system_ini():section_exist(sec) then error("Addon unavailable "..sec) end
+        end
+        for _,u in ipairs(row.up) do
+            if not system_ini():section_exist(u) then error("Upgrade unavailable "..u) end
+        end
+        if not system_ini():section_exist(row.sec) then error("Section unavailable "..row.sec) end
+    end
+    a:iterate_inventory(function(_,o) if portable(o) then j.old[#j.old+1]=o:id() end end,nil)
+    for i,row in ipairs(p.items) do
+        local o=alife_create_item(row.sec,a,{cond=row.cond,uses=row.uses,ammo=row.ammo})
+        if row.ammo and row.ammo>0 then o=o and o[1] end
+        if not o then error("Failed to stage "..row.sec) end
+        j.new[i]=o.id
+    end
+    j.at=time_global()+1000
+end
+
+local function restore(j)
+    local a=db.actor
+    local p=j.p
+    for i,id in ipairs(j.new) do
+        local o=level.object_by_id(id)
+        local row=p.items[i]
+        if not o or o:section()~=row.sec then error("Missing "..row.sec) end
+        if row.mag then o:set_ammo_elapsed(0) end
+        local force=inventory_upgrades.force_upgrade
+        inventory_upgrades.force_upgrade=true
+        local ok,err=pcall(function()
+            for _,u in ipairs(row.up) do
+                if not o:has_upgrade(u) then o:install_upgrade(u) end
+            end
+        end)
+        inventory_upgrades.force_upgrade=force
+        if not ok then error(err) end
+        if row.ammo then o:ammo_set_count(row.ammo) end
+        o:set_condition(row.cond)
+        if row.uses then o:set_remaining_uses(row.uses) end
+        if row.mag then
+            o:set_ammo_type(row.ammo_type)
+            o:set_ammo_elapsed(row.mag)
+            for _,sec in ipairs(row.addons) do
+                local se=alife_create_item(sec,a,{})
+                if se then j.attach=j.attach or {} j.attach[se.id]=id end
+            end
+        end
+        if row.meta then xrr_item_mdata_apply(id,row.meta) end
+    end
+    j.committing=true
+    for _,id in ipairs(j.old) do
+        local o=alife():object(id)
+        if o and o.parent_id==0 then alife_release(o) end
+    end
+    j.ready=true
+    j.at=time_global()+750
+end
+
+local function equip(j)
+    local a=db.actor
+    local p=j.p
+    for id,owner in pairs(j.attach or {}) do
+        local o,item=level.object_by_id(owner),level.object_by_id(id)
+        if o and item then o:weapon_addon_attach(item) end
+    end
+    for i,id in ipairs(j.new) do
+        local o=level.object_by_id(id)
+        local row=p.items[i]
+        if o and row.ammo then o:ammo_set_count(row.ammo) end
+        if o and row.slot then a:move_to_slot(o,row.slot,true) end
+    end
+    for i,id in ipairs(j.new) do
+        local o=level.object_by_id(id)
+        if o and p.items[i].belt then a:move_to_belt(o) end
+    end
+    a:give_money(p.money-a:money())
+    alife():actor():set_character_name(p.name)
+    a:set_character_rank(p.rank)
+    a:set_character_reputation(p.rep)
+    if p.icon and p.icon~="" then db.actor_binder.character_icon=p.icon a:set_character_icon(p.icon) end
+    if p.faction~=get_actor_true_community() then set_actor_true_community(p.faction,true) end
+    local state=alife_storage_manager.get_state()
+    if p.desktop and zos_storage then
+        local z=state.zone_desktop or {}
+        for k,v in pairs(p.desktop) do z[k]=v end
+        state.zone_desktop=z
+        zos_storage.restore(state)
+    end
+    state.zone_freeplay_world.character=p.id
+    zone_freeplay.arrive()
+    level.enable_input()
+    profile=p.id
+    job=nil
+    printf("[ZoneProfile] Restored %s items %s",p.id,tostring(#j.new))
+end
+
+function busy() return job~=nil end
+
+local function abort(j,err)
+    printf("[ZoneProfile] Import failed: %s",tostring(err))
+    level.enable_input()
+    if j.committing then
+        j.at=math.huge
+        exec_console_cmd("disconnect")
+        return
+    end
+    job=nil
+    local function discard(id)
+        local se=alife():object(id)
+        if se and se.parent_id==0 then alife_release(se) end
+    end
+    for _,id in ipairs(j.new or {}) do discard(id) end
+    for id in pairs(j.attach or {}) do discard(id) end
+    actor_menu.set_msg(1,game.translate_string("ui_zone_invalid"),8)
+end
+
+local function tick()
+    local now=time_global()
+    if job and now>=job.at and GameLoaded then
+        local j=job
+        local ok,err=pcall(not j.new and stage or not j.ready and restore or equip,j)
+        if not ok then abort(j,err) end
+    elseif profile and now>=next_write and not level.is_input_captured() then
+        next_write=now+30000
+        capture()
+    end
+end
+
+function start()
+    RegisterScriptCallback("actor_on_update",tick)
+    RegisterScriptCallback("save_state",function(state)
+        local p=capture()
+        if p and state.zone_freeplay_world then state.zone_freeplay_world.revision=p.rev end
+    end)
+    RegisterScriptCallback("actor_on_net_destroy",function() if job then level.enable_input() end profile=nil job=nil end)
+end
+function enter() init() end

@@ -1,5 +1,5 @@
 -- Zone Online. Run on the local actor only. World state stays with the host.
-local CAMERA, BLACK = 24731, 24732
+local BLACK = 24732
 local MIN_DISTANCE = 35
 local active, protection, next_check, saved_rescue = nil, 0, 0, nil
 local KEY = "options/xrrazom/xrr_session/zone_freeplay"
@@ -166,9 +166,60 @@ function destination(origin, first_tier)
     return choose(origin,list,blocked,nearby)
 end
 
+local function release_camera()
+    if active.camera then level.remove_cam_custom_position_direction() active.camera=nil end
+    if active.body then
+        local se=alife():object(active.body)
+        if se and se:section_name()=="stalker_azazel" then alife():release(se,true) end
+    end
+    active.body=nil
+end
+
+local function follow_head()
+    local body=active.body and level.object_by_id(active.body)
+    if not body or body:section()~="stalker_azazel" then return end
+    if body:alive() then
+        if not active.triggered then active.triggered=true body:kill(body) end
+        return
+    end
+    if not active.camera then
+        local shell=body:get_physics_shell()
+        if not shell then return end
+        local heading=db.actor:direction()
+        shell:set_linear_vel(vector():set(heading):mul(-1.4))
+        active.camera=true
+    end
+    local eye=body:bone_position("eye_right")
+    local h=body:bone_direction("bip01_head")
+    local dir=vector():set(h.x+math.rad(8),h.y-math.rad(20),h.z+math.pi/2)
+    level.set_cam_custom_position_direction(eye,dir,3,false,false)
+end
+
+local function spawn_body(actor)
+    local pos=actor:position()
+    pos:mad(actor:direction(),-0.45)
+    local client=XrrIsConnected()
+    local lv,gv=actor:level_vertex_id(),actor:game_vertex_id()
+    if client then XrrNet():SetClientCreateGate(false) end
+    local ok,se=pcall(function() return alife():create("stalker_azazel",pos,lv,gv) end)
+    if client then XrrNet():SetClientCreateGate(true) end
+    if not ok then printf("[ZoneCoop] Failed to create camera body") return end
+    if not se then return end
+    se:set_character_name(actor:character_name())
+    se.angle=vector():set(0,actor:direction():getH(),0)
+    -- Finish the fall from the live standing pose.
+    local data=alife_storage_manager.get_se_obj_state(se,true)
+    if data then data.visual=actor:get_visual_name() end
+    return se.id
+end
+
+local function fall()
+    active.body=spawn_body(db.actor)
+end
+
 local function cleanup()
     if active then
-        level.remove_cam_effector(CAMERA)
+        release_camera()
         level.remove_pp_effector(BLACK)
         level.enable_input()
         active=nil
@@ -178,7 +229,7 @@ end
 local function before_death(who,flags)
     if not flags.ret_value or not enabled() then return end
     local now=time_global()
-    if active or now<protection then
+    if active or zone_profiles.busy() or now<protection then
         db.actor:set_health_ex(1)
         flags.ret_value=false
         return
@@ -199,12 +250,21 @@ local function before_death(who,flags)
     level.disable_input()
     level.add_pp_effector("black_infinite.ppe",BLACK,true)
     level.set_pp_effector_factor(BLACK,0.001)
-    level.add_cam_effector("camera_effects\\zone_fall.anm",CAMERA,false,"")
+    active.fall=true
     printf("[ZoneCoop] %s tier=%s distance=%s",name,tostring(kind),tostring(math.floor(distance(origin,pos))))
 end
 
+function falling() return active~=nil end
+
+function arrive()
+    local pos=destination(db.actor:position())
+    if pos then db.actor:set_actor_position(pos) end
+    protection=time_global()+5500
+    checkpoint_due=time_global()+10000
+end
+
 local function checkpoint(now)
-    if not checkpoint_due or now<checkpoint_due or active or not enabled()
+    if zone_profiles.busy() or not checkpoint_due or now<checkpoint_due or active or not enabled()
         or XrrIsConnected() or not GameLoaded or not db.actor:alive()
         or level.is_input_captured() or db.actor:is_talking() then return end
     local state=alife_storage_manager.get_state()
@@ -230,9 +290,10 @@ local function tick()
         checkpoint(now)
     end
     if not active then return end
+    if active.fall then active.fall=nil fall() active.start=now elseif active.body then follow_head() end
     local dt=now-active.start
-    if dt<1600 then
-        level.set_pp_effector_factor(BLACK,math.max(0.001,(dt-850)/750))
+    if dt<2500 then
+        level.set_pp_effector_factor(BLACK,math.max(0.001,(dt-1750)/750))
     elseif not active.black then
         level.set_pp_effector_factor(BLACK,1)
         active.black=now
@@ -241,7 +302,7 @@ local function tick()
             active.pos=destination(db.actor:position()) or active.pos
         end
         db.actor:set_actor_position(active.pos)
-        level.remove_cam_effector(CAMERA)
+        release_camera()
         gamemode_azazel.heal_everything()
         active.moved=now
         protection=now+5500
@@ -258,10 +319,12 @@ local function tick()
 end
 
 function on_game_start()
+    zone_profiles.start()
     RegisterScriptCallback("actor_on_first_update",function()
         ready=true
         protection=0
         checkpoint_due=time_global()+180000
+        zone_profiles.enter()
         next_check=0
         session()
     end)
@@ -274,6 +337,6 @@ function on_game_start()
     RegisterScriptCallback("actor_on_before_death",before_death)
     RegisterScriptCallback("actor_on_update",tick)
     RegisterScriptCallback("actor_on_before_hit",function(hit,bone,flags)
-        if active or time_global()<protection then flags.ret_value=false hit.power=0 end
+        if active or zone_profiles.busy() or time_global()<protection then flags.ret_value=false hit.power=0 end
     end)
 end
