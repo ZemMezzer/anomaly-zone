@@ -208,9 +208,9 @@ local function spawn_body(actor)
     if not se then return end
     se:set_character_name(actor:character_name())
     se.angle=vector():set(0,actor:direction():getH(),0)
-    -- Finish the fall from the live standing pose.
-    local data=alife_storage_manager.get_se_obj_state(se,true)
-    if data then data.visual=actor:get_visual_name() end
+    -- Set the model before net_spawn. Swapping a live rig from xr_motivator
+    -- during spawn can interrupt the physics-driven death camera.
+    se:set_visual_name(actor:get_visual_name())
     return se.id
 end
 
