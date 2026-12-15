@@ -37,4 +37,23 @@
     <string id="ui_zone_routes"><text>Open Zone</text></string>
     <string id="ui_zone_yes"><text>On</text></string>
     <string id="ui_zone_no"><text>Off</text></string>
+    <string id="ui_zone_maker"><text>Create character</text></string>
+    <string id="ui_zone_call"><text>Character name</text></string>
+    <string id="ui_zone_group"><text>Faction</text></string>
+    <string id="ui_zone_kit"><text>Starting gear</text></string>
+    <string id="ui_zone_spawn"><text>Starting location</text></string>
+    <string id="ui_zone_badcall"><text>Enter a name of 1 to 32 characters</text></string>
+    <string id="ui_zone_begin"><text>Start game</text></string>
+    <string id="ui_zone_lore_stalker"><text>Loners live off salvage and contracts. They travel alone or form small teams for expeditions.</text></string>
+    <string id="ui_zone_lore_dolg"><text>Duty aims to contain the Zone. Its patrols guard the perimeter and defend settlements from mutants.</text></string>
+    <string id="ui_zone_lore_freedom"><text>Freedom wants open access to the Zone. Its scouts spend long stretches away from base.</text></string>
+    <string id="ui_zone_lore_csky"><text>Clear Sky studies the nature of the Zone through field surveys and sample collection in the Swamps.</text></string>
+    <string id="ui_zone_lore_ecolog"><text>Ecologists survey anomalies and bring artifacts back to their labs. They often hire guides for fieldwork.</text></string>
+    <string id="ui_zone_lore_killer"><text>Mercenaries take contracts for documents, rare finds and intelligence on restricted facilities.</text></string>
+    <string id="ui_zone_lore_army"><text>The military guards the perimeter and controls access to the Zone. Checkpoint duty alternates with long patrols.</text></string>
+    <string id="ui_zone_lore_bandit"><text>Bandits profit from smuggling and extortion. Their camps sit close to trade routes and abandoned outposts.</text></string>
+    <string id="ui_zone_lore_monolith"><text>Monolith guards the approaches to the centre of the Zone. Its members put their shrine before their own lives.</text></string>
+    <string id="ui_zone_lore_renegade"><text>Renegades hide on the fringes of the Zone, relying on scavenging and raids for supplies.</text></string>
+    <string id="ui_zone_lore_greh"><text>Sin reveres the Zone. Its followers shun outsiders and collect relics in dangerous areas.</text></string>
+    <string id="ui_zone_lore_isg"><text>The International Scientific Group conducts covert expeditions to scout sites and gather research data.</text></string>
 </string_table>

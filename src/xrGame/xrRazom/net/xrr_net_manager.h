@@ -336,6 +336,7 @@ private:
         bool          active{ false };
         bool          accepted{ false };
         u32           deadline_ms{ 0 };   // GetTickCount() clock; until accepted
+        xr_string     nickname;
         XrrRawMessage acceptance;         // the MCM_AUTHORITY, first in the session's queue
     };
     JoinTrial           m_join_trial;

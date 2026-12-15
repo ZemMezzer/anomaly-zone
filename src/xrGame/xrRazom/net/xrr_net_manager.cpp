@@ -195,7 +195,7 @@ void xrr_on_level_objects_removed()
 
 XrrNetManager::XrrNetManager()
 {
-    // Never the Steam persona. A Steam +connect cold start constructs this before
+    // A Steam +connect cold start constructs the manager before
     // the user.ltx replay, whose change hooks then push the saved values.
     set_nickname(g_xrr_player_name);
     Msg("[xrRazom] self_id=%llu nickname=%s mode=%d",
@@ -818,6 +818,19 @@ void XrrNetManager::drop_join_question()
     m_join_question = {};
 }
 
+// Resolve once on the main thread. Keep the local character name in user.ltx.
+static xr_string steam_join_name(const xr_string& fallback)
+{
+    if (!xrr::transport::has_friends()) return fallback;
+    pcstr persona = xrr::transport::nickname();
+    if (!persona || !*persona) return fallback;
+    xr_string name = UTF8_to_CP1251(persona);
+    for (char& c : name)
+        if (static_cast<unsigned char>(c) < 32) c = ' ';
+    name = xrr_sanitize_player_name(name.c_str());
+    return name.empty() || name.find_first_not_of("? ") == xr_string::npos ? fallback : name;
+}
+
 bool XrrNetManager::start_join_trial(pcstr route, u64 host_steam64, u16 virtual_port, pcstr addr_port)
 {
     if (join_trial_refused(route, host_steam64, addr_port))
@@ -831,12 +844,16 @@ bool XrrNetManager::start_join_trial(pcstr route, u64 host_steam64, u16 virtual_
         xrr_join_trial_failed_tip("ui_xrr_connection_failed");
         return false;
     }
+    const xr_string nickname = lan ? xr_string(g_xrr_player_name) : steam_join_name(m_nickname);
+    m_link.set_hello_nickname(nickname.c_str());
     if (!(lan ? m_link.start_trial_lan(addr_port) : m_link.start_trial_steam(host_steam64, virtual_port)))
     {
+        m_link.set_hello_nickname(m_nickname.c_str());
         xrr_join_trial_failed_tip("ui_xrr_connection_failed");
         return false;
     }
 
+    m_join_trial.nickname = nickname;
     m_join_trial.active      = true;
     m_join_trial.deadline_ms = GetTickCount() + XRR_JOIN_TRIAL_MS;
     Msg("[xrRazom] join trial (%s): handshaking from inside the world (%s) — it stays as it is "
@@ -850,6 +867,7 @@ void XrrNetManager::cancel_join_trial(pcstr why)
     if (!m_join_trial.active) return;
     Msg("[xrRazom] join trial cancelled: %s", why);
     m_link.close_trial("join trial cancelled");
+    m_link.set_hello_nickname(m_nickname.c_str());
     m_join_trial = {};
 }
 
@@ -860,6 +878,7 @@ void XrrNetManager::fail_join_trial(const xr_string& reason)
     Msg("![xrRazom] join trial failed (%s): %s", reason.c_str(),
         m_join_trial.accepted ? "after the host accepted, the world already left"
                               : "the world is kept");
+    m_link.set_hello_nickname(m_nickname.c_str());
     // Past the acceptance the world is gone: only the menu can say why.
     if (m_join_trial.accepted)
         m_pending_error = token;
@@ -927,6 +946,8 @@ void XrrNetManager::service_join_trial()
     if (!m_link.adopt_trial()) return;   // lost in the hand-off: the next tick reports it
 
     Msg("[xrRazom] join trial: at the main menu — the trial link is now the session's");
+    m_nickname = m_join_trial.nickname;
+    m_link.set_hello_nickname(m_nickname.c_str());
     enter_session(/*as_host=*/false, m_link.is_lan() ? "ui_xrr_presence_joined_lan"
                                                       : "ui_xrr_presence_joined");
     // Ahead of everything receive_peer pulls from the same connection.
@@ -1676,8 +1697,14 @@ bool XrrNetManager::join_host(u64 host_steam64, u16 virtual_port)
     }
     // Without a handle nothing may be armed: a forced always-active flag with no
     // session to restore it would reach cfg_save.
+    const xr_string nickname = steam_join_name(m_nickname);
+    m_link.set_hello_nickname(nickname.c_str());
     if (!m_link.connect_steam(host_steam64, virtual_port))
+    {
+        m_link.set_hello_nickname(m_nickname.c_str());
         return false;
+    }
+    m_nickname = nickname;
 
     enter_session(/*as_host=*/false, "ui_xrr_presence_joined");
     return true;
@@ -1762,6 +1789,7 @@ void XrrNetManager::end_session()
 
     lua_State* const L = lua_state();
 
+    const bool steam_guest = !m_is_host && !m_link.is_lan();
     send_final_peer_reports(L);
     notify_and_close_peer_links(L);
     reset_session_flags();
@@ -1774,6 +1802,11 @@ void XrrNetManager::end_session()
     // Unordered per-module resets; ones with an ordering constraint live in the steps above.
     xrr_player_sync_reset();
     xrr_lifetime_end(XrrLifetime::Session);
+    if (steam_guest)
+    {
+        m_nickname = g_xrr_player_name;
+        m_link.set_hello_nickname(m_nickname.c_str());
+    }
 }
 
 // end_session()'s steps

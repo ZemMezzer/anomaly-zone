@@ -37,4 +37,23 @@
     <string id="ui_zone_routes"><text>Открытая Зона</text></string>
     <string id="ui_zone_yes"><text>Вкл.</text></string>
     <string id="ui_zone_no"><text>Выкл.</text></string>
+    <string id="ui_zone_maker"><text>Создание персонажа</text></string>
+    <string id="ui_zone_call"><text>Имя персонажа</text></string>
+    <string id="ui_zone_group"><text>Группировка</text></string>
+    <string id="ui_zone_kit"><text>Стартовое снаряжение</text></string>
+    <string id="ui_zone_spawn"><text>Место старта</text></string>
+    <string id="ui_zone_badcall"><text>Введите имя от 1 до 32 символов</text></string>
+    <string id="ui_zone_begin"><text>Начать игру</text></string>
+    <string id="ui_zone_lore_stalker"><text>Одиночки живут за счёт находок и заказов. Работают по одному или собираются в небольшие группы для вылазок.</text></string>
+    <string id="ui_zone_lore_dolg"><text>«Долг» стремится остановить распространение Зоны. Бойцы патрулируют рубежи и защищают поселения от мутантов.</text></string>
+    <string id="ui_zone_lore_freedom"><text>«Свобода» отстаивает открытый доступ в Зону. Её разведчики подолгу работают вдали от базы.</text></string>
+    <string id="ui_zone_lore_csky"><text>«Чистое небо» изучает природу Зоны. Группа ведёт полевые наблюдения и собирает образцы на Болотах.</text></string>
+    <string id="ui_zone_lore_ecolog"><text>Учёные проводят замеры, изучают аномалии и вывозят артефакты в лаборатории. В экспедициях часто полагаются на проводников.</text></string>
+    <string id="ui_zone_lore_killer"><text>Наёмники работают по контрактам. Заказчиков интересуют документы, редкие находки и сведения о закрытых объектах.</text></string>
+    <string id="ui_zone_lore_army"><text>Военные охраняют периметр и контролируют проходы в Зону. Служба на блокпостах сменяется дальними патрулями.</text></string>
+    <string id="ui_zone_lore_bandit"><text>Бандиты наживаются на контрабанде и поборах. Их лагеря тяготеют к торговым путям и заброшенным стоянкам.</text></string>
+    <string id="ui_zone_lore_monolith"><text>Бойцы «Монолита» охраняют подступы к центру Зоны. Для них защита святыни важнее собственной жизни.</text></string>
+    <string id="ui_zone_lore_renegade"><text>Ренегаты прячутся на окраинах Зоны. Без постоянного снабжения они живут за счёт случайных находок и налётов.</text></string>
+    <string id="ui_zone_lore_greh"><text>«Грех» почитает Зону как святыню. Его последователи избегают чужаков и собирают реликвии в опасных районах.</text></string>
+    <string id="ui_zone_lore_isg"><text>Международная исследовательская группа ведёт закрытые экспедиции. Её задачи включают разведку и сбор научных данных.</text></string>
 </string_table>
