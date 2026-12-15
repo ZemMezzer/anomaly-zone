@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../bridge/xrr_camera_body.h"
 #include "pch_script.h"
 #include "xrr_mirror_registry.h"
 #include "xrr_mirror_apply.h"
@@ -326,7 +327,8 @@ void xrr_task_shadow_forget(u16 id)
 
 bool xrr_peer_world_live(const CEntity* entity)
 {
-    return s_peer_world && entity && entity->g_Alive() && s_host_death_id != entity->ID();
+    return s_peer_world && entity && entity->g_Alive() && s_host_death_id != entity->ID()
+        && !xrr_local_camera_body(entity->cNameSect().c_str());
 }
 
 // The object side of xrr_creature_is_mirrored: the peer creates no creature of
@@ -334,6 +336,7 @@ bool xrr_peer_world_live(const CEntity* entity)
 bool xrr_is_npc_mirror(const CObject* obj)
 {
     if (!s_peer_world || !obj) return false;
+    if (xrr_local_camera_body(obj->cNameSect().c_str())) return false;
     if (obj->CLS_ID == CLSID_AI_CROW) return true;
     CGameObject* go = const_cast<CObject*>(obj)->cast_game_object();
     return go && go->cast_custom_monster();

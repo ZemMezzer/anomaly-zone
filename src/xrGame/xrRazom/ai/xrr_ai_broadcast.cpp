@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../bridge/xrr_camera_body.h"
 #include "pch_script.h"
 #include "xrr_ai_broadcast.h"
 #include "xrr_ai_flags.h"
@@ -311,7 +312,7 @@ void XrrAiBroadcast::backfill_alive_npcs(XrrNetManager* mgr)
     for (u32 i = 0; i < count; ++i)
     {
         CObject* obj = list.o_get_by_iterator(i);
-        if (!obj || !obj->Local()) continue;
+        if (!obj || !obj->Local() || xrr_local_camera_body(obj->cNameSect().c_str())) continue;
         if (mgr->dummies().is_dummy(static_cast<u16>(obj->ID()))) continue;
         if (!smart_cast<CAI_Stalker*>(obj) && !smart_cast<CBaseMonster*>(obj))
             continue;

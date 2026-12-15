@@ -19,6 +19,7 @@
 #include "level.h"
 #include "map_manager.h"
 #include "xrRazom/bridge/xrr_bridge_core.h"  // xrRazom
+#include "xrRazom/bridge/xrr_camera_body.h"
 #include "xrRazom/bridge/xrr_bridge_world.h"  // xrRazom
 
 void CSE_ALifeDynamicObject::on_spawn()
@@ -150,7 +151,7 @@ void CSE_ALifeDynamicObject::try_switch_online()
 	// xrRazom: on a peer the host decides which creatures are online. What this
 	// blocks is the peer's own creature records: task shadows and a-life phantoms.
 	if (cast_creature_abstract() && ID != alife().graph().actor()->ID &&
-	    xrr_peer_blocks_online(ID))
+	    xrr_peer_blocks_online(ID) && !xrr_local_camera_body(s_name.c_str()))
 	{
 		on_failed_switch_online();
 		return;

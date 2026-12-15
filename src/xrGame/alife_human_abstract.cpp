@@ -14,6 +14,7 @@
 #include "alife_simulator.h"
 #include "relation_registry.h"
 #include "xrRazom/bridge/xrr_bridge_core.h"  // xrRazom
+#include "xrRazom/bridge/xrr_camera_body.h"
 
 void CSE_ALifeHumanAbstract::update()
 {
@@ -82,7 +83,7 @@ void CSE_ALifeHumanAbstract::spawn_supplies()
 	// xrRazom: a peer's stalkers are the host's and arrive with their inventory in their
 	// rows. The actor takes CSE_ALifeCreatureActor::spawn_supplies instead, so it keeps
 	// its PDA; its gear comes from the WORLD_CREATE bundle.
-	if (xrr_is_peer_session())
+	if (xrr_is_peer_session() || xrr_local_camera_body(s_name.c_str()))
 		return;
 	inherited1::spawn_supplies();
 	inherited2::spawn_supplies();

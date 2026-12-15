@@ -62,6 +62,7 @@
 #include "smart_cover_planner_target_selector.h"
 #include "../../../xrEngine/CameraBase.h"
 #include "../../xrRazom/bridge/xrr_bridge_core.h"  // xrRazom
+#include "../../xrRazom/bridge/xrr_camera_body.h"
 #include "../../xrRazom/bridge/xrr_bridge_creatures.h"  // xrRazom
 #include "../../xrRazom/bridge/xrr_bridge_world.h"  // xrRazom
 
@@ -1296,6 +1297,7 @@ float CAI_Stalker::Radius() const
 
 void CAI_Stalker::spawn_supplies()
 {
+	if (xrr_local_camera_body(cNameSect().c_str())) return;
 	inherited::spawn_supplies();
 	CObjectHandler::spawn_supplies();
 }

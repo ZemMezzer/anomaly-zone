@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../bridge/xrr_camera_body.h"
 #include "pch_script.h"
 #include "xrr_peer_proxy.h"
 #include "../net/xrr_net_manager.h"
@@ -323,7 +324,7 @@ void xrr_proxy_emit_join_sync_to(u64 peer_netid)
             continue;
         }
 
-        if (smart_cast<CActor*>(obj)) continue;
+        if (smart_cast<CActor*>(obj) || xrr_local_camera_body(section)) continue;
 
         if (CAI_Crow* crow = smart_cast<CAI_Crow*>(obj))
         {

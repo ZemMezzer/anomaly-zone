@@ -179,18 +179,21 @@ function destination(origin, first_tier, join_kind)
     return choose(origin,list,blocked,nearby)
 end
 
+local CAMERA_BODY="zone_camera_body"
 local function release_camera()
     if active.camera then level.remove_cam_custom_position_direction() active.camera=nil end
     if active.body then
         local se=alife():object(active.body)
-        if se and se:section_name()=="stalker_azazel" then alife():release(se,true) end
+        if se and se:section_name()==CAMERA_BODY then
+            if XrrIsConnected() then xrr_release_direct(se.id) else alife():release(se,true) end
+        end
     end
     active.body=nil
 end
 
 local function follow_head()
     local body=active.body and level.object_by_id(active.body)
-    if not body or body:section()~="stalker_azazel" then return end
+    if not body or body:section()~=CAMERA_BODY then return end
     if body:alive() then
         if not active.triggered then active.triggered=true body:kill(body) end
         return
@@ -211,11 +214,8 @@ end
 local function spawn_body(actor)
     local pos=actor:position()
     pos:mad(actor:direction(),-0.45)
-    local client=XrrIsConnected()
     local lv,gv=actor:level_vertex_id(),actor:game_vertex_id()
-    if client then XrrNet():SetClientCreateGate(false) end
-    local ok,se=pcall(function() return alife():create("stalker_azazel",pos,lv,gv) end)
-    if client then XrrNet():SetClientCreateGate(true) end
+    local ok,se=pcall(function() return alife():xrr_create_direct(CAMERA_BODY,pos,lv,gv) end)
     if not ok then printf("[ZoneCoop] Failed to create camera body") return end
     if not se then return end
     se:set_character_name(actor:character_name())
@@ -535,6 +535,7 @@ local function tick()
         local elapsed=now-active.moved
         if elapsed>=1700 then
             cleanup()
+            if XrrHosting or XrrIsConnected() then XrrNet():AfterFreeplayRespawn() end
             checkpoint_due=now+2500
             printf("[ZoneCoop] Respawn complete")
         elseif elapsed>=700 then

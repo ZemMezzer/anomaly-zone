@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../bridge/xrr_camera_body.h"
 #include "pch_script.h"
 #include "xrr_online_bulk.h"
 #include "../net/xrr_net_manager.h"
@@ -154,7 +155,7 @@ void xrr_fill_creature_record(PendingMirrorSpawn& entry, CCustomMonster* mon, bo
 bool xrr_creature_is_mirrored(const CSE_Abstract* se)
 {
     const CSE_ALifeDynamicObject* dyn = smart_cast<const CSE_ALifeDynamicObject*>(se);
-    if (!dyn || dyn->ID_Parent != 0xffff || !const_cast<CSE_ALifeDynamicObject*>(dyn)->cast_creature_abstract())
+    if (!dyn || xrr_local_camera_body(dyn->s_name.c_str()) || dyn->ID_Parent != 0xffff || !const_cast<CSE_ALifeDynamicObject*>(dyn)->cast_creature_abstract())
         return false;
     return !smart_cast<const CSE_ALifeCreatureActor*>(dyn) && !smart_cast<const CSE_ALifeCreaturePhantom*>(dyn);
 }

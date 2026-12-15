@@ -1133,6 +1133,16 @@ static void lua_players_send_teleport_request(XrrPlayersFacade*,
     xrr_teleport_send_request(*peer, dest, has_dir ? heading : 0.f, has_dir, origin, (u16)gvid);
 }
 
+// Re-advertise the local actor after Freeplay moves it without a new net spawn.
+// Keep sequence numbers and inventory ownership intact.
+static void lua_net_after_respawn(XrrNetManager*)
+{
+    auto& state = xrr_player_sync_state();
+    state.baseline_valid = false;
+    state.equipped_next_poll_ms = 0;
+    state.equipped_force_send = true;
+}
+
 // Mod API since v1.3, kept as a no-op for one release: the peer session arms the gate.
 static void lua_net_set_client_create_gate(XrrNetManager*, bool)
 {
@@ -1267,6 +1277,7 @@ void xrr_script_register(lua_State* L)
             .def("SetPendingError",          &XrrNetManager::set_pending_error)
             .def("PendingError",             &XrrNetManager::pending_error)
             .def("ClearPendingError",        &XrrNetManager::clear_pending_error)
+            .def("AfterFreeplayRespawn", &lua_net_after_respawn)
             .def("SetClientCreateGate",      &lua_net_set_client_create_gate)
             .def("SetPeerChainWindow",       &XrrNetManager::set_peer_chain_window)
             .def("PeerChainWindow",          &XrrNetManager::peer_chain_window)

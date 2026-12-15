@@ -3,6 +3,7 @@
 #include "../net/xrr_net_manager.h"
 #include "../net/xrr_send.h"
 #include "xrr_alife_send.h"
+#include "../bridge/xrr_camera_body.h"
 #include "../core/xrr_buf.h"
 #include "../core/xrr_lua_call.h"
 #include "../core/xrr_engine_bridge.h"
@@ -360,6 +361,7 @@ void xrr_on_object_net_spawn(CGameObject* obj)
     // A spawn on a destroyed-objects id means the id was recycled; prune before
     // any session gate so a late joiner's replay never sees the stale entry.
     xrr_destroyed_prune(obj->ID());
+    if (xrr_local_camera_body(obj->cNameSect().c_str())) return;
 
     // CActor::net_Spawn assigns g_actor before this seam. Ahead of the session
     // gate: the wounded debug gate arms the feature solo too.
@@ -385,7 +387,7 @@ static void xrr_on_alife_npc_offline(u16 id)
     if (!g_pGameLevel) return;
     const CALifeSimulator* alife = ai().get_alife();
     CSE_Abstract* se = alife ? alife->objects().object(id, true) : nullptr;
-    if (!se || !se->cast_creature_abstract() || smart_cast<CSE_ALifeCreatureActor*>(se)) return;
+    if (!se || xrr_local_camera_body(se->s_name.c_str()) || !se->cast_creature_abstract() || smart_cast<CSE_ALifeCreatureActor*>(se)) return;
 
     host->net.ai_broadcast().prune_entity(static_cast<u32>(id));
     send_entity_offline(*host, static_cast<u32>(id));
@@ -593,6 +595,8 @@ void xrr_on_alife_entity_release(class CSE_Abstract* se)
     xrr_world_seed_forget(static_cast<u16>(se->ID));
     xrr_creation_rows_forget(static_cast<u16>(se->ID));
 
+    if (xrr_local_camera_body(se->s_name.c_str())) return;
+
     // g_pGameLevel goes null first in level unload; skip that release flood.
     if (!g_pGameLevel) return;
 
@@ -651,6 +655,7 @@ static void peer_on_entity_die(XrrPeer& peer, CGameObject* victim)
 void xrr_on_entity_die(CGameObject* victim, CGameObject* killer)
 {
     if (!victim) return;
+    if (xrr_local_camera_body(victim->cNameSect().c_str())) return;
     xrr_wounded_notify_death(victim);
     if (smart_cast<CActor*>(victim))
     {
