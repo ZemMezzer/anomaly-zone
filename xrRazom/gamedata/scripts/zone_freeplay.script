@@ -263,12 +263,7 @@ function arrive()
     checkpoint_due=time_global()+10000
 end
 
-local function checkpoint(now)
-    if zone_profiles.busy() or not checkpoint_due or now<checkpoint_due or active or not enabled()
-        or XrrIsConnected() or not GameLoaded or not db.actor:alive()
-        or level.is_input_captured() or db.actor:is_talking() then return end
-    local state=alife_storage_manager.get_state()
-    if state.enable_campfire_mode or state.enable_conditions_mode or state.enable_timer_mode then return end
+local function rotate_slot(state,now)
     local world=state.zone_freeplay_world
     if not world then
         world={id=tostring(os.time()).."_"..tostring(math.random(10000,99999)),slot=0}
@@ -278,13 +273,105 @@ local function checkpoint(now)
     world.slot=(world.slot%5)+1
     checkpoint_due=now+180000
     local slot="zone_"..world.id.."_"..world.slot
+    return slot
+end
+
+local pending,skip_until
+
+function request_exit(command)
+    if pending then return true end
+    if not ready or not db.actor or not db.actor:alive() or level.name()=="fake_start" then return false end
+    if skip_until and time_global()<skip_until then return false end
+    pending={command=command,peer=XrrIsConnected(),deadline=time_global()+20000}
+    printf("[ZoneExit] Requested %s",command)
+    exec_console_cmd("main_menu off")
+    return true
+end
+
+local function fail_exit()
+    alife_storage_manager.get_state().zone_exit_token=nil
+    pending=nil
+    skip_until=time_global()+15000
+    printf("[ZoneExit] Save failed, exit cancelled")
+    actor_menu.set_msg(1,game.translate_string("ui_zone_exit_failed"),12)
+end
+
+local function finish_exit()
+    local command=pending.command
+    pending=nil
+    printf("[ZoneExit] Complete %s",command)
+    local gm=XrrNet()
+    pcall(gm.EndSession,gm)
+    exec_console_cmd(command)
+end
+
+local function update_exit(now)
+    local q=pending
+    if q.done then
+        if now>=q.done+250 then finish_exit() end
+        return
+    end
+    if now>q.deadline then fail_exit() return end
+    if q.slot or active or zone_profiles.busy() or not GameLoaded then return end
+    if q.peer then
+        if not XrrIsConnected() or not zone_profiles.flush_guest() then fail_exit() return end
+        finish_exit()
+        return
+    end
+    if XrrIsConnected() then fail_exit() return end
+    local state=alife_storage_manager.get_state()
+    if enabled() then
+        q.slot=rotate_slot(state,now)
+    elseif not (state.ironman and state.ironman.uuid) then
+        q.slot="zone_exit_autosave"
+    end
+    if not q.slot then fail_exit() return end
+    -- A previous rotation can leave a valid but stale sidecar for this slot.
+    q.token=tostring(os.time()).."_"..tostring(now)
+    state.zone_exit_token=q.token
+    printf("[ZoneExit] Saving %s",q.slot)
+    exec_console_cmd("save "..q.slot)
+end
+
+-- This hook runs after the engine closes the save and writes peer data.
+local function watch_save()
+    local manager=alife_storage_manager
+    local saved=manager.CALifeStorageManager_save
+    manager.CALifeStorageManager_save=function(fname,...)
+        saved(fname,...)
+        local q=pending
+        if not q or not q.slot or fname:lower()~=q.slot..".scop" then return end
+        local path=getFS():update_path("$game_saves$",q.slot..".scoc")
+        local f=io.open(path,"rb")
+        if not f then return end
+        local bytes=f:read("*a")
+        f:close()
+        local ok,data=pcall(marshal.decode,bytes)
+        if not ok or type(data)~="table" or not valid_saved_game(q.slot) then return end
+        if data.zone_exit_token~=q.token then return end
+        local w=data.zone_freeplay_world
+        if enabled() and (not w or "zone_"..w.id.."_"..w.slot~=q.slot) then return end
+        alife_storage_manager.get_state().zone_exit_token=nil
+        q.done=time_global()
+        printf("[ZoneExit] Committed %s",fname)
+    end
+end
+
+local function checkpoint(now)
+    if zone_profiles.busy() or not checkpoint_due or now<checkpoint_due or active or not enabled()
+        or XrrIsConnected() or not GameLoaded or not db.actor:alive()
+        or level.is_input_captured() or db.actor:is_talking() then return end
+    local state=alife_storage_manager.get_state()
+    if state.enable_campfire_mode or state.enable_conditions_mode or state.enable_timer_mode then return end
+    local slot=rotate_slot(state,now)
+    if not slot then return end
     printf("[ZoneCoop] Checkpoint %s",slot)
     exec_console_cmd("save "..slot)
 end
 
 local function tick()
     local now=time_global()
-    if now>=next_check then
+    if pending then update_exit(now) elseif now>=next_check then
         next_check=now+1000
         session()
         checkpoint(now)
@@ -320,6 +407,7 @@ end
 
 function on_game_start()
     zone_profiles.start()
+    watch_save()
     RegisterScriptCallback("actor_on_first_update",function()
         ready=true
         protection=0
@@ -330,6 +418,7 @@ function on_game_start()
     end)
     RegisterScriptCallback("actor_on_net_destroy",function()
         cleanup()
+        pending,skip_until=nil,nil
         checkpoint_due=nil
         ready,advertised,protection=false,nil,0
         if saved_rescue then exec_console_cmd("xrr_rescue on") saved_rescue=nil end

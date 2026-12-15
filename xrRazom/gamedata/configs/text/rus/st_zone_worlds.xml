@@ -31,4 +31,5 @@
     <string id="ui_zone_profile"><text>Личный профиль</text></string>
     <string id="ui_zone_archive_label"><text>Старое сохранение</text></string>
     <string id="ui_zone_resume"><text>Войти</text></string>
+    <string id="ui_zone_exit_failed"><text>Не удалось сохранить игру. Повторите выход в течение 15 секунд, чтобы выйти без сохранения.</text></string>
 </string_table>

@@ -352,6 +352,13 @@ local function tick()
     end
 end
 
+function flush_guest()
+    if not guest then return true end
+    if not profile or not GameLoaded or not XrrIsConnected() then return false end
+    local ok,p=pcall(capture)
+    return ok and p~=nil
+end
+
 function save_guest()
     if guest and GameLoaded and db.actor and XrrIsConnected() then
         local ok,err=pcall(capture)

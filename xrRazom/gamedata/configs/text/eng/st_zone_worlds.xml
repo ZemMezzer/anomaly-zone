@@ -31,4 +31,5 @@
     <string id="ui_zone_profile"><text>Local profile</text></string>
     <string id="ui_zone_archive_label"><text>Legacy save</text></string>
     <string id="ui_zone_resume"><text>Enter</text></string>
+    <string id="ui_zone_exit_failed"><text>Save failed. Repeat exit within 15 seconds to leave without saving.</text></string>
 </string_table>
