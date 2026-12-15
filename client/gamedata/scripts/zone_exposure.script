@@ -1,0 +1,86 @@
+-- Local feedback only. Hit power here is already adjusted for protection.
+local overlay, last_update
+local heat = {}
+local acid = {}
+local channels = {heat, acid}
+
+class "ZoneExposureOverlay" (CUIScriptWnd)
+function ZoneExposureOverlay:__init() super()
+    local xml = CScriptXmlInit()
+    xml:ParseFile("ui_zone_exposure.xml")
+    heat.view = xml:InitStatic("heat", self)
+    acid.view = xml:InitStatic("acid", self)
+    for _, channel in ipairs(channels) do channel.view:Show(false) end
+end
+function ZoneExposureOverlay:__finalize() end
+
+local function reset()
+    if overlay and overlay.visible then get_hud():RemoveDialogToRender(overlay) end
+    overlay, last_update = nil, nil
+    for _, c in ipairs(channels) do
+        c.view, c.peak, c.alpha, c.started = nil, nil, nil, nil
+    end
+end
+
+local function on_hit(h, target)
+    if not target or not db.actor or target:id() ~= db.actor:id() or h.power <= 0 then return end
+    local c
+    if h.type == hit.chemical_burn then
+        c = acid
+    elseif h.type == hit.light_burn or h.type == hit.burn then
+        c = heat
+    else
+        return
+    end
+    local now = time_global()
+    -- Small periodic ticks build up, with a cap to keep the scene readable.
+    local previous = c.started and now - c.started < 550 and c.peak or 0
+    c.peak = math.min(0.85, 0.24 + 2.4 * math.sqrt(h.power) + 0.38 * previous)
+    c.started = now
+end
+
+local function update()
+    if not heat.started and not acid.started then return end
+    if not db.actor or not db.actor:alive() then reset() return end
+    local now = time_global()
+    local dt = last_update and math.min(100, math.max(0, now - last_update)) or 16
+    last_update = now
+    local visible = false
+    for _, c in ipairs(channels) do
+        if c.started then
+            local age = now - c.started
+            local fade = math.max(0, math.min(1, (age - 350) / 1050))
+            local target = c.peak * (1 - fade * fade * (3 - 2 * fade))
+            c.alpha = target + ((c.alpha or 0) - target) * math.exp(-dt / 75)
+            if age < 0 or age >= 1400 then
+                c.started, c.alpha = nil, nil
+            else
+                visible = true
+            end
+        end
+    end
+    if visible and main_hud_shown() then
+        if not overlay then overlay = ZoneExposureOverlay() end
+        if not overlay.visible then
+            get_hud():AddDialogToRender(overlay)
+            overlay.visible = true
+        end
+        for _, c in ipairs(channels) do
+            c.view:Show(c.started ~= nil)
+            if c.started then
+                local pulse = 0.94 + 0.06 * math.sin(now * 0.007)
+                c.view:SetTextureColor(GetARGB(math.floor(255 * pulse * c.alpha), 255, 255, 255))
+            end
+        end
+    elseif overlay and overlay.visible then
+        get_hud():RemoveDialogToRender(overlay)
+        overlay.visible = false
+    end
+    if not visible then last_update = nil end
+end
+
+function on_game_start()
+    RegisterScriptCallback("on_before_hit_after_calcs", on_hit)
+    RegisterScriptCallback("actor_on_update", update)
+    RegisterScriptCallback("actor_on_net_destroy", reset)
+end
