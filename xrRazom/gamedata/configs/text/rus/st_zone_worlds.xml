@@ -12,4 +12,9 @@
     <string id="ui_zone_items"><text>Предметы</text></string>
     <string id="ui_zone_invalid"><text>Не удалось загрузить данные</text></string>
     <string id="ui_zone_delete_hint"><text>Удаление доступно в списке всех сохранений</text></string>
+    <string id="ui_zone_peer"><text>Подключиться по IP</text></string>
+    <string id="ui_zone_peer_hint"><text>Профиль заменит снаряжение и деньги вашего персонажа у хоста Freeplay. Для обычного входа выберите персонажа хоста.</text></string>
+    <string id="ui_zone_native"><text>Персонаж хоста по моему нику</text></string>
+    <string id="ui_zone_native_hint"><text>Обычное подключение xrRazom без переноса профиля</text></string>
+    <string id="ui_zone_unsupported"><text>Хост не поддерживает перенос персонажа. Профиль не изменён.</text></string>
 </string_table>

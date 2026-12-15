@@ -1,5 +1,6 @@
 -- Portable player data. Keep the last two complete generations per character.
-local job,profile,next_write
+local job,profile,next_write,guest,waiting
+local guest_name,wait_until
 local function root() return getFS():update_path("$app_data_root$","").."zone_characters\\" end
 local function uid() return tostring(os.time()).."_"..math.random(10000,99999) end
 local function valid(id) return type(id)=="string" and id:match("^%d+_%d+$") end
@@ -71,6 +72,7 @@ local function snapshot(id)
     local p={version=1,id=id,rev=(prev and prev.rev or 0)+1,time=os.time(),items={},
         name=alife():actor():character_name(),faction=get_actor_true_community(),
         money=a:money(),rank=a:character_rank(),rep=a:character_reputation(),icon=a:character_icon()}
+    if guest then p.name=guest_name end
     local slots={}
     for i=1,13 do local o=a:item_in_slot(i) if o then slots[o:id()]=i end end
     a:iterate_inventory(function(_,o)
@@ -101,7 +103,7 @@ local function snapshot(id)
 end
 
 function capture()
-    if zone_freeplay.falling() or not profile or job or not db.actor or not db.actor:alive() or XrrIsConnected() then return end
+    if zone_freeplay.falling() or not profile or job or not db.actor or not db.actor:alive() or (guest and not XrrIsConnected()) or (not guest and XrrIsConnected()) then return end
     local p=snapshot(profile)
     if put(p) then
         printf("[ZoneProfile] Saved %s rev %s items %s",p.id,tostring(p.rev),tostring(#p.items))
@@ -110,25 +112,29 @@ function capture()
     printf("[ZoneProfile] Write failed")
 end
 
-function select_character(id)
+function select_character(id,remote)
     local request=io.open(root().."next.txt","wb")
     if not request then return false end
-    if id and valid(id) then request:write(id.." "..os.time()) end
+    if id and valid(id) then request:write(id.." "..os.time().." "..(remote and "peer" or "local")) end
     request:close()
     return id~=nil
 end
 
 local function init()
     profile=nil
+    guest,waiting,guest_name=nil,nil,nil
     job=nil
     next_write=time_global()+30000
     local p
     local request=io.open(root().."next.txt","rb")
     if request then
-        local id,stamp=request:read("*a"):match("^(%d+_%d+) (%d+)$")
+        local id,stamp,mode=request:read("*a"):match("^(%d+_%d+) (%d+) (%a+)$")
         request:close()
         select_character(nil)
-        if id and math.abs(os.time()-tonumber(stamp))<180 then p=get(id) end
+        if id and math.abs(os.time()-tonumber(stamp))<300 then
+            if mode=="peer" and XrrIsConnected() then waiting=get(id) wait_until=time_global()+20000
+            elseif mode=="local" and not XrrIsConnected() then p=get(id) end
+        end
     end
     if XrrIsConnected() or not zone_freeplay.enabled() then return end
     local state=alife_storage_manager.get_state()
@@ -162,7 +168,7 @@ local function stage(j)
     a:iterate_inventory(function(_,o) if portable(o) then j.old[#j.old+1]=o:id() end end,nil)
     for i,row in ipairs(p.items) do
         local o=alife_create_item(row.sec,a,{cond=row.cond,uses=row.uses,ammo=row.ammo})
-        if row.ammo and row.ammo>0 then o=o and o[1] end
+        if type(o)=="table" and row.ammo and row.ammo>0 then o=o and o[1] end
         if not o then error("Failed to stage "..row.sec) end
         j.new[i]=o.id
     end
@@ -226,7 +232,7 @@ local function equip(j)
         if o and p.items[i].belt then a:move_to_belt(o) end
     end
     a:give_money(p.money-a:money())
-    alife():actor():set_character_name(p.name)
+    if not guest then alife():actor():set_character_name(p.name) end
     a:set_character_rank(p.rank)
     a:set_character_reputation(p.rep)
     if p.icon and p.icon~="" then db.actor_binder.character_icon=p.icon a:set_character_icon(p.icon) end
@@ -238,7 +244,11 @@ local function equip(j)
         state.zone_desktop=z
         zos_storage.restore(state)
     end
-    state.zone_freeplay_world.character=p.id
+    if not guest then state.zone_freeplay_world.character=p.id end
+    if guest then
+        XrrPlayers():ReportFactionChange(p.faction)
+        next_write=time_global()+5000
+    end
     zone_freeplay.arrive()
     level.enable_input()
     profile=p.id
@@ -268,13 +278,31 @@ end
 
 local function tick()
     local now=time_global()
+    if waiting and GameLoaded and now>wait_until and not zone_freeplay.enabled() then
+        waiting=nil
+        actor_menu.set_msg(1,game.translate_string("ui_zone_unsupported"),8)
+    end
+    if waiting and GameLoaded and XrrIsConnected() and zone_freeplay.enabled() then
+        guest=true
+        guest_name=waiting.name
+        job={p=waiting,at=now+2000}
+        waiting=nil
+        level.disable_input()
+    end
     if job and now>=job.at and GameLoaded then
         local j=job
         local ok,err=pcall(not j.new and stage or not j.ready and restore or equip,j)
         if not ok then abort(j,err) end
     elseif profile and now>=next_write and not level.is_input_captured() then
-        next_write=now+30000
-        capture()
+        next_write=now+(guest and 10000 or 30000)
+        if guest then save_guest() else capture() end
+    end
+end
+
+function save_guest()
+    if guest and GameLoaded and db.actor and XrrIsConnected() then
+        local ok,err=pcall(capture)
+        if not ok then printf("[ZoneProfile] Guest snapshot failed: %s",tostring(err)) end
     end
 end
 
@@ -284,6 +312,6 @@ function start()
         local p=capture()
         if p and state.zone_freeplay_world then state.zone_freeplay_world.revision=p.rev end
     end)
-    RegisterScriptCallback("actor_on_net_destroy",function() if job then level.enable_input() end profile=nil job=nil end)
+    RegisterScriptCallback("actor_on_net_destroy",function() if job then level.enable_input() end profile=nil job=nil waiting=nil guest=nil end)
 end
 function enter() init() end

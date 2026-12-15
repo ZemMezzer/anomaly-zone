@@ -12,4 +12,9 @@
     <string id="ui_zone_items"><text>Items</text></string>
     <string id="ui_zone_invalid"><text>Unable to load data</text></string>
     <string id="ui_zone_delete_hint"><text>Delete saves under All saves</text></string>
+    <string id="ui_zone_peer"><text>Join by IP</text></string>
+    <string id="ui_zone_peer_hint"><text>A profile replaces your gear and money on the Freeplay host. Choose the host character for a standard connection.</text></string>
+    <string id="ui_zone_native"><text>Use my character on this host</text></string>
+    <string id="ui_zone_native_hint"><text>Standard xrRazom connection without a local profile</text></string>
+    <string id="ui_zone_unsupported"><text>Host does not support character transfer. Your profile is unchanged.</text></string>
 </string_table>

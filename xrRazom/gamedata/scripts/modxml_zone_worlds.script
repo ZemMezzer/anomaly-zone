@@ -15,11 +15,18 @@ local function install()
     zone_profiles.select_character(nil)
     if installed then return end
     installed=true
+    local main=ui_main_menu.main_menu
+    local show=main.Show
+    function main:Show(visible,...)
+        if visible and level.present() and XrrIsConnected() then zone_profiles.save_guest() end
+        return show(self,visible,...)
+    end
     local cls=ui_load_dialog.UILoadDialog
     local fill,click,load,back,del=cls.FillList,cls.OnListItemClicked,cls.OnButton_load_clicked,cls.OnButton_back_clicked,cls.OnButton_del_clicked
     function cls:FillList()
         self.zone_rows=nil
         self.zone_world=nil
+        self.zone_peer=nil
         if alife() then return fill(self) end
         local files=getFS():file_list_open_ex("$game_saves$",bit_or(FS.FS_ListFiles,FS.FS_RootOnly),"*.scop")
         files:Sort(FS.FS_sort_by_modif_down)
@@ -35,6 +42,7 @@ local function install()
                 entries[#entries+1]={file=name,title=name,detail=f:ModifDigitOnly()}
             end
         end
+        entries[#entries+1]={peer=true,title=tr("peer"),info=tr("peer_hint")}
         entries[#entries+1]={archive=true,title=tr("archive")}
         rows(self,entries)
     end
@@ -42,7 +50,7 @@ local function install()
         if not self.zone_rows then return click(self) end
         local r=self.zone_rows[selected(self)]
         if not r then return end
-        self.file_caption:SetText(self.zone_world and tr("character") or tr("worlds"))
+        self.file_caption:SetText((self.zone_world or self.zone_peer) and tr("character") or tr("worlds"))
         self.file_data:SetText(r.info or r.title)
         local file=self.zone_world or r.file
         local rect=self.picture:GetTextureRect()
@@ -54,10 +62,11 @@ local function install()
         local r=self.zone_rows[selected(self)]
         if not r then return end
         if r.archive then self.zone_rows=nil return fill(self) end
-        if not self.zone_world then
-            if not valid_saved_game(r.file) then self.file_data:SetText(tr("invalid")) return end
+        if not self.zone_world and not self.zone_peer then
+            if not r.peer and not valid_saved_game(r.file) then self.file_data:SetText(tr("invalid")) return end
             self.zone_world=r.file
-            local options={{title=tr("original"),info=tr("original_hint")}}
+            self.zone_peer=r.peer
+            local options={{title=tr(r.peer and "native" or "original"),info=tr(r.peer and "native_hint" or "original_hint")}}
             for _,p in ipairs(zone_profiles.list()) do
                 options[#options+1]={id=p.id,title=p.name.."  #"..p.id:sub(-5),
                     detail=game.translate_string(p.faction),
@@ -66,13 +75,34 @@ local function install()
             rows(self,options)
             return
         end
+        if self.zone_peer then
+            local owner=self.owner
+            back(self)
+            local open=owner.OnButton_multiplayer_clicked
+            local yes=owner.OnMsgYes
+            owner:AddCallback("btn_multiplayer",ui_events.BUTTON_CLICKED,function(menu)
+                zone_profiles.select_character(nil)
+                menu:AddCallback("msg_box",ui_events.MESSAGE_BOX_YES_CLICKED,yes,menu)
+                open(menu)
+            end,owner)
+            open(owner)
+            function owner:zone_confirm_ip(...)
+                local menu=self
+                if menu.mbox_mode==4 then
+                    zone_profiles.select_character(r.id,true)
+                end
+                return yes(menu,...)
+            end
+            owner:AddCallback("msg_box",ui_events.MESSAGE_BOX_YES_CLICKED,owner.zone_confirm_ip,owner)
+            return
+        end
         if r.id and not zone_profiles.select_character(r.id) then self.file_data:SetText(tr("invalid")) return end
         if not r.id then zone_profiles.select_character(nil) end
         exec_console_cmd("disconnect")
         exec_console_cmd("start server("..self.zone_world.."/single/alife/load) client(localhost)")
     end
     function cls:OnButton_back_clicked()
-        if self.zone_world then return self:FillList() end
+        if self.zone_world or self.zone_peer then return self:FillList() end
         return back(self)
     end
     function cls:OnButton_del_clicked()
