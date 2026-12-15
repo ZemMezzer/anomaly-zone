@@ -45,7 +45,12 @@ jobs:
       - name: Compile updater and run transaction tests
         run: ./tools/updater/Build.ps1 -Test
 
+      - name: Check the latest release for matching engine inputs
+        id: engine
+        run: python tools/updater/reuse_engine.py
+
       - name: Get GameNetworkingSockets v1.5.1 headers
+        if: steps.engine.outputs.hit != 'true'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: ValveSoftware/GameNetworkingSockets
@@ -62,6 +67,7 @@ jobs:
           Copy-Item $runtime _build/GameNetworkingSockets.dll
 
       - name: Restore private Windows build inputs
+        if: steps.engine.outputs.hit != 'true'
         env:
           AZ_SDK165_01: ${{ secrets.AZ_SDK165_01 }}
           AZ_SDK165_02: ${{ secrets.AZ_SDK165_02 }}
@@ -82,6 +88,7 @@ jobs:
         run: python tools/updater/sdk_payload.py cfb0b479f4c2ba71c5d88495b099ba37bf13ec8912b4157a063ce73ba4ec61ef
 
       - name: Compile the fork with MSVC v143
+        if: steps.engine.outputs.hit != 'true'
         run: |
           $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include' -Directory |
             Where-Object { $_.Name -match '^10\.0\.\d+\.0$' -and (Test-Path "$_\um\Windows.h") } |

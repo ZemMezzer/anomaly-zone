@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import zipfile
 from manifest import git, version
+from reuse_engine import engine_key
 
 def main(number, engine, gns, output, steam=False):
     if output.exists() and version(number)<=version(json.loads(output.read_bytes())["version"]):
@@ -78,6 +79,8 @@ def main(number, engine, gns, output, steam=False):
         raise RuntimeError("git cat-file failed")
     sizes={p.name:p.stat().st_size for p in sorted(dest.glob("*.zip"))}
     payload=dict(format=2,version=number,commit=commit,packs=sizes,files=entries)
+    if steam:
+        payload['engineKey'] = engine_key(commit)
     output.write_text(json.dumps(payload,indent=2)+"\n",encoding="utf-8")
     print(commit,len(entries),"files",sum(sizes.values()),"compressed bytes",dest)
 
