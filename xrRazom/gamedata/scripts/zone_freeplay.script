@@ -265,8 +265,11 @@ function arrive()
 end
 
 -- Only a character selection requests an arrival. Level travel consumes it once.
-function queue_arrival(faction)
-    arrival={faction=faction}
+function relocating() return arrival~=nil or active~=nil end
+
+function queue_arrival(faction,id)
+    local w=alife_storage_manager.get_state().zone_freeplay_world
+    arrival={faction=faction,id=id,point=w.positions and w.positions[id]}
 end
 
 local function faction_camp(faction)
@@ -293,12 +296,20 @@ local function faction_camp(faction)
     return best
 end
 
-local function enter_camp(now)
-    local faction=arrival.faction or get_actor_true_community()
+local function enter_world(now)
+    local request=arrival
     arrival=nil
-    local camp=faction_camp(faction)
-    if not camp then arrive() return end
-    printf("[ZoneCoop] Enter %s camp %s on %s",faction,camp.key,camp.map)
+    local point=request.point
+    local camp
+    if point and point.map and point.lv and point.gv and point.x and point.y and point.z then
+        camp={map=point.map,lv=point.lv,gv=point.gv,pos=vector():set(point.x,point.y,point.z)}
+        printf("[ZoneCoop] Resume %s on %s",request.id,point.map)
+    else
+        local faction=request.faction or get_actor_true_community()
+        camp=faction_camp(faction)
+        if not camp then arrive() return end
+        printf("[ZoneCoop] Enter %s camp %s on %s",faction,camp.key,camp.map)
+    end
     if camp.map~=level.name() then
         local world=alife_storage_manager.get_state().zone_freeplay_world
         world.camp_entry=camp.map
@@ -306,7 +317,7 @@ local function enter_camp(now)
         return
     end
     local pos=camp.pos
-    if not clear_landing(pos) then
+    if not point and not clear_landing(pos) then
         pos=nearby(pos,3,pos,0,{}) or nearby(pos,6,pos,0,{}) or pos
     end
     db.actor:set_actor_position(pos)
@@ -423,7 +434,7 @@ end
 local function tick()
     local now=time_global()
     if arrival and GameLoaded and not active and not zone_profiles.busy() and not pending then
-        enter_camp(now)
+        enter_world(now)
         return
     end
     if pending then update_exit(now) elseif now>=next_check then

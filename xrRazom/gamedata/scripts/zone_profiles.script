@@ -154,6 +154,19 @@ function select_character(id,remote,enter_world)
     return enter_world or id~=nil
 end
 
+-- Store coordinates only in the world save. An import must not inherit the
+-- outgoing character's location while equipment or a level is changing.
+local function remember(w,id)
+    if not valid(id) or not db.actor or not db.actor:alive() or XrrIsConnected()
+        or w.camp_entry or zone_freeplay.relocating() or level.name()=="fake_start" then return end
+    local a=db.actor
+    local pos=a:position()
+    local lv,gv=a:level_vertex_id(),a:game_vertex_id()
+    if not lv or lv<0 or lv>=4294967295 or not gv or gv<0 or gv>=65535 then return end
+    w.positions=w.positions or {}
+    w.positions[id]={map=level.name(),lv=lv,gv=gv,x=pos.x,y=pos.y,z=pos.z}
+end
+
 local function init()
     profile=nil
     profile_name=nil
@@ -189,6 +202,10 @@ local function init()
     if not state.zone_freeplay_world then state.zone_freeplay_world={id=uid(),slot=0} end
     local w=state.zone_freeplay_world
     if title and not w.title then w.title=title end
+    -- Old saves still have the embedded actor's exact position in the engine.
+    if (embedded or p) and valid(w.character) and not (w.positions and w.positions[w.character]) then
+        remember(w,w.character)
+    end
     if p then
         job={p=p,at=time_global()+1200}
         level.disable_input()
@@ -199,7 +216,8 @@ local function init()
         profile_name=profile_name or w.profile_name or (saved and saved.rev==w.revision and saved.name) or nil
         w.profile_name=profile_name
         w.character=profile
-        if embedded then zone_freeplay.queue_arrival() end
+        -- Continue the embedded actor at the engine's saved position.
+        if embedded then remember(w,profile) end
     end
     return title~=nil
 end
@@ -306,7 +324,7 @@ local function equip(j)
         XrrPlayers():ReportFactionChange(p.faction)
         next_write=time_global()+5000
     end
-    if guest then zone_freeplay.arrive() else zone_freeplay.queue_arrival(p.faction) end
+    if guest then zone_freeplay.arrive() else zone_freeplay.queue_arrival(p.faction,p.id) end
     level.enable_input()
     profile=p.id
     job=nil
@@ -373,6 +391,8 @@ end
 function start()
     RegisterScriptCallback("actor_on_update",tick)
     RegisterScriptCallback("save_state",function(state)
+        local w=state.zone_freeplay_world
+        if w and profile and profile==w.character and not job then remember(w,profile) end
         local p=capture()
         if p and state.zone_freeplay_world then
             state.zone_freeplay_world.revision=p.rev
