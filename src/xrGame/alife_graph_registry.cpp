@@ -75,7 +75,7 @@ void CALifeGraphRegistry::setup_current_level()
 	this_thread_id = GetCurrentThreadId();
 	level_load.run([=]()
 	{
-		if (this_thread_id != GetCurrentThreadId()) { PROF_THREAD("anomaly-zone PPL Thread") }
+		if (this_thread_id != GetCurrentThreadId()) { PROF_THREAD("Anomaly Zone PPL Thread") }
 		PROF_EVENT("CALifeGraphRegistry level_load", PROF_CAT(Scene));
 		Level().Load(levelid);
 	});

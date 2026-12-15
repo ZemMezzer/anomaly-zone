@@ -42,7 +42,7 @@ extern "C" void XR_EARLY_INIT();
 
 
 //---------------------------------------------------------------------
-#define ANOMALY_ZONE_VERSION "anomaly-zone v1.5.3"
+#define ANOMALY_ZONE_VERSION "Anomaly Zone v1.5.3"
 ENGINE_API CInifile* pGameIni = NULL;
 BOOL g_bIntroFinished = FALSE;
 extern void Intro(void* fn);
@@ -678,7 +678,7 @@ void Startup()
 		Msg("[ReShade]: ReShade not installed or version too old - didn't load compatibility addon");
 
 	// Main cycle
-	Msg("* [anomaly-zone]: Starting Main Loop");
+	Msg("* [Anomaly Zone]: Starting Main Loop");
 	//Memory.mem_usage();
 
 	Device.Run();
@@ -1120,7 +1120,7 @@ int APIENTRY WinMain_impl(HINSTANCE hInstance,
 	// g_temporary_stuff = &trivial_encryptor::decode;
 
 	compute_build_id();
-	Core._initialize("anomaly-zone", NULL, TRUE, fsgame[0] ? fsgame : NULL);
+	Core._initialize("Anomaly Zone", NULL, TRUE, fsgame[0] ? fsgame : NULL);
 	renderdoc_initialize();
 
 	InitSettings();

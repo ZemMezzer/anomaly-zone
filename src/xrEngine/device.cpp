@@ -156,7 +156,7 @@ void CRenderDevice::End(void)
 
 			m_pRender->ResourcesDestroyNecessaryTextures();
 
-			Msg("* [anomaly-zone]: Handled Necessary Textures Destruction");
+			Msg("* [Anomaly Zone]: Handled Necessary Textures Destruction");
 			Memory.mem_compact();
 			//Msg("* MEMORY USAGE: %lld K", Memory.mem_usage() / 1024);
 			//Msg("* End of synchronization A[%d] R[%d]", b_is_Active, b_is_Ready);
@@ -680,7 +680,7 @@ void CRenderDevice::Run()
 	// DUMP_PHASE;
 	g_bLoaded = FALSE;
 	Log("Starting engine...");
-	thread_name("anomaly-zone Primary thread");
+	thread_name("Anomaly Zone Primary thread");
 	// Startup timers and calculate timer delta
 	dwTimeGlobal = 0;
 	Timer_MM_Delta = 0;
@@ -695,7 +695,7 @@ void CRenderDevice::Run()
 
 	// Start extra threads
 	thread_spawn(mt_FreezeThread, "Freeze detecting thread", 0, 0);
-	thread_spawn(mt_DiscordThread, "anomaly-zone Discord thread", 0, 0);
+	thread_spawn(mt_DiscordThread, "Anomaly Zone Discord thread", 0, 0);
 	// Message cycle
 	seqAppStart.Process(rp_AppStart);
 

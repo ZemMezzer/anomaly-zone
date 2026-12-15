@@ -175,7 +175,7 @@ void str_container::dump_console()
 	}
 	load_factor = (float)total_strings / (float)buffer_size;
 
-	Msg("* [anomaly-zone]: shared strings: pool blocks[%lu], count[%lu], load factor[%.2f], max_collisions[%lu], shared_str objects[%lu]",
+	Msg("* [Anomaly Zone]: shared strings: pool blocks[%lu], count[%lu], load factor[%.2f], max_collisions[%lu], shared_str objects[%lu]",
 		storage.size(),
 		total_strings,
 		load_factor,
@@ -211,7 +211,7 @@ u32 str_container::stat_economy(u32& count, u32& unique)
 	}
 	unique = count;
 	load_factor = (float)count / (float)buffer_size;
-	Msg("* [anomaly-zone]: shared strings: pool blocks[%lu], count[%lu], load factor[%.2f], max_collisions[%lu], shared_str objects[%lu]",
+	Msg("* [Anomaly Zone]: shared strings: pool blocks[%lu], count[%lu], load factor[%.2f], max_collisions[%lu], shared_str objects[%lu]",
 		storage.size(),
 		count,
 		load_factor,

@@ -6,7 +6,6 @@
 #include "..\..\xrEngine\x_ray.h"
 #include "MainMenu.h"
 #include "UIGameCustom.h"
-#include "xrRazom/bridge/xrr_bridge_session.h"  // xrRazom
 #include "xrRazom/bridge/xrr_bridge_social.h"  // xrRazom
 #include <regex>
 
@@ -89,24 +88,10 @@ void CStringTable::Init()
 	//---
 	ReparseKeyBindings();
 
-	// xrRazom: brand the main-menu version line and the loading-screen title with the
-	// co-op build's version. DXML has already appended "Modded Exes, <ver>" to
-	// ui_st_game_version, so our tag trails it.
-	{
-		const LPCSTR brand_keys[] = { "ui_st_game_version", "ls_header" };
-		for (LPCSTR key : brand_keys)
-		{
-			STRING_TABLE_MAP_IT it = pData->m_StringTable.find(key);
-			if (it == pData->m_StringTable.end())
-				continue;
-			LPCSTR cur = it->second.c_str();
-			if (cur && strstr(cur, "xrRazom"))
-				continue; // idempotent across reloads
-			string512 tmp;
-			xr_sprintf(tmp, "%s - xrRazom v%s", cur ? cur : "", xrr_mod_version());
-			it->second = tmp;
-		}
-	}
+	// Apply the shared title after localized strings and DXML overrides are loaded.
+	const char* title = "S.T.A.L.K.E.R. Anomaly Zone";
+	pData->m_StringTable["ls_header"] = title;
+	pData->m_StringTable["ui_st_game_version"] = title;
 
 	//Discord
 	snprintf(discord_strings.mainmenu, 128, xr_ToUTF8(*CStringTable().translate("st_main_menu")));
