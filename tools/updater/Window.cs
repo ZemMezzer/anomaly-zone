@@ -1,0 +1,126 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Reflection;
+[assembly:AssemblyProduct("anomaly-zone")]
+[assembly:AssemblyTitle("anomaly-zone • Обновление клиента")]
+[assembly:AssemblyVersion("1.0.0.0")]
+namespace AnomalyZone {
+class Window : Form {
+    static readonly Color PanelColor=Color.FromArgb(37,43,40), Gold=Color.FromArgb(238,183,95);
+    Label current,latest,summary,status;
+    TextBox folder;
+    ListBox changes;
+    Button choose,check,apply,undo;
+    ProgressBar progress;
+    Client client;
+    Plan plan;
+    bool busy;
+    T Put<T>(T c,int x,int y,int w,int h) where T:Control {
+        c.SetBounds(x,y,w,h); Controls.Add(c); return c;
+    }
+    Label Caption(string s,int x,int y,int w,int h,float size,Color color) {
+        return Put(new Label {Text=s,Font=new Font("Segoe UI",size),ForeColor=color,
+            TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true,UseMnemonic=false},x,y,w,h);
+    }
+    Button ActionButton(string s,int x,int y,int w,Action handler,bool primary=false) {
+        var b=Put(new Button {Text=s,FlatStyle=FlatStyle.Flat,BackColor=primary?Gold:PanelColor,
+            ForeColor=primary?BackColor:ForeColor,Cursor=Cursors.Hand},x,y,w,38);
+        b.FlatAppearance.BorderSize=0; b.Click+=(a,e)=>handler();return b;
+    }
+    public Window(string path) {
+        Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.Dpi;
+        AutoScaleDimensions=new SizeF(96,96);
+        Text="anomaly-zone   /   Обновление клиента";
+        BackColor=Color.FromArgb(20,24,22);ForeColor=Color.FromArgb(237,238,228);
+        ClientSize=new Size(674,507);StartPosition=FormStartPosition.CenterScreen;
+        FormBorderStyle=FormBorderStyle.FixedSingle; MaximizeBox=false;
+        Put(new Panel {BackColor=Gold},0,0,138,4);
+        Caption("anomaly-zone",22,13,320,45,21,ForeColor);
+        Caption("ОБНОВЛЕНИЕ КЛИЕНТА",418,22,236,30,10,Gold).TextAlign=ContentAlignment.MiddleRight;
+        folder=Put(new TextBox{ReadOnly=true,BackColor=PanelColor,ForeColor=ForeColor,BorderStyle=BorderStyle.FixedSingle},26,76,490,28);
+        choose=ActionButton("Папка игры…",526,69,122,Choose);
+        current=Caption("",24,119,300,30,11,ForeColor);
+        latest=Caption("",332,119,314,30,11,Gold);
+        summary=Caption("",24,158,624,33,11,ForeColor);
+        changes=Put(new ListBox {BackColor=PanelColor,ForeColor=ForeColor,BorderStyle=BorderStyle.None,
+            IntegralHeight=false,HorizontalScrollbar=true,Font=new Font("Consolas",9)},26,198,622,158);
+        status=Caption("",24,364,624,32,9,Color.Silver);
+        progress=Put(new ProgressBar {Style=ProgressBarStyle.Marquee,Visible=false},26,402,622,5);
+        undo=ActionButton("Откатить",26,436,146,Undo);
+        check=ActionButton("Проверить",308,436,150,Check);
+        apply=ActionButton("Установить",470,436,178,Apply,true);
+        FormClosing+=(s,e)=>{if(busy)e.Cancel=true;};
+        Shown+=(s,e)=>SelectFolder(path);
+    }
+    void Choose() {
+        using(var d=new FolderBrowserDialog{Description="Выберите папку с AnomalyLauncher.exe или fsgame.ltx",ShowNewFolderButton=false}) {
+            if(d.ShowDialog()==DialogResult.OK) SelectFolder(d.SelectedPath);
+        }
+    }
+    void SelectFolder(string dir) {
+        folder.Text=dir;client=null;plan=null;latest.Text="";changes.Items.Clear();
+        try {
+            client=new Client(dir);
+            client.Status=s=>BeginInvoke(new Action(()=>status.Text=s));
+            RefreshState();
+            if(!client.Pending)Check();
+        } catch(Exception e) {client=null;status.Text=e.Message;RefreshState();}
+    }
+    void RefreshState() {
+        bool ok=client!=null,pending=ok&&client.Pending;
+        current.Text=ok?"Установлено   "+client.Installed:"Папка игры не выбрана";
+        choose.Enabled=!busy; check.Enabled=!busy&&ok&&!pending;
+        undo.Enabled=!busy&&ok&&client.CanUndo; undo.Text=pending?"Восстановить":"Откатить";
+        apply.Enabled=!busy&&ok&&!pending&&plan!=null&&(plan.changes.Length>0||client.Installed!=plan.release.version);
+        apply.Text=plan!=null&&plan.changes.Length==0?"Записать версию":"Установить";
+        progress.Visible=busy;
+        if(pending) summary.Text="Предыдущая установка прервалась. Нажмите «Восстановить».";
+        else if(!ok) summary.Text="Укажите корневую папку игры.";
+    }
+    async void Run(Action task,Action done) {
+        busy=true;RefreshState();
+        try {await Task.Run(task);done();}
+        catch(Exception e) {
+            plan=null;summary.Text="Операция не завершена";status.Text=e.Message;
+            MessageBox.Show(this,e.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        } finally {busy=false;RefreshState();}
+    }
+    void Check() {
+        plan=null;latest.Text="";changes.Items.Clear();summary.Text="Поиск обновлений…";
+        Plan result=null;
+        Run(()=>result=client.Check(),()=>{
+            plan=result;latest.Text="Доступно   "+plan.release.version;
+            int count=plan.changes.Length;
+            summary.Text=count==0?"Файлы соответствуют версии "+plan.release.version:
+                String.Format("Изменений   {0}      Загрузка   {1:N1} КБ",count,plan.Bytes/1024.0);
+            changes.BeginUpdate();
+            foreach(var c in plan.changes) changes.Items.Add((c.before==null?"+  ":c.after==null?"−  ":"↻  ")+c.path);
+            changes.EndUpdate();
+            status.Text=plan.preserved>0?"Оставлено изменённых устаревших файлов: "+plan.preserved:
+                count>0?"Изменения затрагивают только файлы мода. Закройте игру перед установкой.":"Проверка завершена.";
+        });
+    }
+    bool Confirm(string s) {
+        return MessageBox.Show(this,s,Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;
+    }
+    void Apply() {
+        if(plan==null||!Confirm("Установить версию "+plan.release.version+"?\n\nЛокальные правки в перечисленных файлах будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
+        var p=plan;plan=null;
+        Run(()=>client.Apply(p),()=>{changes.Items.Clear();summary.Text="Установлена версия "+p.release.version;status.Text="Можно запускать игру.";});
+    }
+    void Undo() {
+        if(!Confirm("Вернуть файлы к состоянию до последнего обновления?"))return;
+        plan=null;status.Text="Восстановление…";
+        Run(client.Undo,()=>{changes.Items.Clear();summary.Text="Файлы восстановлены";status.Text="Для повторной установки нажмите «Проверить».";});
+    }
+    [STAThread] static void Main(string[] args) {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.Run(new Window(args.Length==0?AppDomain.CurrentDomain.BaseDirectory:args[0]));
+    }
+}
+}

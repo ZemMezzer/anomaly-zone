@@ -1,0 +1,4243 @@
+{
+  "format": 1,
+  "version": "0.1.0",
+  "commit": "f56b84fd3c2d5c3e0e7f185bd9fcd83409d85e1e",
+  "files": [
+    {
+      "path": "ZoneOS.md",
+      "source": "client/gamedata/ZoneOS.md",
+      "sha256": "5586c3c22b963a86ee0a900706c8c2cdcd3134c01d2db4a5aa94daf026095da7",
+      "size": 8129
+    },
+    {
+      "path": "anims/camera_effects/zone_fall.anm",
+      "source": "xrRazom/gamedata/anims/camera_effects/zone_fall.anm",
+      "sha256": "adab29d5fc8ab200db167387c3d0ab9817be8e185c9730ecb4ef9e12110ca738",
+      "size": 1436
+    },
+    {
+      "path": "configs/gameplay/dialogs_durak.xml",
+      "source": "client/gamedata/configs/gameplay/dialogs_durak.xml",
+      "sha256": "87d45618750880f354047db942821ae390e7ddc18af929397cf7e970a9c5fbcd",
+      "size": 1031
+    },
+    {
+      "path": "configs/items/items/items_yan_psi_screen.ltx",
+      "source": "client/gamedata/configs/items/items/items_yan_psi_screen.ltx",
+      "sha256": "b50d18a4e3cbd296acc4d8df36ace06a158064fbb04fab7e563b07b997dda59e",
+      "size": 667
+    },
+    {
+      "path": "configs/items/outfits/upgrades/up_exo_load.ltx",
+      "source": "client/gamedata/configs/items/outfits/upgrades/up_exo_load.ltx",
+      "sha256": "bded7d995db387c53e0d50e03b74be4cac8b1e3c36f454d197014e4d3f94fa43",
+      "size": 10662
+    },
+    {
+      "path": "configs/items/outfits/upgrades/up_z_exolight_guard.ltx",
+      "source": "client/gamedata/configs/items/outfits/upgrades/up_z_exolight_guard.ltx",
+      "sha256": "f694b46b6eef2d3905b2f19b6f9c6dda3295459dfc41fd4aa249e6eadac72bf8",
+      "size": 902
+    },
+    {
+      "path": "configs/items/trade/trade_ecolog_sakharov.ltx",
+      "source": "client/gamedata/configs/items/trade/trade_ecolog_sakharov.ltx",
+      "sha256": "63a487196eb2cd65790f2927dce66cb5e0ab2964be73bfdb0433f7c084d3add4",
+      "size": 2930
+    },
+    {
+      "path": "configs/items/trade/trade_generic_mechanic.ltx",
+      "source": "client/gamedata/configs/items/trade/trade_generic_mechanic.ltx",
+      "sha256": "fb8c9e6ad9f8045f1ad4ac1cf490f40c76de490055134a8e0d38ccf9ba6e1dcf",
+      "size": 17919
+    },
+    {
+      "path": "configs/mod_system_durak.ltx",
+      "source": "client/gamedata/configs/mod_system_durak.ltx",
+      "sha256": "dfd7dc2ee469d626382151037b22e609f4bf58deaeef89de3cc37a513adf5999",
+      "size": 34
+    },
+    {
+      "path": "configs/mod_system_exo_load.ltx",
+      "source": "client/gamedata/configs/mod_system_exo_load.ltx",
+      "sha256": "3631bf22286457da06f7c9c0d12637048137a426e0fec9eabcc68a1ed9170cb2",
+      "size": 7799
+    },
+    {
+      "path": "configs/mod_system_exolight_guard.ltx",
+      "source": "client/gamedata/configs/mod_system_exolight_guard.ltx",
+      "sha256": "014d6752363bc038d904ac6847bdbf28fb96e83611d093ab9ff29a985e0f5ce2",
+      "size": 4612
+    },
+    {
+      "path": "configs/mod_system_zzz_xagna_items_pos.ltx",
+      "source": "client/gamedata/configs/mod_system_zzz_xagna_items_pos.ltx",
+      "sha256": "01cf058fa69ca0ec8815adfa85352b9b78b927ce5e1ff989f7e9aa7f4afe601e",
+      "size": 154
+    },
+    {
+      "path": "configs/mod_system_zzzzzzzzzz_xagna_base_anomaly_wpn_pos.ltx",
+      "source": "client/gamedata/configs/mod_system_zzzzzzzzzz_xagna_base_anomaly_wpn_pos.ltx",
+      "sha256": "627c773645bccf38635c40b36b0dccc8d7c439d2bea5654c6a967ad66a13a49e",
+      "size": 86536
+    },
+    {
+      "path": "configs/mod_system_zzzzzzzzzzzzzz_xagna_m_stalker.ltx",
+      "source": "client/gamedata/configs/mod_system_zzzzzzzzzzzzzz_xagna_m_stalker.ltx",
+      "sha256": "f1c4290eb8a80f29dae4acf8ccce84ced49fea546cb90938d0778d0833d15fe8",
+      "size": 2362
+    },
+    {
+      "path": "configs/plugins/zone_traits.ltx",
+      "source": "xrRazom/gamedata/configs/plugins/zone_traits.ltx",
+      "sha256": "63165fee29a32dcbbf3031a923621d46a5e9f0035b07a1eb78cd90344d846094",
+      "size": 542
+    },
+    {
+      "path": "configs/text/eng/st_exo_load.xml",
+      "source": "client/gamedata/configs/text/eng/st_exo_load.xml",
+      "sha256": "74901bc408dfff36bfb12cbdf646536b5cfdfcb642c491e80f18b18f0e66a8a5",
+      "size": 1489
+    },
+    {
+      "path": "configs/text/eng/st_yan_psi_screen.xml",
+      "source": "client/gamedata/configs/text/eng/st_yan_psi_screen.xml",
+      "sha256": "77c6d37381b53d1d8ef2d96862b52d9345494a7732dfb5e8f34fc5118e27530f",
+      "size": 1032
+    },
+    {
+      "path": "configs/text/eng/st_zone_desktop.xml",
+      "source": "client/gamedata/configs/text/eng/st_zone_desktop.xml",
+      "sha256": "0c8ea76213a672ee99bd81ce2e7bee72a3c04e32923a4f64572dfc12c618faa1",
+      "size": 11693
+    },
+    {
+      "path": "configs/text/eng/st_zone_worlds.xml",
+      "source": "xrRazom/gamedata/configs/text/eng/st_zone_worlds.xml",
+      "sha256": "1b38a0193dfa2d6478be3db4d71c78f8e7b2622cf9927de6516de14c66004790",
+      "size": 9124
+    },
+    {
+      "path": "configs/text/eng/ui_st_mcm_xagna.xml",
+      "source": "client/gamedata/configs/text/eng/ui_st_mcm_xagna.xml",
+      "sha256": "65e456942ee00c508edf860523d45f5d3236e155f07eb4a1ad7989948c0c963d",
+      "size": 3579
+    },
+    {
+      "path": "configs/text/rus/st_dialog_manager.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialog_manager.xml",
+      "sha256": "2502dee530b7b78480c45f3b760e2d28414f02182d2b78ecfb363dfae64a9d9a",
+      "size": 443996
+    },
+    {
+      "path": "configs/text/rus/st_dialogs.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs.xml",
+      "sha256": "0690a7f7d30f178799792865fdc7134b8b0b3f638d08faf5b4fa99e6af0b4735",
+      "size": 110983
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_agroprom.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_agroprom.xml",
+      "sha256": "da3fa426b3d67a1575423a978ebc78260f73f397dcf614af70f9e212b8b1a1dd",
+      "size": 5449
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_agroprom_underground.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_agroprom_underground.xml",
+      "sha256": "4868f767efc9b118a081905478085785dffd4589363cd983a566516665afa8eb",
+      "size": 8377
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_bar.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_bar.xml",
+      "sha256": "9ad93e3ea802057638ffa70c6170c6dee17a5cc3004f85e753c123d60a90d509",
+      "size": 48579
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_darkvalley.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_darkvalley.xml",
+      "sha256": "e657e8cce3bb5f7da7c7de170557c8ea4848056942c25436895c2a5aed3ac602",
+      "size": 14238
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_deadcity.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_deadcity.xml",
+      "sha256": "8e0b333343b7b87e712440159db0d64533a8ced86b9e76872270a510f45dd2ac",
+      "size": 10564
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_escape.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_escape.xml",
+      "sha256": "daedd674857d89fe49d9e228d18be6b6230303747164b0932a3d7f6446b57214",
+      "size": 62137
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_garbage.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_garbage.xml",
+      "sha256": "ca8917c9b4d3909712d8fe0323340022090c94189228fda0279bab614bb6dd1a",
+      "size": 28802
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_jupiter.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_jupiter.xml",
+      "sha256": "0ab18a523cf5c5381271e5e151de3940b29c1897230377751a05ada889579727",
+      "size": 19707
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_lostzone_hb.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_lostzone_hb.xml",
+      "sha256": "8ab64e76c38fa193ada1701da6c9cb1a127e755f9de4ff74428b471d6b5fe77e",
+      "size": 44731
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_lostzone_ll.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_lostzone_ll.xml",
+      "sha256": "db7f05e37ad811f5811a83766959005ce64417e8b9bd896844883959d393c800",
+      "size": 93146
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_lostzone_ms.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_lostzone_ms.xml",
+      "sha256": "c2619e7196efe32d3e09393020c7c34152c88c22a76e5eab5ca1d3ffdbec09f7",
+      "size": 98783
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_lostzone_oa.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_lostzone_oa.xml",
+      "sha256": "02b0332c688c58831c22dc879d06a35599d0fa0a1834d039dbb8c4187ca2278c",
+      "size": 68029
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_marsh.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_marsh.xml",
+      "sha256": "67c8cec1ca2655442e904304eaf82ee79197d5a9728b823714df87be93dadfe6",
+      "size": 28064
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_military.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_military.xml",
+      "sha256": "80e9016db68bbdf646c0a16853480bd5027f54f9f20fdabd1108333ddf2e1a83",
+      "size": 14596
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_pripyat.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_pripyat.xml",
+      "sha256": "21e2c464be7dbb9cb0dd7945cf0f7d0215120e0a286a87d2af65c040bdaaa1b7",
+      "size": 17550
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_redforest.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_redforest.xml",
+      "sha256": "f65bce6e56fe47e10fe3eb37c2a8c9d126868199827840a60f4d1d18f23af5f8",
+      "size": 10189
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_warlab.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_warlab.xml",
+      "sha256": "24d11523d484ecc7da6c4bf615c14aabf000a237de69fa13cc43c43d77b69ca3",
+      "size": 6162
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_yantar.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_yantar.xml",
+      "sha256": "f7498060211c594be17479127e29880157e0805e4119b2f9ae20baf381d5c64d",
+      "size": 18772
+    },
+    {
+      "path": "configs/text/rus/st_dialogs_zaton.xml",
+      "source": "client/gamedata/configs/text/rus/st_dialogs_zaton.xml",
+      "sha256": "5039ca63d1e7a8f603ced86a7516cb7dd9c13b51b99ad79ca825016a07306af7",
+      "size": 25604
+    },
+    {
+      "path": "configs/text/rus/st_durak.xml",
+      "source": "client/gamedata/configs/text/rus/st_durak.xml",
+      "sha256": "d24652eeaeed35b792138d25d2d82c30feb10475094f756dfc66449e3a806809",
+      "size": 601
+    },
+    {
+      "path": "configs/text/rus/st_exo_load.xml",
+      "source": "client/gamedata/configs/text/rus/st_exo_load.xml",
+      "sha256": "f45b2f13e12ac6e2adab8d357e1368ce8c2c7a829c8a84707461949fbf01fb98",
+      "size": 1511
+    },
+    {
+      "path": "configs/text/rus/st_items_awr.xml",
+      "source": "client/gamedata/configs/text/rus/st_items_awr.xml",
+      "sha256": "5a1c5df650eb9c3e907ac8546cb9bdfd5ac9727865a95dd1d930899061500012",
+      "size": 13836
+    },
+    {
+      "path": "configs/text/rus/st_quests_darkvalley.xml",
+      "source": "client/gamedata/configs/text/rus/st_quests_darkvalley.xml",
+      "sha256": "586067422e1899c1fe64549a8a1cddda24a46d775cb456a8f8ea426508a4b9c9",
+      "size": 30825
+    },
+    {
+      "path": "configs/text/rus/st_quests_general.xml",
+      "source": "client/gamedata/configs/text/rus/st_quests_general.xml",
+      "sha256": "0a08076ef1ba2e938377e1e0fee076d36eeed5bc7a9d1f1a7a50f0eff74b88ba",
+      "size": 130963
+    },
+    {
+      "path": "configs/text/rus/st_quests_military.xml",
+      "source": "client/gamedata/configs/text/rus/st_quests_military.xml",
+      "sha256": "8ddd42678e4606d9d69296147c511bdadfe1195a03be28076ca9d86e41499d93",
+      "size": 40517
+    },
+    {
+      "path": "configs/text/rus/st_yan_psi_screen.xml",
+      "source": "client/gamedata/configs/text/rus/st_yan_psi_screen.xml",
+      "sha256": "cc9118379476d022f913d6220e4fabc070c057c33e451014362b5d804a027553",
+      "size": 1005
+    },
+    {
+      "path": "configs/text/rus/st_zone_desktop.xml",
+      "source": "client/gamedata/configs/text/rus/st_zone_desktop.xml",
+      "sha256": "d2b600c77d22ed7a45053543c0ef851f7381faf1b8f2d56f0bbc45c06c2f8ffd",
+      "size": 11960
+    },
+    {
+      "path": "configs/text/rus/st_zone_worlds.xml",
+      "source": "xrRazom/gamedata/configs/text/rus/st_zone_worlds.xml",
+      "sha256": "213af2e5fbdbc3cc8ccc8861ddcafcec289b46c2dc9def8c9ea6431191ebcd93",
+      "size": 9289
+    },
+    {
+      "path": "configs/text/rus/ui_st_mcm_xagna.xml",
+      "source": "client/gamedata/configs/text/rus/ui_st_mcm_xagna.xml",
+      "sha256": "0cfc9b0f862ba6c36edb05fd3a6061685ce5faaa317d0abbac59ca522fcfc7f4",
+      "size": 3467
+    },
+    {
+      "path": "configs/text/ukr/st_exo_load.xml",
+      "source": "client/gamedata/configs/text/ukr/st_exo_load.xml",
+      "sha256": "4a8805c58d20f53fdbd14d625ce943ad134ea9b6455d8c312c9a9a15e47f0482",
+      "size": 1500
+    },
+    {
+      "path": "configs/text/ukr/st_yan_psi_screen.xml",
+      "source": "client/gamedata/configs/text/ukr/st_yan_psi_screen.xml",
+      "sha256": "962505b33e6f8dab75e3ecb8f2241d04b7dffa22edae6951ad177acf88c61b5d",
+      "size": 1014
+    },
+    {
+      "path": "configs/text/ukr/st_zone_desktop.xml",
+      "source": "client/gamedata/configs/text/ukr/st_zone_desktop.xml",
+      "sha256": "e2ffbc11f60bde05a3599c6b08fa0f3ddf0b83bc522c10c1c0b79201f37a37bb",
+      "size": 11997
+    },
+    {
+      "path": "configs/ui/inventory_upgrade_outfit.xml",
+      "source": "client/gamedata/configs/ui/inventory_upgrade_outfit.xml",
+      "sha256": "41166d278787ee7aceb15258c968d5a4c18d84de7e4c3297c03d380d77e5241d",
+      "size": 24819
+    },
+    {
+      "path": "configs/ui/inventory_upgrade_outfit_16.xml",
+      "source": "client/gamedata/configs/ui/inventory_upgrade_outfit_16.xml",
+      "sha256": "a1383f2175677ca2858f93ca42bd40823a0642666ca826a8abbd53854452a87a",
+      "size": 24673
+    },
+    {
+      "path": "configs/ui/pda_16.xml",
+      "source": "client/gamedata/configs/ui/pda_16.xml",
+      "sha256": "61aa85cc70d070ef963c7f4650c09f1f2e6da380fc5b9322686d3c676a374478",
+      "size": 5486
+    },
+    {
+      "path": "configs/ui/pda_contacts_16.xml",
+      "source": "client/gamedata/configs/ui/pda_contacts_16.xml",
+      "sha256": "77f4e57c2b0152643edec85a0533db31b751abc1cf506465c02cfab175464312",
+      "size": 2193
+    },
+    {
+      "path": "configs/ui/pda_encyclopedia_16.xml",
+      "source": "client/gamedata/configs/ui/pda_encyclopedia_16.xml",
+      "sha256": "c379619ced8f50146c3b4fa853f982244b03180021cdf1965f98f294a6eb81a6",
+      "size": 3743
+    },
+    {
+      "path": "configs/ui/pda_logs_16.xml",
+      "source": "client/gamedata/configs/ui/pda_logs_16.xml",
+      "sha256": "6cdbf161be3516c962deefd63bb68d9c142cd7b22427aa60e628c137d36465db",
+      "size": 3809
+    },
+    {
+      "path": "configs/ui/pda_radio_16.xml",
+      "source": "client/gamedata/configs/ui/pda_radio_16.xml",
+      "sha256": "83eba406a20a6995570fcb93927db9efdaee8ed70295d50c74c213c90d941fb5",
+      "size": 4998
+    },
+    {
+      "path": "configs/ui/pda_ranking_16.xml",
+      "source": "client/gamedata/configs/ui/pda_ranking_16.xml",
+      "sha256": "6ae3c17b14647290dacfa706d11e71b04b98ebacecc6cb1a3959209e26b4774b",
+      "size": 12913
+    },
+    {
+      "path": "configs/ui/pda_relations_16.xml",
+      "source": "client/gamedata/configs/ui/pda_relations_16.xml",
+      "sha256": "a9334fab93fe115607bbc919a50c04b64a6dcd233a7a8478bc9241c90170d639",
+      "size": 6145
+    },
+    {
+      "path": "configs/ui/pda_tasks_16.xml",
+      "source": "client/gamedata/configs/ui/pda_tasks_16.xml",
+      "sha256": "5fcd61827c16401a0ca6edb6796b111dd3330af9aac3baef7d86efc73d9721a5",
+      "size": 18103
+    },
+    {
+      "path": "configs/ui/pda_warfare_16.xml",
+      "source": "client/gamedata/configs/ui/pda_warfare_16.xml",
+      "sha256": "494cc4da90b9f233858b49727fdfdab215efa9abd8230f3d2e9ef83d246d05b4",
+      "size": 3676
+    },
+    {
+      "path": "configs/ui/scroll_bar.xml",
+      "source": "client/gamedata/configs/ui/scroll_bar.xml",
+      "sha256": "5795cd29f7775e685172e5542112de7579905666011c9868bf4c063f552d048f",
+      "size": 5743
+    },
+    {
+      "path": "configs/ui/scroll_bar_16.xml",
+      "source": "client/gamedata/configs/ui/scroll_bar_16.xml",
+      "sha256": "ae60248b1a771f8a4adadcbb6a63fd2fe7fbc8a3749ddccb9126d3bf6e734b9b",
+      "size": 5827
+    },
+    {
+      "path": "configs/ui/textures_descr/ui_zone_mobile.xml",
+      "source": "client/gamedata/configs/ui/textures_descr/ui_zone_mobile.xml",
+      "sha256": "bbc9d67399474218e8540ea135527de4504f350b339fb6ad66139505bb5f0d70",
+      "size": 25449
+    },
+    {
+      "path": "configs/ui/textures_descr/ui_zos_web.xml",
+      "source": "client/gamedata/configs/ui/textures_descr/ui_zos_web.xml",
+      "sha256": "45a60414f60a18e4589871dc8dae3b0401e007ac5fdcb82811a028a5a9bc86d5",
+      "size": 794
+    },
+    {
+      "path": "configs/ui/ui_durak.xml",
+      "source": "client/gamedata/configs/ui/ui_durak.xml",
+      "sha256": "bd6da6bbbb72d70335f04bda6cc445ebe9f1dbb4f807d4886d86685ca0d38c24",
+      "size": 425
+    },
+    {
+      "path": "configs/ui/ui_zone_browser.xml",
+      "source": "xrRazom/gamedata/configs/ui/ui_zone_browser.xml",
+      "sha256": "4654161c2e1fae50027e91abbe555b510fad762564fe74e9aa611365e7c3386a",
+      "size": 38285
+    },
+    {
+      "path": "configs/ui/ui_zone_browser_16.xml",
+      "source": "xrRazom/gamedata/configs/ui/ui_zone_browser_16.xml",
+      "sha256": "5915daadf067bb75edc32bb164857e52960c35dc246f86ab73b29d78e5e2bff8",
+      "size": 38285
+    },
+    {
+      "path": "configs/ui/ui_zone_desktop.xml",
+      "source": "client/gamedata/configs/ui/ui_zone_desktop.xml",
+      "sha256": "a13db39ea092646a8c317faabb0400ea31c4c10011f6b4bd30960885343dab3d",
+      "size": 950
+    },
+    {
+      "path": "configs/xrr_rewrites/xrr_exo_load.ltx",
+      "source": "client/gamedata/configs/xrr_rewrites/xrr_exo_load.ltx",
+      "sha256": "e8b695ee95716b3daf9ad36fecef763c25d84f5015a6dfa290ee16e37ab4230b",
+      "size": 584
+    },
+    {
+      "path": "configs/xrr_rewrites/xrr_yan_psi_screen.ltx",
+      "source": "client/gamedata/configs/xrr_rewrites/xrr_yan_psi_screen.ltx",
+      "sha256": "8c7ba425d66ed637c05d326976ef2873b64e6fe2ae60d527ab31067a5a60bd49",
+      "size": 824
+    },
+    {
+      "path": "meshes/actors/bandits_animation.omf",
+      "source": "client/gamedata/meshes/actors/bandits_animation.omf",
+      "sha256": "6486dae6d741aaca40643f1a8e80685044cf02e12fd6f71a30909186cc62c3f1",
+      "size": 4511756
+    },
+    {
+      "path": "meshes/actors/barman_animation.omf",
+      "source": "client/gamedata/meshes/actors/barman_animation.omf",
+      "sha256": "76cde0dd3551821ba9e9d8dc7385131254104f25be7a7c92bd939833f3d2236c",
+      "size": 22007493
+    },
+    {
+      "path": "meshes/actors/critical_hit_grup_1.omf",
+      "source": "client/gamedata/meshes/actors/critical_hit_grup_1.omf",
+      "sha256": "1b9f936f7eab111a64cb92f8bade45c13e567841e42fa379971624ebf632e72c",
+      "size": 40847
+    },
+    {
+      "path": "meshes/actors/critical_hit_grup_2.omf",
+      "source": "client/gamedata/meshes/actors/critical_hit_grup_2.omf",
+      "sha256": "1c6e10d7ce410c20e7cc7444cf750032d8b412c53b9f27a8d467a03a9d8669c9",
+      "size": 145795
+    },
+    {
+      "path": "meshes/actors/critical_hit_grup_3.omf",
+      "source": "client/gamedata/meshes/actors/critical_hit_grup_3.omf",
+      "sha256": "0e406e6a20ff1aeef3b54f561a5545d25973d05a933db8fd22519f635708faf2",
+      "size": 285113
+    },
+    {
+      "path": "meshes/actors/critical_hit_grup_4.omf",
+      "source": "client/gamedata/meshes/actors/critical_hit_grup_4.omf",
+      "sha256": "a285c1bd069240e84ebfa2ca6d261f7384465e1d1c9481ce686c52a528b78ec1",
+      "size": 239107
+    },
+    {
+      "path": "meshes/actors/critical_hit_grup_5.omf",
+      "source": "client/gamedata/meshes/actors/critical_hit_grup_5.omf",
+      "sha256": "540b7716e90408e821358d8819a7f20ae6d4bb2935ceab4b2b965606e7dac7f0",
+      "size": 238422
+    },
+    {
+      "path": "meshes/actors/critical_hit_grup_6.omf",
+      "source": "client/gamedata/meshes/actors/critical_hit_grup_6.omf",
+      "sha256": "9b438f80bb78e0abd4365186efbde63ca809ddde57a5fd11f65952b1c1388c79",
+      "size": 199501
+    },
+    {
+      "path": "meshes/actors/critical_hit_grup_7.omf",
+      "source": "client/gamedata/meshes/actors/critical_hit_grup_7.omf",
+      "sha256": "a4ba6119fa836e7d7497341901d0bde91606c646c5011e4ed8a0e02ec3eca0b2",
+      "size": 41787
+    },
+    {
+      "path": "meshes/actors/mnp_npc_remeik/merc_tihiy.ogf",
+      "source": "client/gamedata/meshes/actors/mnp_npc_remeik/merc_tihiy.ogf",
+      "sha256": "cd063ef9c027b66d8827f6d975bf22d34436fc4927a81466f12ecf6510b626a7",
+      "size": 1028250
+    },
+    {
+      "path": "meshes/actors/mnp_npc_remeik/specnazglasson.ogf",
+      "source": "client/gamedata/meshes/actors/mnp_npc_remeik/specnazglasson.ogf",
+      "sha256": "2635579c41254807036027b09b5c65de21432c27cf20d10b2aa1e5ec15a6ba74",
+      "size": 669377
+    },
+    {
+      "path": "meshes/actors/mnp_npc_remeik/stalker_soldier_medic.ogf",
+      "source": "client/gamedata/meshes/actors/mnp_npc_remeik/stalker_soldier_medic.ogf",
+      "sha256": "a40f8c4555a3a881b9068ba0d3808544fbb46651b145e611b1a31845b14961f5",
+      "size": 709333
+    },
+    {
+      "path": "meshes/actors/soldier_animation.omf",
+      "source": "client/gamedata/meshes/actors/soldier_animation.omf",
+      "sha256": "eec580628688a40c9615310a59d9402ae17feed8029d19fcba38bd2b661cd9a0",
+      "size": 22882759
+    },
+    {
+      "path": "meshes/actors/stalker_animation.omf",
+      "source": "client/gamedata/meshes/actors/stalker_animation.omf",
+      "sha256": "b92a1f8cda5a0b612a07dea7e6242d21e4aa711b4321f4f632555d09d626ac2e",
+      "size": 15694527
+    },
+    {
+      "path": "meshes/actors/stalker_animation_new.omf",
+      "source": "client/gamedata/meshes/actors/stalker_animation_new.omf",
+      "sha256": "b92a1f8cda5a0b612a07dea7e6242d21e4aa711b4321f4f632555d09d626ac2e",
+      "size": 15694527
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/light_bandit.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/light_bandit.ogf",
+      "sha256": "a932d88c717f60ca8d5df4cbc768b74bb86bd41ceb3be6465f8525aaae79872c",
+      "size": 1085875
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_band_ha.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_band_ha.ogf",
+      "sha256": "c0670b501735d37170446cd9b6e5542b1bd8df84a70a57274873bbd77f5ac5cd",
+      "size": 478341
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit1a_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit1a_gas.ogf",
+      "sha256": "498d14e587676605f936067d3086855d691f83a5e9efdd7bfaff1650024f38da",
+      "size": 599194
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit1b_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit1b_gas.ogf",
+      "sha256": "eabe56ec79959269893e414fb5b8e89150e352a53755cd7370582284dbaf543e",
+      "size": 599194
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit1c_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit1c_gas.ogf",
+      "sha256": "17a0fddac4cad980cb5ce719cae3283c68fe0f77677c1c28bbe019259f76891e",
+      "size": 599194
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit2a_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit2a_old.ogf",
+      "sha256": "25d1f435bffcc5767e5476570f298e6ad5bef633c04166f02bdcbbede6a5c139",
+      "size": 473131
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit_1_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit_1_gas.ogf",
+      "sha256": "0bea1a1f0dd4489338fe4930aff0dc467540376ce1d2db0a6387410cee475a84",
+      "size": 599194
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit_2a_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit_2a_gp5.ogf",
+      "sha256": "833b768a007964f94890a365acd2ad2d974a8b3a9ba573c821651f78e73d0a32",
+      "size": 686522
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit_2a_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit_2a_merc.ogf",
+      "sha256": "6e457756507feea6c57aea757897bb4a1bdccfe719104f7c8955d881c74423cd",
+      "size": 621568
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit_5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit_5.ogf",
+      "sha256": "7e35d0a41491d4d9705e241c1165efb80bd51cd05f6a1f70e5e925f3a3204b4d",
+      "size": 549538
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit_exo.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit_exo.ogf",
+      "sha256": "9204ec74b695f3e2312c8be1975e3b5d71dbeed491b67c5a6db9539043fea47e",
+      "size": 1274051
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit_seva1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit_seva1.ogf",
+      "sha256": "eb6a5251d2092cfbb507a479b5be20e2d9e4930d0cf5faa488cb98e7a78b98a6",
+      "size": 490771
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_bandit_seva2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_bandit_seva2.ogf",
+      "sha256": "22f8e799d140ce4f42d0b6fd765bf58bca0e3f15e970c8e431c8ccf37295db2a",
+      "size": 490771
+    },
+    {
+      "path": "meshes/actors/stalker_bandit/stalker_merc_10.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_bandit/stalker_merc_10.ogf",
+      "sha256": "2d6a3ef2d62eec63141ba8eca9f255c62d7d2ea35249316dd1d7105f9cddcfc2",
+      "size": 472808
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/dark_dolg.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/dark_dolg.ogf",
+      "sha256": "36c9c448d00954d178350d64ab202c6eb75ecd9797b3f1bdcdbde360a6ff29c8",
+      "size": 1036966
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg1a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg1a.ogf",
+      "sha256": "dc60a016ea792d31db293870238d3728e42283918404f4edc861e90625a1a8d7",
+      "size": 490767
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg1b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg1b.ogf",
+      "sha256": "a10a1c659d7822c2201ee273c1cac50659dec2d8b93d0924c1c47898950f3b60",
+      "size": 1085875
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg1c.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg1c.ogf",
+      "sha256": "a10a1c659d7822c2201ee273c1cac50659dec2d8b93d0924c1c47898950f3b60",
+      "size": 1085875
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg1d.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg1d.ogf",
+      "sha256": "69d71c3627e895ce66274419dc41053b2a062232e05e066e5b4e33fcdf849e33",
+      "size": 490767
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg2a _mas2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg2a _mas2.ogf",
+      "sha256": "bc33e0b5ff2b778c7d0692897831f21cbd3ae1b81a2f5415f494742031b14b46",
+      "size": 1650955
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg2a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg2a.ogf",
+      "sha256": "6f12cc85a3d86efc41a58bd1c8566261766e7462c208b5a154a8d459895d7a48",
+      "size": 507659
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg2a_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg2a_old.ogf",
+      "sha256": "e270cdcc6d42cd815ce9e51258929a087ed0d524352f3a34aacf256c0991350f",
+      "size": 471856
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg4a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg4a.ogf",
+      "sha256": "64e1027c9cad12b10bc181484d54528dba80882c07d2b3675d0afa3b925b072b",
+      "size": 1272418
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg4b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg4b.ogf",
+      "sha256": "5297df41a12e99c3567e7a37d20055cf11e6606f9a3f7a759eb7d15a2c759be3",
+      "size": 1272418
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg4c.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg4c.ogf",
+      "sha256": "8fa8d4df69c4ed77882e6799ba4f807374d8afc22fd987baf21ff97b7fb68f57",
+      "size": 1272418
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg4nosorog.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg4nosorog.ogf",
+      "sha256": "79d8ecf2bb26107392b1d5b73094d27f0c4537a9cfb93a39dd967b020e7808dd",
+      "size": 2467147
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_1.ogf",
+      "sha256": "5fcb0baa51e1593ce78db91eda1072bdef8c5f905ba9935b816935d3f3b8b0d0",
+      "size": 490767
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_10.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_10.ogf",
+      "sha256": "0b7a802d1c6ec4a0155beda63287e58df0e43565e1d6182583e3f6baa0c82d2f",
+      "size": 1650954
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_11.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_11.ogf",
+      "sha256": "07f9e84a8f3d2906eaa2ac27f8078d6c226f9dbb614645052c61046d1359fa0e",
+      "size": 1785875
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2.ogf",
+      "sha256": "f997e3585f5847fbeabeba0ea00c894528a179af07f00e8d0acf2a947ad86952",
+      "size": 507659
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2_backpack_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2_backpack_helm_battle.ogf",
+      "sha256": "f09e34fc99b4ff32e80b7df9e5546054bb8c0915f6d00393994bacfad9324db0",
+      "size": 453028
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2_backpack_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2_backpack_helm_battle_nogas.ogf",
+      "sha256": "f2ed797fd314aba28dc6237d926819feb681d6503a5125a3f7611ce6a64cb25c",
+      "size": 384709
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2_backpack_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2_backpack_helm_tactic.ogf",
+      "sha256": "b36934d0cd9db41cefd8cebbe8e66d9ca6f177cc44bced1e0fff50f2c8d3e883",
+      "size": 457377
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2_backpack_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2_backpack_helm_tactic_nogas.ogf",
+      "sha256": "bf82d16d9f618d79ff2c5f3ddcfe663c7cab2324725d720d712c4f11e7e2b693",
+      "size": 411074
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2_balloon_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2_balloon_helm_battle.ogf",
+      "sha256": "312a933f03bbff87bf38a7d4199644648a9e76fe08e6c32dbe3381c1a5089545",
+      "size": 432096
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2_balloon_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2_balloon_helm_tactic.ogf",
+      "sha256": "7d506638211924a23310b964a7dd4d9deab67128c6b521a0b7f1dc294c314a26",
+      "size": 458461
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2_balloon_on_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2_balloon_on_helm_tactic.ogf",
+      "sha256": "a8dbb927359807e0a4b7ea8d70c3fbb730db5c4e997e5bfcd3895c9a4101d71a",
+      "size": 452182
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2_mask_nohood.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2_mask_nohood.ogf",
+      "sha256": "9cb97533a76c75fb3992482c4b6ab2ed2834dd1eb813987dd00866d7de3386ee",
+      "size": 1650911
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2_old.ogf",
+      "sha256": "b6dcc07bef6728d55278e3ae8ed6ef5a504056beffd4151673a51f33abf26a5c",
+      "size": 471856
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2_proto.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2_proto.ogf",
+      "sha256": "ccb783b66da37f4db0b36db6b450f2033af2f81dc65625975349544bbc61ab53",
+      "size": 677080
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_2a_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_2a_gp5.ogf",
+      "sha256": "a340dd535eecce59d89d219d002c942f1c81fb2b73158277b2a48cdeddb9a304",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3.ogf",
+      "sha256": "92a3d48c8d7d972d0478920578fee77684484862689bd75d38cf98ab7cee7926",
+      "size": 429130
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_backpack_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_backpack_helm_battle.ogf",
+      "sha256": "552798c0adad26ad9a50ae9871b8d4a22d31eeed13c22a52ef8d05bed2e6419b",
+      "size": 426250
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_backpack_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_backpack_helm_battle_nogas.ogf",
+      "sha256": "03521a24e16688679840b40e606db725f547cd2556793b2ade30ffed29d83836",
+      "size": 357253
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_backpack_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_backpack_helm_tactic.ogf",
+      "sha256": "e6849f8148174a730ac93e62d59255f45d543705eb0299e7e4ac92453677a609",
+      "size": 425307
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_backpack_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_backpack_helm_tactic_nogas.ogf",
+      "sha256": "53336860c3a518117e24fca685643b0b3c9956305444ee3517e278b977c0ef43",
+      "size": 355700
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_balloon_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_balloon_helm_battle.ogf",
+      "sha256": "fd39cc90900f87e12d3751ef3a883fd10168fd78a82a5d4227e5efb5a6ce32bc",
+      "size": 405166
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_balloon_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_balloon_helm_tactic.ogf",
+      "sha256": "3c28a833f3061649ab7011ad666646c9209e342eac07e9a02ae5158b13707f17",
+      "size": 403087
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_balloon_on_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_balloon_on_helm_battle.ogf",
+      "sha256": "27ccda44fa01ca8e6bf3cdb7941ee0e44e53630b18cc958bef9e8b43a8062304",
+      "size": 398433
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_balloon_on_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_balloon_on_helm_tactic.ogf",
+      "sha256": "6962a9639985833a10c4727e9ee6767288953ad13e64c18219b338b4afba0e97",
+      "size": 396810
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_helm_battle.ogf",
+      "sha256": "9a368d04621b2d13858dd1c25cfb324208ef77078b09fb513bdbc81801bca2da",
+      "size": 405174
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_helm_battle_nogas.ogf",
+      "sha256": "4b692a028682444346414ea88e847fdec238cfebdb7a8a2d14adc9ee898b2542",
+      "size": 336247
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_helm_tactic.ogf",
+      "sha256": "8fb0f13b325639386f62232bf843bcfdf54851b7beb3e42dceef8e72b0bd2cd4",
+      "size": 404231
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_helm_tactic_nogas.ogf",
+      "sha256": "216246693bceca741c3d390d8bd50e0a1ebf90f8bc3c10b1a5cf7c8d8c8e00d1",
+      "size": 334624
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_3_psz9d_skat.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_3_psz9d_skat.ogf",
+      "sha256": "ca156a033eee2efc2472a84e35f6ec76cf1b5bec0c854a50aa3a4aef67826f46",
+      "size": 709296
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_4.ogf",
+      "sha256": "7b3b7bda958fd2b74e5921c0e85e241441549333d0de31f0e82bf6af7d164eb9",
+      "size": 1642387
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_4_proto.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_4_proto.ogf",
+      "sha256": "86b92798b2827449448ed1df9cfbd9ccb49f5a1cf4cc640229ae0b37f0078aa1",
+      "size": 705661
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_5.ogf",
+      "sha256": "a10a1c659d7822c2201ee273c1cac50659dec2d8b93d0924c1c47898950f3b60",
+      "size": 1085875
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_8.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_8.ogf",
+      "sha256": "9f2f014a1be61f0c206b2420eaa9a2e145eaae25953da8d98c598990148110f9",
+      "size": 473656
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_9b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_9b.ogf",
+      "sha256": "0f88c33076298abca31f0b154f8a130f654138ebe7a84022e296d79cd4230b25",
+      "size": 2467147
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_9c.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_9c.ogf",
+      "sha256": "79d8ecf2bb26107392b1d5b73094d27f0c4537a9cfb93a39dd967b020e7808dd",
+      "size": 2467147
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+      "sha256": "d5b19b5ecda16341bd2dc878b05e1ef88a859cc97ed2ed4418bbc77c39cc6581",
+      "size": 1065260
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+      "sha256": "80b33890818b0b72ec45e88af7bc4de96dc7e4d8cf05d6af0bec001273103b7d",
+      "size": 549346
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_metro_light.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_metro_light.ogf",
+      "sha256": "92ad90ac727f76d77e3cb00fd3d0d7f35bb28564386bb37b07c26b56c024ac3b",
+      "size": 1085869
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_rookie_gasmask.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_rookie_gasmask.ogf",
+      "sha256": "e958da1614bcdd3d4caa58aebb39f1ce83ba18511556b3f0e1ec0d715b7f81a1",
+      "size": 1488216
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_skat.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_skat.ogf",
+      "sha256": "bff432d0bf76b9e3dc7ce0db373fe426fa05ebd683355044b16403ce1ba62fef",
+      "size": 709296
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolg_voin.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolg_voin.ogf",
+      "sha256": "845d1a3626616a75f06c846ea9e13f3b6434a6213249dffa6dc486419c759a8f",
+      "size": 1314056
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolgexo4a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolgexo4a.ogf",
+      "sha256": "3a90eafcccece69993eb50adf58e955ee779ce2d90219632fa6228e16b5a7eaf",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolgexo4b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolgexo4b.ogf",
+      "sha256": "1d2a3445a9c533a6780f0e5f382a59e755e0d5fe56a885ad6425709ae99d00b5",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolgexo4c.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolgexo4c.ogf",
+      "sha256": "9ee1cbe5f3f54d38f436755e88d9f90f4a22b2d7365be32452884dc05d34dff3",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_dolg/stalker_dolgexo_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_dolg/stalker_dolgexo_4.ogf",
+      "sha256": "46f386f7aabf6a7cb04c544d4b265ad5fae7d3ecd0fa6658d3f8a0ecd105d8bc",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+      "sha256": "85fe78d52750ad256acc635a78d558875090ca25cc87412d4cbc780c93109be3",
+      "size": 1642397
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_exolight.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_exolight.ogf",
+      "sha256": "818e3815dec6bad5b88b5dc2021ab07df153f4cf2ae5c87d5e733558bffd8511",
+      "size": 478340
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard1_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard1_gp5.ogf",
+      "sha256": "dae693c9930e0185fe6fb95dbae47352a68872ec4317952684c9ef2fdef991a9",
+      "size": 466644
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard1_mask.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard1_mask.ogf",
+      "sha256": "425fa66989404c39b6fa1182c3885bdcb0c383727c8da809f5c27eb28019a125",
+      "size": 507665
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard1_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard1_merc.ogf",
+      "sha256": "5ec4bb521636bb3047cb16300bd06618c67b529dabf20e37b12427a2fd158511",
+      "size": 434384
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard1_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard1_old.ogf",
+      "sha256": "a249da48800475b07b5dd0b98409ad0ca1b8d9e515f87d880b8635e9012eafa7",
+      "size": 471866
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard2_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard2_gp5.ogf",
+      "sha256": "125a9b1c642dbc04a94785c6569f78ac4e5811c454293228b60a04e84068594a",
+      "size": 466644
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard2_mask.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard2_mask.ogf",
+      "sha256": "86e643486b0490b0820509a8300b102f6dcfe8165c10229994ed838afd1c81b8",
+      "size": 507665
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard2_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard2_merc.ogf",
+      "sha256": "8add9827aa0fa7e59f226541679069cd713b377eb9970789ea5dc201f2310bbc",
+      "size": 434384
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard2_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard2_old.ogf",
+      "sha256": "1c3beb2e8d3f3f4938f68a96282f7cf2d2f68071f55cbf2d2f017af35cb44f28",
+      "size": 471866
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard3_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard3_gp5.ogf",
+      "sha256": "864b61868304c1aba6b08728a0b55d220716b00f6f881e76c338bc7e9cc1bd61",
+      "size": 466644
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard3_mask.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard3_mask.ogf",
+      "sha256": "a52f59dbe6ae2d79d4adcddca5cd12b4eec7fa37b267709071223fb5711d8c96",
+      "size": 507665
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard3_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard3_merc.ogf",
+      "sha256": "04f9631199b88ee7f79700f1539135ffcea5d54240a074babb674b5955b904f8",
+      "size": 434384
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard3_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard3_old.ogf",
+      "sha256": "5d446a5a8267eb25664d6c45010fc3732d87a995dc4a01ce2ae7442682484d57",
+      "size": 471866
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_guard3_seva.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_guard3_seva.ogf",
+      "sha256": "6f8f9a43835488c533916059c3e387d0ff3b17d3731712e5092c9bd24ae0952b",
+      "size": 490840
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecolog_medic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecolog_medic.ogf",
+      "sha256": "59cc34c4eea37a123684f5166979bdf9ea30a09d3ac91ca2094eb1e720907e7f",
+      "size": 508277
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecologist_merc0.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecologist_merc0.ogf",
+      "sha256": "dc25ea621632b3c50838721e789e3e98b8daf660bb505248240a5d0af1591395",
+      "size": 384069
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecologist_merc1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecologist_merc1.ogf",
+      "sha256": "34871d950b6c6a6623d3252da6a0a9a18d9bfe3d53e2f5f7ebc26a9aeb67b5cb",
+      "size": 434401
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_ecologist_proto.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_ecologist_proto.ogf",
+      "sha256": "b8d5368c405f19f72c70d8f67572f60b14c0e50ff3f5d06530a1b375529d7250",
+      "size": 940744
+    },
+    {
+      "path": "meshes/actors/stalker_ecologist/stalker_neutral_zarya_zo1_ecolog.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ecologist/stalker_neutral_zarya_zo1_ecolog.ogf",
+      "sha256": "38431497f1894d4a2229b91e76470b003d24fb3531e221b19ea9186c9415d64f",
+      "size": 463785
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/dark_free.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/dark_free.ogf",
+      "sha256": "78d105d1f761f089f067bad94791f43ebf7d0e8175c63719fc1658997527540f",
+      "size": 1036969
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/light_free.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/light_free.ogf",
+      "sha256": "ca6f6a5af6e373b1a49cb2b9de1a59e881445b1c9aef5162829a55220c7a7ee1",
+      "size": 1598955
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_free0a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_free0a.ogf",
+      "sha256": "119e39c58dbd6f5064dbf53405334c5d51bc2094f99571536e20348657b15ca7",
+      "size": 490767
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_free_0.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_free_0.ogf",
+      "sha256": "d27713925a54966bd34ed44f4d38ced170475a68d25fa48253211f95b607addf",
+      "size": 490767
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom2a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom2a.ogf",
+      "sha256": "54452f734ff9109290fc3c2742cc6eabddb4719e4743bda613404c7ef930700d",
+      "size": 508271
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom2a_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom2a_old.ogf",
+      "sha256": "f922ab330a2dbc1378d3af9e1f014df42611ddeccc52e3b6304ffd624db397b2",
+      "size": 471856
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom2b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom2b.ogf",
+      "sha256": "bf77228420b8d499c10b5e57d01569f076edf9211b8a4d4f360a9d5267024c9a",
+      "size": 508271
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom2b_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom2b_old.ogf",
+      "sha256": "b7cb03fa203d8dc24ca9eebed880f35d5165075d35ccb28cc93150cb79bb3ffa",
+      "size": 471856
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom3a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom3a.ogf",
+      "sha256": "00b1f0a3bdf7f575d25aa649f56f78a2a1e10e4bd6ef58e92b5ade0d37026f89",
+      "size": 549346
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom4a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom4a.ogf",
+      "sha256": "499a3229703971959cf4e2a32a1dbf52a21220e75d0f151af7eca9d73a539f6a",
+      "size": 1272421
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom4b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom4b.ogf",
+      "sha256": "105bfa2604278cd80f1ef7e993cf020720753318eaf8039c67ac6546c2a34ab2",
+      "size": 1272421
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom4nosorog.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom4nosorog.ogf",
+      "sha256": "5fb694af9afa29b3f02e4382b8dd23e8bd4ee88a327a514b06c8880f4b3ee4a9",
+      "size": 2467152
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom5a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom5a.ogf",
+      "sha256": "a7096c7d83004535635e83b9bfd85742b692aa314b70c374665a376c2a632807",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom5b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom5b.ogf",
+      "sha256": "d738ec833d6a41035c84b7661ec695b4df1a9867d39bfc8a6026cb4c516cb124",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_10.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_10.ogf",
+      "sha256": "5a482aaa59e389ab79ff36be408786b51bc79e337ebf0d9a7bd9cb634cb5344c",
+      "size": 2449796
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+      "sha256": "fe498cbc7b59f1e4b3074820b1ed357de127879ab6076174c47756c67f713945",
+      "size": 1039184
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_13.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_13.ogf",
+      "sha256": "709c712249c27fd8e4d9b0fdfaddce35fc8e915291fc39e52ea97834d1bcf78b",
+      "size": 1481570
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_1_backpack_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_1_backpack_helm_battle.ogf",
+      "sha256": "397aa99f9473afd9bbe2044905d0432ee2467888ae4b8949c1881780d4720890",
+      "size": 463870
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_1_backpack_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_1_backpack_helm_battle_nogas.ogf",
+      "sha256": "bb46b52f0cb3930b28b3e50cddc5408b53bb28db00a39ffec9a40d7f7d93e8be",
+      "size": 395703
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_1_backpack_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_1_backpack_helm_tactic.ogf",
+      "sha256": "bbfb71bf88e488a799ae0712d7c7a96348dcf403242f5ad4b270de8d2a5926c2",
+      "size": 468203
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_1_backpack_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_1_backpack_helm_tactic_nogas.ogf",
+      "sha256": "15f8cfb44b49e8754eb7006569e09dc06b31aa64fa90195074718ed3f745c839",
+      "size": 422128
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_1_balloon_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_1_balloon_helm_battle.ogf",
+      "sha256": "ef37806c9e14101e57df9a57041bed6e34c9f83c7a74735c8a41ef7b503f1881",
+      "size": 443096
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_1_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_1_helm_battle.ogf",
+      "sha256": "755b6f586cf9f709ee418b86a8078e925d363b30ff8956ab4e785f4e818540ea",
+      "size": 442800
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_1_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_1_helm_battle_nogas.ogf",
+      "sha256": "00d2fd1def3d73c43d347259d322fb2588bce3bb096951c2c0f4cca291ac4dc2",
+      "size": 374633
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_1_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_1_helm_tactic.ogf",
+      "sha256": "5286b480956361b7c8bf17fc835c78bc55033ade2e71cc4e3f54b38c54ac690f",
+      "size": 447133
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_1_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_1_helm_tactic_nogas.ogf",
+      "sha256": "27a0e3c02d536a50f801c7f8cbe6aee97c4196182bb7b26a4c80bfcbbfa21047",
+      "size": 401058
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2.ogf",
+      "sha256": "61d30be2ec9ad0d30cb6098eedc094ce35c7d856b51a40c882c157e473aa656a",
+      "size": 508271
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2_backpack_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2_backpack_helm_battle.ogf",
+      "sha256": "321c29cf5a002193dd40794ab014df11c2c8ab23d8ef7adadf1887b8bcb989f4",
+      "size": 453028
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2_backpack_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2_backpack_helm_battle_nogas.ogf",
+      "sha256": "8b9932e815013d9e9013e8fa25c5b304bbde8ab194bd931ad6222a496800973d",
+      "size": 384709
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2_backpack_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2_backpack_helm_tactic.ogf",
+      "sha256": "e5e193b161ec51c21a66609fff92743e3715d75b66d41e6db8d4f381d4b5b113",
+      "size": 457372
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2_backpack_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2_backpack_helm_tactic_nogas.ogf",
+      "sha256": "dce3cad866f435cf5cc58024f9c160c8afaffee4acdb71e4716b0d1074c044b2",
+      "size": 411069
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2_balloon_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2_balloon_helm_battle.ogf",
+      "sha256": "df18dca235e930c28fcb55a70c41cc7c814b1bbd86528441104518c479615897",
+      "size": 432102
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2_balloon_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2_balloon_helm_tactic.ogf",
+      "sha256": "c70c9a6d3329cd15e2f5b5bcfe6298f14e491cc674f70949f74d65eb57feb4eb",
+      "size": 458462
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2_balloon_on_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2_balloon_on_helm_battle.ogf",
+      "sha256": "f6f2aeebac12154a15f1fd104f5855e3a3bf6c8a402fb32a4298b7812adbdb26",
+      "size": 425823
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2_balloon_on_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2_balloon_on_helm_tactic.ogf",
+      "sha256": "6461440b30c2c91d0194a0fbd3cedceae76b539ac7d339f1bad7ea1f10b594e6",
+      "size": 452183
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2_old.ogf",
+      "sha256": "e23c6e3d848ee342016775d994eddecbd97b5720789416470b63bf4e9271766e",
+      "size": 471856
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_2a_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_2a_gp5.ogf",
+      "sha256": "8cbff9d79d8034f63b73441789d675cde21853a5a0c3b314533143addba1df8f",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_3_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_3_helm_battle.ogf",
+      "sha256": "bd978a06dfcb08b3d04c4c6ece4d72fb93a2fee1b9b818709988bcba4594918f",
+      "size": 459708
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_3_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_3_helm_battle_nogas.ogf",
+      "sha256": "e7679d17d28633b09f298abc9943f8f45bcd56af46cee611abebde00b76a51d6",
+      "size": 391541
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_3_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_3_helm_tactic.ogf",
+      "sha256": "4564b381f8c86ceb3706ff44eadb8f1ac0b85db4cca9cd193186a8b59a703372",
+      "size": 468786
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_4.ogf",
+      "sha256": "f7b47ec388a517948f0d89abe6d5c3abd41e2aee57b7c1d38970e7454a808ddf",
+      "size": 1272421
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_4_proto.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_4_proto.ogf",
+      "sha256": "8e6a9411140a0f96e3e117a30c874669c964b7ffd239c6368ab88eeb381af5b8",
+      "size": 705664
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_freedom_5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_freedom_5.ogf",
+      "sha256": "d762367c5c6db5f9549bba268999f06de8098d0d2855677a6d791a94f419abd5",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_freedom/stalker_sv_balon_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_freedom/stalker_sv_balon_1.ogf",
+      "sha256": "d7e199e9deb98f8e6c1d0f4623bb5d8ef51ee6d02d828d19f4d24bcad89e5946",
+      "size": 1110755
+    },
+    {
+      "path": "meshes/actors/stalker_greh/stalker_greh_2a_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_greh/stalker_greh_2a_gp5.ogf",
+      "sha256": "2f6bcddc10d176b5db1668ad143888b58c82743a840bc20d9084b0b4a2244ee1",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_greh/stalker_greh_2a_mask.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_greh/stalker_greh_2a_mask.ogf",
+      "sha256": "e7490bbed37ecc53a5f4fac22cbed5a2f156270b4145f6520282dc8b616b4858",
+      "size": 507654
+    },
+    {
+      "path": "meshes/actors/stalker_greh/stalker_greh_2a_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_greh/stalker_greh_2a_old.ogf",
+      "sha256": "4939ba7fc752957b599a8e86af7a488c99f27dcd88ff84f1c2cbc40756c4ab4a",
+      "size": 471863
+    },
+    {
+      "path": "meshes/actors/stalker_greh/stalker_greh_2b_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_greh/stalker_greh_2b_gp5.ogf",
+      "sha256": "16bcf70e4d6ec1f1b94fb79e251e68878d2d500e5c53fab5f75f778a2a54b1ab",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_greh/stalker_greh_2b_mask.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_greh/stalker_greh_2b_mask.ogf",
+      "sha256": "b87ceeb90e6172d91fa2e707b39f70e5a42fd5cc8b03eaa74258b94125c97eae",
+      "size": 507654
+    },
+    {
+      "path": "meshes/actors/stalker_greh/stalker_greh_2b_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_greh/stalker_greh_2b_old.ogf",
+      "sha256": "cb58e570eef2a5390586c959d469d5e3c6f53af63d47149a0da76a35d15370ed",
+      "size": 471863
+    },
+    {
+      "path": "meshes/actors/stalker_greh/stalker_greh_2c_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_greh/stalker_greh_2c_gp5.ogf",
+      "sha256": "d705cceb68e1061b1c3beff467c4e581c05be8d4dfab24b6f4e2642ffe4a062b",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_greh/stalker_greh_2c_mask.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_greh/stalker_greh_2c_mask.ogf",
+      "sha256": "40355c579c10d5864e0c3694af6b6e05e42daaefd2cbb8f7776efd0c0264cf3b",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_greh/stalker_greh_2c_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_greh/stalker_greh_2c_old.ogf",
+      "sha256": "5eacaf6e726595cd43cc626619438913f11aa6d0e1eee27c828c826769daafcb",
+      "size": 471863
+    },
+    {
+      "path": "meshes/actors/stalker_greh/stalker_greh_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_greh/stalker_greh_4.ogf",
+      "sha256": "d88db6531b4d2fe50c9b80f76a46677efd1350ea3a77ba6092f662a47b688866",
+      "size": 705661
+    },
+    {
+      "path": "meshes/actors/stalker_isg/light_isg.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/light_isg.ogf",
+      "sha256": "6fce557895f7092ee66683d0100ecb3cc5ef9110375fac1b35e92729dad3d043",
+      "size": 1085873
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_1_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_1_helm_battle.ogf",
+      "sha256": "9f089a7f601fb3acd06463f340199e111129c4def6e8f34fde5137ba1ef81730",
+      "size": 498476
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_1_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_1_helm_battle_nogas.ogf",
+      "sha256": "bb7b4027370b77d587da02b40bd82f0d95e4983afff6b44ede453b9e3eeae162",
+      "size": 430309
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_1_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_1_helm_tactic.ogf",
+      "sha256": "9d9e5bd0884593207397ec7e900439ada2c78b3f9943fd1a7150339bb539fb97",
+      "size": 502821
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_1_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_1_helm_tactic_nogas.ogf",
+      "sha256": "eaff64848f4f1f88400fb6610ed11f358bec6d3b1a5885d731261775255a603c",
+      "size": 433214
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_1a_sci.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_1a_sci.ogf",
+      "sha256": "8783b77f8dc87080c6db1efc48ba2a869a34ae7544e6dfe1371a570cf26ba0ee",
+      "size": 384047
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_1b_sci.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_1b_sci.ogf",
+      "sha256": "2143b3a92a2af53d73e2b873b2260297a9f0d7080c7bf0beecfdcec76807da70",
+      "size": 384050
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_1c_sci.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_1c_sci.ogf",
+      "sha256": "1ac67af34f9f1c155fcbcad18deb2d3fedfc63284753aa87f68bc58b532d89db",
+      "size": 384050
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_exoskeleton.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_exoskeleton.ogf",
+      "sha256": "05ee9ee626ae6d2c1aaac7427f27906e0c79e51afaf0ced92ae0f183cc08259b",
+      "size": 1274247
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_exoskeleton_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_exoskeleton_2.ogf",
+      "sha256": "45b9c13abdafc04499b282fda0965b59ee1f2d4f1917b3126e00e1513ecf8b5d",
+      "size": 1274243
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_merc.ogf",
+      "sha256": "82722e9d076bada3943d8cad456e565f2fa1d9c804be0d82564ccce9b980d782",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_nosorog.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_nosorog.ogf",
+      "sha256": "0fee238855b38d04b7d643cc3df940402af0dbadb42b61f5543ada1d764d5224",
+      "size": 2449806
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_proto.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_proto.ogf",
+      "sha256": "d225f3a4cb13d9c1b3756a150fb5fd7945f0e2c3029d696d450283e065b73dae",
+      "size": 705683
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_radiationsuit.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_radiationsuit.ogf",
+      "sha256": "d1d8c382062f5e251b717866b426bcd182a4334f19653709010ab1cc1e6bc139",
+      "size": 479580
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_radiationsuit_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_radiationsuit_2.ogf",
+      "sha256": "4ed565150f53b6f00509b7414371f45160ee686029fb271168f5afaa65d34d13",
+      "size": 479576
+    },
+    {
+      "path": "meshes/actors/stalker_isg/stalker_isg_scientific.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_isg/stalker_isg_scientific.ogf",
+      "sha256": "547b794df5ebac932a4138d17c3646de621382d65145a0dfa30778a5c0f1b4bc",
+      "size": 491454
+    },
+    {
+      "path": "meshes/actors/stalker_lazarus/lazarus_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_lazarus/lazarus_merc.ogf",
+      "sha256": "bc219b41b81c1da5493f8ba973088b38381508c740dd9ab259d1cb402f84d31a",
+      "size": 507661
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_ki_antigas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_ki_antigas.ogf",
+      "sha256": "841c70d98bc45f85858d922c5e0f094739b4ffd3849cc73f2b220eea2fa05fbc",
+      "size": 529299
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc4a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc4a.ogf",
+      "sha256": "d81c4534989b6a2a0f53a3577caa57d6edc77686769cc368ff390f179e6f33be",
+      "size": 1272418
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc4nosorog.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc4nosorog.ogf",
+      "sha256": "7edc3ad5364b37f7e7b323a6e138c63ca4161489b2bb216d4492db8d02ea2a5f",
+      "size": 2467149
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_0.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_0.ogf",
+      "sha256": "50a62836e9ccd0d5de6c18e5dfb419a6b814af8540062cff947218c1c1e68bed",
+      "size": 384055
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_1_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_1_helm_battle.ogf",
+      "sha256": "c611e65d2dd1349825ae83b2cfc807abad64f23868bb705d1cb4a750c7401050",
+      "size": 498173
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_1_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_1_helm_battle_nogas.ogf",
+      "sha256": "6462eb2f8e6f2d8131b3fc61d36af25698e3df97182b81b235dbb91909840638",
+      "size": 430006
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_1_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_1_helm_tactic.ogf",
+      "sha256": "52297cf8aaa42c26a3634914cd903dea5508faa0bb5b49d87c38e6d51b7e8b22",
+      "size": 502509
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_1_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_1_helm_tactic_nogas.ogf",
+      "sha256": "905cc172b7dd3e728c714d73b833769d9a5eb5442e264938ac1ab32fb0dbb153",
+      "size": 432902
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_2_balloon_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_2_balloon_helm_tactic.ogf",
+      "sha256": "a6b9628a2eff78880a9fdb5bacdbc9326aa367f4a7ce77168599950e4e3202cf",
+      "size": 501674
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_2_balloon_on_helm_battlle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_2_balloon_on_helm_battlle.ogf",
+      "sha256": "0496f3c7ec2de6f8e03e6acc3e2a4267a0400e4a60e2941d9d726942990dcd56",
+      "size": 492500
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_2_balloon_on_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_2_balloon_on_helm_tactic.ogf",
+      "sha256": "7fe8c6a073610b0468a7f78b1dfd0f3773514674f69a46c67454a4443995f896",
+      "size": 495395
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_2_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_2_helm_battle.ogf",
+      "sha256": "bece80895d56859eddceb731d26ee7859828d03328ee161b665fa564ab80a18b",
+      "size": 498482
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_2_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_2_helm_battle_nogas.ogf",
+      "sha256": "fa687d2a2f69d955f4482d1a533e191eeac232a3086555cea0a987566791bdbe",
+      "size": 430315
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_2_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_2_helm_tactic.ogf",
+      "sha256": "40d48711474ca63e5cf479d92febabdc599490216bf0bd9fdff1d6f1c50c8f02",
+      "size": 502818
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_2_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_2_helm_tactic_nogas.ogf",
+      "sha256": "a51a4cd2ea986b1ab282986f8acff850c160371fe8196f279ee71478f71a8e59",
+      "size": 433211
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_2a_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_2a_gp5.ogf",
+      "sha256": "9569f2fdea598b4091d407c46f6506bde574b24f73cd015560facc495538e729",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_4.ogf",
+      "sha256": "0432f2d853b60c5dfb04e683e1ebd391587344db88f22b5401464a9cfb52429d",
+      "size": 1642387
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_4_skat.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_4_skat.ogf",
+      "sha256": "f4c6ac2dbdd8977786498801208dd5eab3b80ed9da6f863a95fd187b1d865a07",
+      "size": 709296
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_6.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_6.ogf",
+      "sha256": "462725e609118490f18fc2369f115578562b6e4a2e0426810804f948b8c0d402",
+      "size": 1085875
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+      "sha256": "747ebbc629836d5fb34954f9608a9e0e1afe36d58b73d12c179bf11cf342bef3",
+      "size": 1065260
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_berill_specnaz.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_berill_specnaz.ogf",
+      "sha256": "e0e5756599aeb09ce069266c2469616d983875b57774f058705166257bafe15a",
+      "size": 549346
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_exo_proto.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_exo_proto.ogf",
+      "sha256": "8e80e37be656799ac38992916141382c4f0ba4985031bae86ffd54b149d51655",
+      "size": 705665
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_sun1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_sun1.ogf",
+      "sha256": "3a0a1fc52effe559b29cf95056396b75b960432733919ef62179606626be53e5",
+      "size": 507656
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_sun1_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_sun1_merc.ogf",
+      "sha256": "1c7b2e3c07231a03d5cb2b118b42eb2ad43996d0ef7e121abcfdd307bfd280cb",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_merc_sun1_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_merc_sun1_old.ogf",
+      "sha256": "9ae27fbe388746a29ee8ea0412d64995f8b57deff368fee8261797278331a703",
+      "size": 471856
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_mercenary3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_mercenary3.ogf",
+      "sha256": "c1cbbc4b5008bcaf818109722d321aea47935942107b5b19ab3d926aac3a057c",
+      "size": 490771
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_mercenary4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_mercenary4.ogf",
+      "sha256": "6b9d6faded242271cc5513dda41210eeb9d0cc7a8b05b857618f2596079f003a",
+      "size": 490771
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_mercexo4a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_mercexo4a.ogf",
+      "sha256": "3f6bc2d680182cbf443298a25d1397c9eee28a27f8f38e21e6875c5ddba616e1",
+      "size": 478334
+    },
+    {
+      "path": "meshes/actors/stalker_merc/stalker_mercexo_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_merc/stalker_mercexo_4.ogf",
+      "sha256": "ea1996cc418f72997499c60f9a4276d7a7325e3af802e0001d2f5636f0754d47",
+      "size": 478334
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/light_mono.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/light_mono.ogf",
+      "sha256": "3d09962738a12e551db0c07c7a167e64d8cae5aeb019e8e448734b566d7c6b75",
+      "size": 1598954
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith0_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith0_gp5.ogf",
+      "sha256": "a6cf77e39c92024cf6e6132b4d180c59786369eb681a65c0c0f13ddbf92d6bfb",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith1_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith1_gp5.ogf",
+      "sha256": "970bd4bd90337beaa69e0e7b3d039ef91722c105c0461d3908b3b75872668ae2",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith2.ogf",
+      "sha256": "ab8f40b15bfdc27c54cde59c4d274e421d1189b6026d420680a12f21c00aefd3",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith2_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith2_gp5.ogf",
+      "sha256": "927f6b5f472155472aaa096e6400f2a8f11fea3823a96f28e6d5ee93039eff70",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith2a_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith2a_old.ogf",
+      "sha256": "b63a24bb6def498e2e239a9f98a40010948cf71f10567356c8c8725d4e886185",
+      "size": 471856
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith2b_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith2b_old.ogf",
+      "sha256": "2cdb6c21c3dc8d7fd75b69dfde899178e2d64fd0121b8afe4b8986f16b2722ea",
+      "size": 471856
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith3a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith3a.ogf",
+      "sha256": "f72f8fbdbb6151d78e827ed999776f944f7296b5a93aa549c4c9f3eebd09d8cd",
+      "size": 478341
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith3b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith3b.ogf",
+      "sha256": "4bb14f5005e5f2f15d0a3c26266327108659a75142adcb303112d5dae80f0887",
+      "size": 478341
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith4a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith4a.ogf",
+      "sha256": "f9b78ada94f165f402907a8ce81a918b20750670f98c146e7e55b3ef766b803e",
+      "size": 1272422
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith4b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith4b.ogf",
+      "sha256": "d9c0bcb8663a8d85d92a76451827d70d8ec26897d867c6a2615d997ca8676419",
+      "size": 1272422
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith4nosorog.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith4nosorog.ogf",
+      "sha256": "23debffca14a5fe6f27c6f3c569d3b2d29734d34fa076a4e636b358995cebee1",
+      "size": 2467153
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_1.ogf",
+      "sha256": "729daba013f61462048a667d1843c9c2a5ef424d9a40cf588715630916b97d23",
+      "size": 490777
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_2.ogf",
+      "sha256": "6921f0feb86f44e8fae67aa4291e5f3dafe3b370d0bde32c67ec0bc7cbbd769b",
+      "size": 508272
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_2_helm_m40.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_2_helm_m40.ogf",
+      "sha256": "19062de0ec61a3d5d2a3751ca0ee84c3c69fabba180a45f87803e3c711fdefb4",
+      "size": 437538
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_2_helm_respirator.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_2_helm_respirator.ogf",
+      "sha256": "d9f16f1e98820c71a68532d543c1b35a46bb174a11580ce95b7e5c72076d9382",
+      "size": 348341
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_2_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_2_old.ogf",
+      "sha256": "cff3b7a3b2af111b99c07be4fb4fdfa7fee7d8276b300d6c9967f1ba5eaf2185",
+      "size": 471856
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_3.ogf",
+      "sha256": "57e6356ad6e866c90980a86e575873caa0429462290aa9527d9793ac820b5203",
+      "size": 478341
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_4.ogf",
+      "sha256": "47e741798a47595bf781a27a2bb6916f8a1c77a28761580d49013defcb6c6719",
+      "size": 1272422
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_4_proto.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_4_proto.ogf",
+      "sha256": "64774090312e68e4447bc0051a0ee175fc71f6b41b9efa438b41c9e5fd80d03d",
+      "size": 705665
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_6.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_6.ogf",
+      "sha256": "8f207aa2ed18cdfb714f5e817309abcda75f9dd6db33e4d5537c4dd03b1c2c30",
+      "size": 2449811
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_nauchni3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_nauchni3.ogf",
+      "sha256": "29d15cce5c3b8f7fc6c0d61a4e7aca2240a0289650fb40bbd08308a674ae4b4e",
+      "size": 490838
+    },
+    {
+      "path": "meshes/actors/stalker_monolith/stalker_monolith_preacher.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_monolith/stalker_monolith_preacher.ogf",
+      "sha256": "b467eda71a9a3e47137796e8dbc36d4c1adc30e12f14b7a1c4a2afbf981a3810",
+      "size": 1616213
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_1_backpack_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_1_backpack_helm_battle.ogf",
+      "sha256": "9650b5d2d999b4e4147e7c8965185c289eeec35e6988a5aa3b6523eccb81194d",
+      "size": 531912
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_1_backpack_helm_m40.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_1_backpack_helm_m40.ogf",
+      "sha256": "5524c501964a39bf6b5add345d98835fb6cc52dfa3606cabb74ded4dba58b3ab",
+      "size": 578813
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_1_backpack_helm_respirator.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_1_backpack_helm_respirator.ogf",
+      "sha256": "319d7bfa03b8f55e5c32237b8d43bc37f84af3328479ce74caa1fb6bfcf0f69f",
+      "size": 512663
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_1_backpack_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_1_backpack_helm_tactic.ogf",
+      "sha256": "3c2fe6e862162107516150c290856c47be9f8167de3c4ebbf55bbf505d930cd7",
+      "size": 536256
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_1_proto.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_1_proto.ogf",
+      "sha256": "67129bbd3567436411ea6a915a0a9d5057132167b5e0dae5bbbadb13c7e7a4d8",
+      "size": 705664
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_2_backpack_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_2_backpack_helm_battle.ogf",
+      "sha256": "ef3bca3b76d4f43cec312e14b71c7eda6e58e50a74f1702fb12762c4f97eeaf1",
+      "size": 562482
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_2_backpack_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_2_backpack_helm_battle_nogas.ogf",
+      "sha256": "692bf1ef6bef192649c068b07ef8c485b517ee32b728e573fe5fb68379162570",
+      "size": 494245
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_2_backpack_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_2_backpack_helm_tactic.ogf",
+      "sha256": "09e0274a071b8faff430e4268af411246e83ff65df40f4a3d16cf391a0d0d949",
+      "size": 566826
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_2_backpack_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_2_backpack_helm_tactic_nogas.ogf",
+      "sha256": "485fad483f64b43a0a9444293fded54f52babf0eacbbb6b0215bbaef734274fc",
+      "size": 497149
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_3_balloon_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_3_balloon_helm_battle.ogf",
+      "sha256": "ef63d7e5e4e1f4e4f0b217534abb27f689f5842854cf528697e3d9dc36edc473",
+      "size": 612232
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_3_balloon_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_3_balloon_helm_tactic.ogf",
+      "sha256": "a78920e4a4285224e02541aa0bbb4959c0eb57deff966138e684b3e0929e5c50",
+      "size": 615136
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_3_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_3_helm_battle.ogf",
+      "sha256": "30f9457fd2303a45f11e40530ca97bbd9797573ebe3e2cf2cbb7c21afab6c252",
+      "size": 644036
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_3_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_3_helm_battle_nogas.ogf",
+      "sha256": "d865a589ca00783452ec0ba40f9251e26c557f2dd35ee114e115ae0b8fbab947",
+      "size": 575489
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_3_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_3_helm_tactic.ogf",
+      "sha256": "52c696564c252f57690cebaa413154e32218c1ec6137c6d88e896288b4ecdcb1",
+      "size": 648380
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_3_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_3_helm_tactic_nogas.ogf",
+      "sha256": "769616249302798ddee84c4263a2f2f36a487c6c0865b86cfc5186ba74727f33",
+      "size": 578393
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_4_helm_m40.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_4_helm_m40.ogf",
+      "sha256": "2421fcf9723a8e11b1b723074a2b6cdcfc5d13a93a2003a4c5e07602a67293ac",
+      "size": 468412
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_4_helm_respirator.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_4_helm_respirator.ogf",
+      "sha256": "cb054517283404f3f4f3bd7c4c11ec0626d6404670e73dcd1bf7b56edcb8ded1",
+      "size": 402542
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_exo_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_exo_1.ogf",
+      "sha256": "e2a1280779929f3d2022f49b27a56dd9c05bb377f4b2b56bee01651abb0a5326",
+      "size": 1272421
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_r_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_r_gas.ogf",
+      "sha256": "abe445ad1b08db783229bfd4e8eca0fc4d351570d6a437076720a4edcce0e0e2",
+      "size": 394365
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_s.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_s.ogf",
+      "sha256": "dbd5c799d4c3ee2bdc9c012cd6912e6b1544e1a12b4fc272ea101d8b59f69283",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_s_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_s_gp5.ogf",
+      "sha256": "70ba5e0afa63a1321ccdf9bb39da6c23cb79dc08aa9fc34180c67c91c25be17c",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_s_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_s_merc.ogf",
+      "sha256": "60c4a86071d04b0077dc36772ac8e75020d2bbd37af70a72b7b7e592e2857ee4",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_s_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_s_old.ogf",
+      "sha256": "e1550cc0ad860ffb98fe5bd4ab8dbddab4c25ec0cf37093dfd162546ade30893",
+      "size": 471860
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_seva_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_seva_1.ogf",
+      "sha256": "bfc83dfc68a74e2cd4a99fceb24a84d238aa277192f1cdffabcf9871acbf4002",
+      "size": 490838
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_seva_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_seva_2.ogf",
+      "sha256": "66cc744b3265bae9af31919ae12508d81670774ac97a9a8dda1ba9e2e1f95a8d",
+      "size": 490838
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_seva_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_seva_3.ogf",
+      "sha256": "74c09c88a970bf5142387c06561af72375ea6270fd877295c7d98b0f585798b3",
+      "size": 490838
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_nebo_skat.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_nebo_skat.ogf",
+      "sha256": "282f700e6dce6eda275537c92739007f781e888fd7eabaf090c21e8a29fb7820",
+      "size": 709330
+    },
+    {
+      "path": "meshes/actors/stalker_nebo/stalker_radexo4a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_nebo/stalker_radexo4a.ogf",
+      "sha256": "87de0389d20d6e57a6b307faa27cddb388fd01fb956b056ed1402fe17483e80e",
+      "size": 478334
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/light_neutral.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/light_neutral.ogf",
+      "sha256": "b6d8538eb81521eccc2db974f9828b982bd2aecc4df7dd761f6df9aaf876d0ec",
+      "size": 1085875
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/metro_neitral_shlem.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/metro_neitral_shlem.ogf",
+      "sha256": "5b088aef6842da8eec0f067b765814bf47c14f59b15cdf70fb9569e8ec357920",
+      "size": 1085869
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_exo_proto.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_exo_proto.ogf",
+      "sha256": "733fedbce81fe8fc375f1458251a124a3e050cb25d03f85ca67eb0c23d88f3cd",
+      "size": 506718
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral1a_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral1a_gas.ogf",
+      "sha256": "758fa53e9ff52b8c4b9d42eb802be41df22251af138832817c228d2a2cf29794",
+      "size": 394365
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral1b_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral1b_gas.ogf",
+      "sha256": "d5e92d1dd7d7cdcafbc481c062fd8be84e6bd52a5117b789b6c7629b4aead902",
+      "size": 394365
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral1c_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral1c_gas.ogf",
+      "sha256": "14df0665b1735b757a13ba35cbb5ff5d6b9341ed3bfaecc277685641aa26e549",
+      "size": 394365
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral1d_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral1d_gas.ogf",
+      "sha256": "c785268eb2f03bea5ccf677d7ec1f3f0ab2fd6a9af1dcafc2c0ca018d1d44daa",
+      "size": 394365
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral1e_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral1e_gas.ogf",
+      "sha256": "8a31a7d8374d4534e9aa1f4d2686a047a948212a76f6e2a34f0232fd75ba0846",
+      "size": 394365
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral1f_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral1f_gas.ogf",
+      "sha256": "e8b9873707b414cd9e67334e050efc4c47ce85c9df937d2005bdb3318ab23acb",
+      "size": 394365
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2a.ogf",
+      "sha256": "c3fdf1f7b864116845f8256b47f7e8e78d15b248e667c7a3d66ffaa1ab454b26",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2a_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2a_gp5.ogf",
+      "sha256": "03f5b0f73e234e891897394ee617cfc2f424adb893efdab7d13d74ddb9a24214",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2a_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2a_merc.ogf",
+      "sha256": "94da224400cba93780da37943a212bc182465ea5cf5a8fe26c815cd6ec258376",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2a_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2a_old.ogf",
+      "sha256": "3a1d8e50b629de4ef8ac3db8e852c99b50aa214cadb8921316c7618b8cbad3d2",
+      "size": 471860
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2apex.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2apex.ogf",
+      "sha256": "778eef9ad7017ed86b864c2a1bd7194973f5f99c327e0913d9e1b2f17dc9c5db",
+      "size": 471864
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2b.ogf",
+      "sha256": "6d525439971b2975e0b04f2fc68f3027c726c4db50440a4fb55f4b4337c0f3d7",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2b_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2b_gp5.ogf",
+      "sha256": "ff99b3b6506b4045df8c43bc11a6152e3f10a928047ce06d86e961d6233d852b",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2b_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2b_merc.ogf",
+      "sha256": "bcf216769a80479838283ea048c62970f81644f445e1f2348d2115ae32ffddd4",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2b_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2b_old.ogf",
+      "sha256": "2dcfd5e7adbaf88e2f03693837033e552b8fbe2127703ca4f0a5636e37bb0003",
+      "size": 471860
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2c.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2c.ogf",
+      "sha256": "b51473e37909aaaa07e6e5859c8f30f1930783ada955f9b6018e742ddc0a994e",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2c_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2c_gp5.ogf",
+      "sha256": "93212a990c66c07baa8ba36e37dfe74d1c18044fbdb26a913a4276cb103ddba1",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2c_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2c_merc.ogf",
+      "sha256": "7943b5631ebf8e1eb5baf586a3c0e06919ef2a41358370da29706bdbaacd95e8",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2c_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2c_old.ogf",
+      "sha256": "d5ceb20cd6d798dddf699aaacc951f929a955fd1b960d0bf2df49bfb15cd8c07",
+      "size": 471860
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2d.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2d.ogf",
+      "sha256": "ab7a257056731f1259962f38c71e83203963317428d00cb0da8779aed0ae502b",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2d_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2d_gp5.ogf",
+      "sha256": "122bf54eb6052f375d34284206a257b868a15dc3773370109eaddc7c9c30a58c",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2d_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2d_merc.ogf",
+      "sha256": "adfbfaeb26837544791d360c575bd9665a1f72042ff7e44dcedec2122ce87e9b",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2d_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2d_old.ogf",
+      "sha256": "7303afb6bc24c7fc9292adc95876de6e2b43f41fb71fcc01e68ee9d906a91d59",
+      "size": 471860
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2e.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2e.ogf",
+      "sha256": "91ad0466f78b28201f4dffe08a203183bba8405862c6769953f8f6df9377b94a",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2e_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2e_gp5.ogf",
+      "sha256": "145315742b1d65c3c83ddc41178eb79d63318de250e25db0ec5333359d39c2ba",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2e_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2e_merc.ogf",
+      "sha256": "e3b362dce6c522a354c2e8c3384e508669eb9bbf6c32468709d63dc804959977",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2e_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2e_old.ogf",
+      "sha256": "353988629775c573355fa273482d4b0a476d119490fb290abd64514ac5baecba",
+      "size": 471860
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2f.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2f.ogf",
+      "sha256": "6b9a1578ac9f6a39f4230b2390cfb5a73015b2c0c73156f5244a33068d879967",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2f_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2f_gp5.ogf",
+      "sha256": "ac8da4c6e8690c5f58a34f0710ce6dd3230908e0af0f8e0ab9043d8625dcb06f",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2f_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2f_merc.ogf",
+      "sha256": "7eb3c6ff0888375f92b50cb1e0926411a2aab94622ef8acd0e7be652e236342a",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2f_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2f_old.ogf",
+      "sha256": "c3e819d8d18f53016181e7191b8410a0b5923b1cdbefbaec2621f9a0c645dfea",
+      "size": 471860
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2fall.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2fall.ogf",
+      "sha256": "72129b385c726166e731fff953d17b98822801976cc2744f0a8a90cf6ab573d3",
+      "size": 434382
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2g.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2g.ogf",
+      "sha256": "3472c92b9c6a1827163d0ac797a2eb5bd242ae1ba3c401f5d08672f5307f9f54",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2g_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2g_gp5.ogf",
+      "sha256": "660379fa6877be6e061868aa1a1d569d3c146137952527ebc00b48a6ce35ad16",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2g_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2g_merc.ogf",
+      "sha256": "7748672eff8be4d4dadc720a6aef2f3a73db03b52713bdad13eb5a37eec2908e",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2g_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2g_old.ogf",
+      "sha256": "f93545d1024194fd2087baa425eb0058c8bd9f8e4953ffbe48c14cce7ea7fd8b",
+      "size": 471860
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral2vine_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral2vine_merc.ogf",
+      "sha256": "e3b362dce6c522a354c2e8c3384e508669eb9bbf6c32468709d63dc804959977",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral3a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral3a.ogf",
+      "sha256": "4815076135067c037577ab9ac58dcec21cc41d661b17e7852d643f88b697ffed",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral3b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral3b.ogf",
+      "sha256": "18edd353b7b7b9975d5522e3e5018f8c4f3b4e07e41a0dcc029cbb22bf3fbbae",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+      "sha256": "6276a52d62065cf6fac06ab601a20a84ec4179b75e5a898d6c550e68a55bbf81",
+      "size": 1272421
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral4b.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral4b.ogf",
+      "sha256": "9527bcd22f8bec3d6e1eddbe083b3850caf7c7f4a0fbe6bc25df9f42476ad10c",
+      "size": 1272421
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral4hunter.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral4hunter.ogf",
+      "sha256": "185d5ec0004ab247e4305617b2501ed165afb3a4114a8e57d3b8f7e8ac025d8e",
+      "size": 1785886
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_12.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_12.ogf",
+      "sha256": "73ce3bbdce69293b5312c18619a7c10e125d222e96aff8bc327e023cc77f8c0d",
+      "size": 1085869
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_15.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_15.ogf",
+      "sha256": "ec349f11e235b3a4eadb89843c9000e6e9e20be24c78ec7ac7e18364bf8b61df",
+      "size": 1912757
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_18.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_18.ogf",
+      "sha256": "6cd79ac72811743043d3a9399feefed7c8d98feae5a10a83409036f15e23c12f",
+      "size": 1632552
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_1_gas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_1_gas.ogf",
+      "sha256": "6cd32140d3cfdf5f2429255c4461ce6c78abc25c1665c3583cd70a56d4bb0be0",
+      "size": 394365
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_2.ogf",
+      "sha256": "21a0f1906264b07455d73099892f166cbbc99bb610c9da73356e952b0cf5ec3e",
+      "size": 507660
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_2_backpack_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_2_backpack_helm_battle.ogf",
+      "sha256": "8cb575f74eda35ba358a26b174df0648eff9558f63d45f718b78bdcf60150275",
+      "size": 453032
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_2_backpack_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_2_backpack_helm_battle_nogas.ogf",
+      "sha256": "f785748848a218e7c9033abfa183d7d4039c36a33afdf8260e69f20baf305a5d",
+      "size": 384713
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_2_backpack_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_2_backpack_helm_tactic.ogf",
+      "sha256": "6f6f9c53a48e3fd7962ba352d4a844ad1489d928791238446b3f3ab5dda22526",
+      "size": 457376
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_2_backpack_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_2_backpack_helm_tactic_nogas.ogf",
+      "sha256": "a3b23dfca51c5db2ebd1acde95c05b1345178c738101781e11446bf6c4aa1f5d",
+      "size": 411073
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_2_gp5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_2_gp5.ogf",
+      "sha256": "1cd29b64ff40970c3f9ad798476ce849c544dc9d1e40dc59f7fdbf94c0f5d7a5",
+      "size": 466647
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_2_merc.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_2_merc.ogf",
+      "sha256": "8e0059573cd48ed4e7f8f9f0498e943c4f8937707c398adb97ec8bda0bbec53d",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_2_old.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_2_old.ogf",
+      "sha256": "6bbc984cbf62adfa6d2cc4ad0676305075f868a1dbcdd74fe7acc5f4ad7723f4",
+      "size": 471860
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_3.ogf",
+      "sha256": "b0be3a0a9b8d1126589e816d9f1f4dca59f7cdbad2b0874592039541ee0c72fb",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_3_backpack_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_3_backpack_helm_battle.ogf",
+      "sha256": "11da2056b0a882a2d736c372853c802b7b84e432751f881e6c3e6cbbdffd9e2f",
+      "size": 404219
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_3_backpack_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_3_backpack_helm_battle_nogas.ogf",
+      "sha256": "dfc036ac7ff70be7cd0832e7fa8645dd4b21753f3f23f5223a1b2888f8410c4c",
+      "size": 336338
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_3_backpack_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_3_backpack_helm_tactic.ogf",
+      "sha256": "580d41bd29d1f2aafa0c81b768f5f51ab4aeb1b4ae9f234354d3d16a65ce256c",
+      "size": 408951
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_3_backpack_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_3_backpack_helm_tactic_nogas.ogf",
+      "sha256": "4d77498decdd5dc02f7f1e1087bc673c4d6046a01f31f4177653b406327b8599",
+      "size": 339026
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_4.ogf",
+      "sha256": "7d573f72555ef9167042061de35c2496c8b1d99299dcfccf8e5cd598e1b2ac81",
+      "size": 1642390
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_5.ogf",
+      "sha256": "42d67ea13172b7bf774e347268a2531c5c1c9b5496bb5e7a3cca5f4f18f37aa0",
+      "size": 951943
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_6.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_6.ogf",
+      "sha256": "880ffa9839e32fb8df70ce44b99bee09f7e65e9995d1018d96098619d138e3ee",
+      "size": 2084173
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_7.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_7.ogf",
+      "sha256": "74edd0abb8c09f16fea20dde9b53261d3659bfe4f5df2ac22a76cae66dad0d7b",
+      "size": 1206365
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_hunter.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_hunter.ogf",
+      "sha256": "5e85435b5043d3b056c4c01c7971393208fc217e4a48359dba32803a4fb53dcd",
+      "size": 1785886
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_nauchni2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_nauchni2.ogf",
+      "sha256": "e22af5e115382a2e934b68f4970cd3856d6b55fec467a5287a31db3f2ab9b089",
+      "size": 490838
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_nauchni4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_nauchni4.ogf",
+      "sha256": "078a59e9ef6f5c4c89f548061e06ebaf9ad576387ddf14fdceca9e6ac93ea498",
+      "size": 490838
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_nauchniy.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_nauchniy.ogf",
+      "sha256": "e0e3e19bf10db8b805d3508ed1d00502a3e29c27e1cfef9c22713bd199e857bc",
+      "size": 490838
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_rogue.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_rogue.ogf",
+      "sha256": "7943b5631ebf8e1eb5baf586a3c0e06919ef2a41358370da29706bdbaacd95e8",
+      "size": 434387
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_scope.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_scope.ogf",
+      "sha256": "01eb3c466275765736bbaefdf2555e0a3c5ebba3053ffd278b5a7127ef9a42cb",
+      "size": 466606
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_wayfarer.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_wayfarer.ogf",
+      "sha256": "01bd6f883c399b48b43cf00ec7a39d81c199047559599e46a06f2126a19fea01",
+      "size": 490796
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutral_zarya_zo1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutral_zarya_zo1.ogf",
+      "sha256": "ca0e0c07014106edfc30eb6359d1dede594ca27afc67206b164e9618a9c60d97",
+      "size": 463782
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_neutraltbearth.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_neutraltbearth.ogf",
+      "sha256": "1f2142e8b7b38cdefa0bfce895bf568aee927af63fce2aa896ec014c0c9e5f84",
+      "size": 478334
+    },
+    {
+      "path": "meshes/actors/stalker_neutral/stalker_soldierb2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_neutral/stalker_soldierb2.ogf",
+      "sha256": "3d9c512ebd7c87c66303f4d2c5fccdde60107bc5fb9ec91972477300fa552e64",
+      "size": 549346
+    },
+    {
+      "path": "meshes/actors/stalker_renegade/stalker_renegade_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_renegade/stalker_renegade_3.ogf",
+      "sha256": "8d101f12dc4b6ce9ac97b17f32e931968db4dcbf196819065f191fd00f38b63e",
+      "size": 490838
+    },
+    {
+      "path": "meshes/actors/stalker_renegade/stalker_renegade_3a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_renegade/stalker_renegade_3a.ogf",
+      "sha256": "3055c214cf09a64feafdf40ef804c58c211511f8c900dc0cb203c9534c66608c",
+      "size": 478333
+    },
+    {
+      "path": "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+      "sha256": "ee17314b9b76c564d0ffb50c645b9605dab6ffaee5c8a30f16be000c3b3cbb27",
+      "size": 1272421
+    },
+    {
+      "path": "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+      "sha256": "2481cd5235dd508efce03a02dd441edf5a1c674252b17b98cc9bf4e0d6f3db18",
+      "size": 1272386
+    },
+    {
+      "path": "meshes/actors/stalker_scenario_animation.omf",
+      "source": "client/gamedata/meshes/actors/stalker_scenario_animation.omf",
+      "sha256": "96442bf4b192e11cf46465a9eaec309288be7979999fd6599aadc0e1eb1e2f2d",
+      "size": 8659455
+    },
+    {
+      "path": "meshes/actors/stalker_scripts_animation.omf",
+      "source": "client/gamedata/meshes/actors/stalker_scripts_animation.omf",
+      "sha256": "f25d554c18f6aab6102e487dc3577b8a60d459536be9d5a48270bafd0c3824aa",
+      "size": 24474384
+    },
+    {
+      "path": "meshes/actors/stalker_smart_cover_animation.omf",
+      "source": "client/gamedata/meshes/actors/stalker_smart_cover_animation.omf",
+      "sha256": "e6d13fb35ed6534fe915dba7d494802f9e8baa7f7d1fce107b70e15aea1bd5ba",
+      "size": 12061487
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/light_voen.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/light_voen.ogf",
+      "sha256": "f3c8bfddc52c207c42f602483d1e21dd2f43f2309e752915afd5ff49464a2b21",
+      "size": 1598955
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_militari_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_militari_1.ogf",
+      "sha256": "11d4faa3730a35b55038f7c4b411e39c6f74af7826f5d46c0a0f9a65f382a560",
+      "size": 397713
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_militari_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_militari_2.ogf",
+      "sha256": "88d2f61f2cd690af9feef44ea6707395de398b1489cff23319c8cf7e40ee78dd",
+      "size": 397715
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+      "sha256": "e73d61574f66dd59af008ca1c2133b17f8d6627b174e806d28db0626390a22bc",
+      "size": 1272386
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_neutral_reinforced.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_neutral_reinforced.ogf",
+      "sha256": "fd2341305b29697431b55e4e6be33bcb220b3f99a647feecf71ec9adfc355e65",
+      "size": 478341
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier4nosorog.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier4nosorog.ogf",
+      "sha256": "a4562c66d764454288dcd8204e64c4e63cae1d9e6ce5d8b70da0b5a00bdd311c",
+      "size": 2467153
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier5a.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier5a.ogf",
+      "sha256": "875adb8ce99b968759dc9b456baf754e10d836b0fdd9624a001bdeb6c06bb7fc",
+      "size": 709330
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_1_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_1_helm_battle.ogf",
+      "sha256": "19b5bc21c02285d9028bf3caebce4dd2bec3f67620b8f98c88cb7be665450c20",
+      "size": 451354
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_1_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_1_helm_battle_nogas.ogf",
+      "sha256": "5765057772b4db2e00d36fc2abc95cb0c721dfb0e7ce0ac1ea4f48cddfc0c8c2",
+      "size": 383187
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_1_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_1_helm_tactic_nogas.ogf",
+      "sha256": "53def0f2e1840beef38b6c82a8374d5267cf2befdd72ba4a971df5275d1d7ae8",
+      "size": 680278
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_2.ogf",
+      "sha256": "3c3940c17de80bb1c118550b5c2f483a62c4beff3a074ec8a2ecddd86760f32c",
+      "size": 549346
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_2_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_2_helm_battle.ogf",
+      "sha256": "50971922e42e00373afb367420768a9a072aa87466099199a4bb0f8aae760a9f",
+      "size": 459698
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_2_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_2_helm_battle_nogas.ogf",
+      "sha256": "a570fc80cce4ec240c5aedb8ee2f437845b1cc059583bc849bb08b36dbfc342d",
+      "size": 391530
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_2_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_2_helm_tactic.ogf",
+      "sha256": "936259fbe1c5e1a2f775bf812e35b1a7642e5f7a2f6a00a46771cca3214501c0",
+      "size": 468786
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_2_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_2_helm_tactic_nogas.ogf",
+      "sha256": "ab7b9e7783bf5add4c200e5027298b7eb8cb5cf94ccd95de0173b7c099697794",
+      "size": 708143
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_4_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_4_helm_battle.ogf",
+      "sha256": "7910cc65231908c89df3a57e7f60161748f7625d98b409ed33506ebd2609b808",
+      "size": 405177
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_4_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_4_helm_battle_nogas.ogf",
+      "sha256": "8d563e72ed80dfaf32c4d2edf1aa2c8a65002ca0ac848e0668295915ea850867",
+      "size": 336250
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_4_helm_tactic.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_4_helm_tactic.ogf",
+      "sha256": "95f42d22b83f274a501dfc2c4e80319d9a7507e0566ce27ac4cfe95d673eb1dc",
+      "size": 404232
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_4_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_4_helm_tactic_nogas.ogf",
+      "sha256": "a460044aa794a1e592d3451def6215e3620e8ccbc798d733a303beea0ca94960",
+      "size": 358157
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_4_skat.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_4_skat.ogf",
+      "sha256": "6f092c644eaba512f579ea517df06a3c0b2c33572061790519519fef6e3c3b77",
+      "size": 709296
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_6_helm_battle.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_6_helm_battle.ogf",
+      "sha256": "695c898eaacc9cd7d2e23557943094a8a5e59abcfe8d88afe9370f74fde3a431",
+      "size": 451348
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_6_helm_battle_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_6_helm_battle_nogas.ogf",
+      "sha256": "f31e6ac888322149a2889a00804cfccac1fcbeafa0ae2b3dcb40f084afa0cb15",
+      "size": 383181
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_6_helm_tactic_nogas.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_6_helm_tactic_nogas.ogf",
+      "sha256": "8118fbfb4eabc5fcc43911447d44adee52957411d2b5802ce08bb1e7f895cc08",
+      "size": 680272
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+      "sha256": "87d83e0eaab7e82d3c4ae3afb217a4cba2642b9196031d0982445c8da18320c1",
+      "size": 677083
+    },
+    {
+      "path": "meshes/actors/stalker_soldier/stalker_soldier_voenny.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_soldier/stalker_soldier_voenny.ogf",
+      "sha256": "396c498da0b7ddcbc12f1471e8e9af29db5d20d31e6888ba420e8e58c675568c",
+      "size": 630189
+    },
+    {
+      "path": "meshes/actors/stalker_tolstyak_animation.omf",
+      "source": "client/gamedata/meshes/actors/stalker_tolstyak_animation.omf",
+      "sha256": "381cd7eff7bb6c178895bb848bb3ef0f732d30ebc2c19ad62ebc127e411fdf93",
+      "size": 1330995
+    },
+    {
+      "path": "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+      "sha256": "b6ebebe5d5964aac5c017f69632ea3ecc96d09d97c51dd591a5726e0b1e9f8b9",
+      "size": 1272392
+    },
+    {
+      "path": "meshes/actors/stalker_ucheniy/stalker_ucheniy_1_face_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ucheniy/stalker_ucheniy_1_face_1.ogf",
+      "sha256": "c773d25a1cefb7363997a6657c0e476fc1090c94b128a42391a5664eb8674333",
+      "size": 543055
+    },
+    {
+      "path": "meshes/actors/stalker_ucheniy/stalker_ucheniy_1_face_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_ucheniy/stalker_ucheniy_1_face_2.ogf",
+      "sha256": "4cbb150b1e1c6b30ea8014d80e6525d63357e8a23162ef6e01918f216d9bd9b3",
+      "size": 515393
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_1.ogf",
+      "sha256": "1c6846f2747f06e468d2aea24968fe7c1a55beb639515992f1b9a277c4f18a94",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_2.ogf",
+      "sha256": "f03175b9774516e08f719e973411730b350abe9919c3ad0d75844dbf63d1441f",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_3.ogf",
+      "sha256": "5514a768ff6a29f405d80c0c05026c33d70dc48bfdce8ae9e11d4f49e3d03b93",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_4.ogf",
+      "sha256": "70d680564457adb68a68143ab546b383f56bf7dd66a016e9c03d5ac92bdb177b",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_5.ogf",
+      "sha256": "afbc5195a869509fd025ce884780bcef4b5c0eb87e48bf8bd02fc0a72ecde0a0",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_6.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_blue_6.ogf",
+      "sha256": "88ac1fa9c9727da0054276f9cc6e6989f1a99205849cbdd80ccc06eac339f4ee",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_1.ogf",
+      "sha256": "e91b168b9bb22003892d093f90a43ab22dfae22b8c56f516c81f07af5ee9fb8f",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_2.ogf",
+      "sha256": "f1a8e8aeee58ffc02a493cfee4e4ae363a6df237c7b44f542d54c209f9ad1c78",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_3.ogf",
+      "sha256": "273461745c031da121201b82f1bb97774546a418d93935ea9905f2941c52989b",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_4.ogf",
+      "sha256": "d038bd339507d782c60898a60e3ff233c58f46f54f4be053c9ceb5bd3bf52428",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_5.ogf",
+      "sha256": "8a2f4d8d300dc25184cf0371a734cc15b48e6fd9a8258ad2f9862abda94558d3",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_6.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_green_6.ogf",
+      "sha256": "5754291a5d4335919b681f8faf6f626cd15788453b0a42bc26a4a1824b2a94fd",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_1.ogf",
+      "sha256": "4288006fe1d0a8853d97b8c2d64df132bf9957f36c3e23d231d95e3918d765a8",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_2.ogf",
+      "sha256": "88199ddeb42bf00c198dbd0499534c145073f6188284dc8274df3cfcb5a380be",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_3.ogf",
+      "sha256": "aacb3af0bb7a3aaec32d5d78e33048781da98a52dba3ebc8d7ca67f96b031fa5",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_4.ogf",
+      "sha256": "9b3f3ab830f333d0bac2ea4cc63460cc3b38a6face4534771d6384ef89ee4104",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_5.ogf",
+      "sha256": "2c5b4eb2b52da06072146b90c6c77e97dd88a85c05ccbeeedd2b01a9c75cf2fa",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_6.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_orange_6.ogf",
+      "sha256": "7c9368dfdea49137c7fe7b19d4d36e522d5ee5000890c3c5eb11fd75fd5caf38",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_1.ogf",
+      "sha256": "b4e1ca79381610e44e063a78b6f16e25061e30adc6ef9582daf080cc7d886d6c",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_2.ogf",
+      "sha256": "c843a663850a410fd78d7c27ff6c0a938bc4fea0ce5e805571e66b1f6e8b1c72",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_3.ogf",
+      "sha256": "63d5175d7f129a03af344e5ac95fcc96c6cb1efbe61b9934d56ebedfb33705f0",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_4.ogf",
+      "sha256": "91d2b3ffb9bd1f6dca7d3474f58d478d322fd7a71171957a9c65cc25c8451c38",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_5.ogf",
+      "sha256": "66dff4d55ed536b448df6e0e87851458aa6781818ab19d69fb5ab3f6e19ed3cd",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_6.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_red_6.ogf",
+      "sha256": "cd81bd92f7309aafd682a2d0097abd74449bc7dbc42bed1d578d7e0236e4a6ce",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_1.ogf",
+      "sha256": "e087de98c8e77eae3d9ba9838741af332a350452ec105132878625f87267c44f",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_2.ogf",
+      "sha256": "957fb2ad5fd6d9b8026f05a2cf7fcd73505b16973e575794b67695d427ff4f9f",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_3.ogf",
+      "sha256": "46f65015bfca5e5078730b5e0acc73a98291160585fe9c8f0b548b9aa35750bb",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_4.ogf",
+      "sha256": "08dfdff238e33408da4858f938c1bac3f2d6280e6af56df75cdefe892b9f9ccb",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_5.ogf",
+      "sha256": "4094ece105c72fedb7c21acbb74e2f5567e111f46558735da0f3d69bdd29f484",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_6.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_white_6.ogf",
+      "sha256": "3dc049b7414f7fb1ec65e74b5f7b80c290ca244f8d32873a580ecc6fad3a7312",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_1.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_1.ogf",
+      "sha256": "f42456210e1d751e56e2e2992d621136fc938222a847ad7eb440db25a0b68c16",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_2.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_2.ogf",
+      "sha256": "1fb543639ccfc78139d7ed8813342531e6fec36912e5f222dcb63cdf778972be",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_3.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_3.ogf",
+      "sha256": "096fb5959a29c3f0a30e44f872cf909a5633a105449cd83a5d72ada861bc0b74",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_4.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_4.ogf",
+      "sha256": "df934921d605a017dc3ebc20cd16ec1ec80d01498c3a61e1d96b4759a0d2b061",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_5.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_5.ogf",
+      "sha256": "8477517f8b44e2bb03d3262747e1ab6582915bd6cafc4af8112734e23467eef7",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_6.ogf",
+      "source": "client/gamedata/meshes/actors/stalker_zombak/stalker_zombied_ecolog_yellow_6.ogf",
+      "sha256": "87f0ff46392a556c9a286e52e492976a3111a14d35c670aebf189347d2390dbb",
+      "size": 848179
+    },
+    {
+      "path": "meshes/actors/tolstyak_animation.omf",
+      "source": "client/gamedata/meshes/actors/tolstyak_animation.omf",
+      "sha256": "381cd7eff7bb6c178895bb848bb3ef0f732d30ebc2c19ad62ebc127e411fdf93",
+      "size": 1330995
+    },
+    {
+      "path": "meshes/actors/ucheniy_animation.omf",
+      "source": "client/gamedata/meshes/actors/ucheniy_animation.omf",
+      "sha256": "14bc0280e534de42cf23dcc74e4e76bbbb85e9d8ff09a89ba2a5e7a547ea9633",
+      "size": 1289893
+    },
+    {
+      "path": "meshes/actors/zombied_animation.omf",
+      "source": "client/gamedata/meshes/actors/zombied_animation.omf",
+      "sha256": "fa2b6ecac74ad9fed50efe6535d771138d36e0753e74f4ccd3780df6bfa43e3f",
+      "size": 3585593
+    },
+    {
+      "path": "meshes/dynamics/devices/dev_pda/dev_pda.ogf",
+      "source": "client/gamedata/meshes/dynamics/devices/dev_pda/dev_pda.ogf",
+      "sha256": "436772be36e1ef615bbcacf2bd8cd62337df4a08a6c2b6cfce487d0dd382e950",
+      "size": 7661
+    },
+    {
+      "path": "scripts/blackjack_rules.script",
+      "source": "client/gamedata/scripts/blackjack_rules.script",
+      "sha256": "f67f0d69a79b69244c4150dc26fccaabbd713fd91dbb26b9dfd9787987718ce0",
+      "size": 2723
+    },
+    {
+      "path": "scripts/blackjack_table.script",
+      "source": "client/gamedata/scripts/blackjack_table.script",
+      "sha256": "8f98aaa1d29b84f09af061b052443fe731abe2227b439ecdf04be7c66608e033",
+      "size": 5211
+    },
+    {
+      "path": "scripts/durak_motion.script",
+      "source": "client/gamedata/scripts/durak_motion.script",
+      "sha256": "dba45a66bb1f09016fbc688ca3e50b35a731e6cad98b48eb37c5dc115fd37543",
+      "size": 7635
+    },
+    {
+      "path": "scripts/durak_rules.script",
+      "source": "client/gamedata/scripts/durak_rules.script",
+      "sha256": "4413513e20d242e37e7651971aec6e44e0db120545cc9e20201bcfea33a271c6",
+      "size": 4998
+    },
+    {
+      "path": "scripts/durak_session.script",
+      "source": "client/gamedata/scripts/durak_session.script",
+      "sha256": "4c344448bbd8b3d5199e44e0cd3ae7955bfbdf7b3231f170a4977546d2c0be63",
+      "size": 17054
+    },
+    {
+      "path": "scripts/durak_table.script",
+      "source": "client/gamedata/scripts/durak_table.script",
+      "sha256": "a7d9b76d26b5e6af1765fd78577985b47a69397902c15606d771dd932b6c8f33",
+      "size": 13325
+    },
+    {
+      "path": "scripts/exo_protection.script",
+      "source": "client/gamedata/scripts/exo_protection.script",
+      "sha256": "c93a4da73a8fe36f1ca81691d53ea0a4dcd11b98d37ec9865ba80a98ca6bb63d",
+      "size": 893
+    },
+    {
+      "path": "scripts/modxml_carry_weight.script",
+      "source": "client/gamedata/scripts/modxml_carry_weight.script",
+      "sha256": "bb6cc1cafc8c646834df257aac9b2e30190984041bef93ed52e79fef8dc5e054",
+      "size": 444
+    },
+    {
+      "path": "scripts/modxml_durak.script",
+      "source": "client/gamedata/scripts/modxml_durak.script",
+      "sha256": "c7703f4b4e606cffa6ea20dc6ce576dd9cff42c0dfedeeeff75ff45454e1b9b8",
+      "size": 337
+    },
+    {
+      "path": "scripts/modxml_xrr_main_menu.script",
+      "source": "xrRazom/gamedata/scripts/modxml_xrr_main_menu.script",
+      "sha256": "bddde00ab41578972b42fb2ffbb33effe655ccbd2342a6d65eb3861c887f1ebd",
+      "size": 311
+    },
+    {
+      "path": "scripts/modxml_zone_worlds.script",
+      "source": "xrRazom/gamedata/scripts/modxml_zone_worlds.script",
+      "sha256": "ed0e9cfa484938bf2abb5435ccd75ffa21f615b5c3e043a0750645239e7bae0a",
+      "size": 25272
+    },
+    {
+      "path": "scripts/modxml_zos_map.script",
+      "source": "client/gamedata/scripts/modxml_zos_map.script",
+      "sha256": "24a66e8e6f17b3f118cc98bb50e04be2cdd304c16c7cf56ff8b7aa4a3aa46c8f",
+      "size": 725
+    },
+    {
+      "path": "scripts/ui_pda_contacts_tab.script",
+      "source": "client/gamedata/scripts/ui_pda_contacts_tab.script",
+      "sha256": "320b2327063259cfb46f9ea38608a6f0c12c0502e391815aecade60558bb95df",
+      "size": 10589
+    },
+    {
+      "path": "scripts/xagna_core.script",
+      "source": "client/gamedata/scripts/xagna_core.script",
+      "sha256": "f4c9356d89c826ab12a86ee9d2dec569e3b6fd522a97bd16fab45bfa7d9a5714",
+      "size": 9066
+    },
+    {
+      "path": "scripts/xagna_log.script",
+      "source": "client/gamedata/scripts/xagna_log.script",
+      "sha256": "cee4ce00e78f681388502f857ee2750400f8a587ba939d6e5b556f783dd0bc34",
+      "size": 9206
+    },
+    {
+      "path": "scripts/xagna_mcm.script",
+      "source": "client/gamedata/scripts/xagna_mcm.script",
+      "sha256": "9e317b2253b09a2402feda532c451117fbce4a31fe410be7cf45169d68250d6a",
+      "size": 4139
+    },
+    {
+      "path": "scripts/xagna_scheme_pda_idle.script",
+      "source": "client/gamedata/scripts/xagna_scheme_pda_idle.script",
+      "sha256": "1f4173187dac762f2574d8674ccb1b6ea0450290c9519399c52c63cccaca2a92",
+      "size": 7618
+    },
+    {
+      "path": "scripts/yan_psi_screen.script",
+      "source": "client/gamedata/scripts/yan_psi_screen.script",
+      "sha256": "9803b53d883895015e63b12a2d44de2385e67dcdfafa831640db4d6015efe699",
+      "size": 8893
+    },
+    {
+      "path": "scripts/zone_desktop.script",
+      "source": "client/gamedata/scripts/zone_desktop.script",
+      "sha256": "1972a405913a497fa93b249f196ecdc634ee7bae0dcdde2603705b0c7bedd622",
+      "size": 17724
+    },
+    {
+      "path": "scripts/zone_freeplay.script",
+      "source": "xrRazom/gamedata/scripts/zone_freeplay.script",
+      "sha256": "65caebe4e6a04ee8d0d4d60bc3672b3f5dbe6fa4791aa2036197ccef4ad12715",
+      "size": 20498
+    },
+    {
+      "path": "scripts/zone_profiles.script",
+      "source": "xrRazom/gamedata/scripts/zone_profiles.script",
+      "sha256": "5878aa4e6b266ecb5a9dc18b52fd56f49a3f78d54ddb36df84c74ae33bb73fe3",
+      "size": 22678
+    },
+    {
+      "path": "scripts/zone_traits.script",
+      "source": "xrRazom/gamedata/scripts/zone_traits.script",
+      "sha256": "51af6ecee6c68d8db8932c0caf4da59f81a204db451aa17a6695edfe01ba1052",
+      "size": 5318
+    },
+    {
+      "path": "scripts/zos.script",
+      "source": "client/gamedata/scripts/zos.script",
+      "sha256": "b1ae2a89e874ead2c4473e4ac71e165cb5a120fc21974a5014b44b881b6ff677",
+      "size": 7022
+    },
+    {
+      "path": "scripts/zos_app_browser.script",
+      "source": "client/gamedata/scripts/zos_app_browser.script",
+      "sha256": "18deec4d1d9f288a6bcdaded82c63f342ee21c5ef68dfa9899315e467e171e73",
+      "size": 10854
+    },
+    {
+      "path": "scripts/zos_app_explorer.script",
+      "source": "client/gamedata/scripts/zos_app_explorer.script",
+      "sha256": "410241c67bbb834063092205701f24bdac936f67d4e78fabfd556cc4bbd0c6f0",
+      "size": 2897
+    },
+    {
+      "path": "scripts/zos_app_mail.script",
+      "source": "client/gamedata/scripts/zos_app_mail.script",
+      "sha256": "d0de8158857729ead3f5500badd40907813c82525c28b0085867840403c8bda4",
+      "size": 1671
+    },
+    {
+      "path": "scripts/zos_app_settings.script",
+      "source": "client/gamedata/scripts/zos_app_settings.script",
+      "sha256": "99c31e573c21011fbdc5a8a16ee7dd566cad9320ee4780a9f881f35d25fba875",
+      "size": 7647
+    },
+    {
+      "path": "scripts/zos_app_tasks.script",
+      "source": "client/gamedata/scripts/zos_app_tasks.script",
+      "sha256": "762a3cb98505b30b1dff72437d3e60621b482eaef1d85a990df49d48bbcea316",
+      "size": 1557
+    },
+    {
+      "path": "scripts/zos_controls.script",
+      "source": "client/gamedata/scripts/zos_controls.script",
+      "sha256": "fe8ca7d1250fd20c2c53dfa38b54184e96bcdb2975df3c65e8c74925a9bcd19d",
+      "size": 9213
+    },
+    {
+      "path": "scripts/zos_input.script",
+      "source": "client/gamedata/scripts/zos_input.script",
+      "sha256": "c73e022620e6c8c09fb67bd05cb2c09469a3e28c668ffb338e926e717abf71af",
+      "size": 2959
+    },
+    {
+      "path": "scripts/zos_letters.script",
+      "source": "client/gamedata/scripts/zos_letters.script",
+      "sha256": "9ce92fe3e279f716cf6170f37ce7a6a88a86aa74ab67069379f13e21764b9637",
+      "size": 8354
+    },
+    {
+      "path": "scripts/zos_mailbox.script",
+      "source": "client/gamedata/scripts/zos_mailbox.script",
+      "sha256": "f0e8d61cf0528095e9d14eda236c9c29e8c06c38637fcbd0bfef0dc01413a1b4",
+      "size": 4769
+    },
+    {
+      "path": "scripts/zos_map.script",
+      "source": "client/gamedata/scripts/zos_map.script",
+      "sha256": "86c029d6e2927ae4e8d23b61d4f69060a20790c71dd73d54e36a7d55c5e5e0f0",
+      "size": 1622
+    },
+    {
+      "path": "scripts/zos_native.script",
+      "source": "client/gamedata/scripts/zos_native.script",
+      "sha256": "db640ce73cda702d59f2c90f8a190e6471f02187af502f52d6a959e977075e52",
+      "size": 11124
+    },
+    {
+      "path": "scripts/zos_notifications.script",
+      "source": "client/gamedata/scripts/zos_notifications.script",
+      "sha256": "55f23d3792491b09e98392a20527e89702463e3875b6cb2ec49cde12304313a6",
+      "size": 2565
+    },
+    {
+      "path": "scripts/zos_peers.script",
+      "source": "client/gamedata/scripts/zos_peers.script",
+      "sha256": "5f9bf50e535017609c6c5c345253f8ac8c725a55133c9a91e30427d941c483e0",
+      "size": 8699
+    },
+    {
+      "path": "scripts/zos_reader.script",
+      "source": "client/gamedata/scripts/zos_reader.script",
+      "sha256": "e5a100fa09bbd40ee3ad7a6221aa063c3e3778351c354abf6efec185147d8667",
+      "size": 4259
+    },
+    {
+      "path": "scripts/zos_storage.script",
+      "source": "client/gamedata/scripts/zos_storage.script",
+      "sha256": "9211320d10017814e880de575c57fbdeeafd78d944bfb936bed63e2523723897",
+      "size": 1690
+    },
+    {
+      "path": "scripts/zos_theme.script",
+      "source": "client/gamedata/scripts/zos_theme.script",
+      "sha256": "c5af74821b98e51dc393d73e98030384a95a2839338bddce39465f43154346e4",
+      "size": 700
+    },
+    {
+      "path": "scripts/zos_web.script",
+      "source": "client/gamedata/scripts/zos_web.script",
+      "sha256": "4a43c9e4c66cd6295bf6b11e37e8f89d741120c52c65600ee4358e0681bb0fe8",
+      "size": 3803
+    },
+    {
+      "path": "scripts/zos_window.script",
+      "source": "client/gamedata/scripts/zos_window.script",
+      "sha256": "7b406a41febad4da57f585ec566202f6a244d232469d26e61e212a8311dd851b",
+      "size": 2535
+    },
+    {
+      "path": "scripts/zzz_xagna_overrides.script",
+      "source": "client/gamedata/scripts/zzz_xagna_overrides.script",
+      "sha256": "0f88515f86d55156a932ea75ea7582af53ec1614c57c58cd33463bc96aeb9143",
+      "size": 9146
+    },
+    {
+      "path": "sounds/actor/breath_1.ogg",
+      "source": "client/gamedata/sounds/actor/breath_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/breath_2.ogg",
+      "source": "client/gamedata/sounds/actor/breath_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/bullet_hit_pain_1.ogg",
+      "source": "client/gamedata/sounds/actor/bullet_hit_pain_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/bullet_hit_pain_2.ogg",
+      "source": "client/gamedata/sounds/actor/bullet_hit_pain_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/bullet_hit_pain_3.ogg",
+      "source": "client/gamedata/sounds/actor/bullet_hit_pain_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/die0.ogg",
+      "source": "client/gamedata/sounds/actor/die0.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/die1.ogg",
+      "source": "client/gamedata/sounds/actor/die1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/die2.ogg",
+      "source": "client/gamedata/sounds/actor/die2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/die3.ogg",
+      "source": "client/gamedata/sounds/actor/die3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/drop1.ogg",
+      "source": "client/gamedata/sounds/actor/drop1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/drop2.ogg",
+      "source": "client/gamedata/sounds/actor/drop2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/drop3.ogg",
+      "source": "client/gamedata/sounds/actor/drop3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/drop4.ogg",
+      "source": "client/gamedata/sounds/actor/drop4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_10.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_10.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_11.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_11.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_12.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_12.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_5.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_6.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_7.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_8.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_1_9.ogg",
+      "source": "client/gamedata/sounds/actor/gas_1_9.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_2_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_2_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_2_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_2_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_2_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_2_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_2_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_2_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_2_5.ogg",
+      "source": "client/gamedata/sounds/actor/gas_2_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_2_6.ogg",
+      "source": "client/gamedata/sounds/actor/gas_2_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_3_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_3_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_3_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_3_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_3_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_3_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_3_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_3_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_1_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_1_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_1_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_1_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_1_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_1_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_1_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_1_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_1_5.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_1_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_1_6.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_1_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_1_7.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_1_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_1_8.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_1_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_2_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_2_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_2_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_2_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_2_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_2_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_2_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_2_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_2_5.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_2_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_2_6.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_2_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_2_7.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_2_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_2_8.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_2_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_3_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_3_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_3_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_3_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_3_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_3_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_3_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_3_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_3_5.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_3_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_3_6.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_3_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_3_7.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_3_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_3_8.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_3_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_4_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_4_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_4_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_4_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_4_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_4_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_4_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_4_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_4_5.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_4_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_4_6.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_4_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_4_7.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_4_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_4_8.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_4_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_5_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_5_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_5_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_5_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_5_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_5_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_5_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_5_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_5_5.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_5_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_5_6.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_5_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_5_7.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_5_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_5_8.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_5_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_6_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_6_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_6_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_6_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_6_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_6_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_6_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_6_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_6_5.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_6_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_6_6.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_6_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_6_7.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_6_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_6_8.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_6_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_7_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_7_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_7_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_7_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_7_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_7_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_7_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_7_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_7_5.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_7_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_7_6.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_7_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_7_7.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_7_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_7_8.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_7_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_8_1.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_8_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_8_2.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_8_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_8_3.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_8_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_8_4.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_8_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_8_5.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_8_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_8_6.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_8_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_8_7.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_8_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gas_breath_8_8.ogg",
+      "source": "client/gamedata/sounds/actor/gas_breath_8_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/gasmask_nobreath.ogg",
+      "source": "client/gamedata/sounds/actor/gasmask_nobreath.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/health_1_0.ogg",
+      "source": "client/gamedata/sounds/actor/health_1_0.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/health_1_1.ogg",
+      "source": "client/gamedata/sounds/actor/health_1_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/health_1_2.ogg",
+      "source": "client/gamedata/sounds/actor/health_1_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/health_1_3.ogg",
+      "source": "client/gamedata/sounds/actor/health_1_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/health_1_4.ogg",
+      "source": "client/gamedata/sounds/actor/health_1_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/health_2_1.ogg",
+      "source": "client/gamedata/sounds/actor/health_2_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/health_2_2.ogg",
+      "source": "client/gamedata/sounds/actor/health_2_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/health_2_3.ogg",
+      "source": "client/gamedata/sounds/actor/health_2_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/health_2_4.ogg",
+      "source": "client/gamedata/sounds/actor/health_2_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/hit_5.ogg",
+      "source": "client/gamedata/sounds/actor/hit_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/hit_6.ogg",
+      "source": "client/gamedata/sounds/actor/hit_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/hit_7.ogg",
+      "source": "client/gamedata/sounds/actor/hit_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/hurt1.ogg",
+      "source": "client/gamedata/sounds/actor/hurt1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/hurt2.ogg",
+      "source": "client/gamedata/sounds/actor/hurt2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/hurt3.ogg",
+      "source": "client/gamedata/sounds/actor/hurt3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/hurt4.ogg",
+      "source": "client/gamedata/sounds/actor/hurt4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/hurt5.ogg",
+      "source": "client/gamedata/sounds/actor/hurt5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/hurt6.ogg",
+      "source": "client/gamedata/sounds/actor/hurt6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/hurt7.ogg",
+      "source": "client/gamedata/sounds/actor/hurt7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain1.ogg",
+      "source": "client/gamedata/sounds/actor/pain1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain2.ogg",
+      "source": "client/gamedata/sounds/actor/pain2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain3.ogg",
+      "source": "client/gamedata/sounds/actor/pain3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain4.ogg",
+      "source": "client/gamedata/sounds/actor/pain4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain5.ogg",
+      "source": "client/gamedata/sounds/actor/pain5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain6.ogg",
+      "source": "client/gamedata/sounds/actor/pain6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain7.ogg",
+      "source": "client/gamedata/sounds/actor/pain7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain8.ogg",
+      "source": "client/gamedata/sounds/actor/pain8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain_1.ogg",
+      "source": "client/gamedata/sounds/actor/pain_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain_2.ogg",
+      "source": "client/gamedata/sounds/actor/pain_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain_3.ogg",
+      "source": "client/gamedata/sounds/actor/pain_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain_4.ogg",
+      "source": "client/gamedata/sounds/actor/pain_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain_5.ogg",
+      "source": "client/gamedata/sounds/actor/pain_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain_6.ogg",
+      "source": "client/gamedata/sounds/actor/pain_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain_7.ogg",
+      "source": "client/gamedata/sounds/actor/pain_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/pain_8.ogg",
+      "source": "client/gamedata/sounds/actor/pain_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/radiation/radiation_1.ogg",
+      "source": "client/gamedata/sounds/actor/radiation/radiation_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/radiation/radiation_2.ogg",
+      "source": "client/gamedata/sounds/actor/radiation/radiation_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/radiation/radiation_3.ogg",
+      "source": "client/gamedata/sounds/actor/radiation/radiation_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/radiation/radiation_4.ogg",
+      "source": "client/gamedata/sounds/actor/radiation/radiation_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_0.ogg",
+      "source": "client/gamedata/sounds/actor/run_0.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_1.ogg",
+      "source": "client/gamedata/sounds/actor/run_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_1_1.ogg",
+      "source": "client/gamedata/sounds/actor/run_1_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_1_2.ogg",
+      "source": "client/gamedata/sounds/actor/run_1_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_2.ogg",
+      "source": "client/gamedata/sounds/actor/run_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_2_1.ogg",
+      "source": "client/gamedata/sounds/actor/run_2_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_2_2.ogg",
+      "source": "client/gamedata/sounds/actor/run_2_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_3.ogg",
+      "source": "client/gamedata/sounds/actor/run_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_3_1.ogg",
+      "source": "client/gamedata/sounds/actor/run_3_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_3_2.ogg",
+      "source": "client/gamedata/sounds/actor/run_3_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/run_4.ogg",
+      "source": "client/gamedata/sounds/actor/run_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/sleep.ogg",
+      "source": "client/gamedata/sounds/actor/sleep.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wakeup.ogg",
+      "source": "client/gamedata/sounds/actor/wakeup.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_1.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_1.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_10.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_10.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_11.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_11.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_12.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_12.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_13.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_13.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_2.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_2.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_3.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_3.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_4.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_4.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_5.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_5.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_6.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_6.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_7.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_7.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_8.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_8.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/wounded_psy/psy_9.ogg",
+      "source": "client/gamedata/sounds/actor/wounded_psy/psy_9.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/actor/zevok.ogg",
+      "source": "client/gamedata/sounds/actor/zevok.ogg",
+      "sha256": "2de2a48f94975d3ea88df9fe606aeef10e7d970d1657fad55eb5625389799930",
+      "size": 3627
+    },
+    {
+      "path": "sounds/interface/durak/deal_1.ogg",
+      "source": "client/gamedata/sounds/interface/durak/deal_1.ogg",
+      "sha256": "2aacddb5f37522246eca78cd2719f14fcfe5a0be19af6a4912954b996442dd61",
+      "size": 5780
+    },
+    {
+      "path": "sounds/interface/durak/deal_2.ogg",
+      "source": "client/gamedata/sounds/interface/durak/deal_2.ogg",
+      "sha256": "6bf8239b058c37218523691e4042d03af3a1df9b85f8f271af535ce0364552b3",
+      "size": 5730
+    },
+    {
+      "path": "sounds/interface/durak/deal_3.ogg",
+      "source": "client/gamedata/sounds/interface/durak/deal_3.ogg",
+      "sha256": "914bfaee1de4d5ccd9950d42bc9d9176f87209b8beb7094df4cd8931ab593c6a",
+      "size": 5680
+    },
+    {
+      "path": "sounds/interface/durak/deal_4.ogg",
+      "source": "client/gamedata/sounds/interface/durak/deal_4.ogg",
+      "sha256": "38ecba1b07750eba60de7768b445bc66b1b1dd6392203f2263563a476f190890",
+      "size": 5837
+    },
+    {
+      "path": "sounds/interface/durak/place_1.ogg",
+      "source": "client/gamedata/sounds/interface/durak/place_1.ogg",
+      "sha256": "a64b3230fa5c674153a78c62a6812b4e64dcfa62e8886dfc4072255576e2171b",
+      "size": 6272
+    },
+    {
+      "path": "sounds/interface/durak/place_2.ogg",
+      "source": "client/gamedata/sounds/interface/durak/place_2.ogg",
+      "sha256": "393762432f4a7d75fcc16faebf58bd6f1619f273040501a719b096ae0b4a9cfc",
+      "size": 6429
+    },
+    {
+      "path": "sounds/interface/durak/place_3.ogg",
+      "source": "client/gamedata/sounds/interface/durak/place_3.ogg",
+      "sha256": "2dafd29dc451368c37f386191042dbb2659bbf279be503ff9b6484167b6ae616",
+      "size": 6289
+    },
+    {
+      "path": "textures/item/item_pda_lp/item_pda.dds",
+      "source": "client/gamedata/textures/item/item_pda_lp/item_pda.dds",
+      "sha256": "b6701d571bad090c7e33ff72831acb3e76aecde838f8b912ccd41d2b6024f966",
+      "size": 1048704
+    },
+    {
+      "path": "textures/ui/durak/deck.dds",
+      "source": "client/gamedata/textures/ui/durak/deck.dds",
+      "sha256": "97b5c1bb34fc0f9cf88f7a6fdaa106da56e201e2528e6567cf5d98e2fdab02d1",
+      "size": 8388736
+    },
+    {
+      "path": "textures/ui/durak/table.dds",
+      "source": "client/gamedata/textures/ui/durak/table.dds",
+      "sha256": "61f771fe58929513aa8ddad1a6cc532ce60364066830c1774dc2f2939442ddb7",
+      "size": 4194432
+    },
+    {
+      "path": "textures/ui/zone_desktop.LICENSE.txt",
+      "source": "client/gamedata/textures/ui/zone_desktop.LICENSE.txt",
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+      "size": 3208
+    },
+    {
+      "path": "textures/ui/zone_desktop.dds",
+      "source": "client/gamedata/textures/ui/zone_desktop.dds",
+      "sha256": "3e512c999e9123ac547a3c715729b9890b0a6f3965b3efd79adc2f6555572a16",
+      "size": 16777344
+    },
+    {
+      "path": "textures/ui/zone_mobile.dds",
+      "source": "client/gamedata/textures/ui/zone_mobile.dds",
+      "sha256": "4401715711a099b55bdc6e9a2a1dc4e42e61ee516277591dd6ca927a518c2642",
+      "size": 8388736
+    },
+    {
+      "path": "textures/ui/zos_web.dds",
+      "source": "client/gamedata/textures/ui/zos_web.dds",
+      "sha256": "6fb9a25df81df4a165d4ec6648a79fcf67c7af25da5772a421f104ceb8a6e0a7",
+      "size": 2097280
+    }
+  ]
+}
