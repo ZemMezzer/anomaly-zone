@@ -1,9 +1,12 @@
 -- Each axis has two mutually exclusive choices. Persist stable IDs only.
 local axes={"hunger","psi","chemical","radiation","heat","electric"}
+local base_points,max_traits
 local rules,order={},{}
 local function config()
     if #order>0 then return end
     local ini=ini_file("plugins\\zone_traits.ltx")
+    base_points=tonumber(ini:r_string("budget","base_points"))
+    max_traits=tonumber(ini:r_string("budget","max_traits"))
     for _,axis in ipairs(axes) do
         for _,side in ipairs({"resist","weak"}) do
             local id=axis.."_"..side
@@ -22,7 +25,7 @@ end
 function evaluate(code)
     config()
     if type(code)~="string" or #code>160 then return end
-    local result={points=0,negative=0,ids={},scale={}}
+    local result={points=base_points,count=0,limit=max_traits,ids={},scale={}}
     if code=="" then return result end
     for id in (code..","):gmatch("([^,]*),") do
         local r=rules[id]
@@ -30,14 +33,14 @@ function evaluate(code)
         result.ids[r.axis]=id
         result.scale[r.axis]=r.factor
         result.points=result.points+r.points
-        if r.points>0 then result.negative=result.negative+1 end
+        result.count=result.count+1
     end
     return result
 end
 
 function valid(code)
     local r=evaluate(code)
-    return r and r.points>=0 and r.negative<=3
+    return r and r.points>=0 and r.count<=r.limit
 end
 
 function toggle(code,id)

@@ -62,7 +62,7 @@
     <string id="ui_zone_points"><text>Очки</text></string>
     <string id="ui_zone_clear"><text>Сбросить</text></string>
     <string id="ui_zone_done"><text>Готово</text></string>
-    <string id="ui_zone_badtraits"><text>Баланс должен быть не ниже нуля. До трёх отрицательных черт.</text></string>
+    <string id="ui_zone_badtraits"><text>Проверьте очки и количество черт</text></string>
     <string id="ui_zone_hunger_resist"><text>Голод</text></string>
     <string id="ui_zone_hunger_weak"><text>Голод</text></string>
     <string id="ui_zone_psi_resist"><text>Пси-урон</text></string>
@@ -75,4 +75,19 @@
     <string id="ui_zone_heat_weak"><text>Ожоги</text></string>
     <string id="ui_zone_electric_resist"><text>Электротравмы</text></string>
     <string id="ui_zone_electric_weak"><text>Электротравмы</text></string>
+    <string id="ui_zone_selected"><text>Выбрано</text></string>
+    <string id="ui_zone_shortfall"><text>Недостаточно очков</text></string>
+    <string id="ui_zone_full"><text>Все места заняты</text></string>
+    <string id="ui_zone_name_hunger_resist"><text>Малоежка</text></string>
+    <string id="ui_zone_name_hunger_weak"><text>Прожорливый</text></string>
+    <string id="ui_zone_name_psi_resist"><text>Крепкая психика</text></string>
+    <string id="ui_zone_name_psi_weak"><text>Впечатлительный</text></string>
+    <string id="ui_zone_name_chemical_resist"><text>Стойкость к химии</text></string>
+    <string id="ui_zone_name_chemical_weak"><text>Чувствительная кожа</text></string>
+    <string id="ui_zone_name_radiation_resist"><text>Радиостойкость</text></string>
+    <string id="ui_zone_name_radiation_weak"><text>Радиочувствительность</text></string>
+    <string id="ui_zone_name_heat_resist"><text>Жаростойкость</text></string>
+    <string id="ui_zone_name_heat_weak"><text>Непереносимость жары</text></string>
+    <string id="ui_zone_name_electric_resist"><text>Электростойкость</text></string>
+    <string id="ui_zone_name_electric_weak"><text>Чувствительность к току</text></string>
 </string_table>

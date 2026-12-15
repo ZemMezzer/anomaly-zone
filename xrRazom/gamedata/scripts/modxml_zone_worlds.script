@@ -147,16 +147,39 @@ function ZoneBrowser:__init(owner) super()
     self.balance=label("trait_points",page)
     label("trait_good",page,"good")
     label("trait_bad",page,"bad")
+    self.trait_count=label("trait_count",page)
+    self.trait_notice=label("trait_notice",page)
+    self.trait_selected={}
+    self.chosen_rows={}
+    for i=1,6 do
+        local index=i
+        self.chosen_rows[i]=button("chosen_"..i,page,"chosen_"..i,function(d)
+            if d.trait_selected[index] then d:change_trait(d.trait_selected[index]) end
+        end)
+    end
     self.trait_rows={}
     for i,r in ipairs(zone_traits.choices()) do
         local id=r.id
+        local effect=string.format("%+.0f%%",100*(r.factor-1))
+        label("effect_"..i,page):SetText(tr(id).." "..effect)
+        label("cost_"..i,page):SetText(string.format("%+d",r.points))
         self.trait_rows[i]=button("trait_"..i,page,"trait_"..i,function(d)
-            d.traits=zone_traits.toggle(d.traits,id)
-            d:render()
+            d:change_trait(id)
         end)
     end
     button("trait_clear",page,"trait_clear",function(d) d.traits="" d:render() end)
     button("trait_done",page,"trait_done",self.back)
+end
+
+function ZoneBrowser:change_trait(id)
+    local code=zone_traits.toggle(self.traits,id)
+    local result=zone_traits.evaluate(code)
+    if result.points<0 or result.count>result.limit then
+        self.trait_notice:SetText(tr(result.points<0 and "shortfall" or "full"))
+        return
+    end
+    self.traits=code
+    self:render()
 end
 
 function ZoneBrowser:render()
@@ -165,11 +188,22 @@ function ZoneBrowser:render()
     if picking then
         self.maker:Show(false)
         local r=zone_traits.evaluate(self.traits)
-        self.balance:SetText(tr("points").." "..r.points.."   /   "..tr("bad").." "..r.negative.."/3")
+        self.balance:SetText(tr("points").."   "..r.points)
+        self.trait_count:SetText(tr("selected").."   "..r.count.." / "..r.limit)
+        self.trait_notice:SetText("")
+        self.trait_selected={}
         for i,opt in ipairs(zone_traits.choices()) do
-            local marker=r.ids[opt.axis]==opt.id and "[x]  " or "[  ]  "
-            local effect=string.format("%+.0f%%",100*(opt.factor-1))
-            self.trait_rows[i]:TextControl():SetText(marker..tr(opt.id).."  "..effect..string.format("  (%+d)",opt.points))
+            local selected=r.ids[opt.axis]==opt.id
+            local marker=selected and "[x]   " or "[  ]   "
+            self.trait_rows[i]:TextControl():SetText(marker..tr("name_"..opt.id))
+            if selected then
+                self.trait_selected[#self.trait_selected+1]=opt.id
+            end
+        end
+        for i,row in ipairs(self.chosen_rows) do
+            local id=self.trait_selected[i]
+            row:Show(id~=nil)
+            if id then row:TextControl():SetText(tr("name_"..id).."    [x]") end
         end
         return
     end
@@ -247,7 +281,7 @@ function ZoneBrowser:back()
     if self.mode=="traits" then
         self.mode="maker"
         self.maker_error:SetText(zone_traits.valid(self.traits) and "" or tr("badtraits"))
-        self.trait_button:TextControl():SetText(tr("traits").." ("..zone_traits.evaluate(self.traits).points..")")
+        self.trait_button:TextControl():SetText(tr("traits").." ("..zone_traits.evaluate(self.traits).count..")")
         self:render()
         return
     end

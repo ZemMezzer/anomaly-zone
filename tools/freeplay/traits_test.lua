@@ -2,9 +2,9 @@
 local path="xrRazom/gamedata/"
 local rules,section={}
 for line in io.lines(path.."configs/plugins/zone_traits.ltx") do
-    local id=line:match("^%[(%w+_%w+)%]")
+    local id=line:match("^%[([%w_]+)%]")
     if id then section={} rules[id]=section end
-    local k,v=line:match("^(%w+) = (.+)")
+    local k,v=line:match("^([%w_]+) = (.+)")
     if k then section[k]=v end
 end
 function ini_file() return {r_string=function(_,s,k) return assert(rules[s][k]) end} end
@@ -28,9 +28,16 @@ game={get_game_time=function() return {t=now,diffSec=function(self,x) return sel
 function time_global() return now*1000 end
 dofile(path.."scripts/zone_traits.script")
 start()
-assert(valid("") and not valid("hunger_resist") and not valid("junk"))
+assert(valid("") and valid("hunger_resist") and not valid("junk"))
 assert(not valid("psi_weak,psi_resist") and not valid("hunger_weak,hunger_weak"))
-assert(not valid("psi_weak,chemical_weak,radiation_weak,heat_weak"))
+assert(evaluate("").points==4 and evaluate("").limit==6)
+assert(valid("psi_resist,hunger_resist") and evaluate("psi_resist,hunger_resist").points==0)
+assert(not valid("psi_resist,hunger_resist,heat_resist"))
+local full="psi_weak,chemical_weak,radiation_weak,heat_weak,hunger_weak,electric_weak"
+assert(valid(full) and evaluate(full).count==6)
+assert(valid("psi_weak,chemical_weak,radiation_resist,heat_resist,hunger_resist,electric_resist"))
+assert(evaluate(toggle(full,"psi_resist")).count==6)
+assert(evaluate(toggle(full,"psi_weak")).count==5)
 assert(not valid(",") and not valid("psi_weak,"))
 assert(toggle("psi_weak","psi_resist")=="psi_resist")
 for _,r in ipairs(choices()) do
@@ -64,7 +71,7 @@ cb.actor_on_update()
 assert(wire[2]=="host" and actor.rate==1)
 local request=wire
 client=false
-events[wire[1]]("1psi_resist","42")
+events[wire[1]]("1psi_resist,hunger_resist,heat_resist","42")
 assert(wire==request)
 events[wire[1]](wire[3],"42")
 assert(wire[2]=="42")

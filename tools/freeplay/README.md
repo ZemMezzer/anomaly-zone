@@ -37,7 +37,7 @@ Run tools/freeplay/spawn_test.lua from the repository root with Lua 5.1. In an i
 
 ## Character traits
 
-Use Traits in the faction editor. Each axis accepts one choice. A new character starts with zero points and can take up to three drawbacks. Empty builds are valid. A second click removes a choice. Fixed IDs in `plugins/zone_traits.ltx` determine point costs and factors. For example, 1.20 increases passive hunger by 20% per game second. An effect of 0.85 multiplies the remaining positive hit power by 0.85 after outfit and booster calculations. Direct script writes to health or radiation bypass the hit hook.
+Use Traits in the faction editor. Each axis accepts one choice. A new character starts with four points and six total slots shared by advantages and drawbacks. Configure both limits in the budget section of the trait file. The picker supports up to six slots. Empty builds are valid. A second click removes a choice. Fixed IDs in `plugins/zone_traits.ltx` determine point costs and factors. For example, 1.20 increases passive hunger by 20% per game second. An effect of 0.85 multiplies the remaining positive hit power by 0.85 after outfit and booster calculations. Direct script writes to health or radiation bypass the hit hook.
 
 The engine exposes SetTraitHungerRate on actor conditions. Released builds without this binding use a Lua correction based on game time and V_Satiety. This fallback runs on actor updates, so sleep transitions and frame boundaries may differ slightly. Neither path scales food.
 
