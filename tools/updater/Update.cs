@@ -179,10 +179,7 @@ public sealed class Client {
         p.release=Parse(p.json);
         if(p.release.format!=2) throw new InvalidDataException("Нужен полный канал клиента.");
         var old=p.previous==null?null:Parse(p.previous);
-        // The retired preview used a higher number before the first stable release.
-        bool preview=old!=null && old.format==2 && old.version=="0.2.0"
-            && old.commit=="3a2e95375bedf651824a7026581f363481874a8b";
-        if(old!=null && !preview && new Version(old.version)>new Version(p.release.version))
+        if(old!=null && new Version(old.version)>new Version(p.release.version))
             throw new IOException("Установленная версия новее опубликованной.");
         var changes=new List<Change>();
         var paths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);

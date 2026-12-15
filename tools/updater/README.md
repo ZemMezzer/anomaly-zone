@@ -6,7 +6,7 @@
 2. Review the file list and click Установить. The first download is about 246 MiB. Allow extra disk space for staging and backups.
 3. Clear the shader cache using Anomaly Launcher when changing engine builds. Launch **bin/AnomalyDX11AVX.exe**. Other renderers are untouched. Use the same version on the host and peers.
 
-This channel builds the fork with standalone GameNetworkingSockets 1.5.1 for direct IP and solo play. It has no Steam invitations. Keep your existing Steam installation separate if you need it. The original Steam-enabled build configuration remains available in the repository. Replace any previous updater manually, including the retired 0.2.0 preview and the original content-only utility. The new updater recognizes the preview by its original source revision.
+This channel builds the fork with standalone GameNetworkingSockets 1.5.1 for direct IP and solo play. It has no Steam invitations. Keep your existing Steam installation separate if you need it. The original Steam-enabled build configuration remains available in the repository.
 
 ## Recovery
 

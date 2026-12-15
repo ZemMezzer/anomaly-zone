@@ -60,7 +60,7 @@ class Tests {
         c.Apply(c.Check());
         Assert(downloads==3 && c.Check().changes.Length==0);
         File.WriteAllText(game+"d","custom");
-        m.version="0.2.0";
+        m.version="0.1.1";
         m.files=new[]{exe,dll,core,Item("a","two"),Item("b","two")};
         var plan=c.Check();
         Assert(plan.preserved==1 && plan.changes.Length==3);
@@ -80,17 +80,10 @@ class Tests {
         File.WriteAllText(game+"d","one");
         c.Undo();
         Assert(File.ReadAllText(game+"a")=="old" && File.ReadAllText(game+"extra")=="local" && !c.CanUndo);
-        m.version="0.2.0";
-        m.commit="3a2e95375bedf651824a7026581f363481874a8b";
-        c.Apply(c.Check());
-        m.version="0.1.0";
-        m.commit=new string('b',40);
-        c.Apply(c.Check());
-        Assert(c.Installed=="0.1.0");
         m.version="0.0.9";
+        c.Apply(c.Check());
+        m.version="0.0.8";
         Reject(()=>c.Check());
-        c.Undo();
-        Assert(c.Installed=="0.2.0");
         Directory.Delete(root,true);
         Console.WriteLine("Updater tests passed");
     }
