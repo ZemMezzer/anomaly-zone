@@ -54,22 +54,10 @@ function toggle(code,id)
     return table.concat(out,",")
 end
 
--- Only existing profiles and host-approved records may use the old two-point prices.
-local function saved_build(code)
-    if valid(code) then return true end
-    local r=evaluate(code)
-    if not r or r.count>6 then return false end
-    local old=4
-    for _,id in pairs(r.ids) do
-        old=old+(rules[id].points>0 and 2 or -2)
-    end
-    return old>=0
-end
-
 local current,scale,clock,native="",{},nil,false
 local pending,retry
 local function apply(code)
-    current=saved_build(code) and code or ""
+    current=valid(code) and code or ""
     scale=evaluate(current).scale
     clock=nil
     native=false
@@ -91,14 +79,14 @@ local function approve(code,sender)
     local state=alife_storage_manager.get_state()
     state.zone_peer_traits=state.zone_peer_traits or {}
     local records=state.zone_peer_traits
-    if not saved_build(records[name]) then records[name]=code end
+    if not valid(records[name]) then records[name]=code end
     xrr_script_event.send(reply,sender,"1"..records[name])
 end
 
 local function receive(data,sender)
     if sender~="host" or not XrrIsConnected() or not pending or data:sub(1,1)~="1" then return end
     local code=data:sub(2)
-    if not saved_build(code) then return end
+    if not valid(code) then return end
     pending=nil
     apply(code)
 end

@@ -1,5 +1,4 @@
--- Only explicit personal sources enter the inbox. A portrait alone does
--- not imply a private message: public radio reports use portraits too.
+-- NPC mail shares one inbox. Only radio traffic is replicated to peers.
 local installed=false
 local serial=0
 -- Keep the local receipt tone out of xrRazom's pending news broadcast.
@@ -7,15 +6,15 @@ local function tone(sound,voice)
     if sound then xr_sound.set_sound_play(AC_ID,sound) end
     if voice and sound_theme.theme[voice] then xr_sound.set_sound_play(AC_ID,voice) end
 end
-local function receive(name,body,icon,public,sound,voice)
-    if not db.actor or not zos_notifications.push(name,body,nil,icon,public) then return false end
+local function receive(name,body,icon,sound,voice)
+    if not db.actor or not zos_notifications.push(name,body,nil,icon) then return false end
     if xrr_without_news_broadcast then xrr_without_news_broadcast(tone,sound,voice)
     else tone(sound,voice) end
     return true
 end
 local function deliver(name,body,icon,delay,sound,voice)
     local function arrive()
-        receive(name,body,icon,false,sound or "pda_tips",voice)
+        receive(name,body,icon,sound~=false and (sound or "pda_tips") or nil,voice)
         return true
     end
     if delay and delay>0 then
@@ -33,20 +32,14 @@ local function tip(sender,story)
     end
 end
 
--- Route by the producer before the news queue loses the event type.
--- In particular SOSDeathByStalker is a plea for help, not a death notice.
-local group_sources={
-    "SOSDeathByStalker","SOSDeathByMutant","SOSBattleOffline","SOSWarfareCapture",
-    "RadioInHeli","GossipTime","GossipWeather","GossipNearbyActivity",
-    "GossipBounty","GossipAlphaSquad","GossipTaskRepeatTimeout",
-    "GossipTaskLL","GossipTaskMS","CompanionAboutLife","CompanionAboutLevel","CompanionAboutActor"
-}
+-- Off-level SOS calls use faction icons, but have an NPC speaker.
+local group_sources={"SOSBattleOffline","SOSWarfareCapture"}
 local radio="zos:channel1"
 local function announce(header,body,icon,sound)
     local cue
     if sound=="danger" then cue="pda_alarm"
     elseif sound~="no_sound" then cue="pda_tips" end
-    return receive(header,body,icon,true,cue)
+    return receive(header,body,icon,cue)
 end
 local function public_tip(header,msg,sender,sound,mode,delay)
     local icon=mode=="npc" and sender or news_manager.tips_icons[sender]
@@ -79,7 +72,7 @@ local function install_channel()
     local enqueue=manager.PushToChannel
     manager.PushToChannel=function(self,ch,msg,...)
         local origin=debug.getinfo(2,"f")
-        if origin and group[origin.func] and (msg.It=="npc" or msg.It=="gr") then
+        if msg.It=="npc" or (msg.It=="gr" and origin and group[origin.func]) then
             msg.It="zos_"..msg.It
         end
         return enqueue(self,ch,msg,...)
@@ -105,7 +98,7 @@ local function install_tips()
                     if obj.alive and not obj:alive() then return false end
                     if type(story)=="string" and obj.online and xr_wounded.is_heavy_wounded_by_id(obj.id) then return false end
                     name,icon=obj:character_name(),obj:character_icon()
-                elseif sender=="saharov" or sender=="barman" or sender=="wolf" then
+                elseif sender=="saharov" or sender=="barman" or sender=="wolf" or sender=="hip" then
                     name=game.translate_string("st_zdesk_contact_"..sender)
                     icon=news_manager.tips_icons[sender]
                 end
@@ -122,21 +115,16 @@ local function install_tips()
             if mode=="zos_npc" or mode=="zos_gr" then
                 return public_tip(header,msg,sender,sound,mode:sub(5),timeout)
             end
-            -- Replies and unscheduled chatter skip PushToChannel.
-            local caller=debug.getinfo(2,"f")
-            local m=dynamic_news_manager and dynamic_news_manager.DynamicNewsManager
-            if caller and m and (caller.func==m.TickQuick or caller.func==m.GossipEmissionEnd
-                or caller.func==m.GossipTaskOA or caller.func==m.GossipTaskDRX) then
-                return public_tip(header,msg,sender,sound,mode,timeout)
-            end
-        end
-        if mode=="npc" and db.actor and header and sender and msg then
-            local info=debug.getinfo(2,"S")
-            local src=info and info.source or ""
-            if src:find("tasks_agent_rescue",1,true) or src:find("tasks_chimera_scan",1,true)
-                or src:find("txr_paid_companions",1,true) then
+            if mode=="npc" then
+                local caller=debug.getinfo(2,"S")
+                local source=caller and caller.source or ""
+                if source:find("dynamic_news_manager.script",1,true) or source:find("tasks_defense.script",1,true) then
+                    return public_tip(header,msg,sender,sound,mode,timeout)
+                end
                 item_device.drain_device_on_event(db.actor:item_in_slot(8),nil,1)
-                return deliver(header,game.translate_string(msg),sender,timeout)
+                local cue=sound=="danger" and "pda_alarm" or "pda_tips"
+                if sound=="no_sound" then cue=false end
+                return deliver(header,game.translate_string(msg),sender,timeout,cue)
             end
         end
         -- Stock send_tip plays the tone before checking the icon and drops

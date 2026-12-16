@@ -2,7 +2,7 @@
 local defaults={theme=1,cold=false,badge=true}
 settings={}
 local data={}
-local legacy
+local mail_version=3
 installed={}
 
 function restore(save)
@@ -13,9 +13,7 @@ function restore(save)
     if settings.theme~=1 and settings.theme~=2 and settings.theme~=3 then settings.theme=1 end
     installed=type(old.installed)=="table" and old.installed or {}
     data=type(old.apps)=="table" and old.apps or {}
-    -- Pre-split inbox rows were copies of the native journal, with no source tag.
-    legacy=old.legacy_mail or (not old.mail_version and old.mail)
-    zos_notifications.restore(old.mail_version and old.mail,old.channel)
+    zos_notifications.restore(old.mail_version==mail_version and old.mail)
 end
 
 function for_app(id)
@@ -38,5 +36,5 @@ local function copy(value,depth,seen)
 end
 
 function save_state(save)
-    save.zone_desktop={mail_version=2,mail=zos_notifications.rows(),channel=zos_notifications.rows(true),legacy_mail=legacy,settings=copy(settings,0,{}),apps=copy(data,0,{}),installed=copy(installed,0,{})}
+    save.zone_desktop={mail_version=mail_version,mail=zos_notifications.rows(),settings=copy(settings,0,{}),apps=copy(data,0,{}),installed=copy(installed,0,{})}
 end

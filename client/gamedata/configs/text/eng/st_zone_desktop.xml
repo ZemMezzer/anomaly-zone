@@ -30,7 +30,10 @@
     <string id="st_zdesk_appearance"><text>Appearance</text></string>
     <string id="st_zdesk_notifications"><text>Notifications</text></string>
     <string id="st_zdesk_map"><text>Map</text></string>
-    <string id="st_zdesk_tasks"><text>Tasks</text></string>
+    <string id="st_zdesk_tasks"><text>Journal</text></string>
+    <string id="st_zdesk_objectives"><text>Tasks</text></string>
+    <string id="st_zdesk_dialogues"><text>Dialogues</text></string>
+    <string id="st_zdesk_empty_dialogues"><text>No conversations yet</text></string>
     <string id="st_zdesk_mail"><text>Messages</text></string>
     <string id="st_zdesk_contacts"><text>Contacts</text></string>
     <string id="st_zdesk_news"><text>News</text></string>
@@ -145,6 +148,7 @@
     <string id="st_zdesk_channel_hint"><text>Nothing here yet.</text></string>
     <string id="st_zdesk_contact_saharov"><text>Professor Sakharov</text></string>
     <string id="st_zdesk_contact_barman"><text>Barkeep</text></string>
+    <string id="st_zdesk_contact_hip"><text>Hip</text></string>
     <string id="st_zdesk_contact_wolf"><text>Wolf</text></string>
     <string id="st_zdesk_mail_offline"><text>Offline. Messages will arrive on the next login.</text></string>
     <string id="st_zdesk_mail_pending"><text>Sending…</text></string>

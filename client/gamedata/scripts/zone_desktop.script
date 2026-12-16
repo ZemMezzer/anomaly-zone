@@ -457,7 +457,47 @@ local function load(data)
     queued,relayer=nil,nil
 end
 
+-- DLTX removes the entries from the catalogue. Older saves may still
+-- contain their unlock flags. Exclude them without changing the save.
+local function install_guide_counts()
+    local book=ui_pda_encyclopedia_tab
+    local ini=ini_file("plugins\\encyclopedia.ltx")
+    local hidden={
+        "encyclopedia_features_ironman_mode",
+        "encyclopedia_features_azazel_mode",
+        "encyclopedia_features_story_mode",
+        "encyclopedia_features_survival_mode",
+        "encyclopedia_features_campfire_mode",
+        "encyclopedia_features_agony_mode",
+        "encyclopedia_features_timer_mode",
+        "encyclopedia_features_warfare",
+        "encyclopedia_achievements_absolver",
+        "encyclopedia_achievements_collaborator",
+        "encyclopedia_achievements_iron_curtain",
+        "encyclopedia_achievements_murky_spirit",
+        "encyclopedia_achievements_invictus",
+    }
+    if ini:section_exist("encyclopedia_options") then
+        for i=0,ini:line_count("encyclopedia_options")-1 do
+            local _,key=ini:r_line("encyclopedia_options",i,"","")
+            hidden[#hidden+1]=key
+        end
+    end
+    local articles,notes=book.get_articles_unlocked_count,book.get_notes_unlocked_count
+    book.get_articles_unlocked_count=function()
+        local count=articles()
+        for _,key in ipairs(hidden) do
+            if book.is_unlocked_article(key) then count=count-1 end
+        end
+        return count
+    end
+    book.get_notes_unlocked_count=function()
+        return notes()-(book.is_unlocked_note("encyclopedia__notes__ironman") and 1 or 0)
+    end
+end
+
 function on_game_start()
+    install_guide_counts()
     zos_input.install()
     zos_storage.restore({})
     zos_controls.install(ZoneDesktop,function() queued=nil end)

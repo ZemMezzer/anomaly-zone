@@ -24,7 +24,6 @@ class CUIFrameWindow;
 class CUICharacterInfo;
 class CUIScrollView;
 class CUI3tButton;
-class CUICheckButton;
 struct GAME_NEWS_DATA;
 class CUINewsItemWnd;
 
@@ -39,8 +38,6 @@ private:
 	CUITextWnd* m_center_caption;
 	//	CUICharacterInfo*	m_actor_ch_info;
 
-	CUICheckButton* m_filter_news;
-	CUICheckButton* m_filter_talk;
 
 	//	CUITextWnd*			m_date_caption;
 	//	CUITextWnd*			m_date;
@@ -90,7 +87,6 @@ protected:
 	void AddNewsItem(GAME_NEWS_DATA& news_data);
 	ALife::_TIME_ID GetShiftPeriod(ALife::_TIME_ID datetime, int shift_day);
 
-	void xr_stdcall UpdateChecks(CUIWindow* w, void* d);
 	void xr_stdcall PrevPeriod(CUIWindow* w, void* d);
 	void xr_stdcall NextPeriod(CUIWindow* w, void* d);
 

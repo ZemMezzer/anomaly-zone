@@ -64,13 +64,6 @@ namespace spawn_overlays
 			// path points off the AI map (level vertex id -1), kept as the pack wrote them
 			u32 off_mesh_points = 0;
 			u32 skipped = 0;
-			// the save being loaded was made with this pack's own all.spawn (legacy_save); its ids are translated
-			// by the tables below (take_legacy)
-			bool legacy = false;
-			// pack graph vertex id -> assembled vertex id, u16(-1) for a level the assembled graph lacks
-			xr_vector<u16> legacy_vertices;
-			// pack spawn id -> assembled spawn id, u16(-1) for a record that was not added
-			xr_vector<u16> legacy_spawn_ids;
 			// a record added on a level the pack did not append that looks like a base template the pack's
 			// build renamed (same section within 1 m) or moved (same name, another level); reported by
 			// report_drift once removes and patches have run, if the base template is still there
@@ -129,11 +122,5 @@ namespace spawn_overlays
 		u32 add_paths(CPatrolPathStorage& storage, const CGameGraph& graph);
 		// Spawn GUID of base_guid plus every contributing pack; logs each pack's summary.
 		void finish(const xrGUID& base_guid, xrGUID& result) const;
-		// Marks the pack whose own spawn GUID is save_guid: the save was made with that all.spawn as the base
-		// spawn and its ids need translating. Call before append_levels.
-		void legacy_save(const xrGUID& save_guid);
-		// Hands out the marked pack's id tables once every level of the pack is in the assembled graph;
-		// false otherwise (logged) or when no pack was marked.
-		bool take_legacy(xr_vector<u16>& vertices, xr_vector<u16>& spawn_ids);
 	};
 }

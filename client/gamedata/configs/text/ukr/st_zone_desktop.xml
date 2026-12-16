@@ -30,7 +30,10 @@
     <string id="st_zdesk_appearance"><text>Оформлення</text></string>
     <string id="st_zdesk_notifications"><text>Сповіщення</text></string>
     <string id="st_zdesk_map"><text>Мапа</text></string>
-    <string id="st_zdesk_tasks"><text>Завдання</text></string>
+    <string id="st_zdesk_tasks"><text>Журнал</text></string>
+    <string id="st_zdesk_objectives"><text>Завдання</text></string>
+    <string id="st_zdesk_dialogues"><text>Діалоги</text></string>
+    <string id="st_zdesk_empty_dialogues"><text>Діалогів поки немає</text></string>
     <string id="st_zdesk_mail"><text>Повідомлення</text></string>
     <string id="st_zdesk_contacts"><text>Контакти</text></string>
     <string id="st_zdesk_news"><text>Новини</text></string>
@@ -145,6 +148,7 @@
     <string id="st_zdesk_channel_hint"><text>Тут поки порожньо.</text></string>
     <string id="st_zdesk_contact_saharov"><text>Професор Сахаров</text></string>
     <string id="st_zdesk_contact_barman"><text>Бармен</text></string>
+    <string id="st_zdesk_contact_hip"><text>Хіп</text></string>
     <string id="st_zdesk_contact_wolf"><text>Вовк</text></string>
     <string id="st_zdesk_mail_offline"><text>Не в мережі. Повідомлення надійде під час наступного входу.</text></string>
     <string id="st_zdesk_mail_pending"><text>Надсилання…</text></string>

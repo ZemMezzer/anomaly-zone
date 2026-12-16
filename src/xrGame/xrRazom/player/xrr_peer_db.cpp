@@ -256,11 +256,7 @@ void XrrPeerDb::clear()
 // Sidecar format
 
 static const u32 XRR_PEERS_MAGIC   = 0x52525058;
-// Fields since v12 are appended to the per-peer record, so an older record reads
-// as a prefix. Exceptions: v14 replaced v12's single mdata blob with a per-key
-// map; v16 dropped the torch section; v18 moved the fire and GL mode into the items.
 static const u32 XRR_PEERS_VERSION        = 20;
-static const u32 XRR_PEERS_VERSION_MIN    = 12;   // v1.3
 static const char XRR_PEERS_EXT[]  = ".xrr_peers";
 // A trailer after the records, not a version bump: every loader stops after `count` records,
 // while an older one rejects a newer version's whole file.
@@ -433,35 +429,6 @@ void XrrPeerDb::save(pcstr save_name, u16 host_car, u8 host_seat) const
     Msg("[xrRazom][PeerDb] Saved %u peers to '%s'", count, full_path);
 }
 
-// The pre-v14 blob had no per-key cap, and an over-cap entry makes the v14
-// loader abandon the rest of the file; drop such entries once, at migration.
-static void trim_migrated_mdata(XrrPstorByteMap& map, pcstr nickname)
-{
-    u32 kept = 0, surplus = 0;
-    for (auto it = map.begin(); it != map.end(); )
-    {
-        if (it->second.size() > XRR_PEER_MDATA_VALUE_MAX || it->first.size() > XRR_PEER_PSTOR_KEY_MAX)
-        {
-            Msg("! [xrRazom][PeerDb] peer '%s' migration dropped key '%s' (%u B value, %u B key — over cap)",
-                nickname, it->first.c_str(), static_cast<u32>(it->second.size()),
-                static_cast<u32>(it->first.size()));
-            it = map.erase(it);
-            continue;
-        }
-        if (kept == XRR_PEER_PSTOR_COUNT_MAX)
-        {
-            it = map.erase(it);
-            ++surplus;
-            continue;
-        }
-        ++kept;
-        ++it;
-    }
-    if (surplus)
-        Msg("! [xrRazom][PeerDb] peer '%s' migration dropped %u key(s) over the %u-entry cap",
-            nickname, surplus, XRR_PEER_PSTOR_COUNT_MAX);
-}
-
 void XrrPeerDb::load(pcstr save_name)
 {
     m_loaded_host_car  = u16(-1);
@@ -496,16 +463,13 @@ void XrrPeerDb::load(pcstr save_name)
     }
 
     u32 version = file->r_u32();
-    if (version < XRR_PEERS_VERSION_MIN || version > XRR_PEERS_VERSION)
+    if (version != XRR_PEERS_VERSION)
     {
-        Msg("! [xrRazom][PeerDb] '%s' version %u outside [%u..%u], skipping",
-            full_path, version, XRR_PEERS_VERSION_MIN, XRR_PEERS_VERSION);
+        Msg("! [xrRazom][PeerDb] '%s' version %u unsupported (expected %u), skipping",
+            full_path, version, XRR_PEERS_VERSION);
         FS.r_close(file);
         return;
     }
-    if (version != XRR_PEERS_VERSION)
-        Msg("[xrRazom][PeerDb] '%s' version %u — migrating to %u on next save",
-            full_path, version, XRR_PEERS_VERSION);
 
     u32 count = file->r_u32();
     if (count > 256)
@@ -534,13 +498,9 @@ void XrrPeerDb::load(pcstr save_name)
         file->r_stringZ(pd.armor_section);
         file->r_stringZ(pd.helmet_section);
         file->r_stringZ(pd.detector_section);
-        if (version < 16)
-            file->skip_stringZ();
         file->r_stringZ(pd.weapon_section);
         pd.active_slot = file->r_u8();
         pd.addon_state = file->r_u8();
-        if (version < 18)
-            file->advance(2);     // the active weapon's fire and GL mode, now per item
         file->r_stringZ(pd.last_level);
         file->r_fvector3(pd.last_pos);
         pd.last_yaw     = file->r_float();
@@ -584,16 +544,10 @@ void XrrPeerDb::load(pcstr save_name)
                     file->r(item.se_data_blob.data(), se_len);
             }
             item.gl_grenades = file->r_u8();
-            if (version >= 15)
-                item.scope_index = file->r_u8();
-            if (version >= 18)
-            {
-                item.fire_mode = file->r_u8();
-                item.gl_mode   = file->r_u8();
-            }
-            // Older records have no section, so their index stands.
-            if (version >= 20)
-                file->r_stringZ(item.scope_section);
+            item.scope_index = file->r_u8();
+            item.fire_mode = file->r_u8();
+            item.gl_mode   = file->r_u8();
+            file->r_stringZ(item.scope_section);
             // Filtered only after the full read: records carry no length prefix.
             if (xrr_section_is_untracked(item.section.c_str()))
             {
@@ -675,7 +629,6 @@ void XrrPeerDb::load(pcstr save_name)
                 file->r(bytes.data(), len);
             pd.pstor[std::move(pstor_key)] = std::move(bytes);
         }
-        if (version >= 14)
         {
             u16 mdata_count = file->r_u16();
             if (mdata_count > XRR_PEER_PSTOR_COUNT_MAX)
@@ -704,38 +657,9 @@ void XrrPeerDb::load(pcstr save_name)
             }
             pd.mdata_at = file->r_u64();
         }
-        else
-        {
-            u32 mdata_len = file->r_u32();
-            if (mdata_len > XRR_PEER_PSTOR_TOTAL_MAX)
-            {
-                Msg("! [xrRazom][PeerDb] '%s' mdata_len=%u exceeds cap, skipping rest",
-                    full_path, mdata_len);
-                FS.r_close(file);
-                return;
-            }
-            xr_vector<u8> blob(mdata_len);
-            if (mdata_len)
-            {
-                file->r(blob.data(), mdata_len);
-                if (xrr_peer_mdata_split_blob(blob, pd.mdata))
-                    trim_migrated_mdata(pd.mdata, pd.nickname.c_str());
-                else
-                {
-                    pd.mdata.clear();
-                    Msg("! [xrRazom][PeerDb] '%s' pre-v14 mdata blob did not split — peer '%s' "
-                        "starts with none", full_path, pd.nickname.c_str());
-                }
-            }
-        }
-
-        // An older record keeps last_seen 0, which sorts it oldest.
-        if (version >= 13)
-            pd.last_seen = file->r_u64();
-        if (version >= 17)
-            pd.lights = file->r_u8();
-        if (version >= 19)
-            pd.palette_index = file->r_u8();
+        pd.last_seen = file->r_u64();
+        pd.lights = file->r_u8();
+        pd.palette_index = file->r_u8();
 
         xr_string key = to_lower(pd.nickname.c_str());
         m_db[key] = std::move(pd);

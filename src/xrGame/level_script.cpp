@@ -2665,6 +2665,41 @@ void set_flags(u32 flags)
 }
 
 // demonized: adjust game news time
+// Read the original save registry, without copying dialogue into ZoneOS saves.
+static luabind::object journal_dialogues()
+{
+	auto* L = ai().script_engine().lua();
+	auto result = luabind::newtable(L);
+	if (!g_pGameLevel || !Actor() || !Actor()->game_news_registry)
+		return result;
+
+	const auto& records = Actor()->game_news_registry->registry().objects();
+	xr_vector<const GAME_NEWS_DATA*> talks;
+	for (auto it = records.rbegin(); it != records.rend(); ++it)
+		if (it->m_type == GAME_NEWS_DATA::eTalk && it->news_text.size())
+			talks.push_back(&*it);
+	std::stable_sort(talks.begin(), talks.end(), [](const auto* a, const auto* b) {
+		return a->receive_time > b->receive_time;
+	});
+
+	int index = 1;
+	for (const auto* entry : talks)
+	{
+		u32 year, month, day, hour, minute, second, ms;
+		split_time(entry->receive_time, year, month, day, hour, minute, second, ms);
+		string64 stamp;
+		xr_sprintf(stamp, "%02u.%02u.%04u  %02u:%02u", day, month, year, hour, minute);
+		auto row = luabind::newtable(L);
+		row["time"] = (LPCSTR)stamp;
+		row["title"] = entry->news_caption.size() ? entry->news_caption.c_str() : "";
+		row["body"] = entry->news_text.c_str();
+		if (entry->texture_name.size())
+			row["icon"] = entry->texture_name.c_str();
+		result[index++] = row;
+	}
+	return result;
+}
+
 // ZoneOS owns the inbox and relays public messages itself. Display locally
 // without appending to the actor's news journal or broadcasting a second time.
 static bool show_pda_notification(LPCSTR caption, LPCSTR text, LPCSTR icon, int duration)
@@ -3468,6 +3503,7 @@ void CLevel::script_register(lua_State* L)
 		def("ui2world_offscreen", (void (*)(Fvector&, Fvector&, u16&))& ui2world_offscreen, pure_out_value<2>() + pure_out_value<3>()),
 		def("top_input_receiver", TopInputReceiver),
 		// demonized: adjust game news time
+		def("journal_dialogues", &journal_dialogues),
 		def("show_pda_notification", &show_pda_notification),
 		def("change_game_news_show_time", &change_game_news_show_time),
 		def("update_pda_news_from_uiwindow", &update_pda_news_from_uiwindow),

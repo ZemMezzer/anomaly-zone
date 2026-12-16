@@ -276,6 +276,10 @@ end
 function falling() return active~=nil end
 
 function arrive_guest(spawn)
+    if spawn=="resume" then
+        protection=time_global()+5500
+        return
+    end
     local players=XrrPlayers()
     local origin=db.actor:position()
     for i=1,players:GetPeerCount() do

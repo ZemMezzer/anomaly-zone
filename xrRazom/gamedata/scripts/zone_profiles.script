@@ -217,14 +217,14 @@ function save_before_disconnect()
     end
 end
 
-local peer_modes={peer="host",peercamp="camp",peerfire="fire"}
+local peer_modes={peer="host",peerresume="resume",peercamp="camp",peerfire="fire"}
 function select_character(id,remote,enter_world,file,spawn)
     if enter_world then lfs.mkdir(root()) end
     local request=io.open(root().."next.txt","wb")
     if not request then return false end
     if valid(id) then
         local world=file and file:match("^zone_(%d+_%d+)_%d+$")
-        local mode=spawn=="camp" and "peercamp" or spawn=="fire" and "peerfire" or "peer"
+        local mode=spawn=="resume" and "peerresume" or spawn=="camp" and "peercamp" or spawn=="fire" and "peerfire" or "peer"
         request:write(id.." "..os.time().." "..(remote and mode or "local")..(world and " "..world or ""))
     end
     if enter_world and not id then request:write("0_0 "..os.time().." embedded") end
@@ -272,18 +272,12 @@ local function preload(state)
         local start=packet:r_tell()
         if start<2 or packet:r_elapsed()+2~=size or size<16 then return read_actor(self,packet,size) end
         local gv=packet:r_u16()
-        packet:r_seek(start+10)
-        local lv=packet:r_u32()
         packet:r_seek(start)
         local graph=game_graph()
         if not graph:valid_vertex_id(gv) then return read_actor(self,packet,size) end
         local map=alife():level_name(graph:vertex(gv):level_id())
         local old=self.position
-        w.positions=w.positions or {}
-        if valid(w.character) and not w.positions[w.character] then
-            w.positions[w.character]={map=map,gv=gv,lv=lv,x=old.x,y=old.y,z=old.z}
-        end
-        local point=w.positions[id]
+        local point=w.positions and w.positions[id]
         local target
         if point then
             if type(point.gv)~="number" or point.gv<0 or point.gv>=65535
@@ -374,13 +368,7 @@ local function init()
         w.title=title
         w.friendly_fire=fire=="1"
     end
-    -- A pre-toggle world inherits the host setting once, on its first save.
-    if w.friendly_fire==nil then w.friendly_fire=get_console_cmd(1,"xrr_friendly_fire") and true or false end
-    xrr_travel_settings_authority.apply_world_fire(w.friendly_fire)
-    -- Old saves still have the embedded actor's exact position in the engine.
-    if (embedded or p) and valid(w.character) and not (w.positions and w.positions[w.character]) then
-        remember(w,w.character)
-    end
+    xrr_travel_settings_authority.apply_world_fire(w.friendly_fire==true)
     if p then
         zone_traits.enter(p.traits)
         job={p=p,at=0,initial_map=entry and entry.map}

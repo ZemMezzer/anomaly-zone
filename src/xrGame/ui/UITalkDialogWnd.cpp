@@ -200,6 +200,28 @@ void CUITalkDialogWnd::AddQuestion(LPCSTR str, LPCSTR value, int number, bool b_
 }
 
 
+// Keep the save layout intact. Both sides carry the partner's identity so
+// a player opening a conversation cannot end up in the previous thread.
+static void record_talk(GAME_NEWS_DATA& entry, bool actorLine)
+{
+	auto* actor = Actor();
+	if (auto* partner = actor->GetTalkPartner())
+	{
+		string64 prefix;
+		xr_sprintf(prefix, "@az1:%u:%c:", unsigned(partner->object_id()), actorLine ? 'p' : 'n');
+		xr_string caption(prefix);
+		caption += partner->Name();
+		caption += '\x1f';
+		if (entry.news_caption.size())
+			caption += entry.news_caption.c_str();
+		LPCSTR partnerIcon = partner->IconName();
+		entry.news_caption = caption.c_str();
+		if (partnerIcon && *partnerIcon)
+			entry.texture_name = partnerIcon;
+	}
+	actor->game_news_registry->registry().objects().push_back(entry);
+}
+
 void CUITalkDialogWnd::AddAnswer(LPCSTR SpeakerName, LPCSTR str, bool bActor)
 {
 	CUIAnswerItem* itm = xr_new<CUIAnswerItem>(m_uiXml, bActor ? "actor_answer_item" : "other_answer_item");
@@ -221,7 +243,7 @@ void CUITalkDialogWnd::AddAnswer(LPCSTR SpeakerName, LPCSTR str, bool bActor)
 	news_data.texture_name = ci.IconName();
 	news_data.receive_time = Level().GetGameTime();
 
-	Actor()->game_news_registry->registry().objects().push_back(news_data);
+	record_talk(news_data, bActor);
 }
 
 void CUITalkDialogWnd::AddIconedAnswer(LPCSTR caption, LPCSTR text, LPCSTR texture_name, LPCSTR templ_name)
@@ -239,7 +261,7 @@ void CUITalkDialogWnd::AddIconedAnswer(LPCSTR caption, LPCSTR text, LPCSTR textu
 	news_data.texture_name = texture_name;
 	news_data.receive_time = Level().GetGameTime();
 
-	Actor()->game_news_registry->registry().objects().push_back(news_data);
+	record_talk(news_data, false);
 }
 
 void CUITalkDialogWnd::SetOsoznanieMode(bool b)

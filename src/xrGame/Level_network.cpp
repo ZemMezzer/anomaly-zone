@@ -133,6 +133,14 @@ void CLevel::net_Stop()
 {
 	Msg("- Disconnect");
 
+	// Console disconnect can tear down the actor before OnSessionEnd runs.
+	if (xrr_peer_world() && bReady && CurrentEntity())
+	{
+		::luabind::functor<void> save_guest;
+		if (ai().script_engine().functor("zone_profiles.save_before_disconnect", save_guest))
+			save_guest();
+	}
+
 	if (CurrentGameUI())
 	{
 		CurrentGameUI()->HideShownDialogs();

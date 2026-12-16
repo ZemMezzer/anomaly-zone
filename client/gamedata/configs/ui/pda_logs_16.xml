@@ -31,18 +31,6 @@
         </text_static>
         <image x="0" y="2" width="39" height="29" stretch="1" />
     </logs_item>
-    <filter_news x="48" y="99" width="30" height="30" stretch="1">
-        <window_name>filter_news</window_name>
-        <texture>zdm_check</texture>
-        <text x="0" font="letterica16" r="23" g="47" b="69" align="l" a="255" y="0" />
-        <options_item entry="pda_filter_news" group="pda_filter_logs" />
-    </filter_news>
-    <filter_talk x="263" y="99" width="30" height="30" stretch="1">
-        <window_name>filter_talk</window_name>
-        <texture>zdm_check</texture>
-        <text x="0" font="letterica16" r="23" g="47" b="69" align="l" a="255" y="0" />
-        <options_item entry="pda_filter_talk" group="pda_filter_logs" />
-    </filter_talk>
     <period_caption x="536" y="101" width="80" height="23">
         <text align="r" vert_align="c" font="letterica18" r="23" g="47" b="69" a="255">pda_date_filter</text>
     </period_caption>
@@ -61,10 +49,4 @@
         <window_name>zdm_log_scroll</window_name>
     </news_scroll>
     <news_extent x="0" y="0" width="1" height="1" />
-    <filter_news_label x="83" y="99" width="166" height="30">
-        <text font="letterica16" align="l" vert_align="c" r="23" g="47" b="69" a="255">pda_filter_news</text>
-    </filter_news_label>
-    <filter_talk_label x="298" y="99" width="205" height="30">
-        <text font="letterica16" align="l" vert_align="c" r="23" g="47" b="69" a="255">pda_filter_talk</text>
-    </filter_talk_label>
 </w>

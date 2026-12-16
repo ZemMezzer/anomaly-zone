@@ -15,7 +15,6 @@
 #include "UIScrollBar.h"
 #include "UIFixedScrollBar.h"
 #include "UIScrollView.h"
-#include "UICheckButton.h"
 #include "UIHelper.h"
 #include "UICharacterInfo.h"
 #include "UIInventoryUtilities.h"
@@ -121,7 +120,7 @@ void CUILogsWnd::Init()
 
 	string256 buf;
 	xr_strcpy(buf, sizeof(buf), m_center_caption->GetText());
-	xr_strcat(buf, sizeof(buf), CStringTable().translate("ui_logs_center_caption").c_str());
+	xr_strcat(buf, sizeof(buf), CStringTable().translate("st_zdesk_news").c_str());
 	m_center_caption->SetText(buf);
 
 	CUIFixedScrollBar* tmp_scroll = xr_new<CUIFixedScrollBar>();
@@ -132,10 +131,6 @@ void CUILogsWnd::Init()
 	//	m_list->SetWindowName("---logs_list");
 	//	m_logs_list->m_sort_function = fastdelegate::MakeDelegate( this, &CUIRankingWnd::SortingLessFunction );
 
-	m_filter_news = UIHelper::CreateCheck(m_uiXml, "filter_news", this);
-	m_filter_talk = UIHelper::CreateCheck(m_uiXml, "filter_talk", this);
-	m_filter_news->SetCheck(true);
-	m_filter_talk->SetCheck(true);
 
 	//	m_date_caption = UIHelper::CreateTextWnd( m_uiXml, "date_caption", this );
 	//	m_date         = UIHelper::CreateTextWnd( m_uiXml, "date", this );
@@ -146,13 +141,9 @@ void CUILogsWnd::Init()
 	m_prev_period = UIHelper::Create3tButton(m_uiXml, "btn_prev_period", this);
 	m_next_period = UIHelper::Create3tButton(m_uiXml, "btn_next_period", this);
 
-	Register(m_filter_news);
-	Register(m_filter_talk);
 	Register(m_prev_period);
 	Register(m_next_period);
 
-	AddCallback(m_filter_news, BUTTON_CLICKED, CUIWndCallback::void_function(this, &CUILogsWnd::UpdateChecks));
-	AddCallback(m_filter_talk, BUTTON_CLICKED, CUIWndCallback::void_function(this, &CUILogsWnd::UpdateChecks));
 	AddCallback(m_prev_period, BUTTON_CLICKED, CUIWndCallback::void_function(this, &CUILogsWnd::PrevPeriod));
 	AddCallback(m_next_period, BUTTON_CLICKED, CUIWndCallback::void_function(this, &CUILogsWnd::NextPeriod));
 
@@ -185,47 +176,18 @@ void CUILogsWnd::ReLoadNews()
 
 	ALife::_TIME_ID end_period = GetShiftPeriod(m_selected_period, 1);
 
-	VERIFY(m_filter_news && m_filter_talk);
 	GAME_NEWS_VECTOR& news_vector = Actor()->game_news_registry->registry().objects();
 
-	// Sort news by date correctly
-	struct {
-		bool operator()(GAME_NEWS_DATA& a, GAME_NEWS_DATA& b) {
-			return a.receive_time < b.receive_time;
-		}
-	} sortNewsDesc;
-	std::sort(news_vector.begin(), news_vector.end(), sortNewsDesc);
-
-	//	u32 currentNews = 0;
-
-	bool filter_news = m_filter_news->GetCheck();
-	bool filter_talk = m_filter_talk->GetCheck();
-
-	GAME_NEWS_VECTOR::iterator ib = news_vector.begin();
-	GAME_NEWS_VECTOR::iterator ie = news_vector.end();
-	for (u32 idx = 0; ib != ie; ++ib, ++idx)
+	for (u32 idx = 0; idx < news_vector.size(); ++idx)
 	{
-		bool add = false;
-		GAME_NEWS_DATA& gn = (*ib);
-		if (gn.m_type == GAME_NEWS_DATA::eNews && filter_news)
-		{
-			add = true;
-		}
-		else if (gn.m_type == GAME_NEWS_DATA::eTalk && filter_talk)
-		{
-			add = true;
-		}
-		if (gn.receive_time < m_selected_period || end_period < gn.receive_time)
-		{
-			add = false;
-		}
-
-		if (add)
-		{
+		const auto& gn = news_vector[idx];
+		if (gn.m_type == GAME_NEWS_DATA::eNews && gn.receive_time >= m_selected_period && gn.receive_time < end_period)
 			m_news_in_queue.push_back(idx);
-			//			++currentNews;
-		}
 	}
+	// Keep the actor's original dialogue order intact.
+	std::stable_sort(m_news_in_queue.begin(), m_news_in_queue.end(), [&news_vector](u32 a, u32 b) {
+		return news_vector[a].receive_time < news_vector[b].receive_time;
+	});
 	m_need_reload = false;
 
 	if (!m_list->Empty())
@@ -293,11 +255,6 @@ void CUILogsWnd::AddNewsItem(GAME_NEWS_DATA& news_data)
 	news_itm->Setup(news_data);
 
 	m_items_ready.push_back(news_itm);
-}
-
-void CUILogsWnd::UpdateChecks(CUIWindow* w, void* d)
-{
-	m_need_reload = true;
 }
 
 void CUILogsWnd::PrevPeriod(CUIWindow* w, void* d)

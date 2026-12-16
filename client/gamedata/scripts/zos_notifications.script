@@ -1,4 +1,4 @@
-local inbox,channel={},{}
+local inbox={}
 revision=0
 function clean(s)
     return (tostring(s or ""):gsub("%%c%[[^%]]*%]",""):gsub("\\n"," "):gsub("%s+"," "):gsub("^ ",""):gsub(" $",""))
@@ -35,7 +35,7 @@ function on_news(view,stamp,caption,body,icon)
         if view and view.SetWndSize then view:SetWndSize(vector2():set(0,0)) end
     end
 end
-function push(subject,text,icon,texture,public)
+function push(subject,text,icon,texture)
     text=clean(text)
     if text=="" then return false end
     local _,_,_,h,m = game.get_game_time():get()
@@ -43,9 +43,8 @@ function push(subject,text,icon,texture,public)
         time=string.format("%02d:%02d",h,m),unread=true}
     row.icon=texture~="" and texture or nil
     if not texture then pcall(capture_icon,row,icon) end
-    local inbox=public and channel or inbox
     table.insert(inbox,1,row)
-    inbox[41]=nil
+    inbox[81]=nil
     revision=revision+1
     if db.actor and game.show_pda_notification and zos.is_installed("news") then
         local title=row.title~="" and row.title or game.translate_string("st_zdesk_mail")
@@ -53,25 +52,19 @@ function push(subject,text,icon,texture,public)
     end
     return true
 end
-function local_unread(public)
-    local inbox=public and channel or inbox
+function unread_count()
     local n=0
     for _,v in ipairs(inbox) do if v.unread then n=n+1 end end
     return n
 end
 
-function unread_count()
-    return local_unread()+local_unread(true)
-end
-
-function restore(saved,common)
-    inbox=saved or {}
-    channel=common or {}
+function restore(saved)
+    inbox={}
+    for _,row in ipairs(saved or {}) do inbox[#inbox+1]=row end
     revision=revision+1
 end
 
-function rows(public)
-    local inbox=public and channel or inbox
+function rows()
     local list={}
     for i,v in ipairs(inbox) do list[i]=v end
     return list

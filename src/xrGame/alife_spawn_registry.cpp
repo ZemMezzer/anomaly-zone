@@ -183,8 +183,6 @@ void CALifeSpawnRegistry::load(IReader& file_stream, xrGUID* save_guid)
 	m_game_graph = xr_new<CGameGraph>(*m_chunk);
 
 	spawn_overlays::CSpawnOverlays overlays(*m_spawn_name);
-	if (save_guid)
-		overlays.legacy_save(*save_guid);
 
 	VERIFY(!m_graph_buffer);
 	CGameGraph* overlaid = overlays.apply_graph(*m_game_graph, m_graph_buffer);
@@ -211,45 +209,14 @@ void CALifeSpawnRegistry::load(IReader& file_stream, xrGUID* save_guid)
 	xrGUID guid{};
 	overlays.spawn_guid(header().guid(), guid);
 	m_header.set_guid(guid);
-	const bool legacy = save_guid && !(*save_guid == header().guid()) && overlays.take_legacy(m_legacy_vertices, m_legacy_spawn_ids);
-	R_ASSERT2(!save_guid || (*save_guid == header().guid()) || legacy || ignore_save_incompatibility(),
-	          "Saved game doesn't correspond to the spawn : DELETE SAVED GAME!");
+	R_ASSERT2(!save_guid || (*save_guid == header().guid()),
+	          "Saved game doesn't correspond to the spawn : incompatible spawn GUID");
 
 	build_story_spawns();
 
 	build_root_spawns();
 
 	Msg("* %d spawn points are successfully loaded", m_spawns.vertex_count());
-}
-
-void CALifeSpawnRegistry::remap_legacy(const ALife::D_OBJECT_P_MAP& objects)
-{
-	if (m_legacy_vertices.empty())
-		return;
-
-	const auto vertex = [&](GameGraph::_GRAPH_ID& id, const CSE_ALifeDynamicObject& object)
-	{
-		R_ASSERT3(id < m_legacy_vertices.size() && m_legacy_vertices[id] != u16(-1), "Saved object has no vertex in the assembled graph", object.name_replace());
-		id = m_legacy_vertices[id];
-	};
-	for (const auto& I : objects)
-	{
-		CSE_ALifeDynamicObject& object = *I.second;
-		vertex(object.m_tGraphID, object);
-		object.m_tSpawnID = object.m_tSpawnID < m_legacy_spawn_ids.size() ? m_legacy_spawn_ids[object.m_tSpawnID] : ALife::_SPAWN_ID(-1);
-		if (auto* changer = smart_cast<CSE_ALifeLevelChanger*>(&object))
-			vertex(changer->m_tNextGraphID, object);
-		if (auto* monster = smart_cast<CSE_ALifeMonsterAbstract*>(&object))
-		{
-			if (monster->m_tNextGraphID < m_legacy_vertices.size())
-				vertex(monster->m_tNextGraphID, object);
-			if (monster->m_tPrevGraphID < m_legacy_vertices.size())
-				vertex(monster->m_tPrevGraphID, object);
-		}
-	}
-	Msg("* [spawn_overlays] %d saved objects translated to the assembled spawn", objects.size());
-	m_legacy_vertices.clear();
-	m_legacy_spawn_ids.clear();
 }
 
 void CALifeSpawnRegistry::save_updates(IWriter& stream)

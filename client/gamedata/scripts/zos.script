@@ -5,7 +5,7 @@ local internal={groups=true,web_search=true,manage=true,uninstall=true,home=true
     back=true,prev=true,next=true,track=true,sort=true,view=true,choose=true,theme=true,
     badge=true,large=true,hide_location=true,hide_mail=true,pane=true}
 
-local packages_by_id={map="maps",tasks="tasks",book="encyclopedia",rank="ranking",radio="radio",news="news"}
+local packages_by_id={map="maps",tasks="journal",book="encyclopedia",rank="ranking",radio="radio",news="news"}
 revision=0
 local function insert(app)
     catalog[app.id]=app
@@ -120,7 +120,12 @@ function open(id,payload)
 end
 
 function notify(subject,body)
-    return zos_notifications.push(subject,body)
+    if not db.actor or zos_notifications.clean(body)=="" then return false end
+    local function post()
+        db.actor:give_game_news(subject or game.translate_string("st_zdesk_news"),body,"ui_iconsTotal_grouping",0,7000)
+    end
+    if xrr_without_news_broadcast then xrr_without_news_broadcast(post) else post() end
+    return true
 end
 
 -- Protect the shell from errors in third-party handlers. Do not run a

@@ -88,7 +88,7 @@ A page has room for 22 hit targets, 88 tiles, 31 labels, 18 headings and 32 cent
 
 - `zos.open(id,payload)` returns whether navigation was queued on the visible PDA. The last request in a frame wins. The stock destinations are `map`, `tasks`, `mail`, `contacts`, `news`, `rank`, `book`, `radio`, `browser`, `settings` and `programs`.
 - `zos.list()` returns Programs entries. Treat their descriptors as read-only. Use `zos.title(id)` to get the localized name.
-- `zos.notify(subject,body)` adds a translated message to the 40-entry inbox during gameplay.
+- `zos.notify(subject,body)` posts a local system notification to News. NPC letters and radio chatter share an 80-entry inbox.
 - `zos.emit(event,payload)` sends an event to existing sessions. Use names specific to your add-on. Suspended handlers can update data. Draw only in the active view. For work before first launch, register an Anomaly callback in your module and forward events when appropriate.
 
 ## Source layout
@@ -101,7 +101,7 @@ The **Programs > Manage** command and **Settings > System > Installed apps** ope
 
 - `zos.packages()` lists all optional packages, including absent ones. Use `zos.is_installed(id)` to query availability. `zos.get(id)`, `zos.list()` and `zos.open(id)` only expose installed apps.
 - `zos.install(id)` and `zos.uninstall(id)` return true on a state change. System apps, including the browser, cannot be removed. Installation closes no other apps. Removal closes the target session but keeps saved app data.
-- Map, Tasks, Encyclopedia, Ranking, News and Radio start installed. State is stored per save in `zone_desktop.installed`. Removing News hides the HUD news rows. The inbox, journal and co-op chat are separate. Task tracking does not launch the map.
+- Map, Journal, Encyclopedia, Ranking, News and Radio start installed. State is stored per save in `zone_desktop.installed`. Removing News hides the HUD news rows. Journal keeps the app ID `tasks` for existing saves. Its Tasks and Dialogues tabs read the active tasks and original conversation history. Task tracking does not launch the map.
 - For a new optional app, add `downloadable=true` to its registration. Its filename is the application ID plus `.exe`. Set `default_installed=true` to ship it installed. The prefix `web_` is reserved for browser actions.
 
 ## Local sites

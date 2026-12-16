@@ -17,7 +17,6 @@ function applications()
 end
 
 local captions={
-    news={"logs","filter_news","filter_talk"},
     book={"encyclopedia","image_checkbox","message_checkbox"},
     contacts={"contacts","auto_check","show_all"},
 }

@@ -259,13 +259,13 @@ namespace
 
 	// Whether this object is already registered (base or an earlier pack): never on a level this pack appended,
 	// otherwise the same name on the same level within same_object_present's tolerance.
-	bool pack_object_present(const CSpawnPacks::SPack& pack, u32 pack_vertex_id, const SPAWN_GRAPH& spawns, const NAME_INDEX& known_index, const CGameGraph& graph, const LPCSTR name, const Fvector& position, ALife::_SPAWN_ID& match)
+	bool pack_object_present(const CSpawnPacks::SPack& pack, u32 pack_vertex_id, const SPAWN_GRAPH& spawns, const NAME_INDEX& known_index, const CGameGraph& graph, const LPCSTR name, const Fvector& position)
 	{
 		if (on_appended_level(pack, pack_vertex_id))
 			return false;
 		const LPCSTR level_name = pack_level_name(pack, pack_vertex_id);
 		const GameGraph::SLevel* level = level_name ? graph.header().level(level_name, true) : nullptr;
-		return level && same_object_present(spawns, known_index, graph, name, level->id(), position, &match);
+		return level && same_object_present(spawns, known_index, graph, name, level->id(), position);
 	}
 
 	// Records a registered object on a level the pack did not append that looks like a base template the pack's
@@ -472,13 +472,13 @@ namespace
 	}
 
 	// One all.spawn record: sub-chunk 0 = u16 size + M_SPAWN packet, sub-chunk 1 = u16 size + M_UPDATE packet.
-	// Sets present (match = that template) for an object already registered (base or an earlier pack) and no_level
+	// Sets present for an object already registered (base or an earlier pack) and no_level
 	// when the record's own level is not (yet) in the assembled graph, and rebuilt_elsewhere when that level is one of
 	// rebuilt_elsewhere_levels (never for a level changer: the caller decides those with foreign_changer). All are
 	// decided from the packet's name, position and graph vertex (peek_graph_vertex) before F_entity_Create, so a
 	// record that is not going to be added is never instantiated: for a script class that means its Lua
 	// constructor and STATE_Read, which may read the mod's configs.
-	CSE_Abstract* read_pack_record(IReader& record, const CSpawnPacks::SPack& pack, const SPAWN_GRAPH& spawns, const NAME_INDEX& known_index, const CGameGraph& graph, const xr_vector<GameGraph::_LEVEL_ID>& rebuilt_elsewhere_levels, bool& present, ALife::_SPAWN_ID& match, bool& no_level, bool& rebuilt_elsewhere, string256& name, string256& reason)
+	CSE_Abstract* read_pack_record(IReader& record, const CSpawnPacks::SPack& pack, const SPAWN_GRAPH& spawns, const NAME_INDEX& known_index, const CGameGraph& graph, const xr_vector<GameGraph::_LEVEL_ID>& rebuilt_elsewhere_levels, bool& present, bool& no_level, bool& rebuilt_elsewhere, string256& name, string256& reason)
 	{
 		present = false;
 		no_level = false;
@@ -501,7 +501,7 @@ namespace
 				xr_strcpy(reason, level_name);
 				return nullptr;
 			}
-			if (pack_object_present(pack, pack_vertex_id, spawns, known_index, graph, name, position, match))
+			if (pack_object_present(pack, pack_vertex_id, spawns, known_index, graph, name, position))
 			{
 				present = true;
 				return nullptr;
@@ -523,7 +523,7 @@ namespace
 		if (pack_vertex_id == u32(-1))
 		{
 			const CSE_ALifeObject* alife_object = smart_cast<CSE_ALifeObject*>(object);
-			if (alife_object && pack_object_present(pack, alife_object->m_tGraphID, spawns, known_index, graph, name, position, match))
+			if (alife_object && pack_object_present(pack, alife_object->m_tGraphID, spawns, known_index, graph, name, position))
 			{
 				F_entity_Destroy(object);
 				present = true;
@@ -633,36 +633,6 @@ namespace
 			object.m_fDistance = distance;
 		}
 		return 1;
-	}
-
-	// pack.legacy_vertices: the mapped vertex for an appended or substituted level, else the nearest vertex by level
-	// point on the level of the same name (distance 0 for the build the base has).
-	void build_legacy_vertices(CSpawnPacks::SPack& pack, const CGameGraph& graph)
-	{
-		const u32 count = pack.graph->header().vertex_count();
-		pack.legacy_vertices.assign(count, u16(-1));
-		u32 moved = 0, missing = 0;
-		for (u32 pack_vertex_id = 0; pack_vertex_id < count; ++pack_vertex_id)
-		{
-			if (pack_vertex_id < pack.vertex_map.size() && pack.vertex_map[pack_vertex_id] != u32(-1))
-			{
-				pack.legacy_vertices[pack_vertex_id] = u16(pack.vertex_map[pack_vertex_id]);
-				continue;
-			}
-			const LPCSTR level_name = pack_level_name(pack, pack_vertex_id);
-			const GameGraph::SLevel* level = level_name ? graph.header().level(level_name, true) : nullptr;
-			u32 vertex_id;
-			float distance;
-			if (!level || !graph.nearest_vertex(level->id(), pack.graph->vertex(pack_vertex_id)->level_point(), vertex_id, distance))
-			{
-				++missing;
-				continue;
-			}
-			pack.legacy_vertices[pack_vertex_id] = u16(vertex_id);
-			if (distance > 0.f)
-				++moved;
-		}
-		Msg("* [spawn_overlays] pack %s: legacy save: %d vertices mapped, %d to the nearest vertex of another build, %d without a level", *pack.file_name, count - missing, moved, missing);
 	}
 }
 
@@ -961,15 +931,6 @@ u32 CSpawnPacks::add_objects(STemplates& templates, const CGameGraph& graph)
 		const NAME_INDEX known_index = templates.index;
 		const ALife::_SPAWN_ID known_end = templates.ids.next_spawn_id;
 
-		if (pack.legacy)
-		{
-			build_legacy_vertices(pack, graph);
-			IReader* header = records->open_chunk(0);
-			pack.legacy_spawn_ids.assign(header ? header->r_u32() : 0, u16(-1));
-			if (header)
-				header->close();
-		}
-
 		u32 pack_added = 0, present_count = 0, skipped = 0, no_level = 0;
 		u32 vertex_id;
 		for (IReader* vertex = vertices->open_chunk_iterator(vertex_id); vertex; vertex = vertices->open_chunk_iterator(vertex_id, vertex))
@@ -977,19 +938,9 @@ u32 CSpawnPacks::add_objects(STemplates& templates, const CGameGraph& graph)
 			IReader* record = vertex->open_chunk(1);
 			if (!record)
 				continue;
-			ALife::_SPAWN_ID pack_spawn_id = ALife::_SPAWN_ID(-1);
-			if (pack.legacy)
-			{
-				if (IReader* id_chunk = vertex->open_chunk(0))
-				{
-					pack_spawn_id = id_chunk->r_u16();
-					id_chunk->close();
-				}
-			}
 			string256 name, reason;
 			bool present = false, level_missing = false, rebuilt_elsewhere = false;
-			auto match = ALife::_SPAWN_ID(-1);
-			CSE_Abstract* object = read_pack_record(*record, pack, templates.spawns, known_index, graph, rebuilt_elsewhere_levels, present, match, level_missing, rebuilt_elsewhere, name, reason);
+			CSE_Abstract* object = read_pack_record(*record, pack, templates.spawns, known_index, graph, rebuilt_elsewhere_levels, present, level_missing, rebuilt_elsewhere, name, reason);
 			record->close();
 			if (!object)
 			{
@@ -998,8 +949,6 @@ u32 CSpawnPacks::add_objects(STemplates& templates, const CGameGraph& graph)
 				else if (present)
 				{
 					++present_count;
-					if (pack_spawn_id < pack.legacy_spawn_ids.size())
-						pack.legacy_spawn_ids[pack_spawn_id] = match;
 				}
 				else if (level_missing && cut(reason))
 					++pack.cut_records;
@@ -1050,8 +999,6 @@ u32 CSpawnPacks::add_objects(STemplates& templates, const CGameGraph& graph)
 			if (std::none_of(pack.appended.begin(), pack.appended.end(), [object_level](const SPack::SAppendedLevel& level) { return level.id == object_level; }))
 				note_drift(pack, templates, known_end, known_index, graph, *dynamic_object);
 			++pack_added;
-			if (pack_spawn_id < pack.legacy_spawn_ids.size())
-				pack.legacy_spawn_ids[pack_spawn_id] = dynamic_object->m_tSpawnID;
 		}
 		vertices->close();
 		records->close();
@@ -1200,40 +1147,5 @@ void CSpawnPacks::finish(const xrGUID& base_guid, xrGUID& result) const
 		result.g[0] ^= (u64(name_hash) << 32) | u64(pack_hash);
 		result.g[1] ^= (u64(pack_hash) << 32) | u64(crc32(&pack.guid, sizeof(pack.guid), ~name_hash));
 	}
-}
-
-void CSpawnPacks::legacy_save(const xrGUID& save_guid)
-{
-	for (auto* pack : m_packs)
-		if (pack->guid == save_guid)
-		{
-			pack->legacy = true;
-			Msg("* [spawn_overlays] pack %s: the saved game was made with this all.spawn as the base spawn, its ids will be translated", *pack->file_name);
-			return;
-		}
-}
-
-bool CSpawnPacks::take_legacy(xr_vector<u16>& vertices, xr_vector<u16>& spawn_ids)
-{
-	for (auto* pack : m_packs)
-	{
-		if (!pack->legacy)
-			continue;
-		if (pack->missing_levels)
-		{
-			Msg("! [spawn_overlays] pack %s: %d of its levels are not in the graph, the saved game cannot be translated", *pack->file_name, pack->missing_levels);
-			return false;
-		}
-		// built by add_objects only when the pack has spawn records
-		if (pack->legacy_vertices.empty())
-		{
-			Msg("! [spawn_overlays] pack %s: has no spawn records, the saved game cannot be translated", *pack->file_name);
-			return false;
-		}
-		vertices.swap(pack->legacy_vertices);
-		spawn_ids.swap(pack->legacy_spawn_ids);
-		return true;
-	}
-	return false;
 }
 }

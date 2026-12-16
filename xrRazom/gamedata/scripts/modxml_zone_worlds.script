@@ -369,6 +369,9 @@ function ZoneBrowser:join(id,spawn)
     local gm=XrrNet()
     if not gm:IsConnected() or gm:IsHost() then self:CloseToMenu() return end
     local p=zone_profiles.get(id)
+    -- LOAD_LEVEL already carries the host's position for a returning peer.
+    -- A newly created character still uses the chosen starting location.
+    if self.returning and not spawn then spawn="resume" end
     if not p or not zone_profiles.select_character(id,true,nil,nil,spawn) then
         local msg=self.mode=="maker" and self.maker_error or self.subtitle
         msg:SetText(tr("invalid"))
