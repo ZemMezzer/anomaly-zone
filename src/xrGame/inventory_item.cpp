@@ -20,6 +20,7 @@
 #include "Level.h"
 #include "game_cl_base.h"
 #include "Actor.h"
+#include "ActorCondition.h"
 #include "../xrEngine/CameraBase.h"
 #include "string_table.h"
 #include "xrRazom/bridge/xrr_bridge_items.h"  // xrRazom
@@ -148,6 +149,12 @@ void CInventoryItem::Load(LPCSTR section)
 
 void CInventoryItem::ChangeCondition(float fDeltaCondition)
 {
+	// Only gameplay wear. Absolute condition writes (restore and replication) must stay exact.
+	if (fDeltaCondition < 0.f && (cast_weapon() || cast_outfit() || cast_helmet() || cast_backpack()))
+	{
+		if (auto* owner = smart_cast<CActor*>(object().H_Parent()))
+			fDeltaCondition *= owner->conditions().TraitWear(cast_weapon() != nullptr);
+	}
 	m_fCondition += fDeltaCondition;
 	clamp(m_fCondition, 0.f, 1.f);
 

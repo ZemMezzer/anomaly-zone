@@ -192,7 +192,7 @@ void CEntityCondition::ChangeHealth(const float value)
 
 void CEntityCondition::ChangePower(const float value)
 {
-	m_fDeltaPower += value;
+	m_fDeltaPower -= StaminaCost(-value);
 }
 
 void CEntityCondition::ChangeRadiation(const float value)
@@ -286,19 +286,19 @@ void CEntityCondition::UpdateCondition()
 	//-----------------------------------------
 	bool CriticalHealth = false;
 
-	if (m_fDeltaHealth + GetHealth() <= 0)
+	if (m_fDeltaHealth + GetHealth() * m_traitHealthPool <= 0)
 	{
 		CriticalHealth = true;
 		m_object->OnCriticalHitHealthLoss();
 	}
 	else
 	{
-		if (m_fDeltaHealth < 0) m_object->OnHitHealthLoss(GetHealth() + m_fDeltaHealth);
+		if (m_fDeltaHealth < 0) m_object->OnHitHealthLoss(GetHealth() + m_fDeltaHealth / m_traitHealthPool);
 	}
 	//-----------------------------------------
 	UpdateHealth();
 	//-----------------------------------------
-	if (!CriticalHealth && m_fDeltaHealth + GetHealth() <= 0)
+	if (!CriticalHealth && m_fDeltaHealth + GetHealth() * m_traitHealthPool <= 0)
 	{
 		CriticalHealth = true;
 		m_object->OnCriticalWoundHealthLoss();
@@ -307,7 +307,7 @@ void CEntityCondition::UpdateCondition()
 	UpdatePower();
 	UpdateRadiation();
 	//-----------------------------------------
-	if (!CriticalHealth && m_fDeltaHealth + GetHealth() <= 0)
+	if (!CriticalHealth && m_fDeltaHealth + GetHealth() * m_traitHealthPool <= 0)
 	{
 		CriticalHealth = true;
 		m_object->OnCriticalRadiationHealthLoss();
@@ -319,6 +319,7 @@ void CEntityCondition::UpdateCondition()
 
 	if (Device.fTimeGlobal > m_fInvulnerableTime)
 	{
+		m_fDeltaHealth /= m_traitHealthPool;
 		float curr_health = GetHealth();
 		if (curr_health > m_fKillHitTreshold && curr_health + m_fDeltaHealth < 0)
 		{
@@ -483,7 +484,7 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
 		ChangePsyHealth(-hit_power);
 		m_fHealthLost = hit_power * m_fHealthHitPart;
 		m_fDeltaHealth -= CanBeHarmed() ? m_fHealthLost : 0;
-		m_fDeltaPower -= hit_power * m_fPowerHitPart;
+		m_fDeltaPower -= StaminaCost(hit_power * m_fPowerHitPart);
 		bAddWound = false;
 		break;
 	case ALife::eHitTypeLightBurn:
@@ -498,7 +499,7 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
 
 		m_fHealthLost = hit_power * m_fHealthHitPart * m_fHitBoneScale;
 		m_fDeltaHealth -= CanBeHarmed() ? m_fHealthLost : 0;
-		m_fDeltaPower -= hit_power * m_fPowerHitPart;
+		m_fDeltaPower -= StaminaCost(hit_power * m_fPowerHitPart);
 		//		bAddWound		=  is_special_hit_2_self;
 		bAddWound = false;
 		break;
@@ -516,7 +517,7 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
 
 		m_fHealthLost = hit_power * m_fHealthHitPart;
 		m_fDeltaHealth -= CanBeHarmed() ? m_fHealthLost : 0;
-		m_fDeltaPower -= hit_power * m_fPowerHitPart;
+		m_fDeltaPower -= StaminaCost(hit_power * m_fPowerHitPart);
 		bAddWound = false;
 		break;
 	case ALife::eHitTypeShock:
@@ -530,7 +531,7 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
 
 		m_fHealthLost = hit_power * m_fHealthHitPart;
 		m_fDeltaHealth -= CanBeHarmed() ? m_fHealthLost : 0;
-		m_fDeltaPower -= hit_power * m_fPowerHitPart;
+		m_fDeltaPower -= StaminaCost(hit_power * m_fPowerHitPart);
 		bAddWound = false;
 		break;
 	case ALife::eHitTypeRadiation:
@@ -560,7 +561,7 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
 
 		m_fHealthLost = hit_power * m_fHealthHitPart;
 		m_fDeltaHealth -= CanBeHarmed() ? m_fHealthLost : 0;
-		m_fDeltaPower -= hit_power * m_fPowerHitPart;
+		m_fDeltaPower -= StaminaCost(hit_power * m_fPowerHitPart);
 		break;
 	case ALife::eHitTypeStrike:
 		//	case ALife::eHitTypePhysicStrike:
@@ -574,7 +575,7 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
 
 		m_fHealthLost = hit_power * m_fHealthHitPart;
 		m_fDeltaHealth -= CanBeHarmed() ? m_fHealthLost : 0;
-		m_fDeltaPower -= hit_power * m_fPowerHitPart;
+		m_fDeltaPower -= StaminaCost(hit_power * m_fPowerHitPart);
 		bAddWound = false;
 		break;
 	case ALife::eHitTypeFireWound:
@@ -588,7 +589,7 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
 
 		m_fHealthLost = hit_power * m_fHealthHitPart * m_fHitBoneScale;
 		m_fDeltaHealth -= CanBeHarmed() ? m_fHealthLost : 0;
-		m_fDeltaPower -= hit_power * m_fPowerHitPart;
+		m_fDeltaPower -= StaminaCost(hit_power * m_fPowerHitPart);
 		break;
 	case ALife::eHitTypeWound:
 		hit_power *= GetHitImmunity(pHDS->hit_type) - m_fBoostWoundImmunity;
@@ -601,7 +602,7 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
 
 		m_fHealthLost = hit_power * m_fHealthHitPart * m_fHitBoneScale;
 		m_fDeltaHealth -= CanBeHarmed() ? m_fHealthLost : 0;
-		m_fDeltaPower -= hit_power * m_fPowerHitPart;
+		m_fDeltaPower -= StaminaCost(hit_power * m_fPowerHitPart);
 		break;
 	default:
 		{

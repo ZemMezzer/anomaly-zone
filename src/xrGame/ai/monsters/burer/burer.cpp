@@ -278,6 +278,11 @@ void xr_stdcall CBurer::StaminaHit()
 			do_weapon_drop = funct(this->lua_game_object(), active_weapon->lua_game_object());
 	}
 
+	// Resolve on the victim after the ordinary stamina and script checks.
+	::luabind::functor<bool> resolve;
+	if (ai().script_engine().functor("zone_traits.monster_drop", resolve))
+		do_weapon_drop = resolve(do_weapon_drop);
+
 	if (do_weapon_drop)
 	{
 		Fvector dir = Actor()->Direction();

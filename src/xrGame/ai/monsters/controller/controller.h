@@ -42,6 +42,7 @@ public:
 	// MONSTER_ABILITY_EFFECT handler (ME_CONTROL_HIT) can replay control_hit()'s
 	// effectors on the victim peer's own screen.
 	const SAttackEffector& xrr_control_hit_effector() const { return m_control_effector; }
+	static void ApplyLocalPowerHit(float stamina_hit);
 	ref_sound& xrr_control_hit_sound() { return control_hit_sound; }
 
 public:

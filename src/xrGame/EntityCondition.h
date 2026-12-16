@@ -240,6 +240,10 @@ protected:
 	float m_fEntityMoraleMax;
 
 	//величины изменения параметров на каждом обновлении
+	// Health is serialized as a fraction of the character's effective pool.
+	float m_traitHealthPool = 1.f;
+	float m_traitStaminaCost = 1.f;
+	float StaminaCost(float cost) const { return cost > 0.f ? cost * m_traitStaminaCost : cost; }
 	float m_fDeltaHealth;
 	float m_fDeltaPower;
 	float m_fDeltaRadiation;

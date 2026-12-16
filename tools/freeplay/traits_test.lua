@@ -41,7 +41,7 @@ assert(evaluate("chemical_resist,radiation_resist,psi_resist").points==0)
 local legacy="psi_resist,heat_resist,electric_resist,chemical_weak"
 assert(not valid(legacy))
 enter(legacy)
-assert(active()==legacy)
+assert(active()=="")
 local full="psi_weak,chemical_weak,radiation_weak,heat_weak,hunger_weak,electric_weak"
 assert(valid(full) and evaluate(full).count==6)
 assert(valid("psi_weak,chemical_weak,radiation_resist,heat_resist,hunger_resist,electric_resist"))
@@ -84,7 +84,6 @@ events[wire[1]]("1psi_resist,hunger_resist,heat_resist","42")
 assert(wire==request)
 events[wire[1]](wire[3],"42")
 assert(wire[2]=="42")
-events[request[1]]("1","42")
 assert(wire[3]==request[3])
 client=true
 events[wire[1]](wire[3],"43")
@@ -95,13 +94,72 @@ client=false
 local previous=wire
 events[request[1]]("1"..legacy,"99")
 assert(wire==previous)
-state.zone_peer_traits.peer42=legacy
 events[request[1]]("1","42")
-assert(wire[3]=="1"..legacy)
-client=true
-enter(legacy)
-events[wire[1]](wire[3],"host")
-assert(active()==legacy)
+assert(wire[3]=="1")
+assert(#choices()==23)
+assert(evaluate("fragile").points==9 and not valid("fragile,steadfast"))
+assert(toggle("steadfast","fragile")=="fragile")
+enter("steadfast")
+assert(steadfast() and drop_chance(.9)==0 and not monster_drop(true))
+enter("")
+assert(monster_drop(true) and not monster_drop(false))
+assert(drop_chance(.2)==0 and drop_chance(.25)==.1)
+enter("fragile")
+assert(not steadfast() and drop_chance(.15)==0 and drop_chance(.25)==.2)
+assert(drop_chance(.75)==.5 and math.abs(drop_chance(.20)-.16)<1e-6)
+local mock={id=function() return 77 end}
+local owner={drop_item=function() end}
+cb.actor_on_item_drop(mock)
+assert(drop_chance(.5)==.4)
+impact_drop(owner,mock)
+now=now+1
+assert(drop_chance(.5)==.4)
+impact_drop(owner,mock)
+cb.actor_on_item_drop(mock)
+now=now+14.99
+assert(drop_chance(.5)==0 and monster_drop(false) and monster_drop(true))
+now=now+.02
+assert(drop_chance(.5)==.4)
+assert(not valid("frugal,wasteful") and toggle("frugal","wasteful")=="wasteful")
+assert(evaluate("frugal").points==2 and evaluate("wasteful").points==5)
+enter("frugal")
+assert(battery_drain(100)==90 and battery_drain(-100)==-100)
+enter("wasteful")
+assert(battery_drain(100)==105 and battery_drain(0)==0)
+enter("")
+assert(battery_drain(100)==100)
+assert(not valid("athlete,smoker") and not valid("vigorous,frail"))
+assert(valid("armor_expert,weapon_expert"))
+for _,id in ipairs({"armor_expert","weapon_expert"}) do
+    assert(not valid(id..",generalist"))
+    assert(toggle("generalist",id)==id)
+end
+assert(toggle("armor_expert,weapon_expert","generalist")=="generalist")
+actor.SetTraitVitals=function(_,hp,cost) actor.pool,actor.cost=hp,cost end
+actor.SetTraitWear=function(_,gear,weapon) actor.gear,actor.weapon=gear,weapon end
+function IsWeapon(o) return o=="weapon" end
+function IsOutfit(o) return o=="armor" end
+function IsHeadgear(o) return o=="helmet" end
+function IsItem(k,_,o) return k==o end
+function clamp(v,a,b) return math.min(b,math.max(a,v)) end
+enter("steadfast")
+assert(steadfast() and evaluate(active()).points==1)
+enter("athlete,vigorous,chemical_weak,radiation_weak")
+assert(not steadfast() and actor.pool==1.15 and actor.cost==.75)
+enter("frail,smoker")
+assert(actor.pool==.9 and actor.cost==1.15)
+enter("armor_expert,weapon_expert")
+assert(actor.pool==1 and actor.cost==1 and actor.gear==.9 and actor.weapon==.9)
+for _,item in ipairs({"armor","helmet","backpack","weapon"}) do
+    assert(repair_target(item,50,20)==71 and repair_target(item,90,20)==100)
+end
+enter("generalist")
+assert(actor.gear==.95 and actor.weapon==.95)
+for _,item in ipairs({"weapon","armor","helmet","backpack","other"}) do
+    assert(repair_target(item,50,20)==70.4 and repair_target(item,90,20)==100)
+end
+enter("")
+assert(actor.gear==1 and actor.weapon==1)
 cb.actor_on_net_destroy()
 assert(active()=="")
-print("Traits: validation, all effects, host approval and reconnect passed")
+print("Traits: validation, modifiers and host approval passed")

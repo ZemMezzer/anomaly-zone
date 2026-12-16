@@ -37,3 +37,31 @@ to_3 = "elseif (bind == key_bindings.kCAM_ZOOM_OUT) then do return end"
 ; Slot changes use the swap setting independently of consumable animations.
 from_4 = "elseif opt.enable_animations then"
 to_4 = "elseif opt.enable_item_swap_animation then"
+from_5 = "if (not opt.enable_bleed_effect) then"
+to_5 = "if (not opt.enable_bleed_effect) or zone_traits.steadfast() then"
+from_6 = "if (not opt.enable_hit_impact_effect) then"
+to_6 = "if (not opt.enable_hit_impact_effect) or zone_traits.steadfast() then"
+from_7 = "local function burer_on_before_weapon_drop(burer,wpn,flags)"
+to_7 = "local function burer_on_before_weapon_drop(burer,wpn,flags) if zone_traits.steadfast() then flags.ret_value = false end"
+; Consume every frame, even if the effect is disabled. Only direct hits can disarm.
+from_8 = "function Update_Impact(actor)"
+to_8 = "function Update_Impact(actor) local impact_loss = zone_traits.take_impact(actor)"
+; Close the 20% camera branch before rolling. Keep the stock item exclusions.
+from_9 = "if (math.random() < (prev_health - actor.health)/2.5) then"
+to_9 = "end if zone_traits.roll_drop(impact_loss) then do"
+from_10 = "actor:drop_item(active_item)"
+to_10 = "zone_traits.impact_drop(actor,active_item)"
+
+[item_repair]
+from_1 = "clamp(self.con_val[1] + self.con_val[2] + self.con_val[3], 0, 100)"
+to_1 = "zone_traits.repair_target(obj_1,self.con_val[1],self.con_val[2]+self.con_val[3])"
+
+; Apply once to the combined continuous and event drain, including the psi screen.
+[item_device]
+from_1 = "loss = loss / amper_factor"
+to_1 = "loss = zone_traits.battery_drain(loss) / amper_factor"
+
+; Keep the punch animation and input delay. Only suppress the forced drop.
+[xr_effects]
+from_1 = "db.actor:drop_item(active_item)"
+to_1 = "if not zone_traits.steadfast() then db.actor:drop_item(active_item) end"

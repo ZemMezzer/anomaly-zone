@@ -117,6 +117,23 @@ public:
 	virtual void save(NET_Packet& output_packet);
 	virtual void load(IReader& input_packet);
 	//	IC		float const&	Satiety					()	{ return m_fSatiety; }
+	float TakeImpactLoss()
+	{
+		const float loss = m_peakImpactLoss;
+		m_peakImpactLoss = 0.f;
+		return loss;
+	}
+	void SetTraitVitals(float pool, float stamina)
+	{
+		m_traitHealthPool = pool >= 0.5f && pool <= 2.f ? pool : 1.f;
+		m_traitStaminaCost = stamina >= 0.5f && stamina <= 2.f ? stamina : 1.f;
+	}
+	void SetTraitWear(float gear, float weapon)
+	{
+		m_traitGearWear = gear >= 0.5f && gear <= 1.f ? gear : 1.f;
+		m_traitWeaponWear = weapon >= 0.5f && weapon <= 1.f ? weapon : 1.f;
+	}
+	float TraitWear(bool weapon) const { return weapon ? m_traitWeaponWear : m_traitGearWear; }
 	void SetTraitHungerRate(float rate) { m_traitHungerRate = rate >= 0.25f && rate <= 4.f ? rate : 1.f; }
 	IC float const& V_Satiety() { return IsSleeping() ? m_fV_SatietySleep : m_fV_Satiety; }
 	IC float const& V_SatietyPower() { return IsSleeping() ? m_fV_SatietyPowerSleep : m_fV_SatietyPower; }
@@ -151,6 +168,10 @@ protected:
 	float m_fSatiety;
 	float m_fSatietyChange;
 	float m_fV_Satiety;
+	float m_stagedImpactLoss = 0.f;
+	float m_peakImpactLoss = 0.f;
+	float m_traitGearWear = 1.f;
+	float m_traitWeaponWear = 1.f;
 	float m_traitHungerRate = 1.f;
 	float m_fV_SatietySleep;
 	float m_fV_SatietyPower;

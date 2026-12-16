@@ -186,17 +186,32 @@ function ZoneBrowser:__init(owner) super()
             if d.trait_selected[index] then d:change_trait(d.trait_selected[index]) end
         end)
     end
+    self.trait_lists={}
+    for _,kind in ipairs({"good","bad"}) do
+        local view=xml:InitScrollView("trait_scroll_"..kind,page)
+        local pad=xml:InitStatic("trait_pad",nil)
+        view:AddWindow(pad,true)
+        self.trait_lists[kind]={view=view,pad=pad,count=0}
+    end
     self.trait_rows={}
     self.trait_slots={}
     self.trait_meta={}
     for i,r in ipairs(zone_traits.choices()) do
         local id=r.id
-        local effect=tr(id).." "..string.format("%+.0f%%",100*(r.factor-1))
-        self.trait_meta[id]={effect=effect,cost=string.format("%+d",r.points),lamp=r.points<0 and "ui_inGame2_lamp_GREEN" or "ui_inGame2_lamp_RED"}
-        local slot=xml:InitStatic("available_"..i,page)
-        local row={base=slot,cost=label("cost_"..i,slot)}
+        local effect=(r.factor==1 or r.axis=="generalist" or r.axis=="armor" or r.axis=="weapon") and tr(id) or tr(id).." "..string.format("%+.0f%%",100*(r.factor-1))
+        -- The point cost has the opposite sign to the benefit of a trait.
+        local color=r.points<0 and "d_green" or "d_red"
+        local tint=utils_xml.get_color(color)
+        effect=effect:gsub("[+-]%d+%%",function(value) return tint..value.."%c[default]" end)
+        self.trait_meta[id]={effect=effect,color=utils_xml.get_color(color,true),cost=string.format("%+d",r.points),lamp=r.points<0 and "ui_inGame2_lamp_GREEN" or "ui_inGame2_lamp_RED"}
+        local kind=r.points<0 and "good" or "bad"
+        local list=self.trait_lists[kind]
+        local slot=xml:InitStatic("available_"..kind,list.pad)
+        slot:SetWndPos(vector2():set(0,list.count*32))
+        list.count=list.count+1
+        local row={base=slot,kind=kind,index=list.count,view=list.view,cost=label("cost_"..kind,slot)}
         local index=i
-        row.button=button("trait_"..i,slot,"trait_"..i,function(d)
+        row.button=button("trait_row_"..kind,slot,"trait_"..i,function(d)
             local available=d.trait_slots[index]
             if available then d:change_trait(available) end
         end)
@@ -215,7 +230,7 @@ end
 
 function ZoneBrowser:hovered_trait()
     for i,row in ipairs(self.trait_rows) do
-        if self.trait_slots[i] and row.base:IsCursorOverWindow() then return self.trait_slots[i] end
+        if self.trait_slots[i] and row.view:IsCursorOverWindow() and row.base:IsCursorOverWindow() then return self.trait_slots[i] end
     end
     for i,row in ipairs(self.chosen_rows) do
         if self.trait_selected[i] and row:IsCursorOverWindow() then return self.trait_selected[i] end
@@ -241,6 +256,8 @@ function ZoneBrowser:Update()
         self.hint_title:SetText(tr("name_"..id))
         self.hint_desc:SetText(tr("desc_"..id))
         self.hint_effect:SetText(self.trait_meta[id].effect)
+        self.hint_effect:AdjustHeightToText()
+        tip:SetHeight(self.hint_effect:GetWndPos().y+self.hint_effect:GetHeight()+12)
         tip:Show(true)
     end
     local pos=GetCursorPosition()
@@ -275,25 +292,36 @@ function ZoneBrowser:render()
         self.trait_count:SetText(tr("selected").."   "..r.count.." / "..r.limit)
         self.trait_notice:SetText("")
         self.trait_selected={}
-        -- Odd slots hold advantages and even slots hold drawbacks.
-        self.trait_slots={}
-        local good,bad=1,2
+        local available={good={},bad={}}
         for _,opt in ipairs(zone_traits.choices()) do
             if r.ids[opt.axis]==opt.id then
                 self.trait_selected[#self.trait_selected+1]=opt.id
-            elseif opt.points<0 then
-                self.trait_slots[good]=opt.id
-                good=good+2
             else
-                self.trait_slots[bad]=opt.id
-                bad=bad+2
+                local ids=opt.points<0 and available.good or available.bad
+                ids[#ids+1]=opt.id
+            end
+        end
+        for kind,list in pairs(self.trait_lists) do
+            local ids=available[kind]
+            local view,pad=list.view,list.pad
+            local height=math.max(1,#ids*32)
+            if pad:GetHeight()~=height then
+                -- Recalculate the native scroll range without destroying registered buttons.
+                local pos=view:GetCurrentScrollPos()
+                pad:SetAutoDelete(false)
+                view:RemoveWindow(pad)
+                pad:SetWndSize(vector2():set(pad:GetWidth(),height))
+                view:AddWindow(pad,true)
+                view:SetScrollPos(math.min(pos,math.max(0,height-view:GetHeight())))
             end
         end
         for i,row in ipairs(self.trait_rows) do
-            local id=self.trait_slots[i]
+            local id=available[row.kind][row.index]
+            self.trait_slots[i]=id
             row.base:Show(id~=nil)
             if id then
                 row.button:TextControl():SetText(tr("name_"..id))
+                row.cost:SetTextColor(self.trait_meta[id].color)
                 row.cost:SetText(self.trait_meta[id].cost)
             end
         end
@@ -304,6 +332,7 @@ function ZoneBrowser:render()
             if id then
                 local meta=self.trait_meta[id]
                 row:TextControl():SetText(tr("name_"..id))
+                slot.cost:SetTextColor(meta.color)
                 slot.cost:SetText(meta.cost)
                 slot.lamp:InitTexture(meta.lamp)
             end

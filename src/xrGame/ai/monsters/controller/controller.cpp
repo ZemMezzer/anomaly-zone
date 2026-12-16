@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "controller.h"
+#include "pch_script.h"
 #include "controller_state_manager.h"
 #include "../controlled_entity.h"
 #include "../../../actor.h"
@@ -760,20 +761,28 @@ void CController::set_mental_state(EMentalState state)
 	m_custom_anim_base->on_switch_controller();
 }
 
+// Both the host and a remote victim resolve this on the owning client.
+void CController::ApplyLocalPowerHit(float stamina_hit)
+{
+	if (GodMode()) return;
+
+	CActor* actor = Actor();
+	actor->conditions().PowerHit(stamina_hit, false);
+	bool drop = actor->conditions().GetPower() < stamina_hit;
+	::luabind::functor<bool> resolve;
+	if (ai().script_engine().functor("zone_traits.monster_drop", resolve))
+		drop = resolve(drop);
+	if (!drop) return;
+
+	if (!actor->inventory().Action((u16)kDROP, CMD_STOP))
+		actor->g_PerformDrop();
+}
+
 void CController::HitEntity(const CEntity* pEntity, float fDamage, float impulse, Fvector& dir,
                             ALife::EHitType hit_type, bool draw_hit_marks)
 {
-	if (pEntity == Actor() && !GodMode())
-	{
-		Actor()->conditions().PowerHit(m_stamina_hit, false);
-		if (Actor()->conditions().GetPower() < m_stamina_hit)
-		{
-			if (!Actor()->inventory().Action((u16)kDROP, CMD_STOP))
-			{
-				Actor()->g_PerformDrop();
-			}
-		}
-	}
+	if (pEntity == Actor())
+		ApplyLocalPowerHit(m_stamina_hit);
 	// xrRazom: same stamina drain + disarm for a peer avatar target — power and
 	// inventory are peer-local state, so relay m_stamina_hit and let the owner
 	// apply it (the peer checks its own god mode / power there).

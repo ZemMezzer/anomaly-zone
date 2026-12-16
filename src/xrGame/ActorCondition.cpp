@@ -201,6 +201,9 @@ void CActorCondition::UpdateCondition()
 	// false and the caller kills the actor as soon as this returns.
 	xrr_wounded_on_external_health(&object());
 
+	const float impact = m_stagedImpactLoss;
+	m_stagedImpactLoss = 0.f;
+
 	float v_alcohol = IsSleeping() ? m_fV_AlcoholSleep : m_fV_Alcohol;
 	
 	if (psActorFlags.test(AF_GODMODE_RT))
@@ -311,6 +314,13 @@ void CActorCondition::UpdateCondition()
 	// pair here is where the wounded state machine sees falling edges.
 	const float xrr_health_before = GetHealth();
 	inherited::UpdateCondition();
+	// Keep separate condition ticks separate even when the UI updates less often.
+	// Ignore passive loss, healing, invulnerability and last-chance overkill.
+	const float applied = _min(impact, xrr_health_before - GetHealth());
+	if (GetHealth() > 0.f)
+		m_peakImpactLoss = _max(m_peakImpactLoss, applied);
+	else
+		m_peakImpactLoss = 0.f;
 	xrr_wounded_on_condition_update(&object(), xrr_health_before, GetHealth());
 
 	if (IsGameTypeSingle())
@@ -534,12 +544,27 @@ CWound* CActorCondition::ConditionHit(SHit* pHDS)
 	const float xrr_delta_before = m_fDeltaHealth;
 	CWound* wound = inherited::ConditionHit(pHDS);
 	xrr_wounded_scale_staged_hit(&object(), xrr_delta_before, m_fDeltaHealth);
+
+	// Count only discrete impacts after mitigation, never status or field ticks.
+	switch (pHDS->hit_type)
+	{
+	case ALife::eHitTypeStrike:
+	case ALife::eHitTypeExplosion:
+	case ALife::eHitTypeFireWound:
+	case ALife::eHitTypeWound:
+	case ALife::eHitTypeWound_2:
+	case ALife::eHitTypeShock:
+		m_stagedImpactLoss += _max(0.f, xrr_delta_before - m_fDeltaHealth) / m_traitHealthPool;
+		break;
+	default:
+		break;
+	}
 	return wound;
 }
 
 void CActorCondition::PowerHit(float power, bool apply_outfit)
 {
-	m_fPower -= apply_outfit ? HitPowerEffect(power) : power;
+	m_fPower -= StaminaCost(apply_outfit ? HitPowerEffect(power) : power);
 	clamp(m_fPower, 0.f, 1.f);
 }
 
@@ -550,7 +575,7 @@ void CActorCondition::ConditionJump(float weight)
 		return;
 	float power = m_fJumpPower;
 	power += m_fJumpWeightPower * weight * (weight > 1.f ? m_fOverweightJumpK : 1.f);
-	m_fPower -= HitPowerEffect(power);
+	m_fPower -= StaminaCost(HitPowerEffect(power));
 	clamp(m_fPower, 0.f, 1.f);
 }
 
@@ -566,7 +591,7 @@ void CActorCondition::ConditionWalk(float weight, bool accel, bool sprint)
 		power += m_fWalkWeightPower * weight * (weight > 1.f ? m_fOverweightWalkK : 1.f);
 
 	power *= m_fDeltaTime * (accel ? (sprint ? m_fSprintK : m_fAccelK) : 1.f);
-	m_fPower -= HitPowerEffect(power);
+	m_fPower -= StaminaCost(HitPowerEffect(power));
 	clamp(m_fPower, 0.f, 1.f);
 }
 
@@ -574,7 +599,7 @@ void CActorCondition::ConditionStand(float weight)
 {
 	float power = m_fStandPower;
 	power *= m_fDeltaTime;
-	m_fPower -= power;
+	m_fPower -= StaminaCost(power);
 	clamp(m_fPower, 0.f, 1.f);
 }
 
@@ -689,6 +714,7 @@ void CActorCondition::load(IReader& input_packet)
 void CActorCondition::reinit()
 {
 	inherited::reinit();
+	m_stagedImpactLoss = m_peakImpactLoss = 0.f;
 	m_bLimping = false;
 	m_fSatiety = 1.f;
 }

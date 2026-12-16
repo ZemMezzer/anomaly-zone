@@ -1,5 +1,10 @@
--- Each axis has two mutually exclusive choices. Persist stable IDs only.
-local axes={"hunger","psi","chemical","radiation","heat","electric"}
+-- Persist stable IDs only. Opposites share an axis.
+local axes={"hunger","psi","chemical","radiation","heat","electric","stamina","health","steadfast","armor","weapon","generalist","battery"}
+local choices_by_axis={
+    battery={"frugal","wasteful"},
+    stamina={"athlete","smoker"},health={"vigorous","frail"},
+    steadfast={"steadfast","fragile"},armor={"armor_expert"},weapon={"weapon_expert"},generalist={"generalist"}
+}
 local base_points,max_traits
 local rules,order={},{}
 local function config()
@@ -8,8 +13,7 @@ local function config()
     base_points=tonumber(ini:r_string("budget","base_points"))
     max_traits=tonumber(ini:r_string("budget","max_traits"))
     for _,axis in ipairs(axes) do
-        for _,side in ipairs({"resist","weak"}) do
-            local id=axis.."_"..side
+        for _,id in ipairs(choices_by_axis[axis] or {axis.."_resist",axis.."_weak"}) do
             local r={id=id,axis=axis,points=tonumber(ini:r_string(id,"points")),factor=tonumber(ini:r_string(id,"factor"))}
             rules[id]=r
             order[#order+1]=r
@@ -35,6 +39,7 @@ function evaluate(code)
         result.points=result.points+r.points
         result.count=result.count+1
     end
+    if result.ids.generalist and (result.ids.armor or result.ids.weapon) then return end
     return result
 end
 
@@ -47,6 +52,10 @@ function toggle(code,id)
     local r=evaluate(code)
     local axis=rules[id].axis
     if r.ids[axis]==id then r.ids[axis]=nil else r.ids[axis]=id end
+    if r.ids[axis] then
+        if axis=="generalist" then r.ids.armor,r.ids.weapon=nil,nil
+        elseif axis=="armor" or axis=="weapon" then r.ids.generalist=nil end
+    end
     local out={}
     for _,key in ipairs(axes) do
         if r.ids[key] then out[#out+1]=r.ids[key] end
@@ -56,17 +65,81 @@ end
 
 local current,scale,clock,native="",{},nil,false
 local pending,retry
+local grip,requested,request_time,protected_until
 local function apply(code)
     current=valid(code) and code or ""
-    scale=evaluate(current).scale
+    local selected=evaluate(current)
+    scale,grip=selected.scale,selected.ids.steadfast
     clock=nil
     native=false
     local a=db.actor and db.actor:cast_Actor()
     local c=a and a:conditions()
     if c and c.SetTraitHungerRate then
         c:SetTraitHungerRate(scale.hunger or 1)
+        if c.SetTraitVitals then
+            c:SetTraitVitals(scale.health or 1,scale.stamina or 1)
+            c:SetTraitWear(scale.armor or scale.generalist or 1,scale.weapon or scale.generalist or 1)
+        end
         native=true
     end
+end
+
+function battery_drain(loss)
+    return loss>0 and loss*(scale.battery or 1) or loss
+end
+
+function steadfast() return grip=="steadfast" end
+
+function monster_drop(normal)
+    if grip=="fragile" then return true end
+    return not steadfast() and normal
+end
+
+function take_impact(actor)
+    local c=actor:cast_Actor():conditions()
+    return c.TakeImpactLoss and c:TakeImpactLoss() or 0
+end
+
+function drop_chance(loss)
+    local fragile=grip=="fragile"
+    -- Allow for rounding when subtracting normalized single-precision health values.
+    if steadfast() or loss<=(fragile and 0.15 or 0.20)+0.000001 then return 0 end
+    if not fragile then return loss/2.5 end
+    local now=time_global()
+    if protected_until and now<protected_until then return 0 end
+    if requested and now-request_time<1000 then return 0 end
+    return math.min(0.5,loss*0.8)
+end
+
+function roll_drop(loss)
+    local chance=drop_chance(loss)
+    return chance>0 and math.random()<chance
+end
+
+function impact_drop(actor,item)
+    if grip=="fragile" then
+        requested,request_time=item:id(),time_global()
+    end
+    actor:drop_item(item)
+end
+
+local function confirm_drop(item)
+    if not requested or not item or item:id()~=requested then return end
+    local now=time_global()
+    if now-request_time<1000 then protected_until=now+15000 end
+    requested=nil
+end
+
+function repair_target(item,initial,gain)
+    local bonus=0
+    if scale.generalist then
+        bonus=0.02
+    elseif IsWeapon(item) then
+        bonus=scale.weapon and 0.05 or 0
+    elseif IsOutfit(item) or IsHeadgear(item) or IsItem("backpack",nil,item) then
+        bonus=scale.armor and 0.05 or 0
+    end
+    return clamp(initial+gain*(1+bonus),0,100)
 end
 
 function active() return current end
@@ -88,6 +161,7 @@ local function receive(data,sender)
 end
 
 function enter(code)
+    requested,protected_until=nil,nil
     pending=nil
     if not XrrIsConnected() then apply(code) return end
     apply("")
@@ -128,9 +202,11 @@ function start()
         if data:sub(1,1)=="1" then approve(data:sub(2),sender) end
     end)
     xrr_script_event.register(reply,receive)
+    RegisterScriptCallback("actor_on_item_drop",confirm_drop)
     RegisterScriptCallback("actor_on_update",update)
     RegisterScriptCallback("on_before_hit_after_calcs",after_hit)
     RegisterScriptCallback("actor_on_net_destroy",function()
+        grip,requested,protected_until=nil,nil,nil
         pending,clock,current,scale,native=nil,nil,"",{},false
     end)
 end

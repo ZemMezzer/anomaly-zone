@@ -431,15 +431,7 @@ void xrr_apply_monster_ability_effect(XrrDown& down)
 
     case ME_CONTROL_POWER_HIT:
     {
-        // param1 = the controller's m_stamina_hit.
-        if (GodMode()) break;
-        const float stamina_hit = fx.param1;
-        Actor()->conditions().PowerHit(stamina_hit, false);
-        if (Actor()->conditions().GetPower() < stamina_hit)
-        {
-            if (!Actor()->inventory().Action((u16)kDROP, CMD_STOP))
-                Actor()->g_PerformDrop();
-        }
+        CController::ApplyLocalPowerHit(fx.param1);
         break;
     }
 
