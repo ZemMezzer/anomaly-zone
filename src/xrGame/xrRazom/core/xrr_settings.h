@@ -16,8 +16,6 @@ enum XrrSettingsFlag : u32
     XRR_SET_SHOW_NAMES           = 1u << 6,   // xrr_show_names
     XRR_SET_SHOW_PLAYERS_HP      = 1u << 7,   // xrr_show_players_hp
     XRR_SET_SHOW_NET_HEALTH      = 1u << 8,   // xrr_show_net_health
-    XRR_SET_CHAT_ENABLE          = 1u << 9,   // xrr_chat_enable
-    XRR_SET_CHAT_SOUND           = 1u << 10,  // xrr_chat_sound
     XRR_SET_PARTY_FAST_TRAVEL    = 1u << 11,  // xrr_party_fast_travel
     // Unsupported: admits a peer whose merged-config fingerprint differs.
     XRR_SET_SKIP_MOD_CHECK       = 1u << 12,  // xrr_skip_mod_check

@@ -36,16 +36,21 @@ function on_news(view,stamp,caption,body,icon)
     end
 end
 function push(subject,text,icon,texture,public)
-    if not text or text=="" then return false end
+    text=clean(text)
+    if text=="" then return false end
     local _,_,_,h,m = game.get_game_time():get()
-    local row={title=clean(subject),body=clean(text):sub(1,4096),
+    local row={title=clean(subject),body=text:sub(1,4096),
         time=string.format("%02d:%02d",h,m),unread=true}
-    row.icon=texture
+    row.icon=texture~="" and texture or nil
     if not texture then pcall(capture_icon,row,icon) end
     local inbox=public and channel or inbox
     table.insert(inbox,1,row)
     inbox[41]=nil
     revision=revision+1
+    if db.actor and game.show_pda_notification and zos.is_installed("news") then
+        local title=row.title~="" and row.title or game.translate_string("st_zdesk_mail")
+        game.show_pda_notification(title,row.body,row.icon or "ui_iconsTotal_grouping",7000)
+    end
     return true
 end
 function local_unread(public)

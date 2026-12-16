@@ -119,9 +119,6 @@
 	<string id="kb_xrr_tag">
 		<text>Place / remove ping tag</text>
 	</string>
-	<string id="kb_xrr_chat">
-		<text>Open co-op text chat</text>
-	</string>
 
 	<!-- Peer faction screen -->
 	<string id="ui_xrr_name_options_hint">
@@ -138,8 +135,8 @@
 	<string id="ui_mm_menu_xrr_player">
 		<text>Player</text>
 	</string>
-	<string id="ui_mm_menu_xrr_sound">
-		<text>Sound</text>
+	<string id="ui_mm_menu_xrr_voice">
+		<text>Voice chat</text>
 	</string>
 	<string id="ui_mm_menu_xrr_hosting">
 		<text>Hosting</text>
@@ -187,18 +184,6 @@
 	</string>
 	<string id="ui_mm_xrrazom_xrr_player_tag_duration_desc">
 		<text>How long your ping tag stays visible to everyone. Bind the ping key in Settings -> Control -> Keybinds (xrRazom Co-op).</text>
-	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_chat_enable">
-		<text>Text chat</text>
-	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_chat_enable_desc">
-		<text>Enable the in-game co-op text chat. Bind the chat key in Settings -> Control -> Keybinds (xrRazom Co-op); press it to open the input box. Messages appear bottom-left for everyone in the session.</text>
-	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_chat_sound">
-		<text>Chat sound</text>
-	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_chat_sound_desc">
-		<text>Play a short blip when a chat message arrives from another player (never for your own). Volume follows the game's effects-volume setting.</text>
 	</string>
 
 	<string id="ui_mm_xrrazom_xrr_session_friendly_fire">
@@ -470,73 +455,73 @@
 	<string id="kb_xrr_voice_ptt">
 		<text>Co-op voice chat (talk / mute)</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_enable">
+	<string id="ui_mm_sound_xrr_voice_voice_enable">
 		<text>Voice chat</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_enable_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_enable_desc">
 		<text>Talk to the other players with the voice key or an open microphone (Voice mode) and hear them where they stand, or over the radio when they are too far away and the session allows it. Bind the key in Settings -> Control -> Keybinds (xrRazom Co-op). Off: you neither send nor hear voice.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_device">
+	<string id="ui_mm_sound_xrr_voice_voice_device">
 		<text>Microphone</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_device_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_device_desc">
 		<text>The recording device voice chat uses. "default" follows the Windows default microphone. A saved device that is no longer connected falls back to the default.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_volume">
+	<string id="ui_mm_sound_xrr_voice_voice_volume">
 		<text>Voice volume (%)</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_volume_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_volume_desc">
 		<text>How loud other players' voices are for you.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_radio_volume">
+	<string id="ui_mm_sound_xrr_voice_voice_radio_volume">
 		<text>Radio volume (%)</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_radio_volume_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_radio_volume_desc">
 		<text>How loud other players are for you when they come over the radio: too far away or behind walls to hear directly.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_radio_noise">
+	<string id="ui_mm_sound_xrr_voice_voice_radio_noise">
 		<text>Radio noise (%)</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_radio_noise_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_radio_noise_desc">
 		<text>How much of the radio's own noise you hear under other players' voices: the steady hiss, and the burst of static when a transmission starts and ends. At 0 the radio is a clean, narrow-band voice. Radio interference is heard in full at any setting.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mic_volume">
+	<string id="ui_mm_sound_xrr_voice_voice_mic_volume">
 		<text>Microphone volume (%)</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mic_volume_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_mic_volume_desc">
 		<text>How loud your voice is for other players. Raise it if they hear you too quietly.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mode">
+	<string id="ui_mm_sound_xrr_voice_voice_mode">
 		<text>Voice mode</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mode_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_mode_desc">
 		<text>Push to talk: your voice is sent while you hold the voice key. Open microphone: it is sent whenever you speak, and each press of the voice key mutes or unmutes your microphone (the microphone icon is red while muted). With an open microphone use headphones: through speakers, the other players' voices reach your microphone and are sent back to them.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mode_ptt">
+	<string id="ui_mm_sound_xrr_voice_voice_mode_ptt">
 		<text>Push to talk</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mode_open">
+	<string id="ui_mm_sound_xrr_voice_voice_mode_open">
 		<text>Open microphone</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_sensitivity">
+	<string id="ui_mm_sound_xrr_voice_voice_sensitivity">
 		<text>Open microphone sensitivity</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_sensitivity_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_sensitivity_desc">
 		<text>How readily an open microphone starts sending: higher picks up quieter or less distinct speech, and lets more noise through with it; lower needs clearer speech. The microphone test lets you hear the effect. Has no effect with push to talk.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_denoise">
+	<string id="ui_mm_sound_xrr_voice_voice_denoise">
 		<text>Noise suppression</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_denoise_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_denoise_desc">
 		<text>Removes keyboard clatter, fan hum and other background noise from your microphone before it is sent. Open microphone still uses it to tell speech from noise when this is off.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_selftest">
+	<string id="ui_mm_sound_xrr_voice_voice_selftest">
 		<text>Test microphone</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_selftest_stop">
+	<string id="ui_mm_sound_xrr_voice_voice_selftest_stop">
 		<text>Stop microphone test</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_selftest_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_selftest_desc">
 		<text>Hear your own microphone the way other players hear it; nothing is sent to anyone. While Settings are open, changes to the microphone and the volumes apply at once, and cancelling undoes them. Press again to stop; the test also stops when you leave Settings.</text>
 	</string>
 	<string id="ui_xrr_selftest_voice_off">

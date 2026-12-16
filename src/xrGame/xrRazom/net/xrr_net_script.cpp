@@ -32,7 +32,6 @@
 #include "../sync/xrr_entity_release.h"
 #include "../sync/xrr_send_to_peer.h"
 #include "../player/xrr_player_roster.h"
-#include "../sync/xrr_chat.h"
 #include "../sync/xrr_rename_sync.h"
 #include "../sync/xrr_achievement_sync.h"
 #include "../sync/xrr_route_sync.h"
@@ -773,12 +772,6 @@ static bool        lua_net_consume_auto_rejoin(XrrNetManager*)   { return xrr_wo
 static const char* lua_net_pending_join_faction(XrrNetManager*)  { return xrr_world_entry().pending_faction(); }
 static u8          lua_net_host_eco_tier(XrrNetManager*)         { return xrr_world_entry().host_eco_tier(); }
 
-static void lua_players_send_chat(XrrPlayersFacade*, pcstr text)
-{ xrr_chat_send(text ? text : ""); }
-
-static void lua_players_set_chat_input_open(XrrPlayersFacade*, bool open)
-{ xrr_chat_set_input_open(open); }
-
 static void lua_players_report_disguise(XrrPlayersFacade*, pcstr community, bool is_disguised)
 { xrr_send_peer_disguise_report(community ? community : "", is_disguised); }
 
@@ -1310,8 +1303,6 @@ void xrr_script_register(lua_State* L)
             .def("SendPeerLoadLastSaveRequest",  &lua_players_send_load_last_save_req)
             .def("SendTransitionPending",        &lua_players_send_transition_pending)
             .def("ForceSendInventorySnapshot",   &lua_players_force_send_inventory)
-            .def("SendChat",                     &lua_players_send_chat)
-            .def("SetChatInputOpen",             &lua_players_set_chat_input_open)
             .def("ReportDisguise",               &lua_players_report_disguise)
             .def("ReportFactionChange",          &lua_players_report_faction_change)
             .def("ReportDisguiseInput",          &lua_players_report_disguise_input)

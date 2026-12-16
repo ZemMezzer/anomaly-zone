@@ -3,6 +3,8 @@
 #include "stdafx.h"
 #include "xrr_engine_bridge.h"
 #include "xrr_settings.h"
+#include "InventoryOwner.h"
+#include "Level.h"
 #include "../net/xrr_net_handshake.h"
 #include "../net/xrr_net_manager.h"
 #include "../net/xrr_net_rpc.h"
@@ -22,6 +24,33 @@
 #include "../../../xrEngine/xr_ioc_cmd.h"
 
 namespace {
+
+class CCC_XrrVoiceMute : public IConsole_Command
+{
+    bool mute;
+public:
+    CCC_XrrVoiceMute(LPCSTR name, bool enabled) : IConsole_Command(name), mute(enabled)
+    { bLowerCaseArgs = FALSE; }
+    void Info(TInfo& info) override { xr_strcpy(info, "<player name>"); }
+    void Execute(LPCSTR nick) override
+    {
+        auto* mgr = XrrNetManager::get();
+        if (!mgr || !g_pGameLevel) return;
+        for (const auto& kv : mgr->dummies().netid_to_id())
+        {
+            auto* obj = Level().Objects.net_Find(kv.second);
+            auto* owner = obj ? smart_cast<CInventoryOwner*>(obj) : nullptr;
+            if (owner && owner->Name() && !_stricmp(owner->Name(), nick))
+            {
+                xrr_voice_set_muted(kv.first, mute);
+                Msg("[Voice] %s %s", nick, mute ? "muted" : "unmuted");
+                return;
+            }
+        }
+        Msg("! [Voice] Player not found: %s", nick);
+    }
+};
+
 
 // Old user.ltx files replay these switches. Consume them without saving them again.
 class CCC_XrrLegacyHost : public IConsole_Command
@@ -344,6 +373,8 @@ void xrr_register_console_commands()
     CMD1(CCC_XrrLegacyHost, "xrr_host_session");
     CMD1(CCC_XrrLegacyHost, "xrr_host_steam");
     CMD1(CCC_XrrConnect, "connect");
+    CMD2(CCC_XrrVoiceMute, "xrr_voice_mute", true);
+    CMD2(CCC_XrrVoiceMute, "xrr_voice_unmute", false);
     CMD4(CCC_Integer, "xrr_host_lan_port", &g_xrr_host_lan_port, 1024, 65535);
     CMD4(CCC_Integer, "xrr_max_players", &g_xrr_max_players, 1, 4);
     CMD3(CCC_XrrMask, "xrr_skip_mod_check", &g_xrr_flags, XRR_SET_SKIP_MOD_CHECK);
@@ -360,8 +391,6 @@ void xrr_register_console_commands()
     CMD3(CCC_XrrMask, "xrr_show_names", &g_xrr_flags, XRR_SET_SHOW_NAMES);
     CMD3(CCC_XrrMask, "xrr_show_players_hp", &g_xrr_flags, XRR_SET_SHOW_PLAYERS_HP);
     CMD3(CCC_XrrMask, "xrr_show_net_health", &g_xrr_flags, XRR_SET_SHOW_NET_HEALTH);
-    CMD3(CCC_XrrMask, "xrr_chat_enable", &g_xrr_flags, XRR_SET_CHAT_ENABLE);
-    CMD3(CCC_XrrMask, "xrr_chat_sound", &g_xrr_flags, XRR_SET_CHAT_SOUND);
     CMD3(CCC_XrrMask, "xrr_voice_enable", &g_xrr_flags, XRR_SET_VOICE_ENABLE);
     CMD1(CCC_XrrVoiceDevice, "xrr_voice_device");
     CMD4(CCC_Integer, "xrr_voice_volume", &g_xrr_voice_volume, 0, 200);

@@ -1,7 +1,7 @@
 #pragma once
 
 // Player: the avatar's footsteps and weapon, the wounded / rescue state, full-body and
-// outfit gestures, nameplates, tags, chat, voice and the co-op message box.
+// outfit gestures, nameplates, tags, voice and the co-op message box.
 
 class CObject;
 class CGameObject;
@@ -25,12 +25,10 @@ void xrr_tag_keypress();
 // The tag key on the PDA map: object_id 0xFFFF pings the point.
 void xrr_tag_place_from_map(const char* level_name, const Fvector& pos, u16 object_id);
 
-// Tags, the wounded HUD, then the chat. Call from CHUDManager::RenderUI: the quads
+// Tags and the wounded HUD. Call from CHUDManager::RenderUI: the quads
 // need the UI render phase.
 void xrr_render_hud();
 
-// Co-op text chat
-void xrr_chat_toggle_input();
 
 // The talk key's press and release edges: held to talk in push-to-talk, a press toggles
 // the mic mute in open mic. A no-op without a session or with voice off.

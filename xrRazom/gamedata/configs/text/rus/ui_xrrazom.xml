@@ -118,9 +118,6 @@
 	<string id="kb_xrr_tag">
 		<text>Поставить / убрать метку</text>
 	</string>
-	<string id="kb_xrr_chat">
-		<text>Открыть кооп-чат</text>
-	</string>
 
 	<!-- Peer faction screen -->
 	<string id="ui_xrr_name_options_hint">
@@ -137,8 +134,8 @@
 	<string id="ui_mm_menu_xrr_player">
 		<text>Игрок</text>
 	</string>
-	<string id="ui_mm_menu_xrr_sound">
-		<text>Звук</text>
+	<string id="ui_mm_menu_xrr_voice">
+		<text>Голосовой чат</text>
 	</string>
 	<string id="ui_mm_menu_xrr_hosting">
 		<text>Хостинг</text>
@@ -186,18 +183,6 @@
 	</string>
 	<string id="ui_mm_xrrazom_xrr_player_tag_duration_desc">
 		<text>Сколько времени ваша метка видна всем игрокам. Клавиша метки назначается в Настройки -> Управление (xrRazom Co-op).</text>
-	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_chat_enable">
-		<text>Текстовый чат</text>
-	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_chat_enable_desc">
-		<text>Включить игровой кооп-чат. Назначьте клавишу чата в Настройки -> Управление (xrRazom Co-op) и нажмите её, чтобы открыть поле ввода. Сообщения появляются внизу слева у всех участников сессии.</text>
-	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_chat_sound">
-		<text>Звук чата</text>
-	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_chat_sound_desc">
-		<text>Проигрывать короткий сигнал, когда приходит сообщение от другого игрока (никогда для собственных). Громкость зависит от настройки громкости эффектов в игре.</text>
 	</string>
 
 	<string id="ui_mm_xrrazom_xrr_session_friendly_fire">
@@ -469,73 +454,73 @@
 	<string id="kb_xrr_voice_ptt">
 		<text>Голосовой кооп-чат (говорить / заглушить)</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_enable">
+	<string id="ui_mm_sound_xrr_voice_voice_enable">
 		<text>Голосовой чат</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_enable_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_enable_desc">
 		<text>Говорите с другими игроками клавишей голоса или через открытый микрофон (Режим голоса) и слышьте их там, где они стоят, или по рации, когда они слишком далеко и сессия это разрешает. Клавиша назначается в Настройки -> Управление (xrRazom Co-op). Выключено: вы не передаёте и не слышите голос.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_device">
+	<string id="ui_mm_sound_xrr_voice_voice_device">
 		<text>Микрофон</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_device_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_device_desc">
 		<text>Устройство записи для голосового чата. "default" - микрофон Windows по умолчанию. Если сохранённое устройство отключено, используется устройство по умолчанию.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_volume">
+	<string id="ui_mm_sound_xrr_voice_voice_volume">
 		<text>Громкость голоса (%)</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_volume_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_volume_desc">
 		<text>Насколько громко вы слышите голоса других игроков.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_radio_volume">
+	<string id="ui_mm_sound_xrr_voice_voice_radio_volume">
 		<text>Громкость рации (%)</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_radio_volume_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_radio_volume_desc">
 		<text>Насколько громко вы слышите других игроков по рации, когда они слишком далеко или за стенами, чтобы слышать их напрямую.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_radio_noise">
+	<string id="ui_mm_sound_xrr_voice_voice_radio_noise">
 		<text>Шум рации (%)</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_radio_noise_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_radio_noise_desc">
 		<text>Сколько собственного шума рации вы слышите под голосами других игроков: ровное шипение и треск в начале и в конце передачи. При 0 рация передаёт чистый голос в узкой полосе. Радиопомехи слышны полностью при любом значении.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mic_volume">
+	<string id="ui_mm_sound_xrr_voice_voice_mic_volume">
 		<text>Громкость микрофона (%)</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mic_volume_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_mic_volume_desc">
 		<text>Насколько громко другие игроки слышат ваш голос. Увеличьте, если вас слышно слишком тихо.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mode">
+	<string id="ui_mm_sound_xrr_voice_voice_mode">
 		<text>Режим голоса</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mode_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_mode_desc">
 		<text>Нажми и говори: голос передаётся, пока вы удерживаете клавишу голоса. Открытый микрофон: голос передаётся, когда вы говорите, а каждое нажатие клавиши голоса выключает или включает микрофон (пока он выключен, значок микрофона красный). С открытым микрофоном используйте наушники: из колонок голоса других игроков попадают в микрофон и возвращаются к ним.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mode_ptt">
+	<string id="ui_mm_sound_xrr_voice_voice_mode_ptt">
 		<text>Нажми и говори</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_mode_open">
+	<string id="ui_mm_sound_xrr_voice_voice_mode_open">
 		<text>Открытый микрофон</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_sensitivity">
+	<string id="ui_mm_sound_xrr_voice_voice_sensitivity">
 		<text>Чувствительность открытого микрофона</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_sensitivity_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_sensitivity_desc">
 		<text>Насколько легко открытый микрофон начинает передачу: чем выше, тем лучше он ловит тихую или неразборчивую речь, но пропускает и больше шума; чем ниже, тем чётче нужно говорить. Проверка микрофона позволяет услышать разницу. В режиме «Нажми и говори» не действует.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_denoise">
+	<string id="ui_mm_sound_xrr_voice_voice_denoise">
 		<text>Шумоподавление</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_denoise_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_denoise_desc">
 		<text>Убирает из микрофона стук клавиатуры, гул вентилятора и другие фоновые шумы перед отправкой. Открытый микрофон использует его, чтобы отличать речь от шума, даже когда эта опция выключена.</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_selftest">
+	<string id="ui_mm_sound_xrr_voice_voice_selftest">
 		<text>Проверить микрофон</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_selftest_stop">
+	<string id="ui_mm_sound_xrr_voice_voice_selftest_stop">
 		<text>Остановить проверку микрофона</text>
 	</string>
-	<string id="ui_mm_xrrazom_xrr_sound_voice_selftest_desc">
+	<string id="ui_mm_sound_xrr_voice_voice_selftest_desc">
 		<text>Вы слышите свой микрофон так, как его слышат другие игроки; никому ничего не отправляется. Пока открыты настройки, изменения микрофона и громкости действуют сразу, а при отмене возвращаются. Нажмите ещё раз, чтобы остановить; проверка также завершается при выходе из настроек.</text>
 	</string>
 	<string id="ui_xrr_selftest_voice_off">

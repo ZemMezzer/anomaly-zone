@@ -17,10 +17,6 @@ local function session()
     return db.actor and XrrPlayers and xrr_script_event and (XrrIsHosted() or XrrIsConnected())
 end
 
-local function enabled()
-    return session() and get_console_cmd(1,"xrr_chat_enable")
-end
-
 local function peer(key,offline)
     local id,nick=key:match("^([^/]+)/(.+)$")
     return {key=key,id=id,name=clean(nick),host=id=="host",offline=offline}
@@ -39,7 +35,7 @@ end
 
 function roster(include_recent)
     local list,seen={},{}
-    if not enabled() then return list,false end
+    if not session() then return list,false end
     for _,key in pairs(live()) do
         list[#list+1]=peer(key,false)
         seen[key]=true
@@ -69,7 +65,7 @@ function history(p)
 end
 
 function unread(p)
-    if not enabled() then return 0 end
+    if not session() then return 0 end
     if p then return history(p).unread or 0 end
     local n=0
     for _,t in pairs(threads) do n=n+(t.unread or 0) end
@@ -203,7 +199,7 @@ end
 local function receive(data,sender)
     if not session() or type(data)~="string" or #data>850 then return end
     if XrrIsHosted() then server(data,sender)
-    elseif sender=="host" and enabled() then client(data) end
+    elseif sender=="host" then client(data) end
 end
 
 function update()
@@ -216,7 +212,7 @@ function update()
     end
     if XrrIsHosted() then
         refresh_host()
-    elseif enabled() then
+    else
         if not ready and now>=request and rawget(_G,"GameLoaded")~=false then
             request=now+4000
             xrr_script_event.send(event,"host","Q")
@@ -229,12 +225,12 @@ function update()
                 invalidate()
             end
         end
-    elseif ready then reset() end
+    end
 end
 
 function read(p)
     local t=history(p)
-    if (t.unread or 0)==0 or not enabled() or not ready then return end
+    if (t.unread or 0)==0 or not session() or not ready then return end
     local last=t[1].id
     if XrrIsHosted() then
         if refresh_host() then submit(owner,p.key,"R",last) end
@@ -246,7 +242,7 @@ function read(p)
 end
 
 function send(p,text)
-    if not enabled() or not p or not box.valid(p.key) then return "peer_left" end
+    if not session() or not p or not box.valid(p.key) then return "peer_left" end
     local msg=clean(text)
     if msg=="" or #msg>84 then return "invalid_msg" end
     if XrrIsHosted() then

@@ -3,7 +3,6 @@
 #include "xrr_engine_bridge.h"
 #include "../net/xrr_net_manager.h"
 #include "../net/xrr_net_health.h"
-#include "../sync/xrr_chat.h"
 #include "../sync/xrr_rename_sync.h"
 #include "../ui/xrr_nameplates.h"
 #include "../../../xrEngine/xr_ioconsole.h"
@@ -11,8 +10,7 @@
 Flags32  g_xrr_flags = { XRR_SET_ALLOW_PEER_SAVE_LOAD
                        | XRR_SET_SYNC_TELEPORT | XRR_SET_SHOW_MARKS
                        | XRR_SET_SHOW_NAMES | XRR_SET_SHOW_PLAYERS_HP
-                       | XRR_SET_SHOW_NET_HEALTH | XRR_SET_CHAT_ENABLE
-                       | XRR_SET_CHAT_SOUND
+                       | XRR_SET_SHOW_NET_HEALTH
                        | XRR_SET_PARTY_FAST_TRAVEL
                        | XRR_SET_RESCUE | XRR_SET_RESCUE_MEDKIT
                        | XRR_SET_VOICE_ENABLE | XRR_SET_VOICE_DENOISE
@@ -50,7 +48,6 @@ void xrr_settings_on_flag_changed(u32 mask)
     case XRR_SET_SHOW_MARKS:      apply_map_spots(); break;
     case XRR_SET_SHOW_NAMES:      xrr_nameplates_set_show(xrr_setting(mask)); break;
     case XRR_SET_SHOW_NET_HEALTH: xrr::nethealth::set_show(xrr_setting(mask)); break;
-    case XRR_SET_CHAT_SOUND:      xrr_chat_set_sound(xrr_setting(mask)); break;
     case XRR_SET_FRIENDLY_FIRE:
         Msg("[xrRazom] friendly_fire = %s", xrr_setting(mask) ? "on" : "off");
         break;
@@ -66,7 +63,6 @@ void xrr_settings_apply_all()
 {
     xrr_nameplates_set_show(xrr_setting(XRR_SET_SHOW_NAMES));
     xrr::nethealth::set_show(xrr_setting(XRR_SET_SHOW_NET_HEALTH));
-    xrr_chat_set_sound(xrr_setting(XRR_SET_CHAT_SOUND));
 }
 
 void xrr_settings_persist_player_name(const char* name)

@@ -187,12 +187,6 @@ void CActor::IR_OnKeyboardPress(int cmd)
 			xrr_tag_keypress();	// xrRazom
 			break;
 		}
-	case kXRR_CHAT:
-		{
-			xrr_chat_toggle_input();	// xrRazom
-			break;
-		}
-
 	case kDETECTOR:
 		{
 			PIItem dev_active = inventory().ItemFromSlot(DETECTOR_SLOT);

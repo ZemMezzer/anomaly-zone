@@ -57,7 +57,6 @@
 #include "../sync/xrr_rename_sync.h"
 #include "../sync/xrr_tag_sync.h"
 #include "../sync/xrr_map_mark_sync.h"
-#include "../sync/xrr_chat.h"
 #include "../sync/xrr_wounded.h"
 #include "../sync/xrr_voice.h"
 #include "../sync/xrr_peer_pstor.h"

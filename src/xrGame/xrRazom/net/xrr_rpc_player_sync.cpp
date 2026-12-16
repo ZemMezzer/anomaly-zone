@@ -19,7 +19,6 @@
 #include "../sync/xrr_item_facts_host.h"
 #include "../sync/xrr_item_facts.h"
 #include "../sync/xrr_tag_sync.h"
-#include "../sync/xrr_chat.h"
 #include "../sync/xrr_voice.h"
 #include "../sync/xrr_item_snapshot.h"
 #include "../sync/xrr_item_se_data.h"
@@ -1475,17 +1474,6 @@ static void handle_player_tag(XrrDown& down)
     xrr_tag_apply_wire(down.rd);
 }
 
-static void handle_player_chat(XrrUp& up)
-{
-    if (!xrr_chat_apply_wire(up.rd)) return;
-    xrr_relay(up.host, up.conn, up.raw);
-}
-
-static void handle_player_chat(XrrDown& down)
-{
-    xrr_chat_apply_wire(down.rd);
-}
-
 bool xrr_dispatch_player_sync_up(XrrMsgType type, XrrUp& up)
 {
     switch (type)
@@ -1502,7 +1490,6 @@ bool xrr_dispatch_player_sync_up(XrrMsgType type, XrrUp& up)
     case XrrMsgType::ACTOR_SHOTS:           handle_actor_shots(up);          return true;
     case XrrMsgType::WPN_STATE_EDGE:        handle_weapon_state_edge(up);    return true;
     case XrrMsgType::PLAYER_TAG:            handle_player_tag(up);           return true;
-    case XrrMsgType::PLAYER_CHAT:           handle_player_chat(up);          return true;
     case XrrMsgType::PLAYER_VOICE:          xrr_voice_handle_packet(up);     return true;
     default:                                return false;
     }
@@ -1523,7 +1510,6 @@ bool xrr_dispatch_player_sync_down(XrrMsgType type, XrrDown& down)
     case XrrMsgType::ACTOR_SHOTS:           handle_actor_shots(down);          return true;
     case XrrMsgType::WPN_STATE_EDGE:        handle_weapon_state_edge(down);    return true;
     case XrrMsgType::PLAYER_TAG:            handle_player_tag(down);           return true;
-    case XrrMsgType::PLAYER_CHAT:           handle_player_chat(down);          return true;
     case XrrMsgType::PLAYER_VOICE:          xrr_voice_handle_packet(down);     return true;
     default:                                return false;
     }

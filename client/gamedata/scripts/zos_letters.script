@@ -2,9 +2,20 @@
 -- not imply a private message: public radio reports use portraits too.
 local installed=false
 local serial=0
-local function deliver(name,body,icon,delay)
+-- Keep the local receipt tone out of xrRazom's pending news broadcast.
+local function tone(sound,voice)
+    if sound then xr_sound.set_sound_play(AC_ID,sound) end
+    if voice and sound_theme.theme[voice] then xr_sound.set_sound_play(AC_ID,voice) end
+end
+local function receive(name,body,icon,public,sound,voice)
+    if not db.actor or not zos_notifications.push(name,body,nil,icon,public) then return false end
+    if xrr_without_news_broadcast then xrr_without_news_broadcast(tone,sound,voice)
+    else tone(sound,voice) end
+    return true
+end
+local function deliver(name,body,icon,delay,sound,voice)
     local function arrive()
-        if db.actor then zos_notifications.push(name,body,nil,icon) end
+        receive(name,body,icon,false,sound or "pda_tips",voice)
         return true
     end
     if delay and delay>0 then
@@ -32,9 +43,10 @@ local group_sources={
 }
 local radio="zos:channel1"
 local function announce(header,body,icon,sound)
-    zos_notifications.push(header,body,nil,icon,true)
-    if sound=="danger" then xr_sound.set_sound_play(AC_ID,"pda_alarm")
-    elseif sound~="no_sound" then xr_sound.set_sound_play(AC_ID,"pda_tips") end
+    local cue
+    if sound=="danger" then cue="pda_alarm"
+    elseif sound~="no_sound" then cue="pda_tips" end
+    return receive(header,body,icon,true,cue)
 end
 local function public_tip(header,msg,sender,sound,mode,delay)
     local icon=mode=="npc" and sender or news_manager.tips_icons[sender]
@@ -42,8 +54,7 @@ local function public_tip(header,msg,sender,sound,mode,delay)
     local name=zos_notifications.clean(header)
     item_device.drain_device_on_event(db.actor:item_in_slot(8),nil,1)
     local function arrive()
-        if db.actor then
-            announce(name,body,icon,sound)
+        if announce(name,body,icon,sound) then
             -- Only public radio traffic is relayed to the rest of the session.
             if XrrIsHosted and XrrIsHosted() and XrrPlayers():GetPeerCount()>0 then
                 xrr_script_event.send(radio,"",name:sub(1,120).."\n"..body:sub(1,860))
@@ -99,9 +110,7 @@ local function install_tips()
                     icon=news_manager.tips_icons[sender]
                 end
                 if name then
-                    xr_sound.set_sound_play(AC_ID,"pda_tips")
-                    if sound_theme.theme[text] then xr_sound.set_sound_play(AC_ID,text) end
-                    return deliver(name,game.translate_string(text),icon,timeout)
+                    return deliver(name,game.translate_string(text),icon,timeout,"pda_tips",text)
                 end
             end
             return original(actor,text,timeout,sender,duration,story)
@@ -127,9 +136,14 @@ local function install_tips()
             if src:find("tasks_agent_rescue",1,true) or src:find("tasks_chimera_scan",1,true)
                 or src:find("txr_paid_companions",1,true) then
                 item_device.drain_device_on_event(db.actor:item_in_slot(8),nil,1)
-                xr_sound.set_sound_play(AC_ID,"pda_tips")
                 return deliver(header,game.translate_string(msg),sender,timeout)
             end
+        end
+        -- Stock send_tip plays the tone before checking the icon and drops
+        -- the whole report on a missing lookup. Always supply a usable icon.
+        if (mode=="npc" and (not sender or sender=="")) or
+            ((not mode or mode=="gr") and not news_manager.tips_icons[sender or "default"]) then
+            sender,mode="ui_iconsTotal_grouping","npc"
         end
         return broadcast(msg,header,timeout,showtime,sender,sound,mode)
     end
@@ -163,8 +177,7 @@ local function adapt(key,t)
         if t[4] and not get_story_squad(t[4]) then return end
         local body=game.translate_string(text)
         if body==text then return fn(...) end
-        xr_sound.set_sound_play(AC_ID,"pda_task")
-        deliver(game.translate_string(t[1]),body,"ui_inGame2_"..t[2],t[3])
+        deliver(game.translate_string(t[1]),body,"ui_inGame2_"..t[2],t[3],"pda_task")
     end
 end
 

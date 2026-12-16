@@ -2665,6 +2665,27 @@ void set_flags(u32 flags)
 }
 
 // demonized: adjust game news time
+// ZoneOS owns the inbox and relays public messages itself. Display locally
+// without appending to the actor's news journal or broadcasting a second time.
+static bool show_pda_notification(LPCSTR caption, LPCSTR text, LPCSTR icon, int duration)
+{
+	if (!g_pGameLevel || !Level().game || !icon || !*icon || !text || !*text)
+		return false;
+	auto* ui = CurrentGameUI();
+	if (!ui || !ui->UIMainIngameWnd || !ui->m_pMessagesWnd)
+		return false;
+
+	GAME_NEWS_DATA message;
+	message.receive_time = Level().GetGameTime();
+	message.news_caption = caption;
+	message.news_text = text;
+	message.texture_name = icon;
+	if (duration > 0)
+		message.show_time = duration;
+	ui->UIMainIngameWnd->ReceiveNews(&message);
+	return true;
+}
+
 void change_game_news_show_time(CUIWindow* CUIWindowPItem, float show_time) {
 	if (!CUIWindowPItem) return;
 
@@ -3447,6 +3468,7 @@ void CLevel::script_register(lua_State* L)
 		def("ui2world_offscreen", (void (*)(Fvector&, Fvector&, u16&))& ui2world_offscreen, pure_out_value<2>() + pure_out_value<3>()),
 		def("top_input_receiver", TopInputReceiver),
 		// demonized: adjust game news time
+		def("show_pda_notification", &show_pda_notification),
 		def("change_game_news_show_time", &change_game_news_show_time),
 		def("update_pda_news_from_uiwindow", &update_pda_news_from_uiwindow),
 

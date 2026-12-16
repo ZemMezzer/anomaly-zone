@@ -6,7 +6,6 @@
 #include "xrRazom/net/xrr_net_manager.h"
 #include "xrRazom/sync/xrr_tag_sync.h"
 #include "xrRazom/sync/xrr_wounded.h"
-#include "xrRazom/sync/xrr_chat.h"
 #include "xrRazom/ui/xrr_nameplates.h"
 
 #include "xrRazom/mirror/xrr_mirror_registry.h"
@@ -221,7 +220,6 @@ void xrr_render_hud()
     xrr_render_tags();
     xrr_render_nameplate_voice();
     xrr_render_wounded();
-    xrr_render_chat();
 }
 
 void xrr_tag_render_destroy()

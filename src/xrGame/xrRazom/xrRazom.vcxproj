@@ -475,7 +475,6 @@
     <ClCompile Include="sync\xrr_tag_sync.cpp" />
     <ClCompile Include="sync\xrr_wounded.cpp" />
     <ClCompile Include="sync\xrr_wounded_view.cpp" />
-    <ClCompile Include="sync\xrr_chat.cpp" />
     <ClCompile Include="sync\xrr_rename_sync.cpp" />
     <ClCompile Include="sync\xrr_possession.cpp" />
     <ClCompile Include="sync\xrr_voice_capture.cpp" />
@@ -544,7 +543,6 @@
     <ClInclude Include="sync\xrr_tag_sync.h" />
     <ClInclude Include="sync\xrr_wounded.h" />
     <ClInclude Include="sync\xrr_wounded_view.h" />
-    <ClInclude Include="sync\xrr_chat.h" />
     <ClInclude Include="sync\xrr_rename_sync.h" />
     <ClInclude Include="sync\xrr_possession.h" />
     <ClInclude Include="sync\xrr_voice.h" />
@@ -555,7 +553,6 @@
     <ClInclude Include="ui\xrr_nameplates.h" />
     <ClCompile Include="ui\xrr_tag_render.cpp" />
     <ClCompile Include="ui\xrr_wounded_render.cpp" />
-    <ClCompile Include="ui\xrr_chat_render.cpp" />
     <ClCompile Include="ui\xrr_message_box_bridge.cpp" />
     <ClCompile Include="ui\xrr_tick_wnd.cpp" />
     <ClCompile Include="ui\xrr_voice_icon.cpp" />

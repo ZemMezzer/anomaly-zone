@@ -3,7 +3,7 @@
 How a player's voice reaches the others: capture, noise suppression and encoding on the speaker,
 the one wire message, the host's check and relay, and playback on each listener from the speaker's
 avatar or as radio, with interference on the radio; then the voice modes, the talk key and the mic
-toggle, the talker icons, the mouth movement, `/mute`, the settings and the lifecycle hooks.
+toggle, the talker icons, the mouth movement, `xrr_voice_mute`, the settings and the lifecycle hooks.
 The design is [xrr_proximity_voice_chat.md](../designs/features/xrr_proximity_voice_chat.md). The
 sound core it builds on is [sound.md](../engine/sound.md); frame threading is
 [threads-timing.md](../engine/threads-timing.md).
@@ -86,7 +86,7 @@ Hooks outside the module:
 | `XrrRpcDispatcher::dispatch_pending` (`net/xrr_net_rpc.cpp`) | the budget-exempt voice pass ([Dispatch](#dispatch)) |
 | `CLevel::IR_OnKeyboardPress` / `IR_OnKeyboardRelease` (`Level_input.cpp`) | `xrr_voice_ptt(down)`, declared in `bridge/xrr_bridge_player.h` |
 | `xrr_render_nameplates` (`ui/xrr_nameplates.cpp`) | collects the nameplate markers; `xrr_render_hud` (`ui/xrr_tag_render.cpp`) draws them with `xrr_render_nameplate_voice` |
-| `xrr_chat_send` (`sync/xrr_chat.cpp`) | `/mute` and `/unmute` |
+| `CCC_XrrVoiceMute` (`core/xrr_console_commands.cpp`) | `xrr_voice_mute` and `xrr_voice_unmute` |
 | `xrr_world_send_emission_psy` (host) and `handle_emission` (peer, also for `EMISSION_SYNC_WITH`), `net/xrr_rpc_world.cpp` | `xrr_voice_set_emission(is_psy, active)` ([Interference](#interference)) |
 | `xrr_script_register` (`net/xrr_net_script.cpp`) | `xrr_voice_icon_script_register` |
 
@@ -97,7 +97,7 @@ The bind `kXRR_VOICE_PTT` (`xr_level_controller.h` / `.cpp`) is row E11.
 
 ## The wire
 
-One row in `net/xrr_msg_table.h`, beside chat:
+One row in `net/xrr_msg_table.h`:
 
 ```
 XRR_MSG( PLAYER_VOICE, 0, ANY, NONE, LEVEL, "PLAYER_VOICE" )
@@ -747,19 +747,15 @@ the avatar's animation update may not run again to swap it back. †
 
 ## Mute
 
-`/mute <nick>` and `/unmute <nick>` are recognised at the top of `xrr_chat_send`
-(`run_mute_command`) and never go on the wire. The command word is case-insensitive and must end at
-a space or the line's end; the rest, trimmed, is the nick, spaces allowed. It is matched with
-`_stricmp`, which folds ASCII only, against `CInventoryOwner::Name()` of every avatar in
-`dummies()`, so a player with no avatar here cannot be muted and a Cyrillic nick must be typed in
-its own case. The result is a local chat line with no nick (`st_xrr_voice_muted`,
-`st_xrr_voice_unmuted`, `st_xrr_voice_no_such_player`); `xrr_render_chat` draws a line with an
-empty nick without the `nick: ` prefix.
+Use `xrr_voice_mute <nick>` and `xrr_voice_unmute <nick>` in the console.
+These commands only affect local playback. Enter the player's displayed name, including any
+spaces. Names are matched against locally present avatars with `_stricmp`, so preserve
+the case of Cyrillic characters. Feedback appears in the console.
 
 `xrr_voice_set_muted` is per machine and lasts the session. Mutes live in their own table of 16
 netids (`s_muted`, `xrr_voice_play.cpp`), apart from the speaker slots, so muting never needs a free
 slot and an avatar teardown or a slot eviction never un-mutes anyone. A 17th mute overwrites the
-oldest. Only `/unmute` and session end (`xrr_voice_end_session`, on every path through
+oldest. Only `xrr_voice_unmute` and session end (`xrr_voice_end_session`, on every path through
 `XrrNetManager::end_session`, a lost link included) clear an entry: a player who leaves and rejoins
 stays muted.
 A muted speaker's packets are not decoded, its talker state reads `XRR_VTALK_MUTED` while they
@@ -815,7 +811,7 @@ does not silence it.
   in `xrr_voice_capture_end_session`.
 - **Options.** The button is a `type = "button"` row whose `functor_ui` (`toggle_selftest`,
   `modxml_xrr_options.script`) flips the command and sets the caption to
-  `ui_mm_xrrazom_xrr_sound_voice_selftest` or its `_stop` form from the command's status; the
+  `ui_mm_sound_xrr_voice_voice_selftest` or its `_stop` form from the command's status; the
   wrapped `Reset_opt` refreshes it when the page is rebuilt. A test that ended on its own (a lost
   device) is caught by the wrapped `UIOptions.Update`, which, only while the stop caption is shown,
   reads the command's status each frame and refreshes the caption once it reads off; a click under
@@ -858,7 +854,7 @@ does not silence it.
 | `xrr_voice_radio` | `CCC_XrrMask`, `XRR_SET_VOICE_RADIO` | on | Session page, after Voice range; the `voice_radio` session rule ([Host: check and relay](#host-check-and-relay), [Radio](#radio)) |
 | `xrr_voice_interference` | `CCC_XrrMask`, `XRR_SET_VOICE_INTERFERENCE` | on | Session page, after Radio; the `voice_interference` session rule ([Interference](#interference)) |
 
-The Sound page (`xrr_sound`, `build_page`) holds text chat, chat sound and the nine voice rows,
+Sound > Voice chat (`sound/xrr_voice`, `build_voice_page`) holds the nine voice rows,
 then the self-test button. Every row is console-backed with a `curr` and no `def`, so nothing is
 stored under its options path and the values in `user.ltx` follow the rows to any page.
 

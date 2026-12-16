@@ -40,9 +40,9 @@ local function cont_voice_device()
     return cont
 end
 
-local SOUND_PATH    = "xrrazom/xrr_sound"
+local SOUND_PATH    = "sound/xrr_voice"
 local SELFTEST_CMD  = "xrr_voice_selftest"
-local SELFTEST_CAP  = "xrrazom_xrr_sound_voice_selftest"
+local SELFTEST_CAP  = "sound_xrr_voice_voice_selftest"
 local selftest_shown = false
 
 local function selftest_running()
@@ -96,6 +96,35 @@ local function slide(page_id)
              size = { 512, 50 } }
 end
 
+local function build_voice_page()
+    local ob = options_builder
+    return { id = "xrr_voice", sh = true, gr = {
+        { id = "slide_xrr_voice", type = "slide", link = "ui_options_slider_sound", text = "ui_mm_menu_xrr_voice", size = {512, 50} },
+        chk("voice_enable",    "xrr_voice_enable"),
+        { id = "voice_device", type = "list", val = 0, cmd = "xrr_voice_device",
+          curr = { get_console_cmd, 0, "xrr_voice_device" },
+          content = { cont_voice_device }, no_str = true },
+        ob.track { id = "voice_volume", cmd = "xrr_voice_volume", step = 5,
+                   curr = { curr_num, "xrr_voice_volume" } },
+        ob.track { id = "voice_radio_volume", cmd = "xrr_voice_radio_volume", step = 5,
+                   curr = { curr_num, "xrr_voice_radio_volume" } },
+        ob.track { id = "voice_radio_noise", cmd = "xrr_voice_radio_noise", step = 5,
+                   curr = { curr_num, "xrr_voice_radio_noise" } },
+        ob.track { id = "voice_mic_volume", cmd = "xrr_voice_mic_volume", step = 5,
+                   curr = { curr_num, "xrr_voice_mic_volume" } },
+        -- no_str: the entries name their own string ids instead of ui_mm_lst_*.
+        { id = "voice_mode", type = "list", val = 0, cmd = "xrr_voice_mode",
+          curr = { get_console_cmd, 0, "xrr_voice_mode" },
+          content = { { "ptt",  "ui_mm_sound_xrr_voice_voice_mode_ptt" },
+                      { "open", "ui_mm_sound_xrr_voice_voice_mode_open" } },
+          no_str = true },
+        ob.track { id = "voice_sensitivity", cmd = "xrr_voice_sensitivity", step = 5,
+                   curr = { curr_num, "xrr_voice_sensitivity" } },
+        chk("voice_denoise",   "xrr_voice_denoise"),
+        { id = "voice_selftest", type = "button", functor_ui = { toggle_selftest } },
+    }, }
+end
+
 local function build_page()
     local ob = options_builder
     return {
@@ -111,33 +140,6 @@ local function build_page()
                 -- Wire-carried, but it is the placer's own value: not a peer-locked session rule.
                 ob.track { id = "tag_duration", cmd = "xrr_tag_duration", step = 5,
                            curr = { curr_num, "xrr_tag_duration" } },
-            }, },
-            { id = "xrr_sound", sh = true, gr = {
-                slide("xrr_sound"),
-                chk("chat_enable",     "xrr_chat_enable"),
-                chk("chat_sound",      "xrr_chat_sound"),
-                chk("voice_enable",    "xrr_voice_enable"),
-                { id = "voice_device", type = "list", val = 0, cmd = "xrr_voice_device",
-                  curr = { get_console_cmd, 0, "xrr_voice_device" },
-                  content = { cont_voice_device }, no_str = true },
-                ob.track { id = "voice_volume", cmd = "xrr_voice_volume", step = 5,
-                           curr = { curr_num, "xrr_voice_volume" } },
-                ob.track { id = "voice_radio_volume", cmd = "xrr_voice_radio_volume", step = 5,
-                           curr = { curr_num, "xrr_voice_radio_volume" } },
-                ob.track { id = "voice_radio_noise", cmd = "xrr_voice_radio_noise", step = 5,
-                           curr = { curr_num, "xrr_voice_radio_noise" } },
-                ob.track { id = "voice_mic_volume", cmd = "xrr_voice_mic_volume", step = 5,
-                           curr = { curr_num, "xrr_voice_mic_volume" } },
-                -- no_str: the entries name their own string ids instead of ui_mm_lst_*.
-                { id = "voice_mode", type = "list", val = 0, cmd = "xrr_voice_mode",
-                  curr = { get_console_cmd, 0, "xrr_voice_mode" },
-                  content = { { "ptt",  "ui_mm_xrrazom_xrr_sound_voice_mode_ptt" },
-                              { "open", "ui_mm_xrrazom_xrr_sound_voice_mode_open" } },
-                  no_str = true },
-                ob.track { id = "voice_sensitivity", cmd = "xrr_voice_sensitivity", step = 5,
-                           curr = { curr_num, "xrr_voice_sensitivity" } },
-                chk("voice_denoise",   "xrr_voice_denoise"),
-                { id = "voice_selftest", type = "button", functor_ui = { toggle_selftest } },
             }, },
             { id = "xrr_hosting", sh = true, gr = {
                 slide("xrr_hosting"),
@@ -261,7 +263,6 @@ end
 local KB_GROUP = [[
 	<group name="kb_grp_xrrazom">
 		<command id="kb_xrr_tag"						exe="xrr_tag"/>
-		<command id="kb_xrr_chat"						exe="xrr_chat"/>
 		<command id="kb_xrr_voice_ptt"					exe="xrr_voice_ptt"/>
 	</group>
 ]]
@@ -283,6 +284,12 @@ function on_xml_read()
         base()
         -- Append, never insert: init_opt_coder addresses vanilla subtrees by
         -- hardcoded index, and re-running it re-appends the whole radio playlist.
+        for _, page in ipairs(ui_options.options) do
+            if page.id == "sound" then
+                table.insert(page.gr, build_voice_page())
+                break
+            end
+        end
         table.insert(ui_options.options, build_page())
     end
 
