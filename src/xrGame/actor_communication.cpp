@@ -33,11 +33,19 @@
 #include "xrRazom/bridge/xrr_bridge_core.h"  // xrRazom
 #include "xrRazom/bridge/xrr_bridge_social.h"  // xrRazom
 
+#include "zone_news.h"
+
 void CActor::AddGameNews(GAME_NEWS_DATA& news_data)
 {
 	GAME_NEWS_VECTOR& news_vector = game_news_registry->registry().objects();
 	news_data.receive_time = Level().GetGameTime();
-	news_vector.push_back(news_data);
+	GAME_NEWS_DATA entry = news_data;
+	if (entry.m_type == GAME_NEWS_DATA::eNews)
+	{
+		entry.news_caption = zone_news_value(entry.news_caption, true);
+		entry.news_text = zone_news_value(entry.news_text, true);
+	}
+	news_vector.push_back(entry);
 
 	if (CurrentGameUI())
 	{

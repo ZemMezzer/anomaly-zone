@@ -1,147 +1,28 @@
--- Host-only mailboxes. Two generations keep the last good snapshot on a short write.
--- Only data is parsed here. Network strings never become paths or executable Lua.
-local rooms,version,active
-local function path(n)
-    return getFS():update_path("$app_data_root$","zos_mail_"..n..".dat")
-end
-
-function identity(id,nick)
-    if type(id)~="string" or #id>20 or (id~="host" and not id:match("^[1-9]%d*$")) then return end
-    if type(nick)~="string" or #nick>80 or not nick:find("%S") or nick:find("%c") then return end
-    return id.."/"..nick
-end
-
-function valid(key)
-    if type(key)~="string" then return false end
-    local id,name=key:match("^([^/]+)/(.+)$")
-    return identity(id,name)==key
-end
-
-local function pair(a,b)
-    if b<a then a,b=b,a end
-    return a.."\t"..b
-end
-
-local function checksum(s)
-    local a,b=1,0
-    for i=1,#s do
-        a=(a+s:byte(i))%65521
-        b=(b+a)%65521
-    end
-    return b*65536+a
-end
-
-local function load_slot(n)
-    local f,why,code=io.open(path(n),"rb")
-    if not f then return nil,code~=2 end
-    local raw=f:read("*a")
-    f:close()
-    local sum,data=raw:match("^(%d+)\n(.+)$")
-    if not data or tonumber(sum)~=checksum(data) then return nil,true end
-    local gen,body=data:match("^(%d+)\n(.*)$")
-    if not gen then return nil,true end
-    local all,r={}
-    for line in body:gmatch("([^\n]+)\n") do
-        local a,b=line:match("^P\t([^\t]+)\t([^\t]+)$")
-        if a and valid(a) and valid(b) and a<b then
-            r={a=a,b=b}
-            all[pair(a,b)]=r
-        else
-            local id,side,flag,clock,text=line:match("^M\t(%d+)\t([ab])\t([01])\t(%d%d:%d%d)\t(.+)$")
-            if not r or not id or #text>84 or text:find("%c") then return nil,true end
-            r[#r+1]={id=tonumber(id),sender=r[side],unread=flag=="1",time=clock,body=text}
+-- Format only the viewer's summaries. Full turns are returned for one open thread.
+local notes=zos_notifications
+local function tr(key) return game.translate_string("st_zdesk_"..key) end
+function rows(selected)
+    local rows,id=game.zone_mail_view(selected)
+    for _,row in ipairs(rows) do
+        local m=row.last
+        row.general=row.key=="general"
+        row.title=row.general and tr("channel") or row.title
+        row.unread=row.count>0
+        row.latest=m and m.id or 0
+        row.body=tr("channel_hint")
+        if m then
+            local name,body=notes.render(m)
+            if m.author==id then name=tr("me") end
+            if row.general or m.author==id then body=name..": "..body end
+            row.title=row.title or name
+            row.body,row.time=body,m.time
+            if not row.general and not row.player and m.icon~="" then row.icon=m.icon end
         end
     end
-    return {rooms=all,version=tonumber(gen),slot=n}
-end
-
-function reset()
-    rooms,version,active=nil,nil,nil
-end
-
-local function open()
-    if rooms then return true end
-    local a,badA=load_slot(1)
-    local b,badB=load_slot(2)
-    if b and (not a or b.version>a.version) then a=b end
-    if a then rooms,version,active=a.rooms,a.version,a.slot
-    elseif badA or badB then return false
-    else rooms,version,active={},0,2 end
-    return true
-end
-
-local function write()
-    local rows={tostring(version+1)}
-    for key,r in pairs(rooms) do
-        rows[#rows+1]="P\t"..key
-        for _,m in ipairs(r) do
-            rows[#rows+1]=table.concat({"M",m.id,m.sender==r.a and "a" or "b",m.unread and "1" or "0",m.time,m.body},"\t")
-        end
-    end
-    local data=table.concat(rows,"\n").."\n"
-    local f=io.open(path(3-active),"wb")
-    if not f then return false end
-    local ok=f:write(tostring(checksum(data)).."\n"..data)
-    local flushed=f:flush()
-    local closed=f:close()
-    if not (ok and flushed and closed) then return false end
-    version,active=version+1,3-active
-    return true
-end
-
-local function commit()
-    local ok,saved=pcall(write)
-    if ok and saved then return true end
-    reset()
-    return false
-end
-
--- Remember only contacts who actually shared a session.
-function meet(keys)
-    if not open() then return false end
-    local changed=false
-    for i,a in ipairs(keys) do
-        for j=i+1,#keys do
-            local b=keys[j]
-            local key=pair(a,b)
-            if a~=b and not rooms[key] then
-                rooms[key]={a=a<b and a or b,b=a<b and b or a}
-                changed=true
-            end
-        end
-    end
-    return not changed or commit()
-end
-
-function each(owner,fn)
-    if not open() then return false end
-    for _,r in pairs(rooms) do
-        if r.a==owner then fn(r.b,r) elseif r.b==owner then fn(r.a,r) end
-    end
-    return true
-end
-
-function change(owner,contact,op,arg)
-    if not open() then return nil,"mail_disk" end
-    local r=rooms[pair(owner,contact)]
-    if not r then return nil,"peer_left" end
-    if op=="S" then
-        local count=0
-        for _,m in ipairs(r) do
-            if m.sender==owner and m.unread then count=count+1 end
-        end
-        if count>=40 then return nil,"mail_full" end
-        local _,_,_,h,m=game.get_game_time():get()
-        table.insert(r,1,{id=version+1,sender=owner,body=arg,time=string.format("%02d:%02d",h,m),unread=true})
-        -- Never evict undelivered messages to make room for newer ones.
-        for i=#r,41,-1 do if not r[i].unread then table.remove(r,i) end end
-    elseif op=="R" then
-        local changed=false
-        for _,m in ipairs(r) do
-            if m.sender~=owner and m.unread and m.id<=arg then m.unread=false changed=true end
-        end
-        if not changed then return r end
-    else return nil,"send_failed" end
-    if not commit() then return nil,"mail_disk" end
-    return r
+    table.sort(rows,function(a,b)
+        if a.general~=b.general then return a.general end
+        if a.latest~=b.latest then return a.latest>b.latest end
+        return a.key<b.key
+    end)
+    return rows,id
 end

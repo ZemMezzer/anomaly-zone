@@ -20,18 +20,31 @@ local captions={
     book={"encyclopedia","image_checkbox","message_checkbox"},
     contacts={"contacts","auto_check","show_all"},
 }
+local caption_keys={
+    image_checkbox="st_pda_encyclopedia_image_checkbox", message_checkbox="st_pda_encyclopedia_message_checkbox",
+    auto_check="pda_companions_auto", show_all="pda_show_known_contacts",
+}
 local function add_captions(host,id)
     local fields=captions[id]
     if not fields then return end
-    local xml=CScriptXmlInit()
-    xml:ParseFile("pda_"..fields[1]..".xml")
+    local xml
     for i=2,#fields do
-        local label=xml:InitTextWnd(fields[i].."_label",host)
-        label:SetEllipsis(true)
-        label:SetTextColor(ink)
+        local name="zos_label_"..fields[i]
+        local child=host:FindChild(name)
+        local label=child and child:cast_TextWnd()
+        if not label then
+            if not xml then
+                xml=CScriptXmlInit()
+                xml:ParseFile("pda_"..fields[1]..".xml")
+            end
+            label=xml:InitTextWnd(fields[i].."_label",host)
+            label:SetWindowName(name)
+            label:SetEllipsis(true)
+            label:SetTextColor(ink)
+        end
+        label:SetText(game.translate_string(caption_keys[fields[i]]))
     end
 end
-local labelled={}
 -- The guide can be created by an unlock before the desktop registers.
 -- Observe its two controls on the active tab, even for an existing instance.
 local images_above,display_messages
@@ -100,7 +113,7 @@ local function refresh_stats(host)
             field:Enable(false)
             field:SetTextColor(GetARGB(255,10,29,46))
             local key=i==19 and "money" or i
-            stat_rows[i]={field=field,label=game.translate_string("pda_stat_"..key)}
+            stat_rows[i]={field=field,key="pda_stat_"..key}
         end
         stat_rows[1].field:SetWindowName("zdm_first_stat")
     end
@@ -108,8 +121,8 @@ local function refresh_stats(host)
     stat_refresh=time_global()+1000
     for i,row in ipairs(stat_rows) do
         local value=tostring(pda.get_stat(i-1) or "")
-        if row.value~=value then
-            row.field:SetText(row.label.."  "..value)
+        if host or row.value~=value then
+            row.field:SetText(game.translate_string(row.key).."  "..value)
             row.value=value
         end
     end
@@ -188,13 +201,7 @@ function bind(menu,page)
     if key=="rank" then refresh_stats(pane) end
     local ok,err=pcall(bind_controls,pane,key)
     if not ok then printf("! [ZoneDesktop] control skin: %s",tostring(err)) end
-    if captions[key] and not labelled[key] then
-        local host=menu:GetActiveDialog()
-        if host then
-            add_captions(host,key)
-            labelled[key]=true
-        end
-    end
+    if captions[key] and pane then add_captions(pane,key) end
 end
 
 function update(page)
@@ -252,6 +259,20 @@ function install_palette()
     theme_relations(ui_pda_contacts_tab.pda_contacts_tab or _G.pda_contacts_tab)
     local book=ui_pda_encyclopedia_tab
     local entry=book.pda_encyclopedia_tab or _G.pda_encyclopedia_tab
+    -- The stock singleton retains the XML caption, categories and selected
+    -- article across HUD rebuilds. Keep one live view per current language.
+    if entry then
+        local get_view=book.get_ui
+        local lang=system_ini():r_string("string_table","language")
+        local view
+        book.get_ui=function()
+            local current=system_ini():r_string("string_table","language")
+            if lang~=current then
+                lang,view=current,entry()
+            end
+            return view or get_view()
+        end
+    end
     local describe=book.UpdateDescr
     if describe then
         book.UpdateDescr=function(section,str)

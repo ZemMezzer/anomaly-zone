@@ -47,7 +47,7 @@ local function blur(ui)
         input:Show(false)
     end
 end
-local function field(ctx,input,value,x,y,w,h)
+local function field(ctx,input,value,x,y,w,h,inset)
     local ui=ctx.ui
     ui:Box(x,y+2,w,h,line)
     ui:Box(x,y,w,h,line)
@@ -55,7 +55,7 @@ local function field(ctx,input,value,x,y,w,h)
     if not ui.dialog and not ui.web_active then
         input:SetText(value)
         input:Enable(true)
-        zos_controls.place(input,28+x+3,54+y+2,w-6,h-4)
+        zos_controls.place(input,28+x+3,54+y+2,w-6-(inset or 0),h-4)
     end
 end
 local function toolbar(ctx,page)
@@ -72,15 +72,23 @@ local function toolbar(ctx,page)
     tool(89,"home","web_home",true)
     ui.web_searching=page.url==home or page.query~=nil
     ui.web_location=ui.web_searching and home or page.url
-    field(ctx,ui.web_address,ui.web_location,139,46,490,37)
-    link(ui,tr("go"),636,46,72,37,"web_go")
+    field(ctx,ui.web_address,ui.web_location,139,46,569,37,40)
+    local arrow=ui:Icon("zweb_go_arrow",678,51,27)
+    arrow:SetTextureColor(blue)
+    ui:Button(667,46,41,37,"web_go")
     tool(716,bookmark(ctx,page.url) and "saved" or "star","web_star",web.get(page.url)~=nil)
+end
+local function search_button(ui,x,y,w,h)
+    ui:Box(x,y,w,h,blue)
+    local size=h-16
+    image(ui,"search",x+(w-size*0.78)/2,y+8,size*0.78,size)
+    ui:Button(x,y,w,h,"web_search")
 end
 local function start(ctx,page)
     local ui=ctx.ui
     image(ui,"word",259,138,246,104)
-    field(ctx,ui.web_input,"",108,271,442,52)
-    link(ui,tr("search"),550,271,106,52,"web_search")
+    field(ctx,ui.web_input,"",108,271,493,52)
+    search_button(ui,601,271,55,52)
     ui:Text(tr("web_hint"),55,333,654,35,"center",gray)
     local bookmarks={}
     for _,url in ipairs(ctx.data.bookmarks) do
@@ -107,8 +115,8 @@ local function results(ctx,page)
     local ui=ctx.ui
     local items=web.search(page.query)
     image(ui,"word",22,103,107,45)
-    field(ctx,ui.web_input,page.query,148,104,472,42)
-    link(ui,tr("search"),620,104,113,42,"web_search")
+    field(ctx,ui.web_input,page.query,148,104,537,42)
+    search_button(ui,685,104,48,42)
     ui:Text(tr("found").."  "..#items,27,154,215,38,"label",gray)
     ui:Pager(page.offset,4,#items,154,"web_prev","web_next")
     ui:Box(0,195,764,1,line)

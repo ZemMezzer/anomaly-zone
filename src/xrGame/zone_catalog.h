@@ -5,6 +5,7 @@
 #include <unordered_set>
 #include <string>
 #include <random>
+#include "zone_mail.h"
 #include "Actor.h"
 #include "ActorCondition.h"
 #include "relation_registry.h"
@@ -105,6 +106,7 @@ inline bool read_file(const fs::path& src, std::string& data, size_t limit)
 }
 
 // Validate the header and all payloads together before decoding any Lua data.
+constexpr u32 world_tag = 0x32575A41;
 struct Record
 {
     struct Header
@@ -114,6 +116,8 @@ struct Record
         char reserved[2];
     } h{};
     std::array<std::string, 4> parts;
+    // Optional typed section after the four fixed payloads, before the file CRC.
+    std::string mail;
     static constexpr size_t limit = 256u << 20;
     bool load(const fs::path& path, u32 tag, const std::string& id)
     {
@@ -132,6 +136,21 @@ struct Record
             s.resize(h.sizes[i]);
             if (!f.read(s.data(), s.size())) return false;
             if (!s.empty()) crc = crc32(s.data(),h.sizes[i],crc);
+        }
+        mail.clear();
+        const auto tail = f.tellg();
+        f.seekg(0,std::ios::end);
+        const auto remaining = f.tellg()-tail;
+        f.seekg(tail);
+        if (tag == world_tag && remaining > 4)
+        {
+            u32 section[2];
+            if (!f.read(reinterpret_cast<char*>(section), sizeof(section)) ||
+                section[0] != zone_mail::tag || !section[1] || section[1] > limit-total) return false;
+            mail.resize(section[1]);
+            if (!f.read(mail.data(), mail.size())) return false;
+            crc = crc32(section, sizeof(section), crc);
+            crc = crc32(mail.data(), section[1], crc);
         }
         u32 stored;
         return f.read(reinterpret_cast<char*>(&stored),sizeof(stored)) && stored == crc && f.peek() == EOF;
@@ -152,6 +171,13 @@ struct Record
         }
         std::string bytes(reinterpret_cast<const char*>(&h),sizeof(h));
         for (auto& s : parts) bytes += s;
+        if (!mail.empty())
+        {
+            if (tag != world_tag || mail.size() > limit-total) return false;
+            const u32 section[] = {zone_mail::tag, u32(mail.size())};
+            bytes.append(reinterpret_cast<const char*>(section),sizeof(section));
+            bytes += mail;
+        }
         const u32 crc = crc32(bytes.data(),u32(bytes.size()));
         bytes.append(reinterpret_cast<const char*>(&crc),sizeof(crc));
         return write_atomic(path,bytes);
@@ -165,7 +191,7 @@ struct Storage
     fs::path path(const std::string& id) const { return saves()/folder/(id+ext); }
 };
 inline const Storage CharacterStorage{"characters",".character",0x31435A41};
-inline const Storage ExpeditionStorage{"expeditions",".world",0x32575A41};
+inline const Storage ExpeditionStorage{"expeditions",".world",world_tag};
 inline const Storage& store(bool world) { return world ? ExpeditionStorage : CharacterStorage; }
 inline const char* extensions[] = {".scop",".scoc",".xrr_peers"};
 inline std::string slot(const std::string& id) { return "az_"+id+"_1"; }
@@ -255,6 +281,7 @@ inline int save(lua_State* L)
         if (!lua_isstring(L,5)) return 0;
         const char* state=lua_tolstring(L,5,&n);
         r.parts[2].assign(state,n);
+        if (!zone_mail::save(id,r.mail)) return 0;
         for (int i : {0,2})
         {
             const auto p=saves()/(slot(id)+extensions[i]);
@@ -286,6 +313,7 @@ inline bool stage_world(LPCSTR id)
     size_t offset=0;
     staged_id.clear();
     if (!split_rules(r.parts[0],keys,offset) || !staged.resolve(keys.faction,keys.start)) return false;
+    if (!zone_mail::stage(r.mail)) return false;
     staged_id=id;
     for (int i=2;i>=0;--i)
     {
@@ -333,7 +361,7 @@ inline int selection(lua_State* L)
 {
     if (lua_gettop(L))
     {
-        if (lua_isnil(L,1)) { session.clear(); return 0; }
+        if (lua_isnil(L,1)) { zone_mail::select("","",""); session.clear(); return 0; }
         GameSession next;
         next.character=luaL_checkstring(L,1);
         next.mode=luaL_checkstring(L,2);
@@ -354,6 +382,7 @@ inline int selection(lua_State* L)
             if (next.world!=session.world || next.character!=session.character) return 0;
             next.rules=session.rules;
         }
+        zone_mail::select(next.mode,next.world,next.character);
         session=std::move(next);
         lua_pushboolean(L,1);
         return 1;
@@ -427,6 +456,7 @@ inline int goodwill(lua_State* L)
 }
 inline void bind(lua_State* L)
 {
+    zone_mail::bind(L);
     lua_getglobal(L,"game");
     const luaL_Reg methods[]={{"zone_vitals",vitals},{"zone_ids",ids},{"zone_get",get},{"zone_save",save},
         {"zone_create_character",create_character},{"zone_uid",uid},{"zone_session",selection},{"zone_goodwill",goodwill},{nullptr,nullptr}};

@@ -1,0 +1,8 @@
+<w>
+    <file name="ui\zos_actions">
+        <texture id="zweb_search" x="0" y="0" width="64" height="64"/>
+        <texture id="zos_send" x="64" y="0" width="64" height="64"/>
+        <texture id="zweb_go_arrow" x="0" y="64" width="64" height="64"/>
+        <texture id="zos_round" x="66" y="66" width="60" height="60"/>
+    </file>
+</w>

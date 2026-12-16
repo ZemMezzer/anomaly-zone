@@ -27,6 +27,9 @@
 #include "PHScriptCall.h"
 #include "script_engine.h"
 #include "zone_catalog.h"
+#include "ui/xrUIXmlParser.h"
+#include "zone_news.h"
+#include "xrRazom/sync/xrr_news_i18n.h"
 #include "game_cl_single.h"
 #include "game_sv_single.h"
 #include "map_manager.h"
@@ -1395,6 +1398,48 @@ LPCSTR tutorial_name()
 	return "invalid";
 }
 
+// Dynamic news is assembled from already translated fragments. Supply the
+// local dictionary once per language, never send it over the network.
+// A rendered news line can also come from a different locale (e.g. a delayed
+// report). Read only notification vocabulary, without switching the game language.
+static luabind::object zone_news_strings(LPCSTR lang)
+{
+	auto result = luabind::newtable(ai().script_engine().lua());
+	if (!lang || strlen(lang) != 3 || strspn(lang, "abcdefghijklmnopqrstuvwxyz") != 3)
+		return result;
+	string_path folder, path;
+	strconcat(sizeof(folder), folder, "text\\", lang);
+	for (auto file : {"ui_st_screen.xml", "ui_st_pda.xml", "st_dynamic_news.xml", "st_game_relations.xml",
+		"st_generate_fnames.xml", "st_generate_snames.xml"})
+	{
+		strconcat(sizeof(path), path, folder, "\\", file);
+		if (!FS.exist("$game_config$", path)) continue;
+		CUIXml xml;
+		xml.Load(CONFIG_PATH, folder, file);
+		for (auto* node = xml.GetRoot()->FirstChild("string"); node; node = node->NextSibling("string"))
+		{
+			const auto id = xml.ReadAttrib(node, "id", nullptr);
+			auto* text = node->FirstChild("text");
+			if (!id || !text) continue;
+			const auto value = xml.Read(text, nullptr);
+			if (value && *value) result[id] = value;
+		}
+	}
+	return result;
+}
+
+static luabind::object zone_mail_strings()
+{
+	auto result = luabind::newtable(ai().script_engine().lua());
+	if (auto* data = CStringTable::getPData())
+		for (const auto& kv : data->m_StringTable)
+			if (kv.first.size() && kv.second.size() && kv.second.size() <= 4096 &&
+				(!strncmp(kv.first.c_str(), "st_dyn_", 7) || !strncmp(kv.first.c_str(), "name_", 5) || !strncmp(kv.first.c_str(), "lname_", 6) ||
+				 strstr(kv.first.c_str(), "_name") || strstr(kv.first.c_str(), "surname")))
+				result[kv.first.c_str()] = kv.second.c_str();
+	return result;
+}
+
 LPCSTR translate_string(LPCSTR str)
 {
 	return *CStringTable().translate(str);
@@ -2703,6 +2748,18 @@ static luabind::object journal_dialogues()
 
 // ZoneOS owns the inbox and relays public messages itself. Display locally
 // without appending to the actor's news journal or broadcasting a second time.
+// The history stores string IDs and template arguments in the existing two
+// string fields. Do not touch live HUD items, player messages or dialogue records.
+shared_str zone_news_value(const shared_str& raw, bool archive)
+{
+	if (!raw.size()) return raw;
+	luabind::functor<LPCSTR> fn;
+	if (!ai().script_engine().functor(archive ? "zos_notifications.archive_news" : "zos_notifications.render_news", fn))
+		return raw;
+	LPCSTR value = fn(raw.c_str());
+	return value && *value && strlen(value) < 4000 ? shared_str(value) : raw;
+}
+
 static bool show_pda_notification(LPCSTR caption, LPCSTR text, LPCSTR icon, int duration)
 {
 	if (!g_pGameLevel || !Level().game || !icon || !*icon || !text || !*text)
@@ -2741,6 +2798,7 @@ void update_pda_news_from_uiwindow(CUIWindow* CUIWindowPItem) {
 	auto news = pItem->getNews();
 	if (!news) {
 		Msg("![update_pda_news_from_uiwindow] cannot get news from pItem");
+		return;
 	}
 
 	GAME_NEWS_VECTOR& news_vector = Actor()->game_news_registry->registry().objects();
@@ -2748,8 +2806,8 @@ void update_pda_news_from_uiwindow(CUIWindow* CUIWindowPItem) {
 		return d.receive_time == news->receive_time;
 	});
 	if (newsVectorRes != news_vector.end()) {
-		newsVectorRes->news_caption = pItem->UICaptionText.GetText();
-		newsVectorRes->news_text = pItem->UIMsgText.GetText();
+		newsVectorRes->news_caption = zone_news_value(pItem->UICaptionText.GetText(), true);
+		newsVectorRes->news_text = zone_news_value(pItem->UIMsgText.GetText(), true);
 		newsVectorRes->texture_name = pItem->UIIcon.m_TextureName.c_str();
 		CurrentGameUI()->UpdatePda();
 	}
@@ -3507,6 +3565,10 @@ void CLevel::script_register(lua_State* L)
 		def("zone_rename", &zone_catalog::rename_entry),
 		def("zone_stage_world", &zone_catalog::stage_world),
 		def("zone_erase", &zone_catalog::erase),
+		def("zone_mail_key", &XrrNewsI18n::text_key),
+		def("zone_mail_name", &XrrNewsI18n::name_key),
+		def("zone_mail_strings", &zone_mail_strings),
+		def("zone_news_strings", &zone_news_strings),
 		def("journal_dialogues", &journal_dialogues),
 		def("show_pda_notification", &show_pda_notification),
 		def("change_game_news_show_time", &change_game_news_show_time),

@@ -6,9 +6,16 @@ local accent=theme.accent
 local function tr(key) return game.translate_string("st_zdesk_"..key) end
 local rect,place=zos_controls.rect,zos_controls.place
 local function sender(self,row,index,x,y)
+    if row.general then self:Icon(3,x+7,y,62) return end
     if row.id then self:Icon(2,x+7,y,62) return end
     local icon=row.icon or zos_notifications.faction_icon(row.title)
     local w,h=64,48
+    -- Mail icons share the tile layer so the unread badge can overlap them.
+    if self.page=="mail" and icon and icon~="" then
+        local avatar=self:Icon(icon,x,y+7,h)
+        avatar:SetWndSize(vector2():set(w,h))
+        return
+    end
     local pic=self.portraits[index]
     if row.px then
         pic:InitTexture([[ui\ui_actor_portrets]])
@@ -26,6 +33,24 @@ local function sender(self,row,index,x,y)
     pic:SetStretchTexture(true)
     place(pic,28+x,54+y+(62-h)/2,w,h)
 end
+local function unread_badge(self,count,mid)
+    local text=count>999 and "999+" or tostring(count)
+    local font=self.measure.center
+    font:SetText(text)
+    font:AdjustWidthToText()
+    local aspect=4*device().height/(3*device().width)
+    local size=math.max(23,(font:GetWidth()+6)/aspect)
+    local cx,cy=math.min(65,82-size*aspect/2),mid-23
+    local function disk(d,color)
+        local icon=self:Icon("zos_round",cx-d*aspect/2,cy-d/2,d)
+        icon:SetWndSize(vector2():set(d*aspect,d))
+        icon:SetTextureColor(color)
+    end
+    disk(size+2.5,white)
+    disk(size,accent())
+    self:Text(text,cx-28,cy-size/2,56,size,"center",white)
+end
+
 -- Keep page navigation with the content, only when it spans multiple pages.
 local page_size=6
 local function list(self)
@@ -52,6 +77,8 @@ local function list(self)
         self:Text(row.title~="" and row.title or tr(row.dialogue and "dialogues" or "mail"),87,mid-36,row.dialogue and 477 or mail and 565 or 662,35,"label",ink)
         self:Text(row.body,87,mid,662,35,"label",gray)
         if row.time then self:Text(row.time,row.dialogue and 568 or 663,mid-36,row.dialogue and 180 or 80,35,"center",blue) end
+        if row.player then self:Box(64,mid+17,13,13,row.online and GetARGB(255,43,138,73) or gray) end
+        if mail and row.count and row.count>0 then unread_badge(self,row.count,mid) end
         self:Button(0,y,W,height,"detail",row)
     end
 end

@@ -1,20 +1,11 @@
--- NPC mail shares one inbox. Only radio traffic is replicated to peers.
 local installed=false
 local serial=0
--- Keep the local receipt tone out of xrRazom's pending news broadcast.
-local function tone(sound,voice)
-    if sound then xr_sound.set_sound_play(AC_ID,sound) end
-    if voice and sound_theme.theme[voice] then xr_sound.set_sound_play(AC_ID,voice) end
-end
-local function receive(name,body,icon,sound,voice)
-    if not db.actor or not zos_notifications.push(name,body,nil,icon) then return false end
-    if xrr_without_news_broadcast then xrr_without_news_broadcast(tone,sound,voice)
-    else tone(sound,voice) end
-    return true
-end
-local function deliver(name,body,icon,delay,sound,voice)
+local codec=zos_notifications
+local function deliver(name,body,icon,delay,sound,voice,sender,target)
+    local title,text=codec.name_key(name),codec.encode(body)
+    if text=="" then return false end
     local function arrive()
-        receive(name,body,icon,sound~=false and (sound or "pda_tips") or nil,voice)
+        zos_peers.letter(target,sender,title,text,icon,sound,voice)
         return true
     end
     if delay and delay>0 then
@@ -22,6 +13,12 @@ local function deliver(name,body,icon,delay,sound,voice)
         CreateTimeEvent("zos_letter",tostring(serial),delay,arrive)
     else arrive() end
     return true
+end
+
+-- Host-side API for one-way story mail. Use stable story and string-table IDs.
+function story_message(target,story,name_key,text_key,icon)
+    if type(story)~="string" or story=="" or not name_key or not text_key or XrrIsConnected() then return false end
+    return zos_peers.letter(target,story,codec.name_key(name_key),codec.encode(text_key),icon)
 end
 
 local function tip(sender,story)
@@ -34,32 +31,13 @@ end
 
 -- Off-level SOS calls use faction icons, but have an NPC speaker.
 local group_sources={"SOSBattleOffline","SOSWarfareCapture"}
-local radio="zos:channel1"
-local function announce(header,body,icon,sound)
-    local cue
-    if sound=="danger" then cue="pda_alarm"
-    elseif sound~="no_sound" then cue="pda_tips" end
-    return receive(header,body,icon,cue)
-end
 local function public_tip(header,msg,sender,sound,mode,delay)
+    if XrrIsConnected() then return true end
     local icon=mode=="npc" and sender or news_manager.tips_icons[sender]
-    local body=zos_notifications.clean(game.translate_string(msg))
-    local name=zos_notifications.clean(header)
     item_device.drain_device_on_event(db.actor:item_in_slot(8),nil,1)
-    local function arrive()
-        if announce(name,body,icon,sound) then
-            -- Only public radio traffic is relayed to the rest of the session.
-            if XrrIsHosted and XrrIsHosted() and XrrPlayers():GetPeerCount()>0 then
-                xrr_script_event.send(radio,"",name:sub(1,120).."\n"..body:sub(1,860))
-            end
-        end
-        return true
-    end
-    if delay and delay>0 then
-        serial=serial+1
-        CreateTimeEvent("zos_channel",tostring(serial),delay,arrive)
-    else arrive() end
-    return true
+    local cue=sound=="danger" and "pda_alarm" or "pda_tips"
+    if sound=="no_sound" then cue=false end
+    return deliver(header,msg,icon,delay,cue)
 end
 
 local function install_channel()
@@ -76,14 +54,6 @@ local function install_channel()
             msg.It="zos_"..msg.It
         end
         return enqueue(self,ch,msg,...)
-    end
-    if XrrPlayers and xrr_script_event then
-        xrr_script_event.register(radio,function(payload,sender)
-            if sender~="host" or not XrrIsConnected() or not db.actor
-                or type(payload)~="string" or #payload>981 then return end
-            local name,body=payload:match("^([^\n]+)\n([^\n]+)$")
-            if name and body then announce(zos_notifications.clean(name),zos_notifications.clean(body)) end
-        end)
     end
 end
 
@@ -103,7 +73,13 @@ local function install_tips()
                     icon=news_manager.tips_icons[sender]
                 end
                 if name then
-                    return deliver(name,game.translate_string(text),icon,timeout,"pda_tips",text)
+                    local request=codec.guide(text)
+                    if request then
+                        if not XrrIsConnected() then zos_peers.letter(nil,nil,codec.name_key(name),request,icon) end
+                        return true
+                    end
+                    local id=type(story)=="string" and story~="" and story or codec.name_key(name)
+                    return deliver(name,text,icon,timeout,"pda_tips",text,id)
                 end
             end
             return original(actor,text,timeout,sender,duration,story)
@@ -124,7 +100,7 @@ local function install_tips()
                 item_device.drain_device_on_event(db.actor:item_in_slot(8),nil,1)
                 local cue=sound=="danger" and "pda_alarm" or "pda_tips"
                 if sound=="no_sound" then cue=false end
-                return deliver(header,game.translate_string(msg),sender,timeout,cue)
+                return deliver(header,msg,sender,timeout,cue,nil,codec.name_key(header))
             end
         end
         -- Stock send_tip plays the tone before checking the icon and drops
@@ -165,13 +141,21 @@ local function adapt(key,t)
         if t[4] and not get_story_squad(t[4]) then return end
         local body=game.translate_string(text)
         if body==text then return fn(...) end
-        deliver(game.translate_string(t[1]),body,"ui_inGame2_"..t[2],t[3],"pda_task")
+        deliver(t[1],text,"ui_inGame2_"..t[2],t[3],"pda_task",nil,t[1])
     end
 end
 
 function install()
     if installed then return end
     installed=true
+    local parse=utils_data.parse_string_keys
+    utils_data.parse_string_keys=function(format,args,key)
+        local result=parse(format,args,key)
+        if not key and type(format)=="string" and type(args)=="table" then
+            codec.remember(format,args,result)
+        end
+        return result
+    end
     install_tips()
     install_channel()
     if xr_effects then for key,t in pairs(effects) do adapt(key,t) end end

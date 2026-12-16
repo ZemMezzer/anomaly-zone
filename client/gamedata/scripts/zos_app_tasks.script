@@ -28,11 +28,14 @@ local function dialogues()
     for _,line in ipairs(lines) do
         local id,role,name,speaker=line.title:match("^@az1:(%d+):([pn]):(.-)\031(.*)$")
         line.mine=role=="p" or (not id and line.title==actor)
-        line.author=line.mine and me or clean(game.translate_string(speaker or line.title))
+        line.author=line.mine and me or zos_notifications.speaker(speaker or line.title)
         line.body=clean(game.translate_string(line.body))
         if id then
-            line.partner=clean(name)
-            line.key=id..":"..line.partner
+            line.partner=zos_notifications.speaker(name)
+            local obj=level.object_by_id(tonumber(id))
+            if obj and obj.character_name and obj~=db.actor then line.partner=clean(obj:character_name()) end
+            if not line.mine then line.author=line.partner end
+            line.key="npc:"..id
             local known=ids[line.partner]
             if known==nil then ids[line.partner]=line.key
             elseif known~=line.key then ids[line.partner]=false end
@@ -58,6 +61,7 @@ local function dialogues()
                 byKey[key]=thread
             end
         end
+        if line.partner then thread.title=line.partner end
         if line.partner and line.icon then thread.icon=line.icon end
         thread.turns[#thread.turns+1]=line
         thread.time,thread.latest=line.time,i

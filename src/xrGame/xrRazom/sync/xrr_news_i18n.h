@@ -27,6 +27,10 @@ struct XrrNewsPart
 
 namespace XrrNewsI18n
 {
+    // Main-thread lookups for persistent PDA entries. Return input for literals.
+    pcstr text_key(pcstr text);
+    pcstr name_key(pcstr name);
+
     // Always succeeds: unmatched content becomes literal parts.
     void decompile(pcstr raw, xr_vector<XrrNewsPart>& out);
 

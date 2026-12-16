@@ -144,10 +144,12 @@ function request(page,payload)
     queued={target=page,section=current_app or tab,payload=payload}
     return true
 end
+local bar_name="zos_mobile_bar"
 class "ZoneMobileBar" (CUIScriptWnd)
 function ZoneMobileBar:__init() super()
     self:SetWndRect(rect(28,54,764,38))
     self:SetAutoDelete(false)
+    self:SetWindowName(bar_name)
     local xml=CScriptXmlInit()
     xml:ParseFile("ui_zone_desktop.xml")
     local function image(x,y,w,h,u,v,tw,th)
@@ -171,7 +173,7 @@ function ZoneMobileBar:__init() super()
     self.badge=image(116,0,30,38,1220,0,160,160)
     self.frame=image(586,5,35,28,1900,1100,124,80)
     self.battery=image(590,13,24,12,1230,1210,64,64)
-    label(36,65,tr("start"),"label")
+    self.start_label=label(36,65,tr("start"),"label")
     self.caption=label(153,268,"","label")
     self.time=label(510,65,"")
     self.percent=label(622,58,"")
@@ -229,6 +231,7 @@ function ZoneMobileBar:Refresh()
     self.refresh=time_global()+500
 end
 function ZoneMobileBar:Bind(page)
+    self.start_label:SetText(tr("start"))
     local app=page~="home" and page~="start"
     self.app=app
     -- Reserve only the space actually occupied by the window controls.
@@ -300,13 +303,15 @@ local function mount_shell(menu)
         menu:GetAbsoluteRect(origin)
         x,y=screen.x1-origin.x1+28,screen.y1-origin.y1+54
     end
+    -- ReloadLanguage rebuilds the native PDA while the Lua desktop survives.
+    -- Only reorder a bar that is attached to this particular menu.
     if not shell then
         shell=ZoneMobileBar()
-    else
+    elseif menu:FindChild(bar_name) then
         menu:DetachChild(shell)
     end
     shell:SetWndRect(rect(x,y,W,38))
-    menu:AttachChild(shell)
+    menu:AttachChildKeepOwner(shell)
     shell:Bind(active_page)
     shell:Enable(true)
     shell:Show(true)
@@ -452,6 +457,7 @@ local function load(data)
     zos_input.reset()
     zos_map.reset()
     zos.reset()
+    game.zone_mail_reset()
     zos_storage.restore(data)
     pending,direct_map,hidden_strip,current_app=nil,nil,nil,nil
     queued,relayer=nil,nil
@@ -503,6 +509,7 @@ function on_game_start()
     zos_input.install()
     zos_storage.restore({})
     zos_controls.install(ZoneDesktop,function() queued=nil end)
+    zos_peers.install()
     zos_letters.install()
     RegisterScriptCallback("on_news_received",zos_notifications.on_news)
     RegisterScriptCallback("actor_on_info_callback",info)

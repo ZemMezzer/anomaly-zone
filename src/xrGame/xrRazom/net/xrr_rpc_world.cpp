@@ -7,6 +7,7 @@
 #include "xrr_net_manager.h"
 #include "xrr_rpc_world.h"
 #include "xrr_send.h"
+#include "../../zone_mail.h"
 #include "xrr_time_authority.h"
 #include "xrr_world_entry.h"
 #include "../core/xrr_buf.h"
@@ -1177,6 +1178,36 @@ static void handle_session_reset(XrrDown& down)
     down.peer.net.request_session_reset();
 }
 
+// Mail never fans out: revalidate the selected character on each delivery.
+bool zone_mail::resolve(u64 target, std::string& id, std::string& name)
+{
+    auto* host = xrr_host();
+    if (!host || !target) return false;
+    auto* pm = host->net.get_player_manager();
+    const auto nick = pm->peer_nickname(target);
+    if (nick.empty() || !pm->is_ready(target)) return false;
+    const auto* data = host->net.peer_db().find(nick.c_str());
+    if (!data || data->netid != target || !data->connected || !data->has_character) return false;
+    id = data->character_id.c_str();
+    name = nick.c_str();
+    return !id.empty();
+}
+
+bool zone_mail::transmit(u64 target, const std::string& id, const XrrWriter& packet)
+{
+    if (!target)
+    {
+        auto* peer = xrr_peer();
+        return peer && xrr_send(*peer, XrrMsgType::ZONE_MAIL, packet.buf);
+    }
+    std::string current, name;
+    if (!resolve(target, current, name) || current != id) return false;
+    for (const auto& info : xrr_host()->net.get_player_manager()->peers())
+        if (info.netid == target && info.conn != k_HSteamNetConnection_Invalid)
+            return xrr_send_to_conn(info.conn, XrrMsgType::ZONE_MAIL, packet.buf);
+    return false;
+}
+
 // Dispatcher
 
 bool xrr_dispatch_world_up(XrrMsgType type, XrrUp& up)
@@ -1188,6 +1219,7 @@ bool xrr_dispatch_world_up(XrrMsgType type, XrrUp& up)
     case XrrMsgType::WORLD_USE_INTENT:     handle_use_intent(up); return true;
     case XrrMsgType::DESPAWN_REQUEST:      handle_despawn_request(up); return true;
     case XrrMsgType::TIME_ADVANCE_REQUEST: handle_time_advance_request(up); return true;
+    case XrrMsgType::ZONE_MAIL:            zone_mail::receive(up.sender, up.rd); return true;
     case XrrMsgType::SCRIPT_EVENT:         handle_script_event(up); return true;
     case XrrMsgType::PULSE_ANOMALY:        handle_pulse_anomaly(up); return true;
     case XrrMsgType::PEER_MINE_PLANT:      handle_peer_mine_plant(up); return true;
@@ -1213,6 +1245,7 @@ bool xrr_dispatch_world_down(XrrMsgType type, XrrDown& down)
     case XrrMsgType::WORLD_EFFECTOR:      handle_world_effector(down); return true;
     case XrrMsgType::LEVEL_MUSIC:         xrr_handle_level_music(down); return true;
     case XrrMsgType::PEER_SCREEN_MSG:     handle_peer_screen_msg(down); return true;
+    case XrrMsgType::ZONE_MAIL:           zone_mail::receive(0, down.rd); return true;
     case XrrMsgType::SCRIPT_EVENT:        handle_script_event(down); return true;
     case XrrMsgType::ANOMALY_ZONES_SYNC:  handle_anomaly_zones_sync(down); return true;
     case XrrMsgType::ZONE_STATE:          XrrZoneStateSync::handle(down.rd); return true;

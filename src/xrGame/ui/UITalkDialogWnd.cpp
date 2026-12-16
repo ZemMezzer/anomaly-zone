@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UITalkDialogWnd.h"
+#include "../xrRazom/sync/xrr_news_i18n.h"
 
 #include "xrUIXmlParser.h"
 #include "UIXmlInit.h"
@@ -210,10 +211,10 @@ static void record_talk(GAME_NEWS_DATA& entry, bool actorLine)
 		string64 prefix;
 		xr_sprintf(prefix, "@az1:%u:%c:", unsigned(partner->object_id()), actorLine ? 'p' : 'n');
 		xr_string caption(prefix);
-		caption += partner->Name();
+		caption += XrrNewsI18n::name_key(partner->Name());
 		caption += '\x1f';
 		if (entry.news_caption.size())
-			caption += entry.news_caption.c_str();
+			caption += actorLine ? entry.news_caption.c_str() : XrrNewsI18n::name_key(entry.news_caption.c_str());
 		LPCSTR partnerIcon = partner->IconName();
 		entry.news_caption = caption.c_str();
 		if (partnerIcon && *partnerIcon)
@@ -232,10 +233,7 @@ void CUITalkDialogWnd::AddAnswer(LPCSTR SpeakerName, LPCSTR str, bool bActor)
 	GAME_NEWS_DATA news_data;
 	news_data.news_caption = SpeakerName;
 
-	xr_string res;
-	res = "%c[250,255,232,208]";
-	res += str;
-	news_data.news_text = res.c_str();
+	news_data.news_text = XrrNewsI18n::text_key(str);
 
 	news_data.m_type = GAME_NEWS_DATA::eTalk;
 	CUICharacterInfo& ci = bActor ? UICharacterInfoLeft : UICharacterInfoRight;
@@ -255,7 +253,7 @@ void CUITalkDialogWnd::AddIconedAnswer(LPCSTR caption, LPCSTR text, LPCSTR textu
 
 	GAME_NEWS_DATA news_data;
 	news_data.news_caption = caption;
-	news_data.news_text._set(text);
+	news_data.news_text._set(XrrNewsI18n::text_key(text));
 
 	news_data.m_type = GAME_NEWS_DATA::eTalk;
 	news_data.texture_name = texture_name;

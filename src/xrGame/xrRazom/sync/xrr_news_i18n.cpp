@@ -68,8 +68,16 @@ void ensure_reverse_index()
     for (const auto& kv : data->m_StringTable)
     {
         if (kv.second.size() < MIN_PLAIN_LEN) continue;
-        // Duplicate translations: first id wins; any of them renders the same text.
-        s_reverse.emplace(kv.second.c_str(), kv.first.c_str());
+        // Resolve duplicates consistently across runs and prefer named NPCs
+        // to generic surnames or encyclopedia headings with the same spelling.
+        auto& key = s_reverse[kv.second.c_str()];
+        const char* id = kv.first.c_str();
+        auto priority = [](pcstr value) {
+            return !strncmp(value, "st_", 3) && strstr(value, "_name") ? 1 : 0;
+        };
+        if (key.empty() || priority(id) > priority(key.c_str()) ||
+            (priority(id) == priority(key.c_str()) && key.compare(id) > 0))
+            key = id;
     }
     s_reverse_lang = data->m_sLanguage;
     s_reverse_size = data->m_StringTable.size();
@@ -351,6 +359,43 @@ void xrr_note_name_translation(const char* raw_key, const char* translated)
 
 namespace XrrNewsI18n
 {
+
+pcstr text_key(pcstr text)
+{
+    if (!text || !*text) return "";
+    ensure_reverse_index();
+    auto it = s_reverse.find(text);
+    if (it == s_reverse.end()) return text;
+    // Several phrases can share one translation. Prefer the actual source
+    // when the caller just rendered it in this language.
+    shared_str match;
+    s_journal_lock.Enter();
+    for (size_t n = 1; n <= 32; ++n)
+    {
+        const auto& e = s_journal[(s_journal_head + JOURNAL_SIZE - n) % JOURNAL_SIZE];
+        if (e.value.size() && !strcmp(e.value.c_str(), text)) { match = e.id; break; }
+    }
+    s_journal_lock.Leave();
+    if (match.size())
+    {
+        auto* data = CStringTable::getPData();
+        const auto found = data->m_StringTable.find(match);
+        if (found != data->m_StringTable.end() && found->second.size() && !strcmp(found->second.c_str(), text))
+            return found->first.c_str();
+    }
+    return it->second.c_str();
+}
+
+pcstr name_key(pcstr name)
+{
+    if (!name || !*name) return "";
+    static thread_local std::string key;
+    s_name_lock.Enter();
+    const auto it = s_name_map.find(name);
+    key = it == s_name_map.end() ? "" : it->second;
+    s_name_lock.Leave();
+    return key.empty() ? text_key(name) : key.c_str();
+}
 
 void decompile(pcstr raw, xr_vector<XrrNewsPart>& out)
 {

@@ -228,3 +228,6 @@ XRR_MSG( INFO_PORTION_DISABLE,    1, ANY,  CONNECTED, LEVEL, "INFOP_DIS"     )  
 XRR_MSG( ACHIEVEMENT_EARNED,      0, ANY,  WORLD,     WORLD, "ACHV_EARN"     )  // every machine runs its own reward path, a peer after its progress restore; the join bulk only sets the bit
 XRR_MSG( ROUTE_OPENED,            0, ANY,  READY,     LEVEL, "ROUTE_OPEN"    )
 XRR_MSG( ENCYCLOPEDIA_UNLOCKED,   0, ANY,  READY,     LEVEL, "ENCY_UNLCK"    )  // notes notify on arrival, articles apply silently
+
+// Expedition messenger, peer requests and targeted responses only.
+XRR_MSG( ZONE_MAIL,               0, ANY,  READY,     LEVEL, "ZONE_MAIL"     )

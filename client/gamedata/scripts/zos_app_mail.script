@@ -1,9 +1,165 @@
+local theme,peers,notes=zos_theme,zos_peers,zos_notifications
+local function tr(k) return game.translate_string("st_zdesk_"..k) end
+local function blur(ui)
+    if not ui.web_active then return end
+    ui.web_active=false
+    zos_input.blur(ui)
+    ui.web_input:CaptureFocus(false)
+    ui.web_input:Enable(false)
+    ui.web_input:Show(false)
+end
 local function refresh(ctx)
-    ctx.ui.rows=zos_notifications.rows()
-    ctx.state.revision=zos_notifications.revision
-    if ctx.ui.offset>=#ctx.ui.rows then ctx.ui.offset=0 end
+    local ui,state=ctx.ui,ctx.state
+    ui.rows,state.owner=zos_mailbox.rows(state.key)
+    state.row,state.pages=nil,nil
+    for _,row in ipairs(ui.rows) do
+        if row.key==state.key then
+            state.row=row
+            if row.unread then game.zone_mail_read(row.key,row.latest) end
+        end
+    end
+    if not state.row then blur(ui) end
+    if ui.offset>=#ui.rows then ui.offset=0 end
+    state.revision,state.locale=notes.revision,notes.language()
+end
+local function width(font,text)
+    font:SetText(text)
+    font:AdjustWidthToText()
+    return font:GetWidth()
 end
 
+-- Pack from newest to oldest so the newest page never starts with a lone tail.
+local function layout(ui,row,owner,kind,step,room)
+    local pages={{height=0}}
+    local font=ui.measure[kind]
+    local maxlines=math.floor((room-44)/step)
+    for i=#row.list,1,-1 do
+        local m=row.list[i]
+        local name,body=notes.render(m)
+        local mine=m.author==owner
+        if mine then name=tr("me") end
+        local lines=zos_controls.lines(font,body,460)
+        if #lines==0 then lines={""} end
+        local last=#lines
+        while last>0 do
+            local first=math.max(1,last-maxlines+1)
+            local height=44+(last-first+1)*step
+            local page=pages[#pages]
+            if page.height+height>room then
+                page={height=0}
+                pages[#pages+1]=page
+            end
+            local w=math.max(146,width(ui.measure.label,name)+92)
+            for j=first,last do w=math.max(w,width(font,lines[j])+30) end
+            page[#page+1]={name=name,mine=mine,icon=m.icon,time=m.time,lines=lines,
+                first=first,last=last,w=math.min(w,494),h=height-9}
+            page.height=page.height+height
+            last=first-1
+        end
+    end
+    return pages
+end
+
+-- Fixed-radius corners, with the straight spans stretched independently.
+local function rounded(ui,x,y,w,h,color)
+    local rx,ry=10,13
+    local function rim(top,v)
+        for side=0,1 do
+            local pic=ui:Icon("zos_round",x+side*(w-rx),top,ry)
+            pic:SetWndSize(vector2():set(rx,ry))
+            pic:SetTextureRect(zos_controls.rect(66.5+side*29.5,v,29.5,29.5))
+            pic:SetTextureColor(color)
+        end
+        -- Overlap opaque spans so fractional UI scaling leaves no seams.
+        ui:Box(x+rx-1.5,top,w-2*rx+3,ry,color)
+    end
+    rim(y,66.5)
+    ui:Box(x,y+ry-1.5,w,h-2*ry+3,color)
+    rim(y+h-ry,96)
+end
+local function bubble(ui,b,y,kind,step)
+    local x=b.mine and 686-b.w or 78
+    local color=b.mine and theme.tints[zos_storage.settings.theme] or GetARGB(255,243,246,248)
+    rounded(ui,x,y,b.w,b.h,color)
+    local icon=b.icon~="" and b.icon or nil
+    if not icon and b.mine then icon=db.actor:character_icon() end
+    if not icon then icon=notes.faction_icon(b.name) end
+    local ax=b.mine and 696 or 14
+    if icon and icon~="" then
+        local pic=ui:Icon(icon,ax,y+2,48)
+        pic:SetWndSize(vector2():set(54,48))
+    else
+        ui:Icon(4,ax+6,y,52)
+    end
+    ui:Text(b.name,x+13,y+2,b.w-82,26,"label",theme.accent())
+    ui:Text(b.time,x+b.w-65,y+2,60,26,"center",theme.gray)
+    for j=b.first,b.last do
+        ui:Text(b.lines[j],x+13,y+28+(j-b.first)*step,b.w-26,step,kind,theme.ink)
+    end
+end
+
+local function draw(ctx)
+    local ui,s=ctx.ui,ctx.state
+    local row=s.row
+    if not row then return zos_reader.draw(ctx) end
+    local writable=row.general or row.player
+    local large=zos_storage.settings.large
+    local kind,step=large and "heading" or "label",large and 34 or 26
+    local bottom=writable and (s.error and 564 or 594) or 644
+    if not s.pages or s.bottom~=bottom or s.kind~=kind then
+        s.pages=layout(ui,row,s.owner,kind,step,bottom-122)
+        s.bottom,s.kind=bottom,kind
+    end
+    local n=#s.pages
+    s.page=math.min(s.page or n-1,n-1)
+    local page=s.pages[n-s.page]
+    ui:Box(0,38,764,614,theme.white)
+    ui:Tile(0,38,764,38,1500,1200,120,120)
+    ui:Text("<  "..tr("mail"),16,38,244,38,"label",theme.accent())
+    ui:Button(0,38,260,38,"back")
+    ui:Pager(s.page,1,n)
+    ui:Text(row.title,18,77,724,41,"heading",theme.ink)
+    if #page==0 then ui:Text(tr("channel_hint"),20,274,724,44,"center",theme.gray) end
+    local y=bottom-page.height
+    for i=#page,1,-1 do
+        bubble(ui,page[i],y,kind,step)
+        y=y+page[i].h+9
+    end
+    if not writable then return end
+    if s.error then ui:Text(tr(s.error),16,565,726,28,"label",theme.gray) end
+    ui:Box(16,599,677,46,theme.tints[zos_storage.settings.theme])
+    ui:Box(701,599,47,46,theme.accent())
+    ui:Icon("zos_send",713,607,30)
+    ui:Button(701,599,47,46,"submit")
+    if not ui.web_active then
+        ui.web_input:SetText("")
+        ui.web_input:Enable(true)
+        zos_controls.place(ui.web_input,48,657,669,38)
+        ui.web_active,ui.web_searching,ui.web_location=true,true,ui.web_address:GetText() or ""
+        zos_input.focus(ui)
+    end
+end
+local function action(ctx,key,arg)
+    local ui,s=ctx.ui,ctx.state
+    if key=="detail" then
+        s.key,s.page=arg.key,nil
+        refresh(ctx)
+    elseif key=="back" then
+        blur(ui)
+        ctx.state={}
+        refresh(ctx)
+    elseif not s.row then zos_reader.action(ctx,key,arg)
+    elseif key=="next" or key=="prev" then
+        s.page=math.max(0,s.page+(key=="next" and 1 or -1))
+    elseif (key=="web_search" or key=="web_go" or key=="submit") and ui.web_active then
+        s.error=peers.send(s.key,ui.web_input:GetText() or "")
+        if not s.error then
+            ui.web_input:SetText("")
+            s.page=nil
+            refresh(ctx)
+        end
+    end
+end
 app={
     id="mail",name="st_zdesk_mail",icon=3,
     onOpen=function(ctx)
@@ -12,14 +168,14 @@ app={
         refresh(ctx)
     end,
     onUpdate=function(ctx)
-        if ctx.ui.page=="mail" and ctx.state.revision~=zos_notifications.revision then
+        local s=ctx.state
+        if s.revision~=notes.revision or s.locale~=notes.language() then
+            local old=s.row and s.row.latest
             refresh(ctx)
+            if s.row and old~=s.row.latest then s.page=nil end
             return true
         end
     end,
-    draw=zos_reader.draw,
-    onAction=function(ctx,key,arg)
-        zos_reader.action(ctx,key,arg)
-        if key=="back" then refresh(ctx) end
-    end
+    onHide=function(ctx) blur(ctx.ui) end,
+    draw=draw,onAction=action
 }

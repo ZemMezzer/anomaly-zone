@@ -132,6 +132,11 @@ function pda_contacts_tab:Reset()
     add_by_sid("esc_m_trader")
     add_by_sid("red_tech_forester")
 
+    local seen={}
+    for i=#display_list,1,-1 do
+        local id=display_list[i]:id()
+        if seen[id] then table.remove(display_list,i) else seen[id]=true end
+    end
     -- A single list item owns all fields for one contact.
     self.empty:Show(#display_list == 0)
     if #self.contact_info ~= #display_list then
