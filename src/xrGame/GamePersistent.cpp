@@ -1060,13 +1060,23 @@ void CGamePersistent::LoadTitle(bool change_tip, shared_str map_name)
 		xr_sprintf(buff, "%s%d:", CStringTable().translate("ls_tip_number").c_str(), tip_num);
 		shared_str tmp = buff;
 
-		if (is_single)
-			xr_sprintf(buff, "ls_tip_%d", tip_num);
-		else
-			xr_sprintf(buff, "ls_mp_tip_%d", tip_num);
+		// Localized expedition tips override individual numbers in both loading paths.
+		// Stock Anomaly only supplies ls_tip_* in some languages.
+		CStringTable strings;
+		auto lookup = [&](LPCSTR prefix)
+		{
+			xr_sprintf(buff, "%s%d", prefix, tip_num);
+			shared_str value = strings.translate(buff);
+			return xr_strcmp(value.c_str(), buff) ? value : shared_str();
+		};
+		shared_str tip = lookup("az_tip_");
+		if (!is_single && !tip)
+			tip = lookup("ls_mp_tip_");
+		if (!tip)
+			tip = lookup("ls_tip_");
+		if (!tip) return;
 
-		pApp->LoadTitleInt(CStringTable().translate("ls_header").c_str(), tmp.c_str(),
-		                   CStringTable().translate(buff).c_str());
+		pApp->LoadTitleInt(strings.translate("ls_header").c_str(), tmp.c_str(), tip.c_str());
 	}
 }
 
