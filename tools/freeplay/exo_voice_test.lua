@@ -23,13 +23,29 @@ function RegisterScriptCallback(name, fn) cb[name]=fn end
 zone_profiles = {busy=function() return busy end}
 zone_freeplay = {relocating=function() return travel end}
 surge_manager = {is_started=function() return surge end}
-local played
+local played, chimeActive, chimeStarted
 sound_object = setmetatable({s2d=5}, {__call=function(_,path)
+    if path=="interface\\exo\\chime" then
+        return {
+            length=function() return 340 end,
+            play=function(self,target,delay,mode)
+                assert(target==actor and delay==0 and mode==sound_object.s2d)
+                assert(not active and not chimeActive and not chimeStarted)
+                self.volume=1
+                chimeActive, chimeStarted=self,true
+            end,
+            playing=function(self) return chimeActive==self end,
+            stop=function() chimeActive=nil end,
+        }
+    end
     local name=assert(path:match("^interface\\exo\\vivian_en\\(%w[%w_]*)$"))
     return {
         play=function(self, target, delay, mode)
-            assert(target==actor and delay==0 and mode==sound_object.s2d)
+            local expected=({bleeding=515,systems_online=405})[name] or 454
+            assert(target==actor and delay==expected/1000 and mode==sound_object.s2d)
+            assert(chimeActive and chimeStarted)
             assert(not active and not played, "overlapping playback")
+            self.volume=.5 -- existing sound hook attenuation
             active, played = self, name
         end,
         playing=function(self) return active==self end,
@@ -40,12 +56,16 @@ local function equip(id, section)
     suit=id and {id=function() return id end, section=function() return section or "exo_outfit" end}
 end
 local function tick(want, ms)
-    now, played = now+(ms or 100), nil
+    now, played, chimeStarted = now+(ms or 100), nil, nil
     cb.actor_on_update()
+    assert(not chimeStarted or played)
+    if played then
+        assert(chimeActive.volume==.85 and active.volume==.425)
+    end
     assert(played==want, ("at %d expected %s, got %s"):format(now,tostring(want),tostring(played)))
 end
 local function finish(want)
-    active=nil
+    active,chimeActive=nil,nil
     tick()
     tick(want,500)
 end
@@ -108,7 +128,7 @@ finish() -- bleeding cleared before the long alert finished
 equip(nil) tick()
 equip(8) tick("systems_online")
 equip(nil) tick()
-assert(not active)
+assert(not active and not chimeActive)
 surge=false fields={}
 busy=true equip(9) tick()
 busy=false tick()
@@ -200,4 +220,6 @@ for index,cue in ipairs({"radiation","chemicals","psi","heat"}) do
     ambient[index]=.01
     tick(cue,90000)
 end
+cb.actor_on_net_destroy()
+assert(not active and not chimeActive)
 print("exo_voice OK")

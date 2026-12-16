@@ -11,7 +11,12 @@ local fields = {
 local REARM_MS = 90000
 local SAMPLE_MS = 100
 local initialized, equipped, bank, next_sample
-local voice, current, quiet_until
+local chime, voice, current, quiet_until
+local CHIME_GAP_MS = 175
+local SUIT_GAIN = 0.85
+-- Leading silence already present in the voice clips (milliseconds).
+local lead_in = { vivian_en = { warning = 61, systems_online = 110, bleeding = 0 } }
+local firmware
 local surge_announced, blood_announced, blood_after, tracking
 
 -- Compatibility for clients without the ambient sensor API.
@@ -29,6 +34,7 @@ local function on_hit(h, target)
 end
 
 local function silence()
+    if chime then chime:stop() end
     if voice then voice:stop() end
     voice, current, quiet_until = nil, nil, nil
 end
@@ -36,6 +42,7 @@ end
 local function reset()
     silence()
     initialized, equipped, bank, next_sample = false, nil, nil, nil
+    chime, firmware = nil, nil
     surge_announced, blood_announced, tracking = false, false, false
     blood_after = nil
     for _, field in ipairs(fields) do
@@ -44,11 +51,20 @@ local function reset()
     end
 end
 
+local function play_local(sound, delay)
+    sound:play(db.actor, delay, sound_object.s2d)
+    if sound:playing() then sound.volume = sound.volume * SUIT_GAIN end
+end
+
 local function play(cue)
     silence()
     voice = sound_object(bank .. cue)
     current = cue
-    voice:play(db.actor, 0, sound_object.s2d)
+    chime = chime or sound_object("interface\\exo\\chime")
+    local padding = lead_in[firmware]
+    local gap = CHIME_GAP_MS - (padding and (padding[cue] or padding.warning) or 0)
+    play_local(chime, 0)
+    play_local(voice, (chime:length() + math.max(0, gap)) / 1000)
 end
 
 -- Keep sampling after removal until previously reported hazards have cleared.
@@ -90,7 +106,8 @@ local function update()
     if not initialized or changed then
         silence()
         initialized, equipped = true, id
-        bank = outfit and banks[ini_sys:r_string_ex(outfit:section(), "exo_firmware")]
+        firmware = outfit and ini_sys:r_string_ex(outfit:section(), "exo_firmware")
+        bank = banks[firmware]
         next_sample = nil
     end
 
