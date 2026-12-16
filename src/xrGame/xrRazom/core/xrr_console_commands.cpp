@@ -4,6 +4,7 @@
 #include "xrr_engine_bridge.h"
 #include "xrr_settings.h"
 #include "../net/xrr_net_handshake.h"
+#include "../net/xrr_net_manager.h"
 #include "../net/xrr_net_rpc.h"
 #include "../net/xrr_perf_probe.h"
 #include "../net/xrr_phase.h"
@@ -21,6 +22,56 @@
 #include "../../../xrEngine/xr_ioc_cmd.h"
 
 namespace {
+
+// Old user.ltx files replay these switches. Consume them without saving them again.
+class CCC_XrrLegacyHost : public IConsole_Command
+{
+public:
+    CCC_XrrLegacyHost(LPCSTR name) : IConsole_Command(name) {}
+    void Execute(LPCSTR) override {}
+};
+
+class CCC_XrrConnect : public IConsole_Command
+{
+    static bool valid_address(pcstr s)
+    {
+        if (!s) return false;
+        for (int i = 0; i < 5; ++i)
+        {
+            unsigned value = 0, digits = 0;
+            while (*s >= '0' && *s <= '9')
+            {
+                if (++digits > (i == 4 ? 5u : 3u)) return false;
+                value = 10 * value + (*s++ - '0');
+            }
+            if (!digits) return false;
+            if (i == 4) return !*s && value > 0 && value <= 65535;
+            if (value > 255) return false;
+            if (i == 3 && !*s) return true;
+            if (*s++ != (i == 3 ? ':' : '.')) return false;
+        }
+        return false;
+    }
+public:
+    CCC_XrrConnect(LPCSTR name) : IConsole_Command(name) { bEmptyArgsHandled = TRUE; }
+    void Info(TInfo& info) override { xr_strcpy(info, "<IPv4>[:port] (default 27015)"); }
+    void Execute(LPCSTR args) override
+    {
+        if (!valid_address(args))
+        {
+            Msg("! Usage: connect <IPv4>[:port]");
+            return;
+        }
+        auto* net = XrrNetManager::get();
+        if (!net || net->is_connecting() || !net->connect(args))
+        {
+            Msg("! Cannot start connection to %s", args);
+            return;
+        }
+        Console->Hide();
+        if (g_pGameLevel) Console->Execute("main_menu off");
+    }
+};
 
 // Wounded/rescue solo test gate + forced enter/exit.
 class CCC_XrrWoundedDebug : public IConsole_Command
@@ -290,8 +341,9 @@ void xrr_register_console_commands()
     // user.ltx; defaults live in the variable initialisers. Bools are masks, not
     // integers: the options page sends "on"/"off".
     CMD3(CCC_XrrPlayerName, "xrr_player_name", g_xrr_player_name, (int)sizeof(g_xrr_player_name));
-    CMD3(CCC_XrrMask, "xrr_host_session", &g_xrr_flags, XRR_SET_HOST_SESSION);
-    CMD3(CCC_XrrMask, "xrr_host_steam", &g_xrr_flags, XRR_SET_HOST_STEAM);
+    CMD1(CCC_XrrLegacyHost, "xrr_host_session");
+    CMD1(CCC_XrrLegacyHost, "xrr_host_steam");
+    CMD1(CCC_XrrConnect, "connect");
     CMD4(CCC_Integer, "xrr_host_lan_port", &g_xrr_host_lan_port, 1024, 65535);
     CMD4(CCC_Integer, "xrr_max_players", &g_xrr_max_players, 1, 4);
     CMD3(CCC_XrrMask, "xrr_skip_mod_check", &g_xrr_flags, XRR_SET_SKIP_MOD_CHECK);

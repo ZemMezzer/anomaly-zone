@@ -545,6 +545,10 @@ local function tick()
 end
 
 function on_game_start()
+    -- Keep the first news tick and its normal timer resets, without the registration tip.
+    dynamic_news_manager.DynamicNewsManager.WelcomeToNetwork = function()
+        dynamic_news_manager.update_settings()
+    end
     zone_profiles.start()
     watch_save()
     RegisterScriptCallback("actor_on_first_update",function()

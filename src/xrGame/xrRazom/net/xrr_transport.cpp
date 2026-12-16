@@ -208,6 +208,8 @@ void shutdown()
 Mode mode()        { return g_mode; }
 bool has_friends() { return g_mode == Mode::Steam; }
 bool has_relay()   { return g_mode == Mode::Steam; }
+// A failed Steam login must not silently expose a direct-IP listener.
+bool can_host_lan() { return g_mode == Mode::Gns && !SteamAPI_IsSteamRunning(); }
 bool has_p2p()     { return g_mode == Mode::Steam; }
 
 u64 self_id()

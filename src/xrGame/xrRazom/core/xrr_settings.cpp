@@ -8,7 +8,7 @@
 #include "../ui/xrr_nameplates.h"
 #include "../../../xrEngine/xr_ioconsole.h"
 
-Flags32  g_xrr_flags = { XRR_SET_HOST_STEAM | XRR_SET_ALLOW_PEER_SAVE_LOAD
+Flags32  g_xrr_flags = { XRR_SET_ALLOW_PEER_SAVE_LOAD
                        | XRR_SET_SYNC_TELEPORT | XRR_SET_SHOW_MARKS
                        | XRR_SET_SHOW_NAMES | XRR_SET_SHOW_PLAYERS_HP
                        | XRR_SET_SHOW_NET_HEALTH | XRR_SET_CHAT_ENABLE

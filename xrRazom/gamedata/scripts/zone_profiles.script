@@ -76,11 +76,11 @@ function portrait(p)
     return "ui_inGame2_no_data"
 end
 
-function prepare_world(name,actor_name,id,traits)
+function prepare_world(name,actor_name,id,traits,friendly_fire)
     lfs.mkdir(root())
     local f=io.open(root().."create.txt","wb")
     if not f then return false end
-    if name then f:write(os.time().." "..name.."\n"..(actor_name or "").."\n"..(id or "").."\n"..(traits or "")) end
+    if name then f:write(os.time().." "..name.."\n"..(actor_name or "").."\n"..(id or "").."\n"..(traits or "").."\n"..(friendly_fire and "1" or "0")) end
     f:close()
     return true
 end
@@ -101,7 +101,7 @@ local function record_world(w,p)
     if not valid(w.id) then return end
     local state=alife_storage_manager.get_state()
     local info={difficulty=(state.diff_game or {}).type,economy=(state.diff_eco or {}).type,
-        story=not has_alife_info("story_mode_disabled"),routes=state.opened_routes or false,title=w.title,character=p.id,money=p.money,name=p.name,faction=p.faction,portrait=portrait(p),rev=p.rev}
+        friendly_fire=w.friendly_fire,story=not has_alife_info("story_mode_disabled"),routes=state.opened_routes or false,title=w.title,character=p.id,money=p.money,name=p.name,faction=p.faction,portrait=portrait(p),rev=p.rev}
     local f=io.open(root()..w.id..".world","wb")
     if f then f:write(marshal.encode(info)) f:close() end
 end
@@ -349,14 +349,14 @@ local function init()
     elseif mode=="local" and not XrrIsConnected() then p=p or get(id) end
     if level.name()=="fake_start" then return end
     local create=io.open(root().."create.txt","rb")
-    local title,traits
+    local title,traits,fire
     if create then
         local stamp,name=create:read("*a"):match("^(%d+) (.+)$")
         create:close()
         prepare_world(nil)
         if stamp and math.abs(os.time()-tonumber(stamp))<600 then
             local selected
-            title,profile_name,selected,traits=name:match("^([^\n]+)\n([^\n]*)\n([^\n]*)\n?(.*)$")
+            title,profile_name,selected,traits,fire=name:match("^([^\n]+)\n([^\n]*)\n([^\n]*)\n?([^\n]*)\n?([01]?)$")
             if valid(selected) then
                 p=get(selected)
                 if not p then exec_console_cmd("disconnect") return end
@@ -370,7 +370,13 @@ local function init()
     if not title and not state.zone_freeplay_world and not zone_freeplay.enabled() then return end
     if not state.zone_freeplay_world then state.zone_freeplay_world={id=uid(),slot=0} end
     local w=state.zone_freeplay_world
-    if title and not w.title then w.title=title end
+    if title and not w.title then
+        w.title=title
+        w.friendly_fire=fire=="1"
+    end
+    -- A pre-toggle world inherits the host setting once, on its first save.
+    if w.friendly_fire==nil then w.friendly_fire=get_console_cmd(1,"xrr_friendly_fire") and true or false end
+    xrr_travel_settings_authority.apply_world_fire(w.friendly_fire)
     -- Old saves still have the embedded actor's exact position in the engine.
     if (embedded or p) and valid(w.character) and not (w.positions and w.positions[w.character]) then
         remember(w,w.character)

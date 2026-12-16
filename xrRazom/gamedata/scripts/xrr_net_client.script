@@ -50,10 +50,8 @@ function OnConnected(state)
     local game_loaded = XrrNet():IsGameLoaded()
     printf("[xrRazom] OnConnected | role=%s level=%s GameLoaded=%s",
         role, tostring(level.present()), tostring(game_loaded))
-    -- Only a host connects inside a world: a join from one becomes a session only at the menu.
-    if state then
-        news_manager.send_tip(db.actor, game.translate_string("st_xrr_connected_as_host"), nil, "nano", 20000)
-    elseif not game_loaded then
+    if state then return end
+    if not game_loaded then
         log("[xrRazom] OnConnected | client pre-game: awaiting host level info")
     else
         log("[xrRazom] OnConnected | WARNING: GameLoaded=true but no level — dialog skipped")
@@ -61,17 +59,11 @@ function OnConnected(state)
 end
 
 function OnHostAutoStarted(mode, port)
-    -- Deferred: a tip during the intro animation is suppressed by the PDA.
+    if mode == 1 or mode == 2 then return end
+    -- Only report failures. The PDA suppresses tips during the intro.
     CreateTimeEvent("xrr", "xrr_host_notify", 5, function()
         if not (db.actor and db.actor:alive()) then return true end
-        if mode == 2 then
-            news_manager.send_tip(db.actor, game.translate_string("st_xrr_host_steam_active"), nil, nil, 10000)
-        elseif mode == 1 then
-            news_manager.send_tip(db.actor, string.format(game.translate_string("st_xrr_host_lan_started"),
-                tostring(port)), nil, nil, 10000)
-        else
-            news_manager.send_tip(db.actor, game.translate_string("st_xrr_host_start_failed"), nil, nil, 10000)
-        end
+        news_manager.send_tip(db.actor, game.translate_string("st_xrr_host_start_failed"), nil, nil, 10000)
         return true
     end)
 end

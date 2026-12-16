@@ -858,7 +858,6 @@ bool XrrNetManager::start_join_trial(pcstr route, u64 host_steam64, u16 virtual_
     m_join_trial.deadline_ms = GetTickCount() + XRR_JOIN_TRIAL_MS;
     Msg("[xrRazom] join trial (%s): handshaking from inside the world (%s) — it stays as it is "
         "until the host accepts", route, Level().name().c_str());
-    xrr_join_trial_tip(*CStringTable().translate("st_xrr_join_trial_connecting"));
     return true;
 }
 
@@ -1040,8 +1039,7 @@ void XrrNetManager::maybe_host_auto_start(lua_State* L)
     xrr_world_entry().mark_host_auto_attempted();
     if (host_session_intended())
     {
-        int mode = start_host_auto(u16(g_xrr_host_lan_port),
-                                   xrr_setting(XRR_SET_HOST_STEAM));
+        int mode = start_host_auto(u16(g_xrr_host_lan_port));
         if (L)
         {
             lua_pushinteger(L, mode);
@@ -1712,9 +1710,9 @@ bool XrrNetManager::join_host(u64 host_steam64, u16 virtual_port)
 
 void XrrNetManager::start_host_lan(u16 port)
 {
-    if (xrr::transport::mode() == xrr::transport::Mode::None)
+    if (!xrr::transport::can_host_lan())
     {
-        Msg("![xrRazom] start_host_lan: no transport available — co-op disabled this run");
+        Msg("![xrRazom] Direct IP hosting requires standalone networking and Steam closed");
         return;
     }
     if (!m_link.open_listen_lan(port))
@@ -1745,9 +1743,9 @@ bool XrrNetManager::join_host_lan(pcstr addr_port)
     return true;
 }
 
-int XrrNetManager::start_host_auto(u16 port, bool want_steam)
+int XrrNetManager::start_host_auto(u16 port)
 {
-    const bool steam_host = want_steam && xrr::transport::has_p2p();
+    const bool steam_host = xrr::transport::has_p2p();
     if (steam_host)
     {
         // A Steam virtual port is a logical channel, not the LAN port; overlay
@@ -1756,8 +1754,6 @@ int XrrNetManager::start_host_auto(u16 port, bool want_steam)
     }
     else
     {
-        if (want_steam)
-            Msg("![xrRazom] Steam host requested but Steam not available — launching LAN host on port %u", port);
         start_host_lan(port);
     }
     if (!m_is_host) return 0;
@@ -1925,7 +1921,7 @@ void XrrNetManager::reset_owned_subsystems()
 bool XrrNetManager::connect(pcstr input)
 {
     // Direct IP only; SteamID joins come through the overlay into join_host.
-    if (!strchr(input, '.'))
+    if (!input || strlen(input) > 56 || !strchr(input, '.'))
         return false;
 
     // CUIMessageBox::GetHost() reformats "IP:PORT" as "IP/port=PORT".

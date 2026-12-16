@@ -34,15 +34,11 @@ function OnPlayerConnected(player_netid, nickname)
         local pos = db.actor:position()
         local nick = player_nicknames[player_netid] or ""
         if has_peer_file(player_netid) then
-            deferred_tip(tostring(player_netid) .. "_conn",
-                string.format(game.translate_string("ui_xrr_join_loading"), nick))
             local faction = XrrPlayers():GetPeerFaction(nick)
             XrrPlayers():SendLoadLevel(player_netid, level.name(),
                 db.actor:level_vertex_id(), db.actor:game_vertex_id(),
                 pos.x, pos.y, pos.z, faction)
         else
-            deferred_tip(tostring(player_netid) .. "_conn",
-                string.format(game.translate_string("ui_xrr_join_creating"), nick))
             local flags = 0
             if not has_alife_info("story_mode_disabled") then flags = flags + 1 end
             local eco_tier = math.floor(tonumber(game_difficulties.get_eco_factor("type")) or 1)
@@ -59,11 +55,6 @@ function OnClientReady(player_netid, nickname, first_ready)
     -- The engine's nickname survives level transitions; player_nicknames dies with the VM.
     player_nicknames[player_netid] = nickname
     xrr_peer_hud.refresh_party()
-    if db.actor and first_ready then
-        deferred_tip(tostring(player_netid) .. "_joined",
-            string.format(game.translate_string("ui_xrr_join_joined"), nickname))
-    end
-
     xrr_patch_restrictor_logic.replay_sounds(player_netid)
 
     -- RF receiver: REPLACE bulk, overwriting whatever the peer's own item_radio rolled.
@@ -89,36 +80,14 @@ function OnPlayerDisconnected(player_netid, nickname, was_ready)
     xrr_callbacks.heli_purge_proxy_targets()
     -- The proxy is already released by the time this fires.
     xrr_peer_hud.refresh_party()
-    if db.actor then
-        local name = (nickname and nickname ~= "") and nickname
-            or string.format(game.translate_string("ui_xrr_unnamed_peer"), tostring(player_netid))
-        if was_ready then
-            deferred_tip(tostring(player_netid) .. "_left",
-                string.format(game.translate_string("ui_xrr_join_left"), name), 10000)
-        else
-            deferred_tip(tostring(player_netid) .. "_left_early",
-                string.format(game.translate_string("ui_xrr_join_left_early"), name))
-        end
-    end
 end
 
--- Strings only: a netid must never cross luabind as a number.
 function OnJoinNotice(nick, stage, arg)
+    if stage ~= "reject" then return end
     nick = tostring(nick or "")
-    local text
-    if stage == "char" then
-        text = string.format(game.translate_string("ui_xrr_join_char_picked"),
-            nick, game.translate_string(tostring(arg or "")))
-    elseif stage == "reject" then
-        -- arg is the close-reason token; free-text reasons pass through unchanged.
-        text = string.format(game.translate_string("ui_xrr_join_rejected"),
-            nick, game.translate_string(tostring(arg or "")))
-    elseif stage == "waiting" then
-        text = string.format(game.translate_string("ui_xrr_waiting_for_player"), nick)
-    else
-        return
-    end
-    deferred_tip(nick .. "_" .. tostring(stage), text)
+    local text = string.format(game.translate_string("ui_xrr_join_rejected"),
+        nick, game.translate_string(tostring(arg or "")))
+    deferred_tip(nick .. "_reject", text)
 end
 
 -- The host's on_before_save_input chain is a second gate after the peer's own.

@@ -48,10 +48,9 @@ public:
     // is_connected_to_host() is always false on the host, which never connects out.
     bool                is_listening()        const { return m_link.is_listening(); }
     bool                is_connected_to_host() const { return m_link.is_peer_connected(); }
-    // The connection term keeps a peer that joined with xrr_host_session on
-    // from reading as a host.
+    // Only a local world can host, including while a disconnected guest unloads.
     bool                host_session_intended() const
-    { return xrr_setting(XRR_SET_HOST_SESSION) && !m_is_host && !m_link.is_peer_connected(); }
+    { return !m_is_host && !is_peering(); }
     // Install-time predicate: the socket opens off the level's frame tick, so
     // is_listening() is false through on_game_start. Undefined at the menu.
     bool                will_host()           const
@@ -99,7 +98,7 @@ public:
 
     // Fires OnConnected(true) once hosting. Falls back to LAN when Steam isn't up.
     // Returns 0 = failed (no session entered), 1 = LAN, 2 = Steam.
-    int start_host_auto(u16 port, bool want_steam);
+    int start_host_auto(u16 port);
 
     // Idempotent. Keeps user-scoped state (LAN id, nickname).
     void end_session();

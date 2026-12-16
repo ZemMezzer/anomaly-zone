@@ -20,6 +20,7 @@ namespace xrr::transport
     void shutdown();
 
     Mode mode();
+    bool can_host_lan();
     bool has_friends();    // Steam Friends/Presence/overlay-join.
     bool has_relay();      // Steam Datagram Relay.
     bool has_p2p();        // ConnectP2P via SteamNetworkingIdentity.

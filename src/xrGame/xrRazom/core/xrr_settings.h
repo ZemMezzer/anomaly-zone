@@ -8,8 +8,7 @@
 // which CCC_Integer would atoi() to 0.
 enum XrrSettingsFlag : u32
 {
-    XRR_SET_HOST_SESSION         = 1u << 0,   // xrr_host_session
-    XRR_SET_HOST_STEAM           = 1u << 1,   // xrr_host_steam
+    // Bits 0 and 1 were manual hosting switches.
     XRR_SET_FRIENDLY_FIRE        = 1u << 2,   // xrr_friendly_fire
     XRR_SET_ALLOW_PEER_SAVE_LOAD = 1u << 3,   // xrr_allow_peer_save_load
     XRR_SET_SYNC_TELEPORT        = 1u << 4,   // xrr_sync_teleport

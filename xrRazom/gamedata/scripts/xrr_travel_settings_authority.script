@@ -96,6 +96,29 @@ local function collect()
     XrrMcm():AuthorityFlush()
 end
 
+local previous_fire
+
+local function set_fire(enabled)
+    exec_console_cmd(enabled and "xrr_friendly_fire on" or "xrr_friendly_fire off")
+end
+
+function apply_world_fire(enabled)
+    if not may_push() then return end
+    if previous_fire == nil then previous_fire = local_rule("friendly_fire", "bool") end
+    set_fire(enabled)
+    -- The initial session snapshot may already have been collected.
+    if _installed then
+        XrrMcm():AuthoritySetBool(SESSION_PREFIX .. "friendly_fire", enabled)
+        XrrMcm():AuthorityFlush()
+    end
+end
+
+local function restore_fire()
+    if previous_fire == nil then return end
+    set_fire(previous_fire)
+    previous_fire = nil
+end
+
 -- Carries no argument, so every unrelated Apply fires it too: defer the sweep.
 local function on_option_change()
     _recollect.mark()
@@ -115,6 +138,7 @@ function apply()
     if _installed then return end
     _installed = true
 
+    RegisterScriptCallback("actor_on_net_destroy", restore_fire)
     if may_push() then collect() end
     RegisterScriptCallback("on_option_change", on_option_change)
     RegisterScriptCallback("actor_on_update", actor_on_update)

@@ -141,8 +141,6 @@ local function build_page()
             }, },
             { id = "xrr_hosting", sh = true, gr = {
                 slide("xrr_hosting"),
-                chk("host_session", "xrr_host_session"),
-                chk("host_steam",   "xrr_host_steam"),
                 -- An input, not a track: GAMMA UI's Callback_Input coerces on val == 1
                 -- (vanilla: val == 2); CCC_Integer does the range check.
                 ob.input { id = "host_lan_port", cmd = "xrr_host_lan_port",
@@ -153,8 +151,6 @@ local function build_page()
             }, },
             { id = "xrr_session", sh = true, gr = {
                 slide("xrr_session"),
-                chk("friendly_fire",        "xrr_friendly_fire",
-                    { curr_rule, "friendly_fire" }),
                 chk("rescue",               "xrr_rescue",        { curr_rescue }),
                 chk("rescue_medkit",        "xrr_rescue_medkit", { curr_rescue_medkit }),
                 chk("allow_peer_save_load", "xrr_allow_peer_save_load",

@@ -51,6 +51,7 @@ function ZoneBrowser:__init(owner) super()
     xml:InitStatic("background",self)
     local panel=xml:InitStatic("panel",self)
     self.panel=panel
+    self.panel_body=xml:InitStatic("panel_body",panel)
     local function button(id,parent,name,fn)
         local b=xml:Init3tButton(id,parent)
         self:Register(b,name)
@@ -96,9 +97,13 @@ function ZoneBrowser:__init(owner) super()
     self.input=xml:InitEditBox("input",create)
     self.name_hint=label("name_hint",create)
     self.options={}
-    for _,key in ipairs({"difficulty","economy","routes"}) do
+    for _,key in ipairs({"difficulty","economy","routes","friendly_fire"}) do
         local k=key
-        label(k.."_label",create,k)
+        if k=="friendly_fire" then
+            label(k.."_label",create):SetText(game.translate_string("ui_mm_xrrazom_xrr_session_friendly_fire"))
+        else
+            label(k.."_label",create,k)
+        end
         if k=="difficulty" or k=="economy" then
             self.options[k]=button(k,create,k,function(d) d:cycle(k) end)
             button(k.."_left",create,k.."_left",function(d) d:cycle(k,false,-1) end)
@@ -106,7 +111,7 @@ function ZoneBrowser:__init(owner) super()
         else
             local mark=xml:InitStatic(k.."_mark",create)
             self.options[k]={mark=mark,x=mark:GetWndPos().x,y=mark:GetWndPos().y}
-            button(k.."_off",create,k.."_off",function(d) d.settings[k]=false d:cycle(k,true) end)
+            self.options[k].off=button(k.."_off",create,k.."_off",function(d) d.settings[k]=false d:cycle(k,true) end)
             button(k.."_on",create,k.."_on",function(d) d.settings[k]=true d:cycle(k,true) end)
         end
     end
@@ -123,13 +128,22 @@ function ZoneBrowser:__init(owner) super()
     self.badge=xml:InitStatic("badge",maker)
     self.lore=label("lore",maker)
     self.maker_error=label("maker_error",maker)
-    self.kit_rows={}
-    for i=1,20 do
-        local line=label("kit_row",maker)
-        line:SetWndPos(vector2():set(324,96+(i-1)*20))
-        line:SetEllipsis(true)
-        self.kit_rows[i]=line
-    end
+    -- Display only. The editor inventory remains the source for spawning.
+    self.xml=xml
+    self.gear=utils_ui.UICellContainer("zone_gear",self,nil,"gear",maker)
+    self.gear.showcase=true
+    self.gear.disable_drag=true
+    self.gear.disable_stack=true
+    -- Inventory cells scale horizontally, but their gaps stay in UI units.
+    local cols,gap,inset=6,2,5
+    local ratio=utils_xml.screen_ratio()
+    local width=self.gear.prof:GetWidth()
+    local size=math.min(60,math.floor(((width-2*inset)/cols-gap)/ratio))
+    self.gear:SetGridSpecs(size,gap)
+    self.gear.cols=cols
+    local grid=cols*(size*ratio+gap)
+    self.gear.scroll:SetWndPos(vector2():set((width-grid-gap)/2,inset))
+    self.gear.scroll:SetWndSize(vector2():set(grid,self.gear.prof:GetHeight()-2*inset))
     for _,key in ipairs({"group","spawn"}) do
         local k=key
         self[k.."_current"]=label(k.."_current",maker)
@@ -153,11 +167,12 @@ function ZoneBrowser:__init(owner) super()
     self.trait_notice=label("trait_notice",page)
     self.trait_selected={}
     self.chosen_rows={}
-    self.chosen_costs={}
+    self.chosen_slots={}
     for i=1,6 do
         local index=i
-        self.chosen_costs[i]=label("chosen_cost_"..i,page)
-        self.chosen_rows[i]=button("chosen_"..i,page,"chosen_"..i,function(d)
+        local slot=xml:InitStatic("chosen_slot_"..i,page)
+        self.chosen_slots[i]={base=slot,lamp=xml:InitStatic("lamp",slot),cost=label("chosen_cost_"..i,slot)}
+        self.chosen_rows[i]=button("chosen_"..i,slot,"chosen_"..i,function(d)
             if d.trait_selected[index] then d:change_trait(d.trait_selected[index]) end
         end)
     end
@@ -167,7 +182,7 @@ function ZoneBrowser:__init(owner) super()
     for i,r in ipairs(zone_traits.choices()) do
         local id=r.id
         local effect=tr(id).." "..string.format("%+.0f%%",100*(r.factor-1))
-        self.trait_meta[id]={effect=effect,cost=string.format("%+d",r.points)}
+        self.trait_meta[id]={effect=effect,cost=string.format("%+d",r.points),lamp=r.points<0 and "ui_inGame2_lamp_GREEN" or "ui_inGame2_lamp_RED"}
         local slot=xml:InitStatic("available_"..i,page)
         local row={base=slot,cost=label("cost_"..i,slot)}
         local index=i
@@ -179,7 +194,8 @@ function ZoneBrowser:__init(owner) super()
     end
     button("trait_clear",page,"trait_clear",function(d) d.traits="" d:render() end)
     button("trait_done",page,"trait_done",self.back)
-    local tip=xml:InitStatic("trait_hint",self)
+    self.gear_info=utils_ui.UIInfoItem(self,250)
+    local tip=xml:InitFrame("trait_hint",self)
     self.trait_hint=tip
     self.hint_title=label("hint_title",tip)
     self.hint_desc=label("hint_desc",tip)
@@ -198,6 +214,10 @@ end
 
 function ZoneBrowser:Update()
     CUIScriptWnd.Update(self)
+    if self.mode=="maker" then
+        if not self.gear:Update(self.gear_info) then self.gear_info:Update() end
+        return
+    end
     if self.mode~="traits" then return end
     local id=self:hovered_trait()
     if self.hover_trait~=id then
@@ -231,6 +251,7 @@ function ZoneBrowser:change_trait(id)
 end
 
 function ZoneBrowser:render()
+    self.gear_info:Update()
     self.hover_trait=nil
     self.trait_hint:Show(false)
     local picking=self.mode=="traits"
@@ -266,12 +287,13 @@ function ZoneBrowser:render()
         end
         for i,row in ipairs(self.chosen_rows) do
             local id=self.trait_selected[i]
-            row:Show(id~=nil)
-            self.chosen_costs[i]:Show(id~=nil)
+            local slot=self.chosen_slots[i]
+            slot.base:Show(id~=nil)
             if id then
                 local meta=self.trait_meta[id]
                 row:TextControl():SetText(tr("name_"..id))
-                self.chosen_costs[i]:SetText(meta.cost)
+                slot.cost:SetText(meta.cost)
+                slot.lamp:InitTexture(meta.lamp)
             end
         end
         return
@@ -284,7 +306,9 @@ function ZoneBrowser:render()
     local count=#self.entries
     -- Keep pagination stationary, including on a short final page.
     local footer_y=174+(math.min(4,math.max(1,count))-1)*96
-    local height=footer_y+50
+    -- Preserve the original metal header and footer at every list height.
+    local height=footer_y+57
+    self.panel_body:SetWndSize(vector2():set(self.panel_body:GetWidth(),footer_y-60))
     self.panel:SetWndSize(vector2():set(self.panel:GetWidth(),height))
     self.panel:SetWndPos(vector2():set((1024-self.panel:GetWidth())/2,(768-height)/2))
     self.footer:SetWndPos(vector2():set(22,footer_y))
@@ -370,7 +394,7 @@ function ZoneBrowser:open(mode)
         self.entries=characters(self.world)
     end
     if mode=="create" then
-        self.settings={difficulty=1,economy=1,story=false,routes=true}
+        self.settings={difficulty=1,economy=1,story=false,routes=true,friendly_fire=false}
         for k in pairs(self.options) do self:cycle(k,true) end
         self.input:SetText(tr("world").." "..os.date("%d.%m.%Y %H-%M"))
         self.name_hint:SetText("")
@@ -437,7 +461,7 @@ function ZoneBrowser:cycle(key,initial,step)
         local keyname=(key=="difficulty" and "st_diff_" or "st_econ_")..v
         option:TextControl():SetText(game.translate_string(keyname))
     else
-        option.mark:SetWndPos(vector2():set(option.x+(v and option.mark:GetWidth() or 0),option.y))
+        option.mark:SetWndPos(vector2():set(option.x+(v and option.off:GetWidth() or 0),option.y))
     end
 end
 
@@ -445,6 +469,7 @@ local function apply_settings(e,s)
     e.selected_difficulty=e.table_difficulty[s.difficulty or 1]
     e.selected_economy=e.table_economy[s.economy or 1]
     e.ck_story:SetCheck(s.story==true)
+    e.zone_friendly_fire=s.friendly_fire==true
     e.ck_routes:SetCheck(s.routes~=false)
 end
 
@@ -505,11 +530,9 @@ function ZoneBrowser:pick_group(delta)
     self.lore:SetText(tr("lore_"..id))
     self.location=1
     self:pick_spawn(0)
-    local sections,prices,order,counts={},{},{},{}
+    local sections,prices={},{}
     local function add(sec,n)
         if not ini_sys:section_exist(sec) then return end
-        if not counts[sec] then order[#order+1]=sec counts[sec]=0 end
-        counts[sec]=counts[sec]+n
         for i=1,n do sections[#sections+1]=sec prices[#prices+1]=0 end
     end
     for _,c in pairs(e.CC.inventory.cell) do
@@ -519,11 +542,11 @@ function ZoneBrowser:pick_group(delta)
     add("medkit",1)
     for _,sec in ipairs(kits[id]) do add(sec,1) end
     e.CC.inventory:Reinit(sections,prices)
-    for i,line in ipairs(self.kit_rows) do
-        local sec=order[i]
-        local key=sec and (ini_sys:r_string_ex(sec,"inv_name_short") or ini_sys:r_string_ex(sec,"inv_name"))
-        local title=key and game.translate_string(key) or sec
-        line:SetText(sec and ((counts[sec]>1 and counts[sec].." x " or "")..title) or "")
+    self.gear_info:Update()
+    self.gear:Reinit(sections)
+    for _,item in ipairs(self.gear.cell) do
+        item.cell:InitTexture("ui_button_inv_e")
+        item.cell:SetStretchTexture(true)
     end
 end
 
@@ -660,7 +683,7 @@ function bind_menu(menu)
                 cfg:w_value("character_creation","new_game_loadout")
                 cfg:save()
             end
-            if not zone_profiles.prepare_world(self.zone_title,editor.character_name:GetText(),self.zone_profile,editor.zone_traits) then return end
+            if not zone_profiles.prepare_world(self.zone_title,editor.character_name:GetText(),self.zone_profile,editor.zone_traits,editor.zone_friendly_fire) then return end
             self.zone_profile=nil
             self.zone_title=nil
         end
