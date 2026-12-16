@@ -44,8 +44,47 @@ function portrait(p)
     return "ui_inGame2_no_data"
 end
 
-function prepare_world(name,id,fire,faction,start)
-    return game.zone_session(id,"create",uid(),name.."\n"..(fire and "1" or "0"),faction,start)
+local population = {0.5, 0.75, 1}
+
+function prepare_world(name,id,settings,faction,start)
+    local payload = string.format("%s\n%d%d%d%d%d%d", name,
+        settings.friendly_fire and 1 or 0, settings.fast_travel and 1 or 0,
+        settings.population, settings.difficulty, settings.emission, settings.psi_storm)
+    return game.zone_session(id,"create",uid(),payload,faction,start)
+end
+
+local function creation_rules(payload)
+    local title, fire, travel, density, difficulty, emission, storm =
+        payload:match("^([^\n]+)\n([01])([01])([123])([123])([1-5])([1-5])$")
+    if not title then return end
+    return {title=title, friendly_fire=fire=="1", fast_travel=travel=="1",
+        population=tonumber(density), emission=tonumber(emission), psi_storm=tonumber(storm)}, tonumber(difficulty)
+end
+
+-- Initial squads are populated before the first actor update installs the world.
+-- During that window the engine retains the selection across the Lua restart.
+local event_hours = {0,12,24,48,96}
+local default_event = {emission=4, psi_storm=5}
+function alife_option(path)
+    local _,mode,_,payload=game.zone_session()
+    local w,difficulty
+    if mode=="create" then
+        w,difficulty=creation_rules(payload)
+    else
+        local state=alife_storage_manager.get_state()
+        w=state.zone_freeplay_world
+        difficulty=tonumber((state.diff_game or {}).type)
+    end
+    local event,prop=path:match("^alife/event/(.+)_([a-z]+)$")
+    if event and default_event[event] then
+        local hours=event_hours[w and w[event] or default_event[event]]
+        if prop=="state" then return hours>0 end
+        -- Managers still roll a timer when disabled. Never schedule a zero delay.
+        return hours>0 and hours or 96
+    end
+    if path=="alife/general/dynamic_anomalies" then return (difficulty or 1)>=2 end
+    if path=="alife/general/alife_mutant_pop" then return population[difficulty] or population[1] end
+    return population[w and w.population] or population[1]
 end
 
 function world_info(id) return read(id,true) end
@@ -325,12 +364,11 @@ local function init()
         zone_traits.enter(waiting and waiting.traits)
         return
     end
-    local title,fire
     if mode=="create" and not w then
-        title,fire=creation:match("^([^\n]+)\n([01])$")
+        w=creation_rules(creation)
         p=get(id)
-        if not title or not p then exec_console_cmd("disconnect") return end
-        w={id=world,players={},title=title,friendly_fire=fire=="1",character=id}
+        if not w or not p then exec_console_cmd("disconnect") return end
+        w.id,w.players,w.character=world,{},id
         state.zone_freeplay_world=w
         entry={map=level.name()}
         game.zone_session(id,"active",world)
@@ -347,7 +385,7 @@ local function init()
         exec_console_cmd("disconnect")
         return
     end
-    xrr_travel_settings_authority.apply_world_fire(w.friendly_fire==true)
+    xrr_travel_settings_authority.apply_world_rules(w, state.diff_game)
     if p then
         zone_traits.enter(p.traits)
         job={p=p,at=0,initial_map=entry and entry.map}

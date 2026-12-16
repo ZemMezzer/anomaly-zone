@@ -123,4 +123,19 @@
     <string id="ui_zone_about_hunter"><text>A hunting kit, sharpening stones and extra provisions for trips into the wild.</text></string>
     <string id="ui_zone_about_medic"><text>Extra bandages, a scientific first-aid kit, a stimulant and a coagulant.</text></string>
     <string id="ui_zone_about_tech"><text>A multitool, duct tape, oil and sharpening stones for field repairs.</text></string>
+    <string id="ui_zone_population"><text>Zone population</text></string>
+    <string id="ui_zone_population_1"><text>Low</text></string>
+    <string id="ui_zone_population_2"><text>Medium</text></string>
+    <string id="ui_zone_population_3"><text>High</text></string>
+    <string id="ui_zone_advanced"><text>Advanced</text></string>
+    <string id="ui_zone_emission"><text>Emissions</text></string>
+    <string id="ui_zone_psi_storm"><text>Psi-storms</text></string>
+    <string id="ui_zone_interval_1"><text>None</text></string>
+    <string id="ui_zone_interval_2"><text>Every 6-12 hours</text></string>
+    <string id="ui_zone_interval_3"><text>Every 12-24 hours</text></string>
+    <string id="ui_zone_interval_4"><text>Every 1-2 days</text></string>
+    <string id="ui_zone_interval_5"><text>Every 2-4 days</text></string>
+    <string id="ui_zone_radio_dispatch"><text>Dispatcher</text></string>
+    <string id="ui_zone_alert_emission"><text>Emission incoming! Take cover immediately.</text></string>
+    <string id="ui_zone_alert_psi_storm"><text>Psi-storm incoming! Take cover immediately.</text></string>
 </string_table>

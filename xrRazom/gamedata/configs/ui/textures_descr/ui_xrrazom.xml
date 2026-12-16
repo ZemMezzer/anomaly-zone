@@ -20,4 +20,18 @@
 		<texture id="ui_xrr_money_send_t" x="0" y="32" width="52" height="32" />
 		<texture id="ui_xrr_money_send_h" x="0" y="32" width="52" height="32" />
 	</file>
+	<file name="ui\ui_common">
+		<texture id="ui_zone_button_d_b" x="0" y="86" width="12" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_d_back" x="12" y="86" width="93" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_d_e" x="105" y="86" width="12" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_e_b" x="0" y="115" width="12" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_e_back" x="12" y="115" width="93" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_e_e" x="105" y="115" width="12" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_h_b" x="0" y="144" width="12" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_h_back" x="12" y="144" width="93" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_h_e" x="105" y="144" width="12" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_t_b" x="0" y="173" width="12" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_t_back" x="12" y="173" width="93" height="29" border_t="1" border_b="1" />
+		<texture id="ui_zone_button_t_e" x="105" y="173" width="12" height="29" border_t="1" border_b="1" />
+	</file>
 </w>

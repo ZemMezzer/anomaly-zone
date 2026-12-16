@@ -1,0 +1,16 @@
+[game_fast_travel]
+; Check the actual discovered marker both when building and using the context menu.
+from_1 = "if (DEV_DEBUG) or (enabled > 0 and se_obj:clsid() == clsid.smart_terrain and tsmarts[se_obj:name()]) then"
+to_1 = "if xrr_travel_settings_authority.can_travel(enabled, id, se_obj, tsmarts) then"
+from_2 = "local se_obj = alife_object(id)"
+to_2 = "local se_obj = alife_object(id) if not xrr_travel_settings_authority.can_travel(enabled, id, se_obj, tsmarts) then return end"
+
+[game_backpack_travel]
+from_1 = "local function map_spot_menu_property_clicked(property_ui,id,level_name,prop)"
+to_1 = "local function map_spot_menu_property_clicked(property_ui,id,level_name,prop) if not bp_travel and prop == game.translate_string('bp_to') then return end"
+
+[inventory_upgrades]
+from_1 = "function effect_upgrade_item(item,upgrade_section)"
+to_1 = "function effect_upgrade_item(item,upgrade_section) do return end"
+from_2 = "db.actor:give_money(-price)"
+to_2 = "db.actor:give_money(-price) do return end"

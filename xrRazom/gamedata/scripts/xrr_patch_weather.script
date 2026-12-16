@@ -55,11 +55,6 @@ local function _xrr_psleep_arm()
     end)
 end
 
--- Every machine runs its own emission, so the hide task tracks its own actor's cover.
-_G.xrr_local_tasks = _G.xrr_local_tasks or {}
-_G.xrr_local_tasks["hide_from_surge"]     = true
-_G.xrr_local_tasks["hide_from_psi_storm"] = true
-
 -- Captured in apply(), after every mod's file-scope replacement of them.
 local _orig_surge_start, _orig_surge_stop, _orig_surge_update, _orig_surge_newt
 local _orig_dream2, _orig_dream_cb, _orig_sleep_btn
@@ -302,15 +297,78 @@ local function apply_anabiotic()
     end
 end
 
+local function warn_channel(event)
+    zos_peers.letter(nil,nil,"{#ui_zone_radio_dispatch}","{#ui_zone_alert_"..event.."}")
+end
+
+-- Only the authority sees the online simulation for the current level.
+-- Story NPCs and safe camps keep the same protection for both events.
+local function sweep(sm, wave, storm, vortex)
+    local sim=alife()
+    for i=#db.OnlineStalkers,1,-1 do
+        local id=db.OnlineStalkers[i]
+        local npc=id and level.object_by_id(id)
+        if npc and IsStalker(npc) and npc:alive() and not get_object_story_id(id) then
+            local comm=npc:character_community()
+            local pos=npc:position()
+            local exposed
+            if storm then
+                exposed=comm~="monolith" and distance_2d(vortex,pos)<storm.max_distance_npc_hit
+            else
+                exposed=wave==false or pos.z>wave
+            end
+            if exposed and comm~="zombied" and not sm:pos_in_cover(pos) then
+                local se=sim:object(id)
+                local squad=se and se.group_id and sim:object(se.group_id)
+                local entry=squad and squad.smart_id and SIMBOARD.smarts[squad.smart_id]
+                local smart=entry and entry.smrt
+                if squad and not (smart and smart.props and (tonumber(smart.props.surge) or 0)>0) then
+                    if storm then
+                        local fx=particles_object("crommcruac\\electrocute_human")
+                        storm.humanParticles[squad.id.."_"..id]=fx
+                        fx:play_at_pos(pos)
+                        sm:turn_to_zombie(se,squad)
+                    else
+                        npc:kill(npc)
+                    end
+                end
+            end
+        end
+    end
+end
+
 local function apply_host()
+    function surge_manager.CSurgeManager:kill_objects_at_pos(wave)
+        if wave~=nil and ui_options.get("alife/event/emission_state") then sweep(self,wave) end
+    end
+
+    -- Snapshot before release. The stock conversion kills everyone after #12.
+    function surge_manager.CSurgeManager:turn_to_zombie(se,squad)
+        local tier=se:section_name():match("([1-4])$") or "1"
+        local pos,lv,gv=vector():set(se.position),se.m_level_vertex_id,se.m_game_vertex_id
+        squad:remove_npc(se.id,true)
+        alife_create("sim_default_zombied_"..tier,pos,lv,gv)
+    end
+
+    if PSI_CLASS then
+        function PSI_CLASS:kill_objects_at_pos(vortex)
+            if vortex and ui_options.get("alife/event/psi_storm_state") then
+                sweep(surge_manager.get_surge_manager(),nil,self,vortex)
+            end
+        end
+    end
+
     function surge_manager.CSurgeManager:start(manual, force)
+        if psi_storm_manager.is_started() then return true end
+        local active=self.started
         _orig_surge_start(self, manual, force)
+        if self.started and not active then warn_channel("emission") end
         send_emission_state(false, self)
         return true
     end
 
     function surge_manager.CSurgeManager:end_surge(manual, force)
-        _orig_surge_stop(self, manual, force)
+        _orig_surge_stop(self, manual and level.is_wfx_playing(), force)
         send_emission_state(false, self)  -- started=false now → active=false
         return true
     end
@@ -322,13 +380,16 @@ local function apply_host()
 
     if PSI_CLASS and _orig_psi_start then
         function PSI_CLASS:start(manual, force)
+            if surge_manager.is_started() then return true end
+            local active=self.started
             _orig_psi_start(self, manual, force)
+            if self.started and not active then warn_channel("psi_storm") end
             send_emission_state(true, self)
             return true
         end
 
         function PSI_CLASS:finish(manual, force)
-            _orig_psi_stop(self, manual, force)
+            _orig_psi_stop(self, manual and level.is_wfx_playing(), force)
             send_emission_state(true, self)
             return true
         end
@@ -516,12 +577,12 @@ local function apply_peer()
     end
 
     function surge_manager.CSurgeManager:end_surge(manual, force)
-        _orig_surge_stop(self, manual, force)
+        _orig_surge_stop(self, manual and level.is_wfx_playing(), force)
         apply_deferred_weather()
     end
     if PSI_CLASS and _orig_psi_stop then
         function PSI_CLASS:finish(manual, force)
-            _orig_psi_stop(self, manual, force)
+            _orig_psi_stop(self, manual and level.is_wfx_playing(), force)
             apply_deferred_weather()
         end
     end

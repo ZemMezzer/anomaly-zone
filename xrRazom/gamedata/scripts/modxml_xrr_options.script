@@ -298,10 +298,7 @@ function on_xml_read()
                 for i = #page.gr, 1, -1 do
                     if page.gr[i].id == "quicksave_cnt" then table.remove(page.gr, i) end
                 end
-            elseif page.id == "gameplay" then
-                for _, group in ipairs(page.gr) do
-                    if group.id == "disguise" then group.sh = false end
-                end
+
             end
         end
         table.insert(ui_options.options, build_page())
@@ -309,6 +306,20 @@ function on_xml_read()
 
     xrr_ui_option_lock.install(ui_options, "UIOptions", lock_session_panel,
                                "ui_xrr_session_host_owned")
+    -- Keep the original option indices for difficulty presets and script lookups.
+    local register = ui_options.UIOptions.Register_Tree
+    function ui_options.UIOptions:Register_Tree(depth, path, group, idx)
+        if depth == 1 or path == "alife" then
+            local visible = {}
+            for _, page in ipairs(group) do
+                local hidden = (depth == 1 and page.id == "gameplay")
+                    or (path == "alife" and (page.id == "general" or page.id == "event"))
+                if not hidden then visible[#visible+1] = page end
+            end
+            group = visible
+        end
+        return register(self, depth, path, group, idx)
+    end
     install_medkit_row_dependency(ui_options.UIOptions)
     install_selftest_button(ui_options.UIOptions)
     inject_keybinds()

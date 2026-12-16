@@ -18,6 +18,53 @@ local function authored(key)
     return mcm
 end
 
+-- Fixed expedition rules override personal settings, including stale axr_options values.
+local fixed = {
+    ["alife/event/emission_fate"] = "kill_at_wave",
+    ["alife/event/psi_storm_fate"] = "turn_to_zombie",
+    ["alife/event/emission_task"] = false,
+    ["alife/event/psi_storm_task"] = false,
+    ["alife/event/emission_warning"] = "siren_radio",
+    ["alife/event/psi_storm_warning"] = "siren",
+    ["alife/general/offline_combat"] = "full",
+    ["alife/general/excl_dist"] = 75,
+    -- Suspend faction diplomacy without changing existing world standings.
+    ["alife/general/dynamic_relations"] = false,
+    ["alife/general/war_goodwill_reset"] = false,
+    ["alife/general/heli_spawn"] = true,
+    ["alife/general/heli_engine_sound"] = true,
+    ["gameplay/general/outfit_portrait"] = true,
+    ["gameplay/general/hardcore_ai_aim"] = false,
+    ["gameplay/general/show_tip_reputation"] = true,
+    ["gameplay/general/mechanic_feature"] = false,
+    ["gameplay/general/release_dropped_items"] = false,
+    ["gameplay/general/corpse_max_count"] = 5,
+    ["gameplay/general/corpse_min_dist"] = 75,
+    ["gameplay/general/npc_loot_distance"] = 5,
+    ["gameplay/general/need_equipped_hkit"] = true,
+    ["gameplay/silent_kills/sk_enabled"] = false,
+    ["gameplay/fast_travel/visit_message"] = true,
+    ["gameplay/fast_travel/long_names"] = false,
+}
+for _, mode in ipairs({"fast_travel","backpack_travel"}) do
+    for _, key in ipairs({"on_combat","on_overweight","on_damage","on_emission","time"}) do
+        fixed["gameplay/" .. mode .. "/" .. key] = false
+    end
+end
+
+local world_keys = {
+    ["alife/event/emission_state"] = true,
+    ["alife/event/emission_frequency"] = true,
+    ["alife/event/psi_storm_state"] = true,
+    ["alife/event/psi_storm_frequency"] = true,
+    ["alife/general/alife_mutant_pop"] = true,
+    ["alife/general/alife_stalker_pop"] = true,
+    ["alife/general/dynamic_anomalies"] = true,
+    ["gameplay/general/max_tasks"] = true,
+    ["gameplay/fast_travel/state"] = true,
+    ["gameplay/backpack_travel/state"] = true,
+}
+
 local announced = {}
 
 -- Wraps the axr_main.config instance above its read cache, so a host value never
@@ -54,11 +101,16 @@ local function install()
                 return mcm:OverlayString(ok)
             end
         end
+        if section == "options" then
+            if fixed[key] ~= nil then return fixed[key] end
+            if world_keys[key] then return xrr_travel_settings_authority.world_value(key) end
+        end
         return orig_r(self, section, key, typ, def)
     end
 
     cfg.w_value = function(self, section, key, val, comment)
         local ok = overlay_key(section, key)
+        if section == "options" and (fixed[key] ~= nil or world_keys[key]) then return end
         if ok and authored(ok) then
             log("[xrRazom] mcm overlay: write to host-owned " .. ok .. " dropped")
             return

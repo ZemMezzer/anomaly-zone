@@ -30,4 +30,19 @@
     <string id="ui_zone_about_hunter"><text>Мисливський набір, точильні камені та додаткова провізія для вилазок.</text></string>
     <string id="ui_zone_about_medic"><text>Додаткові бинти, наукова аптечка, стимулятор і засіб для зупинки кровотечі.</text></string>
     <string id="ui_zone_about_tech"><text>Мультитул, ізоляційна стрічка, мастило й точильні камені для польового ремонту.</text></string>
+    <string id="ui_zone_population"><text>Населеність Зони</text></string>
+    <string id="ui_zone_population_1"><text>Низька</text></string>
+    <string id="ui_zone_population_2"><text>Середня</text></string>
+    <string id="ui_zone_population_3"><text>Висока</text></string>
+    <string id="ui_zone_advanced"><text>Додатково</text></string>
+    <string id="ui_zone_emission"><text>Викиди</text></string>
+    <string id="ui_zone_psi_storm"><text>Псі-шторми</text></string>
+    <string id="ui_zone_interval_1"><text>Ні</text></string>
+    <string id="ui_zone_interval_2"><text>Кожні 6-12 годин</text></string>
+    <string id="ui_zone_interval_3"><text>Кожні 12-24 години</text></string>
+    <string id="ui_zone_interval_4"><text>Кожні 1-2 дні</text></string>
+    <string id="ui_zone_interval_5"><text>Кожні 2-4 дні</text></string>
+    <string id="ui_zone_radio_dispatch"><text>Диспетчер</text></string>
+    <string id="ui_zone_alert_emission"><text>Увага, починається викид! Негайно знайдіть укриття.</text></string>
+    <string id="ui_zone_alert_psi_storm"><text>Увага, починається псі-шторм! Негайно знайдіть укриття.</text></string>
 </string_table>

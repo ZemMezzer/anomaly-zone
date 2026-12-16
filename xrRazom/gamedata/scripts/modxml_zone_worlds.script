@@ -94,23 +94,31 @@ function ZoneBrowser:__init(owner) super()
     xml:InitStatic("input_bg",create)
     self.input=xml:InitEditBox("input",create)
     self.name_hint=label("name_hint",create)
+    local advanced=xml:InitStatic("advanced",self)
+    self.advanced=advanced
+    label("advanced_title",advanced,"advanced")
+    button("open_advanced",create,"open_advanced",self.open_advanced)
+    button("advanced_done",advanced,"advanced_done",self.back)
     self.options={}
-    for _,key in ipairs({"difficulty","economy","routes","friendly_fire"}) do
+    for _,key in ipairs({"difficulty","economy","population","routes","friendly_fire","fast_travel","emission","psi_storm"}) do
         local k=key
-        if k=="friendly_fire" then
-            label(k.."_label",create):SetText(game.translate_string("ui_mm_xrrazom_xrr_session_friendly_fire"))
+        local parent=(k=="difficulty" or k=="economy") and create or advanced
+        if k=="fast_travel" then
+            label(k.."_label",parent):SetText(game.translate_string("ui_mm_menu_fast_travel"))
+        elseif k=="friendly_fire" then
+            label(k.."_label",parent):SetText(game.translate_string("ui_mm_xrrazom_xrr_session_friendly_fire"))
         else
-            label(k.."_label",create,k)
+            label(k.."_label",parent,k)
         end
-        if k=="difficulty" or k=="economy" then
-            self.options[k]=button(k,create,k,function(d) d:cycle(k) end)
-            button(k.."_left",create,k.."_left",function(d) d:cycle(k,false,-1) end)
-            button(k.."_right",create,k.."_right",function(d) d:cycle(k) end)
+        if k=="difficulty" or k=="economy" or k=="population" or k=="emission" or k=="psi_storm" then
+            self.options[k]=button(k,parent,k,function(d) d:cycle(k) end)
+            button(k.."_left",parent,k.."_left",function(d) d:cycle(k,false,-1) end)
+            button(k.."_right",parent,k.."_right",function(d) d:cycle(k) end)
         else
-            local mark=xml:InitStatic(k.."_mark",create)
+            local mark=xml:InitStatic(k.."_mark",parent)
             self.options[k]={mark=mark,x=mark:GetWndPos().x,y=mark:GetWndPos().y}
-            self.options[k].off=button(k.."_off",create,k.."_off",function(d) d.settings[k]=false d:cycle(k,true) end)
-            button(k.."_on",create,k.."_on",function(d) d.settings[k]=true d:cycle(k,true) end)
+            self.options[k].off=button(k.."_off",parent,k.."_off",function(d) d.settings[k]=false d:cycle(k,true) end)
+            button(k.."_on",parent,k.."_on",function(d) d.settings[k]=true d:cycle(k,true) end)
         end
     end
     button("cancel",create,"cancel",self.back)
@@ -256,6 +264,8 @@ function ZoneBrowser:render()
     self.gear_info:Update()
     self.hover_trait=nil
     self.trait_hint:Show(false)
+    local extra=self.mode=="advanced"
+    self.advanced:Show(extra)
     local picking=self.mode=="traits"
     self.trait_page:Show(picking)
     if picking then
@@ -302,9 +312,9 @@ function ZoneBrowser:render()
     end
     local create=self.mode=="create"
     self.maker:Show(self.mode=="maker")
-    self.panel:Show(not create and self.mode~="maker")
+    self.panel:Show(not extra and not create and self.mode~="maker")
     self.create:Show(create)
-    if create or self.mode=="maker" then return end
+    if extra or create or self.mode=="maker" then return end
     local pending=self.pending_delete or self.pending_rename
     local count=pending and 0 or #self.entries
     -- Keep pagination stationary, including on a short final page.
@@ -477,7 +487,7 @@ function ZoneBrowser:add_entry()
     if self.mode~="worlds" then return end
     self.list_entries,self.list_page=self.entries,self.current
     self.mode="create"
-    self.settings={difficulty=1,economy=1,story=false,routes=true,friendly_fire=false}
+    self.settings={difficulty=1,economy=1,population=1,emission=4,psi_storm=5,story=false,routes=true,friendly_fire=false,fast_travel=true}
     for k in pairs(self.options) do self:cycle(k,true) end
     self.input:SetText(tr("world").." "..os.date("%d.%m.%Y %H-%M"))
     self.name_hint:SetText("")
@@ -499,7 +509,14 @@ function ZoneBrowser:turn(delta)
     self:render()
 end
 
+function ZoneBrowser:open_advanced()
+    if self.mode~="create" then return end
+    self.mode="advanced"
+    self:render()
+end
+
 function ZoneBrowser:back()
+    if self.mode=="advanced" then self.mode="create" self:render() return end
     if self.pending_rename then self.pending_rename=nil self:render() return end
     if self.pending_delete then self.pending_delete=nil self:render() return end
     if self.mode=="traits" then
@@ -549,12 +566,12 @@ end
 function ZoneBrowser:cycle(key,initial,step)
     local v=self.settings[key]
     if not initial then
-        if type(v)=="number" then v=(v-1+(step or 1))%3+1 else v=not v end
+        if type(v)=="number" then v=(v-1+(step or 1))%((key=="emission" or key=="psi_storm") and 5 or 3)+1 else v=not v end
         self.settings[key]=v
     end
     local option=self.options[key]
     if type(v)=="number" then
-        local keyname=(key=="difficulty" and "st_diff_" or "st_econ_")..v
+        local keyname=({difficulty="st_diff_",economy="st_econ_",population="ui_zone_population_",emission="ui_zone_interval_",psi_storm="ui_zone_interval_"})[key]..v
         option:TextControl():SetText(game.translate_string(keyname))
     else
         option.mark:SetWndPos(vector2():set(option.x+(v and option.off:GetWidth() or 0),option.y))
@@ -565,7 +582,7 @@ local function apply_settings(e,s)
     e.selected_difficulty=e.table_difficulty[s.difficulty or 1]
     e.selected_economy=e.table_economy[s.economy or 1]
     e.ck_story:SetCheck(s.story==true)
-    e.zone_friendly_fire=s.friendly_fire==true
+    e.zone_settings=s
     e.ck_routes:SetCheck(s.routes~=false)
 end
 
@@ -705,7 +722,7 @@ end
 function ZoneBrowser:OnKeyboard(dik,action)
     if action==ui_events.WINDOW_KEY_PRESSED then
         if dik==DIK_keys.DIK_ESCAPE then self:back() return true end
-        if self.mode~="create" and self.mode~="maker" and self.mode~="traits" then
+        if self.mode~="advanced" and self.mode~="create" and self.mode~="maker" and self.mode~="traits" then
             if dik==DIK_keys.DIK_LEFT then self:turn(-1) return true end
             if dik==DIK_keys.DIK_RIGHT then self:turn(1) return true end
         end
@@ -754,7 +771,7 @@ function bind_menu(menu)
             cfg:w_value("character_creation","new_game_map",self.zone_spawn)
             cfg:w_value("character_creation","new_game_loadout")
             cfg:save()
-            if not zone_profiles.prepare_world(self.zone_title,self.zone_profile,editor.zone_friendly_fire,
+            if not zone_profiles.prepare_world(self.zone_title,self.zone_profile,editor.zone_settings,
                     editor.selected_faction,self.zone_spawn) then return end
             self.zone_spawn=nil
             self.zone_profile=nil

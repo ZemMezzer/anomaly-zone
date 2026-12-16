@@ -9,7 +9,20 @@
 
 local PREFIX = "options/"  -- keeps these keys clear of real MCM paths
 
+local TASKS = "gameplay/general/max_tasks"
+local LIMITS = {5, 3, 2}
+local task_limit = LIMITS[1]
+local travel_mode, normal_mode = 0, 0
+
 local DECLARED = {
+    "alife/event/emission_state",
+    "alife/event/emission_frequency",
+    "alife/event/psi_storm_state",
+    "alife/event/psi_storm_frequency",
+    "alife/general/alife_mutant_pop",
+    "alife/general/alife_stalker_pop",
+    "alife/general/dynamic_anomalies",
+    TASKS,
     "gameplay/fast_travel/state",
     "gameplay/fast_travel/on_combat",
     "gameplay/fast_travel/on_overweight",
@@ -102,18 +115,42 @@ local function set_fire(enabled)
     exec_console_cmd(enabled and "xrr_friendly_fire on" or "xrr_friendly_fire off")
 end
 
-function apply_world_fire(enabled)
-    if not may_push() then return end
-    if previous_fire == nil then previous_fire = local_rule("friendly_fire", "bool") end
-    set_fire(enabled)
-    -- The initial session snapshot may already have been collected.
-    if _installed then
-        XrrMcm():AuthoritySetBool(SESSION_PREFIX .. "friendly_fire", enabled)
-        XrrMcm():AuthorityFlush()
-    end
+function world_value(path)
+    if path:sub(1,6) == "alife/" then return zone_profiles.alife_option(path) end
+    if path == TASKS then return task_limit end
+    if path == "gameplay/fast_travel/state" then return travel_mode end
+    if path == "gameplay/backpack_travel/state" then return travel_mode > 0 end
 end
 
-local function restore_fire()
+function can_travel(mode, id, target, allowed)
+    if not target or mode == 0 or target:clsid() ~= clsid.smart_terrain then return false end
+    if not allowed or not allowed[target:name()] then return false end
+    return mode == 2 or level.map_has_object_spot(id, "fast_travel") > 0
+end
+
+local function current_mode()
+    return DEV_DEBUG and 2 or normal_mode
+end
+
+local function refresh_travel()
+    game_fast_travel.update_settings()
+    game_backpack_travel.update_settings()
+end
+
+function apply_world_rules(world, difficulty)
+    if not may_push() then return end
+    if previous_fire == nil then previous_fire = local_rule("friendly_fire", "bool") end
+    local enabled = world.friendly_fire == true
+    task_limit = LIMITS[tonumber(difficulty and difficulty.type)] or LIMITS[1]
+    normal_mode = world.fast_travel == false and 0 or 1
+    travel_mode = current_mode()
+    refresh_travel()
+    set_fire(enabled)
+    if _installed then collect() end
+end
+
+local function restore_rules()
+    travel_mode, normal_mode, task_limit = 0, 0, LIMITS[1]
     if previous_fire == nil then return end
     set_fire(previous_fire)
     previous_fire = nil
@@ -125,12 +162,12 @@ local function on_option_change()
 end
 
 local function actor_on_update()
+    if previous_fire ~= nil and current_mode() ~= travel_mode and may_push() then
+        travel_mode = current_mode()
+        refresh_travel()
+        collect()
+    end
     if _recollect.due() and may_push() then collect() end
-end
-
-local function should_lock(curr_tree)
-    if not XrrIsConnected() then return false end
-    return curr_tree.id == "fast_travel" or curr_tree.id == "backpack_travel"
 end
 
 -- Must run after xrr_mcm_authority installs.
@@ -138,10 +175,9 @@ function apply()
     if _installed then return end
     _installed = true
 
-    RegisterScriptCallback("actor_on_net_destroy", restore_fire)
+    RegisterScriptCallback("actor_on_net_destroy", restore_rules)
     if may_push() then collect() end
     RegisterScriptCallback("on_option_change", on_option_change)
     RegisterScriptCallback("actor_on_update", actor_on_update)
-    xrr_ui_option_lock.install(ui_options, "UIOptions", should_lock, "ui_xrr_travel_host_owned")
     log("[xrRazom] travel settings authority: installed")
 end
