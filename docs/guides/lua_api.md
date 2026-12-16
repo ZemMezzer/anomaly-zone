@@ -523,7 +523,7 @@ because only the host-owned families above ever go host → peer.
 | --- | --- | --- |
 | `SendLoadLevel(netid, level, lvid, gvid, x, y, z, faction)` | `string, string, 2×number, 3×float, string` | Host: send a returning peer into a level. The peer's saved `peer_db` position takes precedence over the passed one when it is on the same level and resolves to a valid vertex. |
 | `SendShowStart(netid, level, lvid, gvid, x, y, z, game_mode_flags, eco_tier)` | `string, string, 2×number, 3×float, 2×number(u8)` | Host: send a *new* peer its start location + session rules. |
-| `SendCharacterSelect(faction, money, items_str)` | `string, number, string` | Peer → host: submit the new-game menu's faction + loadout. `items_str` is `"section:count,section:count,…"`, already ammo-expanded by the menu. Host builds the authoritative record and sends the peer into the level. |
+| `SendCharacterSelect(faction, money, items_str)` | `string, number, string` | Submit the selected character ID and balance. Pass empty strings for faction and items. The host chooses the faction and rejects nonempty item lists. |
 
 ### Peer → peer actions
 
@@ -632,7 +632,7 @@ does not fire when the player dies, or when the session ends while they are down
 
 | Method | Args | Returns | Notes |
 | --- | --- | --- | --- |
-| `ReportFactionChange(community)` | `string` | — | Peer: **permanent** true-faction change (host persists it). Peer-only. |
+| `ReportFactionChange(community)` | `string` | — | Faction reports cannot override expedition membership. |
 | `BroadcastMyFaction(community)` | `string` | — | Host publishes its faction to peers. |
 
 ### Warfare
@@ -716,7 +716,7 @@ reward.
 | `SendQuestAcceptFetch(task_id, npc_host_id, fetch_sec, fetch_count)` | `string, number, string, number` | Same, but carries the peer's randomly-chosen fetch item so the host adopts it instead of re-rolling — both journals then agree on the item. |
 | `SendQuestSkip(npc_host_id)` | `number` | Peer declined. |
 | `SendQuestReward(task_id, money, items_blob)` | `string, number(s32), string` | Host → party: money and items. Goodwill is not part of it — faction goodwill follows the host's own changes. (1.3 took a fourth `gw_blob` argument.) |
-| `SendFactionSetTo(netid_str, community)` | `string, string` | Host commands **one** peer (by netid) to change its true faction locally. Goes to the peer's current connection; dropped with a log if it is not connected. Used by the DRX cf-task redirect so the host's own actor stays unchanged. Host-only †. |
+| `SendFactionSetTo(netid_str, community)` | `string, string` | Only the active expedition faction can be sent to the peer. |
 
 ### Party-wide fetch items
 

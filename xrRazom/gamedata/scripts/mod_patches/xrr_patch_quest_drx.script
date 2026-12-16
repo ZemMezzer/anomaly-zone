@@ -7,7 +7,6 @@
 ]]
 
 local _orig_drx_sl_give = dialogs.drx_sl_give_sl_task
-local _orig_drx_cf_give = dialogs.drx_sl_give_cf_task
 local _orig_drx_mc_give = dialogs.drx_sl_give_mechanic_task
 local _orig_drx_mc_text = dialogs.drx_sl_text_mechanic_has_ordered_task_to_give
 local _orig_drx_sl_text = dialogs.drx_sl_text_honcho_has_storyline_task_to_give
@@ -33,34 +32,6 @@ end
 local function run_host_meet_gen()
     if _orig_meet_random_honcho then _orig_meet_random_honcho(db.actor, nil, nil) end
     if XrrHosting then disable_all_start_game_gates() end
-end
-
--- HOST: [cf task id] = { netid, nick } of the peer that took it; netid as a decimal
--- string. Actor pstor, so a save load or level change keeps it; the xrr_local_ prefix
--- keeps it off the wire.
-local CF_OWNER_KEY = "xrr_local_cf_task_owner"
-
-local function record_cf_owner(task_id, conn)
-    local tm = task_manager.get_task_manager()
-    local owners = load_var(db.actor, CF_OWNER_KEY) or {}
-    for tid in pairs(owners) do
-        if not (tm and tm.task_info[tid]) then owners[tid] = nil end
-    end
-    local players = XrrPlayers()
-    owners[task_id] = { netid = players:PeerNetidByConn(conn), nick = players:PeerNickByConn(conn) }
-    save_var(db.actor, CF_OWNER_KEY, owners)
-    printf("[xrRazom][quest] __drx_cf owner: task=%s netid=%s nick=%s",
-        tostring(task_id), owners[task_id].netid, tostring(owners[task_id].nick))
-end
-
-local function take_cf_owner(task_id)
-    local owners = task_id and db.actor and load_var(db.actor, CF_OWNER_KEY)
-    local owner = owners and owners[task_id]
-    if owner then
-        owners[task_id] = nil
-        save_var(db.actor, CF_OWNER_KEY, next(owners) and owners or nil)
-    end
-    return owner
 end
 
 -- A host-broadcast DRX task needs matching peer pstor, so dialog actions read
@@ -142,24 +113,8 @@ function apply()
         end
     end
 
-    -- (0b) The cf task is host-delegated, so its faction change would land on the
-    --      host's actor; it goes to the peer that took the task, or nowhere.
-    if type(xr_effects.drx_sl_change_factions) == "function" then
-        local _orig_change_factions = xr_effects.drx_sl_change_factions
-        xr_effects.drx_sl_change_factions = function(actor, npc, params)
-            local tid   = _G.xrr_completing_task_id
-            local owner = params and params[1] and take_cf_owner(tid)
-            if not owner then return _orig_change_factions(actor, npc, params) end
-            if owner.netid and owner.netid ~= "0" and XrrPlayers():PeerNickByNetid(owner.netid) ~= "" then
-                printf("[xrRazom][quest] drx_sl_change_factions: cf task=%s owner=%s faction=%s -> redirect",
-                    tostring(tid), tostring(owner.nick), tostring(params[1]))
-                XrrAlife():SendFactionSetTo(owner.netid, params[1])
-            else
-                printf("![xrRazom][quest] drx_sl_change_factions: cf task=%s owner=%s not connected -> dropped",
-                    tostring(tid), tostring(owner.nick))
-            end
-        end
-    end
+    -- Membership belongs to the expedition. Do not offer personal transfer tasks.
+    dialogs.drx_sl_actor_can_change_this_faction = function() return false end
 
     if type(xr_effects.drx_sl_decrease_sl_tasks_count) == "function" then
         xr_effects.drx_sl_decrease_sl_tasks_count = function(actor, npc, params)
@@ -225,15 +180,6 @@ function apply()
         send_drx_pseudo("__drx_sl")
     end
 
-    dialogs.drx_sl_give_cf_task = function(first_speaker, second_speaker)
-        if XrrOwnsWorld then
-            -- cf task ids are fixed per honcho: a failed peer's record would claim the host's.
-            take_cf_owner(dialogs.last_task_id)
-            return _orig_drx_cf_give(first_speaker, second_speaker)
-        end
-        send_drx_pseudo("__drx_cf")
-    end
-
     dialogs.drx_sl_give_mechanic_task = function(first_speaker, second_speaker)
         if XrrOwnsWorld then return _orig_drx_mc_give(first_speaker, second_speaker) end
         send_drx_pseudo("__drx_mc")
@@ -267,16 +213,6 @@ function apply()
         if not npc then return end
         run_drx_give_on_host(axr_task_manager.drx_sl_generate_random_sl_task,
                              _orig_drx_sl_give, npc, "__drx_sl")
-    end
-    _G.xrr_story_quest_handlers["__drx_cf"] = function(npc_host_id)
-        local npc = level.object_by_id(npc_host_id)
-        if not npc then return end
-        local cf_task_id = run_drx_give_on_host(
-                             axr_task_manager.drx_sl_generate_change_factions_task,
-                             _orig_drx_cf_give, npc, "__drx_cf")
-        if cf_task_id and _G.xrr_quest_accept_conn then
-            record_cf_owner(cf_task_id, _G.xrr_quest_accept_conn)
-        end
     end
     _G.xrr_story_quest_handlers["__drx_mc"] = function(npc_host_id)
         local npc = level.object_by_id(npc_host_id)

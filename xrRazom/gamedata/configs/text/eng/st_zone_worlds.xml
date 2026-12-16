@@ -102,9 +102,6 @@
     <string id="ui_zone_desc_heat_weak"><text>Exposure to flames causes more severe burns.</text></string>
     <string id="ui_zone_desc_electric_resist"><text>Electrical discharges cause less harm to you.</text></string>
     <string id="ui_zone_desc_electric_weak"><text>Even mild electric shocks are painful for you.</text></string>
-    <string id="ui_zone_spawn_host"><text>Near the host</text></string>
-    <string id="ui_zone_spawn_camp"><text>Friendly camp</text></string>
-    <string id="ui_zone_spawn_fire"><text>Campfire</text></string>
     <string id="ui_zone_remove"><text>Delete</text></string>
     <string id="ui_zone_cancel_delete"><text>Cancel</text></string>
     <string id="ui_zone_delete_world"><text>Delete expedition?</text></string>
@@ -114,4 +111,16 @@
     <string id="ui_zone_rename"><text>Rename</text></string>
     <string id="ui_zone_store_name"><text>Save</text></string>
     <string id="ui_zone_delete_failed"><text>Could not complete deletion</text></string>
+    <string id="ui_zone_loadout"><text>Loadout</text></string>
+    <string id="ui_zone_played"><text>Time played</text></string>
+    <string id="ui_zone_kit_stalker"><text>Stalker</text></string>
+    <string id="ui_zone_kit_research"><text>Explorer</text></string>
+    <string id="ui_zone_kit_hunter"><text>Hunter</text></string>
+    <string id="ui_zone_kit_medic"><text>Medic</text></string>
+    <string id="ui_zone_kit_tech"><text>Technician</text></string>
+    <string id="ui_zone_about_stalker"><text>An Echo detector, extra food and an energy drink for long trips through the Zone.</text></string>
+    <string id="ui_zone_about_research"><text>A dosimeter, an artefact detector and a lead container for collecting finds.</text></string>
+    <string id="ui_zone_about_hunter"><text>A hunting kit, sharpening stones and extra provisions for trips into the wild.</text></string>
+    <string id="ui_zone_about_medic"><text>Extra bandages, a scientific first-aid kit, a stimulant and a coagulant.</text></string>
+    <string id="ui_zone_about_tech"><text>A multitool, duct tape, oil and sharpening stones for field repairs.</text></string>
 </string_table>

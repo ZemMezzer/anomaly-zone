@@ -102,9 +102,6 @@
     <string id="ui_zone_desc_heat_weak"><text>При контакте с огнём вы получаете более тяжёлые ожоги.</text></string>
     <string id="ui_zone_desc_electric_resist"><text>Электрические разряды причиняют вам меньше вреда.</text></string>
     <string id="ui_zone_desc_electric_weak"><text>Даже слабые разряды тока болезненны для вас.</text></string>
-    <string id="ui_zone_spawn_host"><text>Рядом с хостом</text></string>
-    <string id="ui_zone_spawn_camp"><text>Дружественный лагерь</text></string>
-    <string id="ui_zone_spawn_fire"><text>У костра</text></string>
     <string id="ui_zone_remove"><text>Удалить</text></string>
     <string id="ui_zone_cancel_delete"><text>Отмена</text></string>
     <string id="ui_zone_delete_world"><text>Удалить экспедицию?</text></string>
@@ -114,4 +111,16 @@
     <string id="ui_zone_rename"><text>Переименовать</text></string>
     <string id="ui_zone_store_name"><text>Сохранить</text></string>
     <string id="ui_zone_delete_failed"><text>Не удалось завершить удаление</text></string>
+    <string id="ui_zone_loadout"><text>Набор снаряжения</text></string>
+    <string id="ui_zone_played"><text>Время в игре</text></string>
+    <string id="ui_zone_kit_stalker"><text>Сталкер</text></string>
+    <string id="ui_zone_kit_research"><text>Исследователь</text></string>
+    <string id="ui_zone_kit_hunter"><text>Охотник</text></string>
+    <string id="ui_zone_kit_medic"><text>Медик</text></string>
+    <string id="ui_zone_kit_tech"><text>Техник</text></string>
+    <string id="ui_zone_about_stalker"><text>Детектор «Отклик», запас еды и энергетик для долгих переходов по Зоне.</text></string>
+    <string id="ui_zone_about_research"><text>Дозиметр, детектор артефактов и свинцовый контейнер для находок.</text></string>
+    <string id="ui_zone_about_hunter"><text>Охотничий набор, точильные камни и дополнительная провизия для вылазок.</text></string>
+    <string id="ui_zone_about_medic"><text>Дополнительные бинты, научная аптечка, стимулятор и средство для остановки кровотечения.</text></string>
+    <string id="ui_zone_about_tech"><text>Мультитул, изолента, масло и точильные камни для полевого ремонта.</text></string>
 </string_table>

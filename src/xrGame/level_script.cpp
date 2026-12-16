@@ -3517,6 +3517,16 @@ void CLevel::script_register(lua_State* L)
 	zone_catalog::bind(L);
 }
 
+LPCSTR zone_expedition_faction() { return zone_catalog::session.rules.faction.c_str(); }
+bool zone_expedition_start(Fvector& pos, u32& lv, u32& gv)
+{
+    const auto& rules=zone_catalog::session.rules;
+    if (rules.start.empty()) return false;
+    pos=rules.position;
+    lv=rules.lv;
+    gv=rules.gv;
+    return true;
+}
 LPCSTR zone_selected_character() { return zone_catalog::session.character.c_str(); }
 
 void zone_checkpoint_begin(LPCSTR name)

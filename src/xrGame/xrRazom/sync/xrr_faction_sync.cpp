@@ -1,4 +1,5 @@
 #include "stdafx.h"
+extern LPCSTR zone_expedition_faction();
 #include "pch_script.h"
 #include "xrr_faction_sync.h"
 #include "xrr_relation_sync.h"
@@ -97,6 +98,11 @@ void xrr_handle_peer_faction_change(XrrUp& up)
     if (bare.empty()) return;
     if (!pd) return;
 
+    if (bare != zone_expedition_faction())
+    {
+        xrr_send_host_faction_set(up.sender,zone_expedition_faction());
+        return;
+    }
     if (pd->faction == bare) return;
     pd->faction = bare;
 
@@ -110,6 +116,7 @@ void xrr_handle_peer_faction_change(XrrUp& up)
 
 void xrr_send_host_faction_set(u64 peer_netid, pcstr community)
 {
+    if (!community || xr_strcmp(community,zone_expedition_faction())) return;
     XrrHost* host = xrr_host();
     if (!host) return;
 

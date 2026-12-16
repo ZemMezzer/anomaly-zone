@@ -48,6 +48,8 @@
 #include "level_graph.h"
 #include "game_level_cross_table.h"
 extern LPCSTR zone_selected_character();
+extern LPCSTR zone_expedition_faction();
+extern bool zone_expedition_start(Fvector&, u32&, u32&);
 #include "../../TorridZone.h"
 #include "../../../xrEngine/objectanimator.h"
 #include "../../../xrEngine/xr_ioconsole.h"
@@ -858,11 +860,9 @@ static void handle_peer_character_select(XrrUp& up)
         return;
     }
 
-    xr_string faction_str;
-    if (faction.ptr && faction.len > 0) faction_str.assign(faction.ptr, faction.len);
-    else                                faction_str = "stalker";
-
-    if (!rd.good() || count != 0) return;
+    // The packet's faction field is reserved. Only the host selects membership.
+    const xr_string faction_str=zone_expedition_faction();
+    if (faction_str.empty() || !rd.good() || count != 0) return;
     auto* selected = mgr->peer_db().select_character(nick.c_str(), snetid, character);
     if (!selected) return;
     PeerPlayerData& pd = *selected;
@@ -889,7 +889,20 @@ static void handle_peer_character_select(XrrUp& up)
             gvid = ai().cross_table().vertex(lvid).game_vertex_id();
         }
     }
-    Msg("[ZoneSession] selected character=%s returning=%d", character.c_str(), int(returning));
+    else if (!returning)
+    {
+        Fvector start;
+        u32 lv, gv;
+        if (zone_expedition_start(start,lv,gv) && ai().game_graph().valid_vertex_id(gv) &&
+            ai().level_graph().valid_vertex_id(lv) &&
+            !xr_strcmp(*ai().game_graph().header().level(ai().game_graph().vertex(gv)->level_id()).name(),Level().name().c_str()))
+        {
+            pos=start;
+            lvid=lv;
+            gvid=gv;
+        }
+    }
+    Msg("[ZoneSession] selected character=%s returning=%d faction=%s spawn=%u", character.c_str(), int(returning),pd.faction.c_str(),gvid);
 
     if (!xrr_level_send_load_level(up.host, snetid, Level().name().c_str(), lvid, gvid,
                                    pos.x, pos.y, pos.z, host_actor->Orientation().yaw,
@@ -1166,13 +1179,8 @@ static void handle_client_ready(XrrUp& up)
         }
     }
 
-    // A returning peer reports before on_game_load sets its community, so its
-    // CLIENT_READY carries the default faction.
-    xr_string effective_faction;
-    if (is_returning && pd && !pd->faction.empty())
-        effective_faction = pd->faction;
-    else
-        effective_faction = xr_string(faction.ptr, faction.len);
+    const xr_string effective_faction=zone_expedition_faction();
+    if (effective_faction.empty()) return;
 
     const xr_string visual_sec(visual.ptr, visual.len);
     const xr_string weapon_sec(weapon.ptr, weapon.len);

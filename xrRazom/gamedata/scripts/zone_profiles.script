@@ -9,12 +9,12 @@ function delete_expedition(id) return game.zone_erase(id,true) end
 
 local function read(id,world)
     if not valid(id) then return end
-    local blob,name=game.zone_get(id,world)
+    local blob,name,faction,start=game.zone_get(id,world)
     if not blob then return end
     local ok,t=pcall(marshal.decode,blob)
     if not ok or type(t)~="table" then return end
     t.id=id
-    if world then t.title=name else t.name=name end
+    if world then t.title,t.faction,t.start=name,faction,start else t.name=name end
     return t
 end
 
@@ -44,11 +44,8 @@ function portrait(p)
     return "ui_inGame2_no_data"
 end
 
-function prepare_world(name,actor_name,id,traits,friendly_fire)
-    if name then
-        game.zone_session(id or uid(),"create",uid(),name.."\n"..(actor_name or "").."\n"..(traits or "").."\n"..(friendly_fire and "1" or "0"))
-    elseif select(2,game.zone_session())=="create" then game.zone_session(nil) end
-    return true
+function prepare_world(name,id,fire,faction,start)
+    return game.zone_session(id,"create",uid(),name.."\n"..(fire and "1" or "0"),faction,start)
 end
 
 function world_info(id) return read(id,true) end
@@ -115,30 +112,24 @@ local function apply_personal(p,a)
     actor_status_sleep.load_state({sleep={last_sleep=p.sleep or 0}})
 end
 
--- Build a new portable character without running the new-world initializer.
-function create_character(e)
-    local p={id=uid(),traits=e.zone_traits or "",rev=1,time=os.time(),items={},name=e.character_name:GetText(),
-        faction=e.selected_faction,money=e.selected_money or 0,icon=e.selected_icon}
-    -- Starter items are inventory, not a record of what was worn.
-    for _,cell in pairs(e.CC.inventory.cell) do
-        if cell:IsShown() and cell.section then
-            local sec=cell.section
-            if sec~="bolt" and sec~="device_torch" and sec~="device_pda" and sec~="hand_radio" then
-                for i=1,cell:CountChilds()+1 do
-                    local row={sec=sec,cond=1,up={}}
-                    p.items[#p.items+1]=row
-                end
-            end
-        end
+-- The showcase and the initial character file use the same immutable list.
+function create_character(name,traits,sections)
+    local p={traits=traits,rev=1,time=os.time(),items={},money=1600}
+    for _,sec in ipairs(sections) do
+        if not ini_sys:section_exist(sec) then return end
+        local row={sec=sec,cond=1,up={}}
+        if sec=="ammo_9x18_fmj" then row.ammo=ini_sys:r_float_ex(sec,"box_size") end
+        p.items[#p.items+1]=row
     end
-    if e.selected_map and e.selected_map~="random_location" then p.start=e.selected_map end
-    p.portrait=portrait(p)
-    if put(p) then return p.id end
+    return game.zone_create_character(name,marshal.encode(p))
 end
 
+local played_since
 -- Quest and engine-owned objects belong to the world.
 local function portable(o)
     local s=o:section()
+    -- The wallet is marked quest_item to prevent trading, but follows the owner.
+    if s=="cash" then return true end
     return not (IsItem("quest",s) or s=="bolt" or s=="device_torch" or s=="device_pda" or s=="hand_radio"
         or s:match("^anim_") or s:match("^fake_") or s:match("^item_hand_"))
 end
@@ -148,7 +139,8 @@ local function snapshot(id)
     local ids={}
     local prev=get(id)
     local p={id=id,traits=zone_traits.active(),rev=(prev and prev.rev or 0)+1,time=os.time(),items={},
-        name=alife():actor():character_name(),faction=get_actor_true_community(),
+        name=alife():actor():character_name(),
+        played_ms=(prev and prev.played_ms or 0),
         money=a:money(),icon=a:character_icon()}
     personal(p,a)
     if guest then p.name=guest_name elseif profile_name then p.name=profile_name end
@@ -187,7 +179,10 @@ local final_saved
 local function capture_current(disconnecting)
     if final_saved or zone_freeplay.falling() or not profile or job or not db.actor or not db.actor:alive() or (guest and not disconnecting and not XrrIsConnected()) or (not guest and XrrIsConnected()) then return end
     local p,ids=snapshot(profile)
+    local now=time_global()
+    p.played_ms=p.played_ms+math.max(0,now-(played_since or now))
     if put(p,ids) then
+        played_since=now
         p.source_ids=ids
         printf("[ZoneProfile] Saved %s rev %s items %s",p.id,tostring(p.rev),tostring(#p.items))
         return p
@@ -212,15 +207,12 @@ function save_before_disconnect()
     end
 end
 
-local peer_modes={peer="host",peerresume="resume",peercamp="camp",peerfire="fire"}
-function select_character(id,remote,enter_world,file,spawn)
+function select_character(id,remote,file)
     if not id then game.zone_session(nil) return false end
     if not valid(id) then return false end
     local world=file and file:match("^az_(%d+_%d+)_1$")
     if not remote and not valid(world) then return false end
-    local mode=spawn=="resume" and "peerresume" or spawn=="camp" and "peercamp" or spawn=="fire" and "peerfire" or "peer"
-    game.zone_session(id,remote and mode or "local",world or "")
-    return true
+    return game.zone_session(id,remote and "peer" or "local",world or "")
 end
 
 -- Store coordinates only in the world save. An import must not inherit the
@@ -245,10 +237,10 @@ local function preload(state)
     pending_entry=nil
     local w=state.zone_freeplay_world
     if not w or w.camp_entry or XrrIsConnected() then return end
-    local id,mode,world=selection()
+    local id,mode,world,_,faction,start_key=selection()
     if mode~="local" or not valid(world) or world~=w.id then return end
     local p=get(id)
-    if not p or type(p.faction)~="string" then return end
+    if not p or not faction or faction=="" then return end
     local class=se_actor.se_actor
     local read_actor,register=class.STATE_Read,class.on_register
     function class:STATE_Read(packet,size)
@@ -272,7 +264,7 @@ local function preload(state)
             end
             target={gv=point.gv,lv=point.lv,map=point.map,pos=vector():set(point.x,point.y,point.z)}
         else
-            target=zone_freeplay.faction_camp(p.faction,map,old,p.start)
+            target=zone_freeplay.faction_camp(faction,map,old,start_key)
         end
         if not target or not graph:valid_vertex_id(target.gv)
             or alife():level_name(graph:vertex(target.gv):level_id())~=target.map then
@@ -306,6 +298,7 @@ local function preload(state)
 end
 
 local function init()
+    played_since=time_global()
     profile=nil
     profile_name=nil
     guest,waiting,guest_name=nil,nil,nil
@@ -324,23 +317,22 @@ local function init()
             local current=get(id)
             if current then guest,profile,guest_name=true,id,current.name zone_traits.enter(current.traits) return end
         end
-        if peer_modes[mode] then
+        if mode=="peer" then
             waiting=get(id)
             if not waiting then exec_console_cmd("disconnect") return end
-            waiting.join_spawn=peer_modes[mode]
             wait_until=time_global()+20000
         end
         zone_traits.enter(waiting and waiting.traits)
         return
     end
-    local title,traits,fire
+    local title,fire
     if mode=="create" and not w then
-        title,profile_name,traits,fire=creation:match("^([^\n]+)\n([^\n]*)\n([^\n]*)\n([01])$")
-        if not title then exec_console_cmd("disconnect") return end
+        title,fire=creation:match("^([^\n]+)\n([01])$")
+        p=get(id)
+        if not title or not p then exec_console_cmd("disconnect") return end
         w={id=world,players={},title=title,friendly_fire=fire=="1",character=id}
         state.zone_freeplay_world=w
-        p=get(id)
-        if p then entry={map=level.name()} end
+        entry={map=level.name()}
         game.zone_session(id,"active",world)
     elseif not w or not w.players or w.id~=world then
         if zone_freeplay.enabled() then exec_console_cmd("disconnect") end
@@ -362,13 +354,10 @@ local function init()
         level.disable_input()
     else
         local saved=get(id)
-        if not title and not saved then exec_console_cmd("disconnect") return end
+        if not saved then exec_console_cmd("disconnect") return end
         profile=id
-        profile_name=profile_name or saved.name
-        zone_traits.enter(traits or saved.traits)
-        if title then
-            for _,entry in pairs(game_statistics.actor_achievements) do entry.unlocked=false end
-        end
+        profile_name=saved.name
+        zone_traits.enter(saved.traits)
     end
     return title~=nil
 end
@@ -470,7 +459,9 @@ local function finish(j)
     if not guest then alife():actor():set_character_name(p.name) end
     apply_personal(p,a)
     if p.icon and p.icon~="" then db.actor_binder.character_icon=p.icon a:set_character_icon(p.icon) end
-    if p.faction~=get_actor_true_community() then set_actor_true_community(p.faction,true) end
+    local _,_,_,_,faction=selection()
+    if guest then faction=XrrNet():PendingJoinFaction() end
+    if faction and faction~="" then gameplay_disguise.update_default(faction,true,true) end
     local state=alife_storage_manager.get_state()
     if zos_storage then
         local z=state.zone_desktop or {}
@@ -499,10 +490,11 @@ local function finish(j)
         w.character=p.id
     end
     if guest then
-        XrrPlayers():ReportFactionChange(p.faction)
         next_write=time_global()+5000
+        zone_freeplay.arrive_guest()
+    else
+        zone_freeplay.queue_arrival(faction,p.id,j.initial_map)
     end
-    if guest then zone_freeplay.arrive_guest(p.join_spawn) else zone_freeplay.queue_arrival(p.faction,p.id,j.initial_map) end
     level.enable_input()
     profile=p.id
     job=nil

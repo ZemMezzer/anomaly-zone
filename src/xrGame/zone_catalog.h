@@ -37,12 +37,44 @@ inline bool valid_name(const std::string& name)
     return true;
 }
 
+struct ExpeditionRules
+{
+    std::string faction, start;
+    Fvector position{};
+    u32 lv = 0, gv = 0;
+
+    bool resolve(const std::string& group, const std::string& point)
+    {
+        for (const auto* key : {&group, &point})
+            if (key->empty() || key->size()>96 || key->find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_")!=std::string::npos)
+                return false;
+        string_path path;
+        FS.update_path(path,"$game_config$","plugins\\new_game_start_locations.ltx");
+        CInifile cfg(path);
+        const auto section=group+"_start_locations";
+        const auto key=point.c_str();
+        if (!cfg.section_exist(section.c_str()) || !cfg.line_exist(section.c_str(),key) || !cfg.section_exist(key))
+            return false;
+        for (auto field : {"lvid","gvid","x","y","z"})
+            if (!cfg.line_exist(key,field)) return false;
+        lv=cfg.r_u32(key,"lvid");
+        gv=cfg.r_u32(key,"gvid");
+        position.set(cfg.r_float(key,"x"),cfg.r_float(key,"y"),cfg.r_float(key,"z"));
+        faction=group;
+        start=point;
+        return true;
+    }
+};
+// Staging a menu selection must not change a running session.
+inline ExpeditionRules staged;
+inline std::string staged_id;
 struct GameSession
 {
+    ExpeditionRules rules;
     std::string character, world, mode, creation;
     std::unordered_set<u16> portable;
     bool checkpoint = false;
-    void clear() { portable.clear(); character.clear(); world.clear(); mode.clear(); creation.clear(); }
+    void clear() { rules = {}; portable.clear(); character.clear(); world.clear(); mode.clear(); creation.clear(); }
 };
 inline GameSession session;
 
@@ -133,7 +165,7 @@ struct Storage
     fs::path path(const std::string& id) const { return saves()/folder/(id+ext); }
 };
 inline const Storage CharacterStorage{"characters",".character",0x31435A41};
-inline const Storage ExpeditionStorage{"expeditions",".world",0x31575A41};
+inline const Storage ExpeditionStorage{"expeditions",".world",0x32575A41};
 inline const Storage& store(bool world) { return world ? ExpeditionStorage : CharacterStorage; }
 inline const char* extensions[] = {".scop",".scoc",".xrr_peers"};
 inline std::string slot(const std::string& id) { return "az_"+id+"_1"; }
@@ -172,6 +204,18 @@ inline int ids(lua_State* L)
     }
     return 1;
 }
+// The world metadata begins with two engine-owned keys, followed by the Lua payload.
+inline bool split_rules(const std::string& bytes, ExpeditionRules& rules, size_t& offset)
+{
+    const auto a=bytes.find('\n');
+    if (a==std::string::npos || a>96) return false;
+    const auto b=bytes.find('\n',a+1);
+    if (b==std::string::npos || b-a>97 || b+1>=bytes.size()) return false;
+    rules.faction=bytes.substr(0,a);
+    rules.start=bytes.substr(a+1,b-a-1);
+    offset=b+1;
+    return true;
+}
 inline int get(lua_State* L)
 {
     const std::string id=luaL_checkstring(L,1);
@@ -179,9 +223,15 @@ inline int get(lua_State* L)
     const auto& st=store(world);
     Record r;
     if (!valid_id(id) || !r.load(st.path(id),st.tag,id)) return 0;
-    lua_pushlstring(L,r.parts[0].data(),r.parts[0].size());
+    size_t offset=0;
+    ExpeditionRules rules;
+    if (world && !split_rules(r.parts[0],rules,offset)) return 0;
+    lua_pushlstring(L,r.parts[0].data()+offset,r.parts[0].size()-offset);
     lua_pushstring(L,r.h.name);
-    return 2;
+    if (!world) return 2;
+    lua_pushstring(L,rules.faction.c_str());
+    lua_pushstring(L,rules.start.c_str());
+    return 4;
 }
 inline int save(lua_State* L)
 {
@@ -193,7 +243,13 @@ inline int save(lua_State* L)
     const char* data=luaL_checklstring(L,4,&n);
     if (!valid_id(id)) return 0;
     Record r;
-    r.parts[0].assign(data,n);
+    if (world)
+    {
+        if (id!=session.world || session.rules.faction.empty()) return 0;
+        r.parts[0]=session.rules.faction+"\n"+session.rules.start+"\n";
+    }
+    else if (id!=session.character) return 0;
+    r.parts[0].append(data,n);
     if (world)
     {
         if (!lua_isstring(L,5)) return 0;
@@ -226,6 +282,11 @@ inline bool stage_world(LPCSTR id)
     Record r;
     if (!r.load(ExpeditionStorage.path(id), ExpeditionStorage.tag,id) ||
         r.parts[1].empty() || r.parts[2].empty()) return false;
+    ExpeditionRules keys;
+    size_t offset=0;
+    staged_id.clear();
+    if (!split_rules(r.parts[0],keys,offset) || !staged.resolve(keys.faction,keys.start)) return false;
+    staged_id=id;
     for (int i=2;i>=0;--i)
     {
         auto path=saves()/(slot(id)+extensions[i]);
@@ -253,23 +314,57 @@ inline int uid(lua_State* L)
     lua_pushstring(L,id.c_str());
     return 1;
 }
+// Initial inventory is committed before any world is started or joined.
+inline int create_character(lua_State* L)
+{
+    const std::string name=luaL_checkstring(L,1);
+    size_t size=0;
+    const auto data=luaL_checklstring(L,2,&size);
+    uid(L);
+    const std::string id=lua_tostring(L,-1);
+    const auto path=CharacterStorage.path(id);
+    std::error_code ec;
+    if (fs::exists(path,ec) || ec) return 0;
+    Record r;
+    r.parts[0].assign(data,size);
+    return r.commit(path,CharacterStorage.tag,id,name) ? 1 : 0;
+}
 inline int selection(lua_State* L)
 {
     if (lua_gettop(L))
     {
-        session.clear();
-        if (lua_isnil(L,1)) return 0;
-        session.character=luaL_checkstring(L,1);
-        session.mode=luaL_checkstring(L,2);
-        session.world=luaL_optstring(L,3,"");
-        session.creation=luaL_optstring(L,4,"");
-        return 0;
+        if (lua_isnil(L,1)) { session.clear(); return 0; }
+        GameSession next;
+        next.character=luaL_checkstring(L,1);
+        next.mode=luaL_checkstring(L,2);
+        next.world=luaL_optstring(L,3,"");
+        next.creation=luaL_optstring(L,4,"");
+        if (!valid_id(next.character)) return 0;
+        if (next.mode=="create")
+        {
+            if (!valid_id(next.world) || !next.rules.resolve(luaL_checkstring(L,5),luaL_checkstring(L,6))) return 0;
+        }
+        else if (next.mode=="local")
+        {
+            if (next.world.empty() || staged_id!=next.world) return 0;
+            next.rules=staged;
+        }
+        else if (next.mode=="active")
+        {
+            if (next.world!=session.world || next.character!=session.character) return 0;
+            next.rules=session.rules;
+        }
+        session=std::move(next);
+        lua_pushboolean(L,1);
+        return 1;
     }
     lua_pushstring(L,session.character.c_str());
     lua_pushstring(L,session.mode.c_str());
     lua_pushstring(L,session.world.c_str());
     lua_pushstring(L,session.creation.c_str());
-    return 4;
+    lua_pushstring(L,session.rules.faction.c_str());
+    lua_pushstring(L,session.rules.start.c_str());
+    return 6;
 }
 inline int vitals(lua_State* L)
 {
@@ -334,7 +429,7 @@ inline void bind(lua_State* L)
 {
     lua_getglobal(L,"game");
     const luaL_Reg methods[]={{"zone_vitals",vitals},{"zone_ids",ids},{"zone_get",get},{"zone_save",save},
-        {"zone_uid",uid},{"zone_session",selection},{"zone_goodwill",goodwill},{nullptr,nullptr}};
+        {"zone_create_character",create_character},{"zone_uid",uid},{"zone_session",selection},{"zone_goodwill",goodwill},{nullptr,nullptr}};
     luaL_register(L,nullptr,methods);
     lua_pop(L,1);
 }

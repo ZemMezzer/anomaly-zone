@@ -769,16 +769,23 @@ rank and reputation of every counted event again.
 
 ### Faction
 
-The peer reports permanent changes via `PEER_FACTION_CHANGE`. The host stores the faction in `PeerPlayerData::faction`, applies it to the avatar and sends `FACTION_MIRROR` to other peers (`sync/xrr_faction_sync.cpp`).
+The expedition owns its faction and starting location. The engine validates the
+pair against `plugins/new_game_start_locations.ltx` and writes both keys into
+the CRC-protected metadata of the world record (AZW2). The active session keeps
+the resolved coordinates across Lua VM restarts. Staging another record only
+changes the staged selection. Old AZW1 worlds are not loaded or rewritten.
 
-**A faction change granted by a host quest is sent to its owner.** The DRX faction task
-(`__drx_cf`) runs on the host. `xrr_patch_quest_drx.script` redirects its `drx_sl_change_factions` to
-the peer who took the task, as `HOST_FACTION_SET`. The peer calls `gameplay_disguise.update_default`.
-Two details:
-- The task id is captured before the original give runs: vanilla `drx_sl_give_cf_task` clears
-  `dialogs.last_task_id` after giving, and without the id there is no owner to redirect to.
-- The peer applies only the community, not `set_actor_true_community`, which would recycle DRX
-  questlines that live on the host.
+`game.zone_create_character` commits the chosen kit and traits before entry.
+The character holds its inventory, balance and play time. Loading a world always
+restores this inventory, even on the first visit. Rank, goodwill and last
+position are stored per character in the expedition.
+
+The host ignores faction claims in `PEER_CHARACTER_SELECT` and `CLIENT_READY`.
+It sends the expedition faction with `LOAD_LEVEL` and applies it to the proxy.
+Faction transfer tasks are unavailable. A first visit starts at the expedition
+point. A return uses the character's saved position. For network guests the
+destination must be on the host's current level, otherwise they join the host.
+Death still uses the separate local respawn search.
 
 ### Goodwill and relations
 
@@ -1316,8 +1323,6 @@ Behaviour:
 - **Goodwill:** a peer-side writer
   outside a condlist that the host also runs would apply twice; none is known (watch for doubled
   `forwarded shared` lines).
-- **Faction change:** a peer joining a new faction gets membership and the associated relations, but not the new faction's DRX storyline or the old one's cleanup. Those scripts
-  are host-delegated and blind to the peer's a-life.
 - **Peer-side Lua can still write its own community matrix** mid-session. A live writer is
   `game_relations.online_npc_on_death`, which stays registered on a peer and, with
   `alife/general/dynamic_relations` on, changes the matrix for a mirror's death through

@@ -18,4 +18,16 @@
     <string id="ui_zone_rename"><text>Перейменувати</text></string>
     <string id="ui_zone_store_name"><text>Зберегти</text></string>
     <string id="ui_zone_delete_failed"><text>Не вдалося завершити видалення</text></string>
+    <string id="ui_zone_loadout"><text>Набір спорядження</text></string>
+    <string id="ui_zone_played"><text>Час у грі</text></string>
+    <string id="ui_zone_kit_stalker"><text>Сталкер</text></string>
+    <string id="ui_zone_kit_research"><text>Дослідник</text></string>
+    <string id="ui_zone_kit_hunter"><text>Мисливець</text></string>
+    <string id="ui_zone_kit_medic"><text>Медик</text></string>
+    <string id="ui_zone_kit_tech"><text>Технік</text></string>
+    <string id="ui_zone_about_stalker"><text>Детектор «Відгук», запас їжі та енергетик для довгих переходів Зоною.</text></string>
+    <string id="ui_zone_about_research"><text>Дозиметр, детектор артефактів і свинцевий контейнер для знахідок.</text></string>
+    <string id="ui_zone_about_hunter"><text>Мисливський набір, точильні камені та додаткова провізія для вилазок.</text></string>
+    <string id="ui_zone_about_medic"><text>Додаткові бинти, наукова аптечка, стимулятор і засіб для зупинки кровотечі.</text></string>
+    <string id="ui_zone_about_tech"><text>Мультитул, ізоляційна стрічка, мастило й точильні камені для польового ремонту.</text></string>
 </string_table>

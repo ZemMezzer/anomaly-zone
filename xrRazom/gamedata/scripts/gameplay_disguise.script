@@ -10,6 +10,9 @@ function get_default_comm()
 end
 
 function update_default(comm, now, from_host)
+    local _,mode,_,_,group=game.zone_session()
+    if mode=="peer" or mode=="guest" then group=XrrNet():PendingJoinFaction() end
+    if group and group~="" and group~=comm then return end
     if not factions[comm] then return end
     alife_storage_manager.get_state().default_faction = comm
     db.actor:set_character_community("actor_" .. comm, 0, 0)

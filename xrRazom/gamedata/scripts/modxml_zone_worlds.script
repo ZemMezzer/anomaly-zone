@@ -24,7 +24,8 @@ local function characters()
     local list={}
     for _,p in ipairs(zone_profiles.list()) do
         list[#list+1]={id=p.id,character_id=p.id,title=p.name,icon=zone_profiles.portrait(p),
-            sub=faction(p.faction),meta=tr("money").."  "..tostring(p.money or 0)}
+            sub=tr("money").."  "..tostring(p.money or 0),
+            meta=tr("played").."  "..string.format("%02d:%02d",math.floor((p.played_ms or 0)/3600000),math.floor((p.played_ms or 0)/60000)%60)}
     end
     return list
 end
@@ -118,14 +119,17 @@ function ZoneBrowser:__init(owner) super()
     self.maker=maker
     self.maker_world=label("maker_world",maker)
     label("maker_title",maker,"maker")
-    for _,key in ipairs({"call","group","spawn","kit"}) do
-        self[key.."_title"]=label(key.."_title",maker,key)
-    end
+    label("call_title",maker,"call")
+    label("kit_title",maker,"kit")
+    label("loadout_title",maker,"loadout")
+    self.loadout_current=label("loadout_current",maker)
+    self.loadout_desc=label("loadout_desc",maker)
+    button("loadout_left",maker,"loadout_left",function(d) d:pick_kit(-1) end)
+    button("loadout_right",maker,"loadout_right",function(d) d:pick_kit(1) end)
     self.call=xml:InitEditBox("call",maker)
-    self.badge=xml:InitStatic("badge",maker)
-    self.lore=label("lore",maker)
+    self.badge=xml:InitStatic("badge",create)
+    self.lore=label("lore",create)
     self.maker_error=label("maker_error",maker)
-    -- Display only. The editor inventory remains the source for spawning.
     self.xml=xml
     self.gear=utils_ui.UICellContainer("zone_gear",self,nil,"gear",maker)
     self.gear.showcase=true
@@ -143,10 +147,11 @@ function ZoneBrowser:__init(owner) super()
     self.gear.scroll:SetWndSize(vector2():set(grid,self.gear.prof:GetHeight()-2*inset))
     for _,key in ipairs({"group","spawn"}) do
         local k=key
-        self[k.."_current"]=label(k.."_current",maker)
+        label(k.."_title",create,k)
+        self[k.."_current"]=label(k.."_current",create)
         local pick=k=="group" and self.pick_group or self.pick_spawn
-        self[k.."_left"]=button(k.."_left",maker,k.."_left",function(d) pick(d,-1) end)
-        self[k.."_right"]=button(k.."_right",maker,k.."_right",function(d) pick(d,1) end)
+        self[k.."_left"]=button(k.."_left",create,k.."_left",function(d) pick(d,-1) end)
+        self[k.."_right"]=button(k.."_right",create,k.."_right",function(d) pick(d,1) end)
     end
     button("maker_back",maker,"maker_back",self.back)
     button("maker_start",maker,"maker_start",self.begin_character)
@@ -347,11 +352,9 @@ function ZoneBrowser:render()
             card.remove:Show(removable~=nil)
             card.select:SetWndPos(vector2():set(card.select:GetWndPos().x,3))
             if r.file then
-                r.sub=tr("last").."  "..r.date
-                if ui_load_dialog.file_exist(r.file..".dds") then
-                    card.icon:InitTexture(r.file)
-                    card.icon:SetTextureRect(Frect():set(0,0,128,128))
-                else card.icon:InitTexture("ui_inGame2_no_data") end
+                r.sub=faction(r.info.faction)
+                r.meta=tr("last").."  "..r.date
+                card.icon:InitTexture("ui_new_game_flair_"..r.info.faction)
             else
                 card.icon:InitTexture(r.icon)
             end
@@ -384,15 +387,12 @@ function ZoneBrowser:CloseToMenu()
     self.owner:Show(true)
 end
 
-function ZoneBrowser:join(id,spawn)
+function ZoneBrowser:join(id)
     if self.submitted then return end
     local gm=XrrNet()
     if not gm:IsConnected() or gm:IsHost() then self:CloseToMenu() return end
     local p=zone_profiles.get(id)
-    -- LOAD_LEVEL already carries the host's position for a returning peer.
-    -- A newly created character still uses the chosen starting location.
-    if not spawn then spawn="resume" end
-    if not p or not zone_profiles.select_character(id,true,nil,nil,spawn) then
+    if not p or not zone_profiles.select_character(id,true) then
         local msg=self.mode=="maker" and self.maker_error or self.subtitle
         msg:SetText(tr("invalid"))
         return
@@ -403,7 +403,7 @@ function ZoneBrowser:join(id,spawn)
     else
         -- The portable profile restores the full inventory on the guest.
         -- Do not also grant a second loadout through the legacy shop.
-        XrrPlayers():SendCharacterSelect(p.faction,math.max(0,math.floor(p.money or 0)),"")
+        XrrPlayers():SendCharacterSelect("",math.max(0,math.floor(p.money or 0)),"")
     end
 end
 
@@ -481,6 +481,13 @@ function ZoneBrowser:add_entry()
     for k in pairs(self.options) do self:cycle(k,true) end
     self.input:SetText(tr("world").." "..os.date("%d.%m.%Y %H-%M"))
     self.name_hint:SetText("")
+    self.edit=self:editor()
+    self.groups={}
+    for _,id in ipairs({"stalker","dolg","freedom","csky","ecolog","killer","army","bandit","monolith","renegade","greh","isg"}) do
+        if self.edit.table_faction[id] then self.groups[#self.groups+1]=id end
+    end
+    self.group_index=1
+    self:pick_group(0)
     self:render()
 end
 
@@ -533,6 +540,7 @@ function ZoneBrowser:proceed()
     if name=="" or #name>32 or name:find('[%c%%";]') then self.name_hint:SetText(tr("badname")) return end
     self.name_hint:SetText("")
     self.parent_mode,self.saved,self.previous="create",{},1
+    if not self.settings.start then self.name_hint:SetText(tr("invalid")) return end
     self.world={title=name,settings=self.settings}
     self.mode,self.entries,self.current="character",characters(),1
     self:render()
@@ -561,20 +569,15 @@ local function apply_settings(e,s)
     e.ck_routes:SetCheck(s.routes~=false)
 end
 
--- Keep the native starter inventory and add a fixed field kit per faction.
+-- Kits are consumed only by create_character, never on expedition entry.
+local common={"helm_resp","novice_outfit","wpn_knife","wpn_pm","ammo_9x18_fmj",
+    "device_flashlight","device_pda_1","box_matches","cash","bread","flask","bandage","bandage","medkit"}
 local kits={
-    stalker={"detector_simple","bread","energy_drink"},
-    dolg={"medkit_army","ration_ru","bandage"},
-    freedom={"detector_radio","energy_drink","beans"},
-    csky={"detector_simple","lead_box","antirad"},
-    ecolog={"detector_geiger","detector_simple","lead_box","medkit_scientic"},
-    killer={"stimpack","energy_drink","ration_ru"},
-    army={"medkit_army","ration_ru","detector_radio"},
-    bandit={"kolbasa","beans","cigarettes_russian"},
-    monolith={"antirad","stimpack","ration_ru"},
-    renegade={"bread","tomato","charcoal"},
-    greh={"lead_box","antirad","beans"},
-    isg={"detector_geiger","medkit_scientic","detector_radio"}
+    {"stalker","itm_backpack","detector_simple","bread","energy_drink","antirad"},
+    {"research","itm_backpack","detector_geiger","detector_simple","lead_box","antirad"},
+    {"hunter","kit_hunt","sharpening_stones","kolbasa","beans"},
+    {"medic","itm_backpack","medkit_scientic","drug_coagulant","stimpack","bandage","bandage"},
+    {"tech","itm_backpack","swiss_knife","duct_tape","gun_oil","sharpening_stones"}
 }
 
 local function network_name(name)
@@ -585,7 +588,7 @@ end
 function ZoneBrowser:editor()
     local e=ui_mm_faction_select.UINewGame(self.owner)
     self.owner.new_game_dlg=e
-    apply_settings(e,self.world.settings or self.world.info or {})
+    apply_settings(e,self.settings)
     return e
 end
 
@@ -593,24 +596,20 @@ function ZoneBrowser:new_character()
     if self.submitted then return end
     self.traits=""
     self.trait_button:TextControl():SetText(tr("traits"))
-    self.edit=self:editor()
-    self.groups={}
-    for _,id in ipairs({"stalker","dolg","freedom","csky","ecolog","killer","army","bandit","monolith","renegade","greh","isg"}) do
-        if self.edit.table_faction[id] then self.groups[#self.groups+1]=id end
-    end
-    self.group_index=1
+    self.kit_index=1
     self.call:SetText("")
     self.maker_error:SetText("")
     self.maker_world:SetText(self.world.title)
     self.mode="maker"
     self:render()
-    self:pick_group(0)
+    self:pick_kit(0)
 end
 
 function ZoneBrowser:pick_group(delta)
     local e=self.edit
     self.group_index=(self.group_index-1+delta)%#self.groups+1
     local id=self.groups[self.group_index]
+    self.settings.faction=id
     e:OnFactionSelect(id)
     self.group_current:SetText(faction(id))
     self.badge:InitTexture("ui_new_game_flair_"..id)
@@ -618,18 +617,17 @@ function ZoneBrowser:pick_group(delta)
     self.lore:SetText(tr("lore_"..id))
     self.location=1
     self:pick_spawn(0)
-    local sections,prices={},{}
-    local function add(sec,n)
-        if not ini_sys:section_exist(sec) then return end
-        for i=1,n do sections[#sections+1]=sec prices[#prices+1]=0 end
-    end
-    for _,c in pairs(e.CC.inventory.cell) do
-        if c:IsShown() and c.section then add(c.section,c:CountChilds()+1) end
-    end
-    add("bandage",2)
-    add("medkit",1)
-    for _,sec in ipairs(kits[id]) do add(sec,1) end
-    e.CC.inventory:Reinit(sections,prices)
+end
+
+function ZoneBrowser:pick_kit(delta)
+    self.kit_index=(self.kit_index-1+delta)%#kits+1
+    local kit=kits[self.kit_index]
+    self.loadout_current:SetText(tr("kit_"..kit[1]))
+    self.loadout_desc:SetText(tr("about_"..kit[1]))
+    local sections={}
+    for _,sec in ipairs(common) do sections[#sections+1]=sec end
+    for i=2,#kit do sections[#sections+1]=kit[i] end
+    self.sections=sections
     self.gear_info:Update()
     self.gear:Reinit(sections)
     for _,item in ipairs(self.gear.cell) do
@@ -638,55 +636,49 @@ function ZoneBrowser:pick_group(delta)
     end
 end
 
-local guest_spawns={"host","camp","fire"}
 function ZoneBrowser:pick_spawn(delta)
-    if self.remote then
-        self.location=(self.location-1+delta)%#guest_spawns+1
-        self.spawn_current:SetText(tr("spawn_"..guest_spawns[self.location]))
-        return
-    end
+    self.settings.start=nil
+    self.spawn_current:SetText("")
     local maps=self.edit.table_map
     if #maps<2 then return end
     self.location=(self.location-1+delta)%(#maps-1)+1
+    self.settings.start=maps[self.location+1]
     self.spawn_current:SetText(game.translate_string("ui_st_"..maps[self.location+1]))
 end
 
 function ZoneBrowser:begin_character()
     if not zone_traits.valid(self.traits) then self.maker_error:SetText(tr("badtraits")) return end
-    self.edit.zone_traits=self.traits
     local name=self.call:GetText():match("^%s*(.-)%s*$")
     if name=="" or #name>32 or name:find('[%c%%";]') then self.maker_error:SetText(tr("badcall")) return end
+    if self.submitted then return end
+    if self.world.file and not valid_saved_game(self.world.file) then self.maker_error:SetText(tr("invalid")) return end
+    local id=zone_profiles.create_character(name,self.traits,self.sections)
+    if not id then self.maker_error:SetText(tr("invalid")) return end
+    self.entries=characters()
+    self:enter(id)
+end
+
+function ZoneBrowser:enter(id)
+    if self.remote then return self:join(id) end
+    if self.world.file then return self:load(id) end
+    local p=zone_profiles.get(id)
+    if not p then self.subtitle:SetText(tr("invalid")) return end
     local e=self.edit
-    if self.remote then
-        if self.submitted then return end
-        e.character_name:SetText(name)
-        e.selected_map=nil
-        local id=zone_profiles.create_character(e)
-        if id then self:join(id,guest_spawns[self.location]) else self.maker_error:SetText(tr("invalid")) end
-        return
-    end
-    local map=e.table_map[self.location+1]
-    if not map then self.maker_error:SetText(tr("invalid")) return end
-    e.character_name:SetText(name)
-    e.selected_map=map
-    if self.world.file then
-        if not valid_saved_game(self.world.file) then self.maker_error:SetText(tr("invalid")) return end
-        local id=zone_profiles.create_character(e)
-        if id then self:load(id) else self.maker_error:SetText(tr("invalid")) end
-        return
-    end
-    self.owner.zone_title,self.owner.zone_profile=self.world.title,nil
-    self.owner.zone_spawn=map
-    network_name(name)
+    local settings=self.world.settings
+    apply_settings(e,settings)
+    e.selected_map=settings.start
+    e.character_name:SetText(p.name)
+    network_name(p.name)
+    self.owner.zone_title,self.owner.zone_profile=self.world.title,id
+    self.owner.zone_spawn=settings.start
     e:OnStartGame()
 end
 
 function ZoneBrowser:load(id)
     if not valid_saved_game(self.world.file) then self.subtitle:SetText(tr("invalid")) return end
-    if not zone_profiles.select_character(id,false,true,self.world.file) then self.subtitle:SetText(tr("invalid")) return end
+    if not zone_profiles.select_character(id,false,self.world.file) then self.subtitle:SetText(tr("invalid")) return end
     local p=zone_profiles.get(id)
     if p then network_name(p.name) end
-    zone_profiles.prepare_world(nil)
     exec_console_cmd("disconnect")
     exec_console_cmd("start server("..self.world.file.."/single/alife/load) client(localhost)")
 end
@@ -707,17 +699,7 @@ function ZoneBrowser:choose(i)
         self:render()
         return
     end
-    if self.remote then return self:join(row.id) end
-    if self.world.file then return self:load(row.id) end
-    local p=zone_profiles.get(row.id)
-    if not p then self.subtitle:SetText(tr("invalid")) return end
-    local e=self:editor()
-    e:OnFactionSelect(p.faction)
-    network_name(p.name)
-    e.character_name:SetText(p.name)
-    e.selected_icon=p.icon or e.selected_icon
-    self.owner.zone_title,self.owner.zone_profile=self.world.title,p.id
-    e:OnStartGame()
+    self:enter(row.id)
 end
 
 function ZoneBrowser:OnKeyboard(dik,action)
@@ -759,7 +741,6 @@ function bind_menu(menu)
         return
     end
     zone_profiles.select_character(nil)
-    zone_profiles.prepare_world(nil)
     function menu:zone_open(mode)
         if not self.zone_browser then self.zone_browser=ZoneBrowser(self) end
         self.zone_browser:open(mode)
@@ -769,23 +750,13 @@ function bind_menu(menu)
     function menu:StartGame(...)
         if self.zone_title and not (XrrNet and XrrNet():IsConnected()) then
             local editor=self.new_game_dlg
-            if self.zone_spawn then
-                axr_main.config:w_value("character_creation","new_game_map",self.zone_spawn)
-                axr_main.config:save()
-                self.zone_spawn=nil
-            end
-            if self.zone_profile then
-                local cfg=axr_main.config
-                local ini=ini_file("plugins\\new_game_start_locations.ltx")
-                local section=editor.selected_faction.."_start_locations"
-                for i=0,ini:line_count(section)-1 do
-                    local ok,key,value=ini:r_line(section,i,"","")
-                    if ok and value:find(",%s*true") then cfg:w_value("character_creation","new_game_map",key) break end
-                end
-                cfg:w_value("character_creation","new_game_loadout")
-                cfg:save()
-            end
-            if not zone_profiles.prepare_world(self.zone_title,editor.character_name:GetText(),self.zone_profile,editor.zone_traits,editor.zone_friendly_fire) then return end
+            local cfg=axr_main.config
+            cfg:w_value("character_creation","new_game_map",self.zone_spawn)
+            cfg:w_value("character_creation","new_game_loadout")
+            cfg:save()
+            if not zone_profiles.prepare_world(self.zone_title,self.zone_profile,editor.zone_friendly_fire,
+                    editor.selected_faction,self.zone_spawn) then return end
+            self.zone_spawn=nil
             self.zone_profile=nil
             self.zone_title=nil
         end

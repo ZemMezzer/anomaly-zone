@@ -8,11 +8,10 @@
 
 local function on_game_load()
     if not db.actor then return end
-    local comm = character_community(db.actor)
 
     -- axr_main.config writes don't survive new_game()'s VM restart, so the faction
     -- comes from C++. Connected-only: a solo new game must never inherit it.
-    if comm == "actor" and XrrIsConnected() then
+    if XrrIsConnected() then
         local pf = XrrNet():PendingJoinFaction()
         if pf and pf ~= "" then
             local bare = pf:match("^actor_(.+)") or pf
