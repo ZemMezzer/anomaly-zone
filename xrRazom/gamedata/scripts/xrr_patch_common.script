@@ -103,10 +103,30 @@ function OnTransitionCancel()
     release_transition_fade("host refused the transition")
 end
 
+-- Level existence outlives the actor. Reject new interactions and one-shot
+-- sounds during teardown, but keep save, stop and net_destroy callbacks running.
+local unloading = false
+local function actor_available()
+    return not unloading and db.actor ~= nil
+end
+
+local function patch_interaction_lifetime()
+    RegisterScriptCallback("actor_on_net_destroy", function() unloading = true end)
+    RegisterScriptCallback("on_game_load", function() unloading = false end)
+
+    local binder = bind_physic_object.generic_physics_binder
+    local use = binder.use_callback
+    function binder:use_callback(...)
+        if not actor_available() then return end
+        return use(self, ...)
+    end
+end
+
 -- set_sound_play and give_game_news come in either order; the broadcast waits a tick.
 local function patch_news_sound_broadcast()
     local _orig_ssp = xr_sound.set_sound_play
     xr_sound.set_sound_play = function(npc_id, sound, ...)
+        if not actor_available() then return end
         if XrrPeerCount > 0 and XrrHosting and npc_id == AC_ID and sound then
             xrr_set_news_sound(sound)
         end
@@ -1103,6 +1123,7 @@ function apply()
     patch_death_manager_proxy_guard()
     patch_change_level_guard()
     patch_sr_teleport_transition_notice()
+    patch_interaction_lifetime()
     patch_news_sound_broadcast()
     declare_shared_news_origins()
     patch_time_events_inherit_news_share()

@@ -134,6 +134,18 @@
 	<string id="ui_mm_menu_xrr_player">
 		<text>Игрок</text>
 	</string>
+	<string id="ui_mm_menu_zone_helmet">
+		<text>Шлем</text>
+	</string>
+	<string id="ui_mm_video_player_visor_damage">
+		<text>Показывать повреждения шлема</text>
+	</string>
+	<string id="ui_mm_menu_zone_basic">
+		<text>Основное</text>
+	</string>
+	<string id="ui_mm_menu_zone_interface">
+		<text>Интерфейс</text>
+	</string>
 	<string id="ui_mm_menu_xrr_voice">
 		<text>Голосовой чат</text>
 	</string>

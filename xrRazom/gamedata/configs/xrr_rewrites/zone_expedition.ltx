@@ -14,3 +14,26 @@ from_1 = "function effect_upgrade_item(item,upgrade_section)"
 to_1 = "function effect_upgrade_item(item,upgrade_section) do return end"
 from_2 = "db.actor:give_money(-price)"
 to_2 = "db.actor:give_money(-price) do return end"
+
+[ui_options]
+; The stock language callback reads the pending value by its full menu path.
+from_1 = "opt_temp["other/localization"]"
+to_1 = "opt_temp["video/hud/localization"]"
+; Register before init_opt_coder indexes the stock checkboxes.
+from_2 = "local function code_option(gr, id, num)"
+to_2 = "local function code_option(gr, id, num) if id=='video/player' and gr[#gr].id~='visor_damage' then table.insert(gr,{id='visor_damage',type='check',val=1,def=true}) end"
+; Effects and Helmet share the video/player storage prefix. Reset only visible rows.
+from_3 = "if s_find(id,self.last_path) then"
+to_3 = "if s_find(id,self.last_path) and (self.last_path~='video/player' or self._Cap[s_gsub(id,_opt_,'_')]) then"
+
+[actor_effects]
+from_1 = "function init_main_settings()"
+to_1 = "function init_main_settings() opt.visor_damage = ui_options.get('video/player/visor_damage')"
+from_2 = "local cond = helmet:condition()"
+to_2 = "local cond = opt.visor_damage == false and 1 or helmet:condition()"
+; A saved key binding must not reactivate the item-use sequence or its notification.
+from_3 = "elseif (bind == key_bindings.kCAM_ZOOM_OUT) then"
+to_3 = "elseif (bind == key_bindings.kCAM_ZOOM_OUT) then do return end"
+; Slot changes use the swap setting independently of consumable animations.
+from_4 = "elseif opt.enable_animations then"
+to_4 = "elseif opt.enable_item_swap_animation then"

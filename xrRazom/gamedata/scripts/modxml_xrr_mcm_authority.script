@@ -20,6 +20,12 @@ end
 
 -- Fixed expedition rules override personal settings, including stale axr_options values.
 local fixed = {
+    ["video/player/animations"] = false,
+    ["video/player/item_swap_animation"] = true,
+    ["video/player/shoot_effects"] = false,
+    ["video/player/blood_splash"] = false,
+    ["video/player/radiation_effect"] = false,
+    ["video/player/bleed_effect"] = true,
     ["alife/event/emission_fate"] = "kill_at_wave",
     ["alife/event/psi_storm_fate"] = "turn_to_zombie",
     ["alife/event/emission_task"] = false,

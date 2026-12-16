@@ -273,7 +273,7 @@ local function inject_keybinds()
                 xml_obj:iterateChildren(group, function(node)
                     local el = xml_obj:getElement(node)
                     local exe = el and el.attr and el.attr.exe
-                    if exe == "quick_save" or exe == "quick_load" then remove[#remove+1] = node end
+                    if exe == "quick_save" or exe == "quick_load" or exe == "cam_zoom_out" then remove[#remove+1] = node end
                 end)
                 for i = #remove, 1, -1 do xml_obj:removeElement(remove[i]) end
             end
@@ -289,36 +289,89 @@ function on_xml_read()
     local base = ui_options.init_opt_base
     ui_options.init_opt_base = function()
         base()
-        -- Append, never insert: init_opt_coder addresses vanilla subtrees by
+        -- Preserve root indices: init_opt_coder addresses vanilla subtrees by
         -- hardcoded index, and re-running it re-appends the whole radio playlist.
+        local language, hud
         for _, page in ipairs(ui_options.options) do
             if page.id == "sound" then
                 table.insert(page.gr, build_voice_page())
+            elseif page.id == "video" then
+                for _, section in ipairs(page.gr) do
+                    if section.id == "hud" then
+                        hud = section
+                        for _, row in ipairs(hud.gr) do
+                            if row.id == "slide_hud" then row.text = "ui_mm_menu_zone_basic" end
+                        end
+                    end
+                end
             elseif page.id == "other" then
                 for i = #page.gr, 1, -1 do
-                    if page.gr[i].id == "quicksave_cnt" then table.remove(page.gr, i) end
+                    if page.gr[i].id == "localization" then
+                        language = table.remove(page.gr, i)
+                    elseif page.gr[i].id == "quicksave_cnt" then
+                        table.remove(page.gr, i)
+                    end
                 end
-
             end
+        end
+        if hud and language then
+            language.hint = "other_localization"
+            table.insert(hud.gr, language)
         end
         table.insert(ui_options.options, build_page())
     end
 
     xrr_ui_option_lock.install(ui_options, "UIOptions", lock_session_panel,
                                "ui_xrr_session_host_owned")
-    -- Keep the original option indices for difficulty presets and script lookups.
+    -- Present the controls under Interface without renumbering the indexed
+    -- stock rows or changing the keys used by effects, presets and saved values.
+    local hidden_root = { alife = true, gameplay = true, xrrazom = true, modded_exes = true, other = true }
+    local helmet_rows = {
+        slide_mask = true, mask_hud = true, breathing_fog = true,
+        rain_droplets = true, visor_reflection = true, visor_damage = true,
+    }
+    local function interface_page(video)
+        local basic = { id = "zone_basic", sh = true, gr = {} }
+        local helmet = { id = "zone_helmet", sh = true, gr = {} }
+        for _, section in ipairs(video.gr) do
+            if section.id == "hud" then
+                for _, row in ipairs(section.gr) do
+                    if row.id == "localization" then
+                        table.insert(basic.gr, 2, row)
+                    elseif row.id ~= "3d_pda" then
+                        table.insert(basic.gr, row)
+                    end
+                end
+            elseif section.id == "player" then
+                for _, row in ipairs(section.gr) do
+                    if helmet_rows[row.id] then table.insert(helmet.gr, row) end
+                end
+            end
+        end
+        return { id = "zone_interface", gr = { basic, helmet } }
+    end
+
     local register = ui_options.UIOptions.Register_Tree
     function ui_options.UIOptions:Register_Tree(depth, path, group, idx)
-        if depth == 1 or path == "alife" then
+        if depth == 1 or path == "video" then
             local visible = {}
             for _, page in ipairs(group) do
-                local hidden = (depth == 1 and page.id == "gameplay")
-                    or (path == "alife" and (page.id == "general" or page.id == "event"))
+                if depth == 1 and page.id == "video" then
+                    table.insert(visible, interface_page(page))
+                end
+                local hidden = (depth == 1 and hidden_root[page.id])
+                    or (path == "video" and (page.id == "hud" or page.id == "player"))
                 if not hidden then visible[#visible+1] = page end
             end
             group = visible
         end
         return register(self, depth, path, group, idx)
+    end
+    local click = ui_options.UIOptions.Callback_Tree
+    function ui_options.UIOptions:Callback_Tree(depth, path, group, ctrl, idx)
+        if path == "zone_interface/zone_basic" then path = "video/hud" end
+        if path == "zone_interface/zone_helmet" then path = "video/player" end
+        return click(self, depth, path, group, ctrl, idx)
     end
     install_medkit_row_dependency(ui_options.UIOptions)
     install_selftest_button(ui_options.UIOptions)
