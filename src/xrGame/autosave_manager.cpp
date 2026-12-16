@@ -82,8 +82,6 @@ void CAutosaveManager::shedule_Update(u32 dt)
 	MainMenu()->Screenshot(IRender_interface::SM_FOR_GAMESAVE, S1);
 
 	SetFileAttributes(S1, FILE_ATTRIBUTE_HIDDEN);
-
-	CurrentGameUI()->AddCustomStatic("autosave", true);
 }
 
 void CAutosaveManager::on_game_loaded()

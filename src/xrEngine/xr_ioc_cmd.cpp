@@ -502,6 +502,8 @@ public:
 		parse(op_demo, args, "demo"); // 3. demo
 
 		strlwr(op_server);
+		if (strstr(op_server, "/load") && !*Console->ScriptCaller())
+			return; // Expedition selection loads worlds through the script UI.
 		protect_Name_strlwr(op_client);
 
 		if (!op_client[0] && strstr(op_server, "single"))

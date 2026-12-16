@@ -188,6 +188,7 @@ void CLevel::IR_OnKeyboardPress(int key)
 	bool b_ui_exist = (!!CurrentGameUI());
 
 	EGameActions _curr = get_binded_action(key);
+	if (_curr == kQUICK_SAVE || _curr == kQUICK_LOAD) return;
 
     if (_curr == kEDITOR)
     {
@@ -228,7 +229,7 @@ void CLevel::IR_OnKeyboardPress(int key)
 
 	if (g_block_all_except_movement)
 	{
-		if (!(_curr < kCAM_1 || _curr == kWPN_FIRE || _curr == kPAUSE || _curr == kDROP || _curr == kSCREENSHOT || _curr == kQUIT || _curr == kCONSOLE || _curr == kQUICK_LOAD || _curr == kQUICK_SAVE))
+		if (!(_curr < kCAM_1 || _curr == kWPN_FIRE || _curr == kPAUSE || _curr == kDROP || _curr == kSCREENSHOT || _curr == kQUIT || _curr == kCONSOLE))
 			return;
 	}
 
@@ -335,36 +336,8 @@ void CLevel::IR_OnKeyboardPress(int key)
 
 	if (game && game->OnKeyboardPress(get_binded_action(key))) return;
 
-    /*
-	if (_curr == kQUICK_SAVE && IsGameTypeSingle())
-	{
-		Console->Execute("save");
-		return;
-	}
-	if (_curr == kQUICK_LOAD && IsGameTypeSingle())
-	{
-#ifdef DEBUG
-        FS.get_path					("$game_config$")->m_Flags.set(FS_Path::flNeedRescan, TRUE);
-        FS.get_path					("$game_scripts$")->m_Flags.set(FS_Path::flNeedRescan, TRUE);
-        FS.rescan_pathes			();
-#endif // DEBUG
-		Console->Execute("load_last_save");
-		return;
-	}
-    */
-
 #ifndef MASTER_GOLD
     switch (key) {
-    case DIK_F7: {
-                     if (GameID() != eGameIDSingle) return;
-                     FS.get_path					("$game_config$")->m_Flags.set(FS_Path::flNeedRescan, TRUE);
-                     FS.get_path					("$game_scripts$")->m_Flags.set(FS_Path::flNeedRescan, TRUE);
-                     FS.rescan_pathes			();
-                     NET_Packet					net_packet;
-                     net_packet.w_begin			(M_RELOAD_GAME);
-                     Send						(net_packet,net_flags(TRUE));
-                     return;
-    }
     case DIK_DIVIDE: {
                          if (!Server)
                              break;

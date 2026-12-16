@@ -37,6 +37,8 @@ void execute_console_command_deferred(CConsole* c, LPCSTR string_to_execute)
 	Engine.Event.Defer("KERNEL:console", size_t(xr_strdup(string_to_execute)));
 }
 
+#include "zone_autosave.h"
+
 static void console_execute(lua_State* L, CConsole* c, LPCSTR cmd)
 {
 	string256 src = "";
@@ -62,6 +64,15 @@ static void console_execute(lua_State* L, CConsole* c, LPCSTR cmd)
 		break;
 	}
 
+	// Packed Anomaly scripts still request automatic saves via exec_console_cmd.
+	if (cmd && !strncmp(cmd, "save ", 5))
+	{
+		if (strstr(src, "zone_freeplay.script:") || strstr(src, "game_autosave_new.script:") ||
+			strstr(src, "ui_sleep_dialog.script:") || strstr(src, "itms_manager.script:") ||
+			strstr(src, "callbacks_gameobject.script:") || strstr(src, "xr_effects.script:"))
+			zone_autosave(cmd + 5);
+		return;
+	}
 	CConsole::ScriptCallerScope scope(src);
 	c->Execute(cmd);
 }

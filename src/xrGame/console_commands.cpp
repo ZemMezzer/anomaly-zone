@@ -1134,254 +1134,26 @@ public:
 	}
 };
 
-class CCC_ALifeSave : public IConsole_Command
+#include "zone_autosave.h"
+
+// Only automatic saves enter here. No player console command owns a save slot.
+void zone_autosave(const char* slot)
 {
-public:
-	CCC_ALifeSave(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
-
-	virtual void Execute(LPCSTR args)
-	{
-#if 0
-		if (!Level().autosave_manager().ready_for_autosave()) {
-			Msg("! Cannot save the game right now!");
-			return;
-		}
-#endif
-		if (!IsGameTypeSingle())
-		{
-			Msg("for single-mode only");
-			return;
-		}
-		if (!g_actor || !Actor()->g_Alive())
-		{
-			Msg("cannot make saved game because actor is dead :(");
-			return;
-		}
-		if (xrr_is_peer_session())
-		{
-			xrr_send_peer_quicksave_request();
-			return;
-		}
-
-		// Console->Execute("stat_memory");
-
-		string_path S, S1;
-		S[0] = 0;
-		strncpy_s(S, sizeof(S), args, _MAX_PATH - 1);
-
-#ifdef DEBUG
-		CTimer					timer;
-		timer.Start();
-#endif
-		if (!xr_strlen(S))
-		{
-			strconcat(sizeof(S), S, Core.UserName, " - ", "quicksave");
-			NET_Packet net_packet;
-			net_packet.w_begin(M_SAVE_GAME);
-			net_packet.w_stringZ(S);
-			net_packet.w_u8(0);
-			Level().Send(net_packet, net_flags(TRUE));
-		}
-		else
-		{
-			if (!valid_saved_game_name(S))
-			{
-				Msg("! Save failed: invalid file name - %s", S);
-				return;
-			}
-
-			NET_Packet net_packet;
-			net_packet.w_begin(M_SAVE_GAME);
-			net_packet.w_stringZ(S);
-			net_packet.w_u8(1);
-			Level().Send(net_packet, net_flags(TRUE));
-		}
-#ifdef DEBUG
-		Msg("Game save overhead  : %f milliseconds", timer.GetElapsed_sec()*1000.f);
-#endif
-		StaticDrawableWrapper* _s = CurrentGameUI()->AddCustomStatic("game_saved", true);
-		LPSTR save_name;
-		STRCONCAT(save_name, CStringTable().translate("st_game_saved").c_str(), ": ", S);
-		_s->wnd()->TextItemControl()->SetText(save_name);
-
-		xrr_broadcast_game_saved(S);
-
-		xr_strcat(S, ".dds");
-		FS.update_path(S1, "$game_saves$", S);
-
-#ifdef DEBUG
-		timer.Start();
-#endif
-		MainMenu()->Screenshot(IRender_interface::SM_FOR_GAMESAVE, S1);
-
-#ifdef DEBUG
-		Msg("Screenshot overhead : %f milliseconds", timer.GetElapsed_sec()*1000.f);
-#endif
-		// Keep "save"/"load" autocomplete current right after saving.
-		xr_vector<shared_str> refreshed_saves;
-		get_files_list(refreshed_saves, "$game_saves$", SAVE_EXTENSION, true);
-	} //virtual void Execute
-
-	virtual void fill_tips(vecTips& tips, u32 mode)
-	{
-		get_files_list(tips, "$game_saves$", SAVE_EXTENSION);
-	}
-}; //CCC_ALifeSave
-
-class CCC_ALifeLoadFrom : public IConsole_Command
-{
-public:
-	CCC_ALifeLoadFrom(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; };
-
-	virtual void Execute(LPCSTR args)
-	{
-		string_path saved_game;
-		strncpy_s(saved_game, sizeof(saved_game), args, _MAX_PATH - 1);
-
-		if (!ai().get_alife())
-		{
-			Log("! ALife simulator has not been started yet");
-			return;
-		}
-
-		if (xrr_is_peer_session())
-		{
-			Msg("[xrRazom] Load blocked: peer cannot load saves during co-op session");
-			return;
-		}
-
-		if (!xr_strlen(saved_game))
-		{
-			Log("! Specify file name!");
-			return;
-		}
-
-		if (!CSavedGameWrapper::saved_game_exist(saved_game))
-		{
-			Msg("! Cannot find saved game %s", saved_game);
-			return;
-		}
-
-		if (!CSavedGameWrapper::valid_saved_game(saved_game))
-		{
-			Msg("! Cannot load saved game %s, version mismatch or saved game is corrupted", saved_game);
-			return;
-		}
-
-		if (!valid_saved_game_name(saved_game))
-		{
-			Msg("! Cannot load saved game %s, invalid file name", saved_game);
-			return;
-		}
-
-		/*     moved to level_network_messages.cpp
-		CSavedGameWrapper			wrapper(args);
-		if (wrapper.level_id() == ai().level_graph().level_id()) {
-		if (Device.Paused())
-		Device.Pause		(FALSE, TRUE, TRUE, "CCC_ALifeLoadFrom");
-
-		Level().remove_objects	();
-
-		game_sv_Single			*game = smart_cast<game_sv_Single*>(Level().Server->game);
-		R_ASSERT				(game);
-		game->restart_simulator	(saved_game);
-
+	if (!slot || !*slot || xr_strlen(slot) >= _MAX_PATH - 4 || !IsGameTypeSingle() ||
+		!g_actor || !Actor()->g_Alive() || xrr_is_peer_session() || !valid_saved_game_name(slot))
 		return;
-		}
-		*/
 
-		if (MainMenu()->IsActive())
-			MainMenu()->Activate(false);
+	NET_Packet packet;
+	packet.w_begin(M_SAVE_GAME);
+	packet.w_stringZ(slot);
+	packet.w_u8(1);
+	Level().Send(packet, net_flags(TRUE));
 
-		// Console->Execute("stat_memory");
-
-		if (Device.Paused())
-			Device.Pause(FALSE, TRUE, TRUE, "CCC_ALifeLoadFrom");
-
-		NET_Packet net_packet;
-		net_packet.w_begin(M_LOAD_GAME);
-		net_packet.w_stringZ(saved_game);
-		Level().Send(net_packet, net_flags(TRUE));
-	}
-
-	virtual void fill_tips(vecTips& tips, u32 mode)
-	{
-		get_files_list(tips, "$game_saves$", SAVE_EXTENSION);
-	}
-}; //CCC_ALifeLoadFrom
-
-class CCC_LoadLastSave : public IConsole_Command
-{
-public:
-	CCC_LoadLastSave(LPCSTR N) : IConsole_Command(N)
-	{
-		bEmptyArgsHandled = true;
-	}
-
-	virtual void Execute(LPCSTR args)
-	{
-		string_path saved_game = "";
-		if (args)
-		{
-			strncpy_s(saved_game, sizeof(saved_game), args, _MAX_PATH - 1);
-		}
-
-		if (saved_game && *saved_game)
-		{
-			xr_strcpy(g_last_saved_game, saved_game);
-			return;
-		}
-
-		if (xrr_is_peer_session())
-		{
-			xrr_send_peer_load_last_save_request();
-			return;
-		}
-
-		if (!*g_last_saved_game)
-		{
-			Msg("! cannot load last saved game since it hasn't been specified");
-			return;
-		}
-
-		if (!CSavedGameWrapper::saved_game_exist(g_last_saved_game))
-		{
-			Msg("! Cannot find saved game %s", g_last_saved_game);
-			return;
-		}
-
-		if (!CSavedGameWrapper::valid_saved_game(g_last_saved_game))
-		{
-			Msg("! Cannot load saved game %s, version mismatch or saved game is corrupted", g_last_saved_game);
-			return;
-		}
-
-		if (!valid_saved_game_name(g_last_saved_game))
-		{
-			Msg("! Cannot load saved game %s, invalid file name", g_last_saved_game);
-			return;
-		}
-
-		LPSTR command;
-		if (ai().get_alife())
-		{
-			STRCONCAT(command, "load ", g_last_saved_game);
-			Console->Execute(command);
-			return;
-		}
-
-		STRCONCAT(command, "start server(", g_last_saved_game, "/single/alife/load)");
-		Console->Execute(command);
-	}
-
-	virtual void Save(IWriter* F)
-	{
-		if (!*g_last_saved_game)
-			return;
-
-		F->w_printf("%s %s\r\n", cName, g_last_saved_game);
-	}
-};
+	string_path name, path;
+	strconcat(sizeof(name), name, slot, ".dds");
+	FS.update_path(path, "$game_saves$", name);
+	MainMenu()->Screenshot(IRender_interface::SM_FOR_GAMESAVE, path);
+}
 
 class CCC_MusicNext : public IConsole_Command
 {
@@ -2790,10 +2562,7 @@ void CCC_RegisterCommands()
 
 #endif // DEBUG
 
-	CMD1(CCC_ALifeSave, "save"); // save game
 	CMD1(CCC_SpawnOverlaysDump, "spawn_overlays_dump");
-	CMD1(CCC_ALifeLoadFrom, "load"); // load game from ...
-	CMD1(CCC_LoadLastSave, "load_last_save"); // load last saved game from ...
 
 	CMD1(CCC_FlushLog, "flush"); // flush log
 	CMD1(CCC_ClearLog, "clear_log");

@@ -266,13 +266,6 @@ local function guard_first_update_chain()
     end
 end
 
--- The host refuses a peer's save or load silently while this rule is off.
-local function peer_save_load_allowed(what)
-    if xrr_travel_settings_authority.session_rule("allow_peer_save_load") then return true end
-    log("[xrRazom] peer " .. what .. " request not sent: the host's peer save/load is off")
-    return false
-end
-
 function on_game_start()
     xrr_patch_common.apply()
 
@@ -329,22 +322,7 @@ function on_game_start()
     RegisterScriptCallback("actor_on_update",       xrr_condition_report_update)
     RegisterScriptCallback("on_level_changing",     xrr_condition_report_flush)
 
-    -- Peer load delegation (F9/quickload here, death-screen engine-side). POST, so a
-    -- load-gating mod's flags.ret veto is already set. Saves are delegated by the
-    -- engine's save command, after every save gate has run.
-    RegisterScriptCallbackPost("on_before_load_input", function(dik, bind, flags)
-        if flags.ret then return end
-        if XrrPeering then
-            flags.ret = true
-            if db.actor and peer_save_load_allowed("load") then
-                XrrPlayers():SendPeerLoadLastSaveRequest()
-            end
-        end
-    end)
-
-    -- POST: the last save gate, after the peer's own save-gating mods.
-    RegisterScriptCallbackPost("on_before_save_input", function(flags)
-        if flags.ret or not XrrPeering then return end
-        if not peer_save_load_allowed("save") then flags.ret = true end
-    end)
+    -- Only manual UI actions use these gates. Automatic checkpoints bypass them.
+    RegisterScriptCallbackPost("on_before_load_input", function(dik, bind, flags) flags.ret = true end)
+    RegisterScriptCallbackPost("on_before_save_input", function(flags) flags.ret = true end)
 end

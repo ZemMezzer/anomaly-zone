@@ -76,50 +76,6 @@ function OnJoinNotice(nick, stage, arg)
     deferred_tip(nick .. "_reject", text)
 end
 
--- The host's on_before_save_input chain is a second gate after the peer's own.
-function OnPeerQuicksaveRequest(requester_netid)
-    if not (db.actor and db.actor:alive()) then
-        log("[xrRazom] PEER_QUICKSAVE_REQUEST refused: the host is dead (peer " .. requester_netid .. ")")
-        xrr_script_event.send("xrr:save_refused", requester_netid, "")
-        return
-    end
-
-    -- The gates judge db.actor (campfire mode reads its position), so they judge the
-    -- requester. Only the veto: the save itself is the host's world.
-    local flags = { ret = false }
-    local avatar = xrr_use_intent.requester_avatar(requester_netid)
-    if avatar then
-        XrrPlayerIdentityCall(avatar, SendScriptCallback, "on_before_save_input", flags, 2,
-            game.translate_string("st_ui_save"))
-    else
-        SendScriptCallback("on_before_save_input", flags, 2, game.translate_string("st_ui_save"))
-    end
-    if flags.ret == true then
-        log("[xrRazom] PEER_QUICKSAVE_REQUEST refused by host save gate")
-        xrr_script_event.send("xrr:save_refused", requester_netid, "")
-        return
-    end
-
-    local flist = getFS():file_list_open_ex("$game_saves$",
-        bit_or(FS.FS_ListFiles, FS.FS_RootOnly),
-        "*" .. ui_load_dialog.saved_game_extension)
-    local f_cnt = flist and flist:Size() or 0
-
-    local inc = 0
-    if f_cnt > 0 then
-        flist:Sort(FS.FS_sort_by_modif_down)
-        for it = 0, f_cnt - 1 do
-            local file_name = flist:GetAt(it):NameFull():sub(0, -6):lower()
-            local save_number = tonumber(string.match(file_name, "quicksave_(%d+)"))
-            if save_number then inc = save_number break end
-        end
-    end
-
-    inc = (inc >= ui_options.get("other/quicksave_cnt")) and 1 or inc + 1
-    exec_console_cmd("save " .. (user_name() or "") .. " - quicksave_" .. inc)
-    return true   -- only an issued save starts the engine's cooldown
-end
-
 function OnPeerStashDeploy(section, x, y, z, lvid, gvid, hint, spot_type, item_section)
     if not (section and section ~= "") then
         log("[xrRazom] OnPeerStashDeploy: empty section, ignoring")
@@ -558,7 +514,6 @@ _G.OnPlayerDisconnected     = OnPlayerDisconnected
 _G.OnClientReady            = OnClientReady
 _G.OnJoinNotice             = OnJoinNotice
 _G.OnPeerStashDeploy        = OnPeerStashDeploy
-_G.OnPeerQuicksaveRequest   = OnPeerQuicksaveRequest
 _G.xrr_on_stash_cleaned     = xrr_on_stash_cleaned
 _G.xrr_is_treasure_box      = xrr_is_treasure_box
 _G.xrr_host_dispatch_box_open  = xrr_host_dispatch_box_open

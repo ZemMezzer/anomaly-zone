@@ -155,8 +155,6 @@ local function build_page()
                 slide("xrr_session"),
                 chk("rescue",               "xrr_rescue",        { curr_rescue }),
                 chk("rescue_medkit",        "xrr_rescue_medkit", { curr_rescue_medkit }),
-                chk("allow_peer_save_load", "xrr_allow_peer_save_load",
-                    { curr_rule, "allow_peer_save_load" }),
                 chk("sync_teleport",        "xrr_sync_teleport",
                     { curr_rule, "sync_teleport" }),
                 ob.track { id = "teleport_radius", cmd = "xrr_teleport_radius", step = 5,
@@ -270,6 +268,15 @@ local KB_GROUP = [[
 local function inject_keybinds()
     RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
         if xml_file_name == [[ui\ui_keybinding.xml]] then
+            for _, group in ipairs(xml_obj:query("group")) do
+                local remove = {}
+                xml_obj:iterateChildren(group, function(node)
+                    local el = xml_obj:getElement(node)
+                    local exe = el and el.attr and el.attr.exe
+                    if exe == "quick_save" or exe == "quick_load" then remove[#remove+1] = node end
+                end)
+                for i = #remove, 1, -1 do xml_obj:removeElement(remove[i]) end
+            end
             xml_obj:insertFromXMLString(KB_GROUP)
         end
     end)
@@ -287,6 +294,10 @@ function on_xml_read()
         for _, page in ipairs(ui_options.options) do
             if page.id == "sound" then
                 table.insert(page.gr, build_voice_page())
+            elseif page.id == "other" then
+                for i = #page.gr, 1, -1 do
+                    if page.gr[i].id == "quicksave_cnt" then table.remove(page.gr, i) end
+                end
             elseif page.id == "gameplay" then
                 for _, group in ipairs(page.gr) do
                     if group.id == "disguise" then group.sh = false end

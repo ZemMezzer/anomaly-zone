@@ -1022,7 +1022,6 @@ function LuaFatalErrorUI:__finalize()
 end
 
 function LuaFatalErrorUI:InitCallBacks()
-	self:AddCallback("LuaFatalErrorUI_msg_box", ui_events.MESSAGE_BOX_COPY_CLICKED, self.OnMsgCopy, self)
 	self:AddCallback("LuaFatalErrorUI_msg_box", ui_events.MESSAGE_BOX_YES_CLICKED, self.OnMsgYes, self)
 	self:AddCallback("LuaFatalErrorUI_msg_box", ui_events.MESSAGE_BOX_NO_CLICKED, self.OnMsgNo, self)
 end
@@ -1040,14 +1039,9 @@ function LuaFatalErrorUI:Show()
     self.message_box:ShowDialog(true)
 end
 
-function LuaFatalErrorUI:OnMsgCopy()
-	device():pause(false)
-	exec_console_cmd("disconnect")
-end
-
 function LuaFatalErrorUI:OnMsgYes()
 	device():pause(false)
-    exec_console_cmd("load " .. (user_name() or "") .. " - tempsave")
+	exec_console_cmd("disconnect")
 end
 
 function LuaFatalErrorUI:OnMsgNo()

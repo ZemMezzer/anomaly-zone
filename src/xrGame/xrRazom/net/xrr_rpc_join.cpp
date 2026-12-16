@@ -173,6 +173,8 @@ void XrrWorldEntry::drop_parked_credits(pcstr reason)
 
 bool xrr_applying_remote_info_portion() { return s_applying_remote_info_portion; }
 
+#include "../../zone_autosave.h"
+
 namespace
 {
     struct InfoPortionApplyScope
@@ -942,10 +944,9 @@ void xrr_join_autosave_tick()
     if (!xrr_host_transition().settled()) return;
     s_join_autosave->pending = false;
 
-    string_path cmd;
-    strconcat(sizeof(cmd), cmd, "save ", Core.UserName, " - autosave");
-    Msg("[xrRazom] join autosave: %s", cmd);
-    Console->Execute(cmd);
+    string_path slot;
+    strconcat(sizeof(slot), slot, Core.UserName, " - autosave");
+    zone_autosave(slot);
 }
 
 // A peer never runs vanilla's new-game equipment step (xrr_patch_client stubs

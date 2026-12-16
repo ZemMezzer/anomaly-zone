@@ -709,64 +709,6 @@ void XrrRpcDispatcher::broadcast_unreliable(const xr_vector<HSteamNetConnection>
     if (g_xrr_rpc_stats) s_rpc_out_stats.maybe_log();
 }
 
-// Peer-delegated save/load
-
-// A refusal answers the requester: nothing else in its world would show it.
-static bool check_peer_save_load_allowed(XrrUp& up, const char* tag, u8 refused_kind)
-{
-    pcstr reason = !xrr_setting(XRR_SET_ALLOW_PEER_SAVE_LOAD)        ? "denied by the host's settings"
-                 : !up.host.net.check_peer_save_load_cooldown()      ? "throttled (cooldown)"
-                 : nullptr;
-    if (!reason) return true;
-
-    Msg("[xrRazom] %s %s (peer %llu)", tag, reason, up.sender);
-    xrr_world_send_peer_screen_msg(up.host, up.sender, refused_kind, "");
-    return false;
-}
-
-static void handle_peer_quicksave_request(XrrUp& up)
-{
-    if (!check_peer_save_load_allowed(up, "PEER_QUICKSAVE_REQUEST", XRR_SCREEN_SAVE_REFUSED)) return;
-    const u64 requester = up.sender;
-
-    lua_State* L = up.L;
-    lua_getglobal(L, "OnPeerQuicksaveRequest");
-    if (!lua_isfunction(L, -1))
-    {
-        lua_pop(L, 1);
-        Msg("![xrRazom] PEER_QUICKSAVE_REQUEST: OnPeerQuicksaveRequest missing");
-        return;
-    }
-    // Lets the host's on_before_save_input chain answer a refusal to that peer alone.
-    xrr_lua_push_u64_str(L, requester);
-    if (!xrr_lua_pcall(L, 1, 1, "OnPeerQuicksaveRequest")) return;
-    const bool saved = lua_toboolean(L, -1) != 0;
-    lua_pop(L, 1);
-    if (saved) up.host.net.stamp_peer_save_load_cooldown();
-}
-
-static void handle_peer_load_last_save_request(XrrUp& up)
-{
-    if (!check_peer_save_load_allowed(up, "PEER_LOAD_LAST_SAVE_REQUEST", XRR_SCREEN_LOAD_REFUSED)) return;
-    // The engine's own refusal (xrr_host_save_load_refused) cannot name the requester,
-    // and runs after the cooldown and the menu block below are spent.
-    xr_string waiting_nick;
-    if (xrr_level_any_peer_in_flight(up.host, waiting_nick))
-    {
-        Msg("! [xrRazom] PEER_LOAD_LAST_SAVE_REQUEST refused (peer %llu): waiting for '%s' to finish loading",
-            up.sender, waiting_nick.c_str());
-        xrr_world_send_peer_screen_msg(up.host, up.sender, XRR_SCREEN_LOAD_REFUSED, "");
-        return;
-    }
-    up.host.net.stamp_peer_save_load_cooldown();
-    Msg("[xrRazom] PEER_LOAD_LAST_SAVE_REQUEST accepted — executing load_last_save");
-    // A menu opened mid-load (a dead host pressing Space) has its scripted page freed by
-    // the Lua-VM reset under a live input-stack pointer. Close any open one now, while valid.
-    xrr_arm_host_menu_block();
-    Console->Execute("main_menu off");
-    Console->Execute("load_last_save");
-}
-
 static void handle_peer_sleep_request(XrrUp& up)
 {
     const u8 hours = up.rd.r_u8();
@@ -790,25 +732,6 @@ static void handle_teleport_all(XrrDown& down)
     XrrTeleportWire tp;
     if (tp.read(down.rd))
         xrr_teleport_apply_filtered(tp);
-}
-
-static void handle_host_game_saved(XrrDown& down)
-{
-    XrrStrView name = down.rd.r_str();
-    xr_string s_name(name.ptr, name.len);
-
-    if (CurrentGameUI())
-    {
-        StaticDrawableWrapper* saved_static = CurrentGameUI()->AddCustomStatic("game_saved", true);
-        if (saved_static && saved_static->wnd())
-        {
-            xr_string text = CStringTable().translate("st_game_saved").c_str();
-            text += ": ";
-            text += s_name;
-            saved_static->wnd()->TextItemControl()->SetText(text.c_str());
-        }
-    }
-    Msg("[xrRazom] HOST_GAME_SAVED: %s", s_name.c_str());
 }
 
 // ITEM_INTENT GIVE (peer-to-peer gift)
@@ -1222,8 +1145,8 @@ static void dispatch_residual_up(XrrMsgType type, XrrUp& up)
 {
     switch (type)
     {
-    case XrrMsgType::PEER_QUICKSAVE_REQUEST:      handle_peer_quicksave_request(up); return;
-    case XrrMsgType::PEER_LOAD_LAST_SAVE_REQUEST: handle_peer_load_last_save_request(up); return;
+    case XrrMsgType::PEER_QUICKSAVE_REQUEST:
+    case XrrMsgType::PEER_LOAD_LAST_SAVE_REQUEST: return; // retired wire IDs
     case XrrMsgType::SLEEP_REQUEST:               handle_peer_sleep_request(up); return;
     case XrrMsgType::PEER_TELEPORT_REQUEST:       xrr_teleport_handle_request(up); return;
     case XrrMsgType::PEER_GOODWILL:               xrr_handle_peer_goodwill(up); return;
@@ -1257,7 +1180,7 @@ static void dispatch_residual_down(XrrMsgType type, XrrDown& down)
 {
     switch (type)
     {
-    case XrrMsgType::HOST_GAME_SAVED:      handle_host_game_saved(down); return;
+    case XrrMsgType::HOST_GAME_SAVED:      return; // retired wire ID
     case XrrMsgType::SLEEP_BEGIN:          handle_sleep_begin(down); return;
     case XrrMsgType::TELEPORT_ALL:         handle_teleport_all(down); return;
     case XrrMsgType::RELATION_SYNC:        xrr_handle_relation_sync(down); return;

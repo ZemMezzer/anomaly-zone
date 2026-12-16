@@ -397,11 +397,6 @@ local function finish_exit()
     exec_console_cmd(command)
 end
 
-local function hide_save_notice()
-    local hud=get_hud()
-    if hud and hud:GetCustomStatic("game_saved") then hud:RemoveCustomStatic("game_saved") end
-end
-
 -- Local story worlds share checkpoint storage, not Freeplay respawn rules.
 local function managed()
     return ready and not XrrIsConnected() and alife_storage_manager.get_state().zone_freeplay_world~=nil
@@ -433,7 +428,6 @@ local function update_exit(now)
     state.zone_exit_token=q.token
     printf("[ZoneExit] Saving %s",q.slot)
     exec_console_cmd("save "..q.slot)
-    hide_save_notice()
 end
 
 -- This hook runs after the engine closes the save and writes peer data.
@@ -475,12 +469,10 @@ local function checkpoint(now)
     if not slot then return end
     printf("[ZoneCoop] Checkpoint %s",slot)
     exec_console_cmd("save "..slot)
-    hide_save_notice()
 end
 
 local function tick()
     local now=time_global()
-    if ready and GameLoaded and XrrIsConnected() and enabled() then hide_save_notice() end
     if arrival and GameLoaded and not active and not zone_profiles.busy() and not pending then
         enter_world(now)
         return
