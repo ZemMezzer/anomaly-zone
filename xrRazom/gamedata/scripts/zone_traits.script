@@ -76,11 +76,7 @@ local function approve(code,sender)
     if not XrrIsHost() or sender=="host" or not valid(code) then return end
     local name=XrrPlayers():PeerNickByNetid(sender)
     if not name or name=="" then return end
-    local state=alife_storage_manager.get_state()
-    state.zone_peer_traits=state.zone_peer_traits or {}
-    local records=state.zone_peer_traits
-    if not valid(records[name]) then records[name]=code end
-    xrr_script_event.send(reply,sender,"1"..records[name])
+    xrr_script_event.send(reply,sender,"1"..code)
 end
 
 local function receive(data,sender)
@@ -95,13 +91,6 @@ function enter(code)
     pending=nil
     if not XrrIsConnected() then apply(code) return end
     apply("")
-    -- Steam invitations bypass the local picker. Match only the current nickname.
-    if not code then
-        local name=XrrNet():GetNickName()
-        for _,p in ipairs(zone_profiles.list()) do
-            if p.name==name then code=p.traits or "" break end
-        end
-    end
     pending=valid(code) and code or ""
     retry=0
 end

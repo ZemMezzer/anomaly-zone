@@ -14,6 +14,7 @@ public:
     PeerPlayerData&       ensure(pcstr nickname, u64 netid);
 
     // game_time_ms 0 = clock unavailable: the previous last_seen stamp is kept.
+    PeerPlayerData* select_character(pcstr nickname, u64 netid, const xr_string& id);
     void                  mark_disconnected(pcstr nickname, u64 game_time_ms);
 
     // Returns false when old_nickname is absent or new_nickname is already taken

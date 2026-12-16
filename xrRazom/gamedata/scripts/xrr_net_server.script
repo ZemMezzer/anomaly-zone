@@ -18,12 +18,6 @@ local function deferred_tip(key_suffix, text, duration)
     end)
 end
 
-local function has_peer_file(peer_netid)
-    local nick = player_nicknames[peer_netid]
-    if not nick then return false end
-    return XrrPlayers():HasPeerData(nick)
-end
-
 function OnPlayerConnected(player_netid, nickname)
     log("[xrRazom][Server] Player connected: " .. tostring(nickname) .. " id=" .. tostring(player_netid))
     if player_netid == XrrNet():GetMySNETID() then return end
@@ -32,20 +26,12 @@ function OnPlayerConnected(player_netid, nickname)
 
     if level.present() and level.name() ~= "fake_start" and db.actor then
         local pos = db.actor:position()
-        local nick = player_nicknames[player_netid] or ""
-        if has_peer_file(player_netid) then
-            local faction = XrrPlayers():GetPeerFaction(nick)
-            XrrPlayers():SendLoadLevel(player_netid, level.name(),
-                db.actor:level_vertex_id(), db.actor:game_vertex_id(),
-                pos.x, pos.y, pos.z, faction)
-        else
-            local flags = 0
-            if not has_alife_info("story_mode_disabled") then flags = flags + 1 end
-            local eco_tier = math.floor(tonumber(game_difficulties.get_eco_factor("type")) or 1)
-            XrrPlayers():SendShowStart(player_netid, level.name(),
-                db.actor:level_vertex_id(), db.actor:game_vertex_id(),
-                pos.x, pos.y, pos.z, flags, eco_tier)
-        end
+        -- Ask for a character before consulting expedition progress.
+        local flags = has_alife_info("story_mode_disabled") and 0 or 1
+        local eco_tier = math.floor(tonumber(game_difficulties.get_eco_factor("type")) or 1)
+        XrrPlayers():SendShowStart(player_netid, level.name(),
+            db.actor:level_vertex_id(), db.actor:game_vertex_id(),
+            pos.x, pos.y, pos.z, flags, eco_tier)
     end
 end
 

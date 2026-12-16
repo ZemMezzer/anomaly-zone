@@ -61,7 +61,8 @@ struct PeerCommunityGoodwill
 
 struct PeerPlayerData
 {
-    // Identity (immutable after first join; primary key is lowercase nickname)
+    // A connection name only identifies a live route. Progress belongs to the character.
+    xr_string  character_id;
     xr_string  nickname;
     u64        netid{ 0 };
     xr_string  faction;            // the true faction; the proxy spawns from it

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="ui_zone_play"><text>Грати</text></string>
+    <string id="ui_zone_start_expedition"><text>Почати експедицію</text></string>
+    <string id="ui_zone_world"><text>Експедиція</text></string>
+    <string id="ui_zone_worlds"><text>Продовжити експедицію</text></string>
+    <string id="ui_zone_expeditions"><text>Експедиції</text></string>
+    <string id="ui_zone_create"><text>Нова експедиція</text></string>
+    <string id="ui_zone_worldname"><text>Назва експедиції</text></string>
+    <string id="ui_zone_empty"><text>Експедицій поки немає</text></string>
+    <string id="ui_zone_original_hint"><text>Продовжити за персонажа цієї експедиції</text></string>
+    <string id="ui_zone_remove"><text>Видалити</text></string>
+    <string id="ui_zone_cancel_delete"><text>Скасувати</text></string>
+    <string id="ui_zone_delete_world"><text>Видалити експедицію?</text></string>
+    <string id="ui_zone_delete_character"><text>Видалити персонажа?</text></string>
+    <string id="ui_zone_lose_world"><text>Усі збереження цієї експедиції буде видалено назавжди.\nПерсонажі залишаться доступними.</text></string>
+    <string id="ui_zone_lose_character"><text>Персонажа та його спорядження буде видалено назавжди.</text></string>
+    <string id="ui_zone_rename"><text>Перейменувати</text></string>
+    <string id="ui_zone_store_name"><text>Зберегти</text></string>
+    <string id="ui_zone_delete_failed"><text>Не вдалося завершити видалення</text></string>
+</string_table>

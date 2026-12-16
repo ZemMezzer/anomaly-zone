@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
-    <string id="ui_zone_enter"><text>Войти в Зону</text></string>
-    <string id="ui_zone_return"><text>Вернуться в Зону</text></string>
-    <string id="ui_zone_world"><text>Мир</text></string>
-    <string id="ui_zone_worlds"><text>Выбор мира</text></string>
+    <string id="ui_zone_play"><text>Играть</text></string>
+    <string id="ui_zone_start_expedition"><text>Начать экспедицию</text></string>
+    <string id="ui_zone_world"><text>Экспедиция</text></string>
+    <string id="ui_zone_expeditions"><text>Экспедиции</text></string>
+    <string id="ui_zone_worlds"><text>Продолжить экспедицию</text></string>
     <string id="ui_zone_character"><text>Выбор персонажа</text></string>
     <string id="ui_zone_original"><text>Персонаж сохранения</text></string>
-    <string id="ui_zone_original_hint"><text>Продолжить с персонажем из этого мира</text></string>
+    <string id="ui_zone_original_hint"><text>Продолжить за персонажа этой экспедиции</text></string>
     <string id="ui_zone_money"><text>Деньги</text></string>
     <string id="ui_zone_items"><text>Предметы</text></string>
     <string id="ui_zone_invalid"><text>Не удалось загрузить данные</text></string>
-    <string id="ui_zone_delete_hint"><text>Удаление доступно в списке всех сохранений</text></string>
     <string id="ui_zone_peer"><text>Подключиться по IP</text></string>
     <string id="ui_zone_peer_hint"><text>Профиль заменит снаряжение и деньги вашего персонажа у хоста Freeplay. Для обычного входа выберите персонажа хоста.</text></string>
     <string id="ui_zone_native"><text>Персонаж хоста по моему нику</text></string>
     <string id="ui_zone_native_hint"><text>Обычное подключение xrRazom без переноса профиля</text></string>
     <string id="ui_zone_unsupported"><text>Хост не поддерживает перенос персонажа. Профиль не изменён.</text></string>
-    <string id="ui_zone_create"><text>Создание мира</text></string>
-    <string id="ui_zone_worldname"><text>Название мира</text></string>
+    <string id="ui_zone_create"><text>Новая экспедиция</text></string>
+    <string id="ui_zone_worldname"><text>Название экспедиции</text></string>
     <string id="ui_zone_next"><text>Далее</text></string>
     <string id="ui_zone_pick"><text>Выбрать</text></string>
     <string id="ui_zone_back"><text>Назад</text></string>
-    <string id="ui_zone_empty"><text>Нет миров</text></string>
+    <string id="ui_zone_empty"><text>Экспедиций пока нет</text></string>
     <string id="ui_zone_mode"><text>Свободная игра</text></string>
     <string id="ui_zone_badname"><text>Введите от 1 до 32 символов без знака %.</text></string>
     <string id="ui_zone_last"><text>Последний визит</text></string>
@@ -105,4 +105,13 @@
     <string id="ui_zone_spawn_host"><text>Рядом с хостом</text></string>
     <string id="ui_zone_spawn_camp"><text>Дружественный лагерь</text></string>
     <string id="ui_zone_spawn_fire"><text>У костра</text></string>
+    <string id="ui_zone_remove"><text>Удалить</text></string>
+    <string id="ui_zone_cancel_delete"><text>Отмена</text></string>
+    <string id="ui_zone_delete_world"><text>Удалить экспедицию?</text></string>
+    <string id="ui_zone_delete_character"><text>Удалить персонажа?</text></string>
+    <string id="ui_zone_lose_world"><text>Все сохранения этой экспедиции будут удалены навсегда.\nПерсонажи останутся доступны.</text></string>
+    <string id="ui_zone_lose_character"><text>Персонаж и его снаряжение будут удалены навсегда.</text></string>
+    <string id="ui_zone_rename"><text>Переименовать</text></string>
+    <string id="ui_zone_store_name"><text>Сохранить</text></string>
+    <string id="ui_zone_delete_failed"><text>Не удалось завершить удаление</text></string>
 </string_table>

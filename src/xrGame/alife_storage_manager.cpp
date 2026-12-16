@@ -89,7 +89,11 @@ void CALifeStorageManager::save(LPCSTR save_name_no_check, bool update_name)
 		header().save(stream);
 		time_manager().save(stream);
 		spawns().save(stream);
+		extern void zone_checkpoint_begin(LPCSTR);
+		extern void zone_checkpoint_end();
+		zone_checkpoint_begin(m_save_name);
 		objects().save(stream);
+		zone_checkpoint_end();
 		registry().save(stream);
 
 		source_count = stream.tell();

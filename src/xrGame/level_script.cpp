@@ -26,6 +26,7 @@
 #include "PHCommander.h"
 #include "PHScriptCall.h"
 #include "script_engine.h"
+#include "zone_catalog.h"
 #include "game_cl_single.h"
 #include "game_sv_single.h"
 #include "map_manager.h"
@@ -3503,6 +3504,9 @@ void CLevel::script_register(lua_State* L)
 		def("ui2world_offscreen", (void (*)(Fvector&, Fvector&, u16&))& ui2world_offscreen, pure_out_value<2>() + pure_out_value<3>()),
 		def("top_input_receiver", TopInputReceiver),
 		// demonized: adjust game news time
+		def("zone_rename", &zone_catalog::rename_entry),
+		def("zone_stage_world", &zone_catalog::stage_world),
+		def("zone_erase", &zone_catalog::erase),
 		def("journal_dialogues", &journal_dialogues),
 		def("show_pda_notification", &show_pda_notification),
 		def("change_game_news_show_time", &change_game_news_show_time),
@@ -3510,4 +3514,20 @@ void CLevel::script_register(lua_State* L)
 
         def("get_actor_alcohol", &GetActorAlcohol)
 	];
+	zone_catalog::bind(L);
 }
+
+LPCSTR zone_selected_character() { return zone_catalog::session.character.c_str(); }
+
+void zone_checkpoint_begin(LPCSTR name)
+{
+    auto& session = zone_catalog::session;
+    session.checkpoint = !session.world.empty() && name == zone_catalog::slot(session.world) + ".scop";
+}
+void zone_checkpoint_end() { zone_catalog::session.checkpoint = false; }
+bool zone_skip_item(u16 id)
+{
+    const auto& session = zone_catalog::session;
+    return session.checkpoint && session.portable.count(id) != 0;
+}
+bool zone_checkpoint_active() { return zone_catalog::session.checkpoint; }

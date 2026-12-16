@@ -16,8 +16,20 @@
 <primary x="103" y="7" width="337" height="28"><text font="graffiti22" r="235" g="233" b="218" align="l" vert_align="c"/></primary>
 <secondary x="103" y="35" width="337" height="22"><text font="letterica18" r="219" g="169" b="90" align="l" vert_align="c"/></secondary>
 <meta x="103" y="57" width="337" height="22"><text font="letterica16" r="186" g="191" b="182" align="l" vert_align="c"/></meta>
-<select_base x="456" y="29" width="108" height="30" stretch="1"/>
-<select x="0" y="0" width="108" height="30" stretch="1"><texture>ui_button_ordinary</texture><text font="letterica18" align="c" vert_align="c" r="247" g="210" b="149">ui_zone_pick</text><text_color><e r="235" g="226" b="207" a="255"/><h r="255" g="223" b="144" a="255"/><t r="255" g="255" b="242" a="255"/></text_color></select>
+<select_base x="444" y="3" width="120" height="26" stretch="1"/>
+<select x="0" y="0" width="120" height="26" stretch="1"><texture>ui_button_ordinary</texture><text font="letterica18" align="c" vert_align="c" r="247" g="210" b="149">ui_zone_pick</text><text_color><e r="235" g="226" b="207" a="255"/><h r="255" g="223" b="144" a="255"/><t r="255" g="255" b="242" a="255"/></text_color></select>
+<rename_base x="444" y="31" width="120" height="26" stretch="1"/>
+<rename x="0" y="0" width="120" height="26" stretch="1"><texture>ui_button_ordinary</texture><text font="letterica18" align="c" vert_align="c" r="247" g="210" b="149">ui_zone_rename</text><text_color><e r="235" g="226" b="207" a="255"/><h r="255" g="223" b="144" a="255"/><t r="255" g="255" b="242" a="255"/></text_color></rename>
+<remove_base x="444" y="59" width="120" height="26" stretch="1"/>
+<remove x="0" y="0" width="120" height="26" stretch="1"><texture>ui_button_ordinary</texture><text font="letterica18" align="c" vert_align="c">ui_zone_remove</text><text_color><e r="226" g="163" b="134" a="255"/><h r="255" g="197" b="149" a="255"/><t r="255" g="238" b="215" a="255"/></text_color></remove>
+<delete_name x="22" y="64" width="576" height="32"><text font="graffiti22" r="237" g="189" b="110" align="c" vert_align="c"/></delete_name>
+<delete_warning complex_mode="1" x="45" y="100" width="530" height="60"><text font="letterica18" r="235" g="226" b="207" align="c" vert_align="c"/></delete_warning>
+<confirm_delete_base x="207" y="0" width="162" height="30" stretch="1"/>
+<confirm_delete x="0" y="0" width="162" height="30" stretch="1"><texture>ui_button_ordinary</texture><text font="letterica18" align="c" vert_align="c">ui_zone_remove</text><text_color><e r="241" g="148" b="118" a="255"/><h r="255" g="193" b="139" a="255"/><t r="255" g="238" b="215" a="255"/></text_color></confirm_delete>
+<confirm_name_base x="207" y="0" width="162" height="30" stretch="1"/>
+<confirm_name x="0" y="0" width="162" height="30" stretch="1"><texture>ui_button_ordinary</texture><text font="letterica18" align="c" vert_align="c">ui_zone_store_name</text><text_color><e r="241" g="148" b="118" a="255"/><h r="255" g="193" b="139" a="255"/><t r="255" g="238" b="215" a="255"/></text_color></confirm_name>
+<rename_box x="22" y="97" width="390" height="38" stretch="1"><texture x="0" y="531" width="487" height="29">ui\ui_actor_multiplayer_game_menu</texture></rename_box>
+<rename_input x="9" y="4" width="372" height="30"><text font="letterica18" r="244" g="242" b="222" align="l" vert_align="c"/></rename_input>
 <note x="22" y="70" width="576" height="88"><text font="letterica18" r="191" g="194" b="181" align="c" vert_align="c"/></note>
 <footer x="22" y="463" width="576" height="30">
 <auto_static x="-28" y="-6" width="632" height="63" stretch="1"><texture x="0" y="874" width="612" height="66">ui\new_game\ui_new_game_popup</texture></auto_static></footer>

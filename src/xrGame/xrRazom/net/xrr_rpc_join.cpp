@@ -45,6 +45,9 @@
 #include "UIGameSP.h"
 #include "ui/UITalkWnd.h"
 #include "ai_object_location.h"
+#include "level_graph.h"
+#include "game_level_cross_table.h"
+extern LPCSTR zone_selected_character();
 #include "../../TorridZone.h"
 #include "../../../xrEngine/objectanimator.h"
 #include "../../../xrEngine/xr_ioconsole.h"
@@ -797,6 +800,7 @@ void xrr_join_send_character_select(XrrPeer& peer, pcstr faction, u32 money,
     XrrWriter writer;
     writer.w_u64(peer.net.get_my_snetid());
     writer.w_str(faction ? faction : "stalker");
+    writer.w_str(zone_selected_character());
     writer.w_u32(money);
     writer.w_u16(static_cast<u16>(items.size()));
     for (const auto& it : items)
@@ -817,6 +821,14 @@ static void handle_peer_character_select(XrrUp& up)
     XrrReader& rd = up.rd;
     u64        snetid  = rd.r_u64();
     XrrStrView faction = rd.r_str();
+    XrrStrView cid = rd.r_str();
+    if (!rd.good() || !cid.ptr || !cid.len || cid.len > 40) return;
+    const xr_string character(cid.ptr,cid.len);
+    const auto sep = character.find('_');
+    if (!sep || sep == xr_string::npos || sep + 1 == character.size() ||
+        character.find('_',sep+1) != xr_string::npos ||
+        character.find_first_not_of("0123456789_") != xr_string::npos ||
+        character == zone_selected_character()) return;
     u32        money   = rd.r_u32();
     u16        count   = rd.r_u16();
     if (!xrr_sent_by(up, snetid, "PEER_CHARACTER_SELECT")) return;
@@ -850,45 +862,34 @@ static void handle_peer_character_select(XrrUp& up)
     if (faction.ptr && faction.len > 0) faction_str.assign(faction.ptr, faction.len);
     else                                faction_str = "stalker";
 
-    PeerPlayerData& pd = mgr->peer_db().ensure(nick.c_str(), snetid);
+    if (!rd.good() || count != 0) return;
+    auto* selected = mgr->peer_db().select_character(nick.c_str(), snetid, character);
+    if (!selected) return;
+    PeerPlayerData& pd = *selected;
+    const bool returning = pd.has_character;
+    pd.condition_blob.clear();
+    pd.health = 1.f;
+    pd.radiation = 0.f;
     pd.faction         = faction_str;
     pd.money           = money;
     pd.has_character   = true;
-    pd.fresh_character = true;
+    pd.fresh_character = !returning;
     pd.inventory.clear();
 
-    u32 synth_id = 0x10000;   // above every u16 id: the serve mints them all
-    for (u16 i = 0; i < count && rd.good(); ++i)
-    {
-        XrrStrView sec = rd.r_str();
-        u16        cnt = rd.r_u16();
-        if (sec.len == 0) continue;
-
-        PeerInventoryItem it;
-        it.peer_item_id = synth_id;
-        it.section.assign(sec.ptr, sec.len);
-        it.count     = cnt ? cnt : u16(1);
-        it.condition = 1.f;
-        it.slot      = 0xFF;   // unslotted
-        it.place     = 3;      // eItemPlaceRuck
-
-        // Firearms come loaded with their first ammo_class entry.
-        if (pSettings->line_exist(it.section.c_str(), "ammo_mag_size"))
-        {
-            u32 mag = pSettings->r_u32(it.section.c_str(), "ammo_mag_size");
-            if (mag > 0)
-            {
-                it.ammo_elapsed = static_cast<u16>(mag);
-                it.ammo_type    = 0;
-            }
-        }
-        pd.inventory.emplace(synth_id, std::move(it));
-        ++synth_id;
-    }
-
-    const Fvector& pos = host_actor->Position();
+    Fvector pos = host_actor->Position();
     u32 lvid = host_actor->ai_location().level_vertex_id();
     u32 gvid = static_cast<u32>(host_actor->ai_location().game_vertex_id());
+    if (returning && pd.last_level == Level().name().c_str() && pd.last_pos.square_magnitude() > 0.01f)
+    {
+        const auto vertex = ai().level_graph().vertex_id(pd.last_pos);
+        if (ai().level_graph().valid_vertex_id(vertex))
+        {
+            pos = pd.last_pos;
+            lvid = vertex;
+            gvid = ai().cross_table().vertex(lvid).game_vertex_id();
+        }
+    }
+    Msg("[ZoneSession] selected character=%s returning=%d", character.c_str(), int(returning));
 
     if (!xrr_level_send_load_level(up.host, snetid, Level().name().c_str(), lvid, gvid,
                                    pos.x, pos.y, pos.z, host_actor->Orientation().yaw,

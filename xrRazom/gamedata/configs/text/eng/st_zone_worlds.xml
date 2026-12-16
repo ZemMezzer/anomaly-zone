@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
-    <string id="ui_zone_enter"><text>Enter the Zone</text></string>
-    <string id="ui_zone_return"><text>Return to the Zone</text></string>
-    <string id="ui_zone_world"><text>World</text></string>
-    <string id="ui_zone_worlds"><text>Select world</text></string>
+    <string id="ui_zone_play"><text>Play</text></string>
+    <string id="ui_zone_start_expedition"><text>Start Expedition</text></string>
+    <string id="ui_zone_world"><text>Expedition</text></string>
+    <string id="ui_zone_expeditions"><text>Expeditions</text></string>
+    <string id="ui_zone_worlds"><text>Continue Expedition</text></string>
     <string id="ui_zone_character"><text>Select character</text></string>
     <string id="ui_zone_original"><text>Saved character</text></string>
-    <string id="ui_zone_original_hint"><text>Continue with the character from this world</text></string>
+    <string id="ui_zone_original_hint"><text>Continue with the character from this expedition</text></string>
     <string id="ui_zone_money"><text>Money</text></string>
     <string id="ui_zone_items"><text>Items</text></string>
     <string id="ui_zone_invalid"><text>Unable to load data</text></string>
-    <string id="ui_zone_delete_hint"><text>Delete saves under All saves</text></string>
     <string id="ui_zone_peer"><text>Join by IP</text></string>
     <string id="ui_zone_peer_hint"><text>A profile replaces your gear and money on the Freeplay host. Choose the host character for a standard connection.</text></string>
     <string id="ui_zone_native"><text>Use my character on this host</text></string>
     <string id="ui_zone_native_hint"><text>Standard xrRazom connection without a local profile</text></string>
     <string id="ui_zone_unsupported"><text>Host does not support character transfer. Your profile is unchanged.</text></string>
-    <string id="ui_zone_create"><text>Create world</text></string>
-    <string id="ui_zone_worldname"><text>World name</text></string>
+    <string id="ui_zone_create"><text>New Expedition</text></string>
+    <string id="ui_zone_worldname"><text>Expedition name</text></string>
     <string id="ui_zone_next"><text>Next</text></string>
     <string id="ui_zone_pick"><text>Select</text></string>
     <string id="ui_zone_back"><text>Back</text></string>
-    <string id="ui_zone_empty"><text>No worlds</text></string>
+    <string id="ui_zone_empty"><text>No expeditions yet</text></string>
     <string id="ui_zone_mode"><text>Freeplay</text></string>
     <string id="ui_zone_badname"><text>Enter 1 to 32 characters without %.</text></string>
     <string id="ui_zone_last"><text>Last visit</text></string>
@@ -105,4 +105,13 @@
     <string id="ui_zone_spawn_host"><text>Near the host</text></string>
     <string id="ui_zone_spawn_camp"><text>Friendly camp</text></string>
     <string id="ui_zone_spawn_fire"><text>Campfire</text></string>
+    <string id="ui_zone_remove"><text>Delete</text></string>
+    <string id="ui_zone_cancel_delete"><text>Cancel</text></string>
+    <string id="ui_zone_delete_world"><text>Delete expedition?</text></string>
+    <string id="ui_zone_delete_character"><text>Delete character?</text></string>
+    <string id="ui_zone_lose_world"><text>All saves for this expedition will be permanently deleted.\nYour characters will remain available.</text></string>
+    <string id="ui_zone_lose_character"><text>This character and their gear will be permanently deleted.</text></string>
+    <string id="ui_zone_rename"><text>Rename</text></string>
+    <string id="ui_zone_store_name"><text>Save</text></string>
+    <string id="ui_zone_delete_failed"><text>Could not complete deletion</text></string>
 </string_table>

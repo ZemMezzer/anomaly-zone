@@ -8,35 +8,23 @@ local function faction(id)
 end
 
 local function worlds()
-    local files=getFS():file_list_open_ex("$game_saves$",bit_or(FS.FS_ListFiles,FS.FS_RootOnly),"*.scop")
-    files:Sort(FS.FS_sort_by_modif_down)
-    local out,seen={},{}
-    for i=0,files:Size()-1 do
-        local f=files:GetAt(i)
-        local file=f:NameFull():sub(1,-6)
-        local id=file:match("^zone_(%d+_%d+)_%d+$")
-        if id and not seen[id] and valid_saved_game(file) then
-            local info=zone_profiles.world_info(id)
-            local title=info and info.title or (id and tr("world").." "..id:sub(-5) or file)
-            out[#out+1]={file=file,title=title,date=f:ModifDigitOnly(),info=info}
-            seen[id]=true
+    local out={}
+    for _,id in ipairs(game.zone_ids(true)) do
+        local info=zone_profiles.world_info(id)
+        if info then
+            out[#out+1]={world_id=id,file="az_"..id.."_1",title=info.title,info=info,
+                date=os.date("%d/%m/%Y %H:%M",info.time)}
         end
     end
+    table.sort(out,function(a,b) return a.info.time>b.info.time end)
     return out
 end
 
-local function characters(world)
-    local info=world.info
-    local function balance(amount)
-        return tr("money").." "..(amount~=nil and tostring(amount) or tr("unknown"))
-    end
-    local list=world.file and {{meta=balance(info and info.money),title=info and info.name or tr("original"),icon=zone_profiles.portrait(info),
-        sub=info and faction(info.faction) or tr("unknown")}} or {}
+local function characters()
+    local list={}
     for _,p in ipairs(zone_profiles.list()) do
-        if not info or info.character~=p.id or info.rev~=p.rev then
-            list[#list+1]={id=p.id,title=p.name,icon=zone_profiles.portrait(p),sub=faction(p.faction),
-                meta=balance(p.money)}
-        end
+        list[#list+1]={id=p.id,character_id=p.id,title=p.name,icon=zone_profiles.portrait(p),
+            sub=faction(p.faction),meta=tr("money").."  "..tostring(p.money or 0)}
     end
     return list
 end
@@ -61,8 +49,8 @@ function ZoneBrowser:__init(owner) super()
     -- Keep the background and hit area together when rows or pages change.
     local function action(id,parent,name,fn)
         local base=xml:InitStatic(id.."_base",parent)
-        button(id,base,name,fn)
-        return base
+        local control=button(id,base,name,fn)
+        return base,control
     end
     local function label(id,parent,txt)
         local t=xml:InitTextWnd(id,parent)
@@ -77,8 +65,15 @@ function ZoneBrowser:__init(owner) super()
     self.page=label("page",footer)
     self.prev=action("previous",footer,"prev",function(d) d:turn(-1) end)
     self.nextpage=action("next",footer,"next",function(d) d:turn(1) end)
-    action("back",footer,"back",self.back)
-    self.add=action("add",footer,"add",self.new_character)
+    local _,back_button=action("back",footer,"back",self.back)
+    self.back_button=back_button
+    self.confirm_delete=action("confirm_delete",footer,"confirm_delete",self.delete_confirmed)
+    self.confirm_name=action("confirm_name",footer,"confirm_name",self.save_name)
+    self.rename_box=xml:InitStatic("rename_box",panel)
+    self.rename_input=xml:InitEditBox("rename_input",self.rename_box)
+    self.delete_name=label("delete_name",panel)
+    self.delete_warning=label("delete_warning",panel)
+    self.add,self.add_button=action("add",footer,"add",self.add_entry)
     self.cards={}
     for i=1,4 do
         local index=i
@@ -87,6 +82,8 @@ function ZoneBrowser:__init(owner) super()
         local card={row=row,icon=xml:InitStatic("icon",row),primary=label("primary",row),
             secondary=label("secondary",row),meta=label("meta",row)}
         card.select=action("select",row,"select"..i,function(d) d:choose(index) end)
+        card.rename=action("rename",row,"rename"..i,function(d) d:ask_rename(index) end)
+        card.remove=action("remove",row,"remove"..i,function(d) d:ask_delete(index) end)
         self.cards[i]=card
     end
     local create=xml:InitStatic("creation",self)
@@ -303,7 +300,8 @@ function ZoneBrowser:render()
     self.panel:Show(not create and self.mode~="maker")
     self.create:Show(create)
     if create or self.mode=="maker" then return end
-    local count=#self.entries
+    local pending=self.pending_delete or self.pending_rename
+    local count=pending and 0 or #self.entries
     -- Keep pagination stationary, including on a short final page.
     local footer_y=174+(math.min(4,math.max(1,count))-1)*96
     -- Preserve the original metal header and footer at every list height.
@@ -313,10 +311,29 @@ function ZoneBrowser:render()
     self.panel:SetWndPos(vector2():set((1024-self.panel:GetWidth())/2,(768-height)/2))
     self.footer:SetWndPos(vector2():set(22,footer_y))
     local pages=math.max(1,math.ceil(count/4))
-    self.title:SetText(tr(self.mode))
+    self.confirm_delete:Show(self.pending_delete~=nil)
+    self.delete_name:Show(self.pending_delete~=nil)
+    self.delete_warning:Show(self.pending_delete~=nil)
+    self.confirm_name:Show(self.pending_rename~=nil)
+    self.rename_box:Show(self.pending_rename~=nil)
+    self.add:Show(not pending)
+    self.back_button:TextControl():SetText(tr(pending and "cancel_delete" or "back"))
+    if pending then
+        self.title:SetText(tr(self.pending_rename and "rename" or pending.world_id and "delete_world" or "delete_character"))
+        self.subtitle:SetText("")
+        self.note:Show(false)
+        self.delete_name:SetText(pending.title)
+        self.delete_warning:SetText(tr(pending.world_id and "lose_world" or "lose_character"))
+        self.prev:Show(false)
+        self.nextpage:Show(false)
+        self.page:Show(false)
+        for _,card in ipairs(self.cards) do card.row:Show(false) end
+        return
+    end
+    self.title:SetText(tr(self.mode=="worlds" and count==0 and "expeditions" or self.mode))
     self.subtitle:SetText(self.world and self.world.title or "")
     self.note:Show(not create and count==0)
-    self.add:Show(self.mode=="character")
+    self.add_button:TextControl():SetText(tr(self.mode=="worlds" and "start_expedition" or "add"))
     self.note:SetText(tr(self.mode=="character" and "none" or "empty"))
     self.prev:Show(self.current>1)
     self.nextpage:Show(self.current<pages)
@@ -326,6 +343,9 @@ function ZoneBrowser:render()
         local r=self.entries[(self.current-1)*4+i]
         card.row:Show(r~=nil)
         if r then
+            local removable=r.world_id or r.character_id
+            card.remove:Show(removable~=nil)
+            card.select:SetWndPos(vector2():set(card.select:GetWndPos().x,3))
             if r.file then
                 r.sub=tr("last").."  "..r.date
                 if ui_load_dialog.file_exist(r.file..".dds") then
@@ -371,7 +391,7 @@ function ZoneBrowser:join(id,spawn)
     local p=zone_profiles.get(id)
     -- LOAD_LEVEL already carries the host's position for a returning peer.
     -- A newly created character still uses the chosen starting location.
-    if self.returning and not spawn then spawn="resume" end
+    if not spawn then spawn="resume" end
     if not p or not zone_profiles.select_character(id,true,nil,nil,spawn) then
         local msg=self.mode=="maker" and self.maker_error or self.subtitle
         msg:SetText(tr("invalid"))
@@ -387,20 +407,64 @@ function ZoneBrowser:join(id,spawn)
     end
 end
 
+function ZoneBrowser:ask_rename(i)
+    if self.submitted or self.pending_delete or self.pending_rename then return end
+    local row=self.entries[(self.current-1)*4+i]
+    if not row then return end
+    self.pending_rename=row
+    self:render()
+    self.rename_input:SetText(row.title)
+end
+
+function ZoneBrowser:save_name()
+    local row=self.pending_rename
+    if not row then return end
+    local name=self.rename_input:GetText():match("^%s*(.-)%s*$")
+    if not game.zone_rename(row.world_id or row.character_id,row.world_id~=nil,name) then
+        self.subtitle:SetText(tr("badname"))
+        return
+    end
+    row.title=name
+    if row.info then row.info.title=name end
+    self.pending_rename=nil
+    self:render()
+end
+
+function ZoneBrowser:ask_delete(i)
+    if self.pending_rename or self.pending_delete or self.submitted then return end
+    local row=self.entries[(self.current-1)*4+i]
+    if not row or not (row.world_id or row.character_id) then return end
+    self.pending_delete=row
+    self:render()
+end
+
+function ZoneBrowser:delete_confirmed()
+    local row=self.pending_delete
+    if not row then return end
+    self.pending_delete=nil
+    local ok
+    if row.world_id then
+        ok=zone_profiles.delete_expedition(row.world_id)
+        self.entries=worlds()
+    else
+        ok=zone_profiles.delete_character(row.character_id)
+        self.entries=characters()
+    end
+    self.current=math.max(1,math.min(self.current,math.ceil(#self.entries/4)))
+    self:render()
+    if not ok then self.subtitle:SetText(tr("delete_failed")) end
+end
+
 function ZoneBrowser:open(mode)
+    self.pending_rename=nil
+    self.pending_delete=nil
     self.mode=mode
     self.world=nil
     self.current=1
     self.entries=mode=="worlds" and worlds() or {}
     if self.remote then
         self.world={title="Freeplay"}
-        self.entries=characters(self.world)
-    end
-    if mode=="create" then
-        self.settings={difficulty=1,economy=1,story=false,routes=true,friendly_fire=false}
-        for k in pairs(self.options) do self:cycle(k,true) end
-        self.input:SetText(tr("world").." "..os.date("%d.%m.%Y %H-%M"))
-        self.name_hint:SetText("")
+        self.entries=characters()
     end
     self:render()
     self:ShowDialog(true)
@@ -408,7 +472,20 @@ function ZoneBrowser:open(mode)
     self.owner:Show(false)
 end
 
+function ZoneBrowser:add_entry()
+    if self.mode=="character" then return self:new_character() end
+    if self.mode~="worlds" then return end
+    self.list_entries,self.list_page=self.entries,self.current
+    self.mode="create"
+    self.settings={difficulty=1,economy=1,story=false,routes=true,friendly_fire=false}
+    for k in pairs(self.options) do self:cycle(k,true) end
+    self.input:SetText(tr("world").." "..os.date("%d.%m.%Y %H-%M"))
+    self.name_hint:SetText("")
+    self:render()
+end
+
 function ZoneBrowser:turn(delta)
+    if self.pending_delete or self.pending_rename then return end
     local page=self.current+delta
     if page<1 or page>math.ceil(#self.entries/4) then return end
     self.current=page
@@ -416,6 +493,8 @@ function ZoneBrowser:turn(delta)
 end
 
 function ZoneBrowser:back()
+    if self.pending_rename then self.pending_rename=nil self:render() return end
+    if self.pending_delete then self.pending_delete=nil self:render() return end
     if self.mode=="traits" then
         self.mode="maker"
         self.maker_error:SetText(zone_traits.valid(self.traits) and "" or tr("badtraits"))
@@ -428,6 +507,12 @@ function ZoneBrowser:back()
         local gm=XrrNet()
         self:CloseToMenu()
         if gm:IsConnected() and not gm:IsHost() then gm:EndSession() end
+        return
+    end
+    if self.mode=="create" then
+        self.mode,self.entries,self.current="worlds",self.list_entries,self.list_page
+        self.list_entries,self.list_page=nil,nil
+        self:render()
         return
     end
     if self.world then
@@ -445,11 +530,11 @@ end
 
 function ZoneBrowser:proceed()
     local name=self.input:GetText():match("^%s*(.-)%s*$")
-    if name=="" or #name>32 or name:find("[%c%%]") then self.name_hint:SetText(tr("badname")) return end
+    if name=="" or #name>32 or name:find('[%c%%";]') then self.name_hint:SetText(tr("badname")) return end
     self.name_hint:SetText("")
     self.parent_mode,self.saved,self.previous="create",{},1
     self.world={title=name,settings=self.settings}
-    self.mode,self.entries,self.current="character",characters(self.world),1
+    self.mode,self.entries,self.current="character",characters(),1
     self:render()
 end
 
@@ -599,7 +684,7 @@ end
 function ZoneBrowser:load(id)
     if not valid_saved_game(self.world.file) then self.subtitle:SetText(tr("invalid")) return end
     if not zone_profiles.select_character(id,false,true,self.world.file) then self.subtitle:SetText(tr("invalid")) return end
-    local p=id and zone_profiles.get(id) or self.world.info
+    local p=zone_profiles.get(id)
     if p then network_name(p.name) end
     zone_profiles.prepare_world(nil)
     exec_console_cmd("disconnect")
@@ -607,13 +692,18 @@ function ZoneBrowser:load(id)
 end
 
 function ZoneBrowser:choose(i)
+    if self.pending_delete or self.pending_rename then return end
     local row=self.entries[(self.current-1)*4+i]
     if not row then return end
     if self.mode=="worlds" then
+        if not game.zone_stage_world(row.world_id) or not valid_saved_game(row.file) then
+            self.subtitle:SetText(tr("invalid"))
+            return
+        end
         self.parent_mode=self.mode
         self.world=row
         self.saved,self.previous=self.entries,self.current
-        self.mode,self.entries,self.current="character",characters(row),1
+        self.mode,self.entries,self.current="character",characters(),1
         self:render()
         return
     end
@@ -651,7 +741,17 @@ local function bind_exit(menu,name,event,command)
     menu:AddCallback("msg_box",event,confirmed,menu)
 end
 
+local function exit_prompt(menu,button,template,prompt)
+    menu:AddCallback(button,ui_events.BUTTON_CLICKED,function(self)
+        self.message_box:InitMessageBox(template)
+        self.message_box:SetText(prompt)
+        self.message_box:ShowDialog(true)
+    end,menu)
+end
+
 function bind_menu(menu)
+    exit_prompt(menu,"btn_quit_to_mm","message_box_quit_game","ui_zone_exit_menu_prompt")
+    exit_prompt(menu,"btn_quit","message_box_quit_windows","ui_zone_exit_game_prompt")
     bind_exit(menu,"OnMessageQuitGame",ui_events.MESSAGE_BOX_QUIT_GAME_CLICKED,"disconnect")
     bind_exit(menu,"OnMessageQuitWin",ui_events.MESSAGE_BOX_QUIT_WIN_CLICKED,"quit")
     if level.present() then
@@ -664,8 +764,7 @@ function bind_menu(menu)
         if not self.zone_browser then self.zone_browser=ZoneBrowser(self) end
         self.zone_browser:open(mode)
     end
-    menu:AddCallback("btn_newgame",ui_events.BUTTON_CLICKED,function(m) m:zone_open("create") end,menu)
-    menu:AddCallback("btn_load",ui_events.BUTTON_CLICKED,function(m) m:zone_open("worlds") end,menu)
+    menu:AddCallback("btn_newgame",ui_events.BUTTON_CLICKED,function(m) m:zone_open("worlds") end,menu)
     local start=menu.StartGame
     function menu:StartGame(...)
         if self.zone_title and not (XrrNet and XrrNet():IsConnected()) then
@@ -703,10 +802,11 @@ local function buttons(file,xml)
             xml:iterateChildren(parent,function(v)
                 local el=xml:getElement(v)
                 local name=el and el.attr and el.attr.name
-                if name=="btn_newgame" then xml:setElementAttr(v,{caption="ui_zone_enter"}) end
-                if name=="btn_load" and not key:find("single") and key~="menu_main_mm" then xml:setElementAttr(v,{caption="ui_zone_return"}) end
+                if name=="btn_quit_to_mm" then xml:setElementAttr(v,{caption="ui_zone_exit_menu"}) end
+                if name=="btn_quit" then xml:setElementAttr(v,{caption="ui_zone_exit_game"}) end
+                if name=="btn_newgame" then xml:setElementAttr(v,{caption="ui_zone_play"}) end
                 local paused=key=="menu_main_single" or key=="menu_main_single_dead" or key=="menu_main_mm"
-                if (paused and (name=="btn_save" or name=="btn_load")) or name=="btn_lastsave" or name=="btn_originals" or name=="btn_multiplayer" then remove[#remove+1]=v end
+                if (paused and name=="btn_save") or name=="btn_load" or name=="btn_lastsave" or name=="btn_originals" or name=="btn_multiplayer" then remove[#remove+1]=v end
             end)
             for i=#remove,1,-1 do xml:removeElement(remove[i]) end
         end

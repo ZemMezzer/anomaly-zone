@@ -390,14 +390,9 @@ end
 
 local function rotate_slot(state,now)
     local world=state.zone_freeplay_world
-    if not world then
-        world={id=tostring(os.time()).."_"..tostring(math.random(10000,99999)),slot=0}
-        state.zone_freeplay_world=world
-    end
-    if not tostring(world.id):match("^%d+_%d+$") then return end
-    world.slot=(world.slot%5)+1
+    if not world or not world.players then return end
     checkpoint_due=now+180000
-    local slot="zone_"..world.id.."_"..world.slot
+    local slot="az_"..world.id.."_1"
     return slot
 end
 
@@ -475,6 +470,11 @@ local function watch_save()
     local saved=manager.CALifeStorageManager_save
     manager.CALifeStorageManager_save=function(fname,...)
         saved(fname,...)
+        if fname:lower():match("^az_%d+_%d+_1%.scop$") and not zone_profiles.commit_world(fname:lower()) then
+            printf("! [ZoneExit] Failed to commit expedition %s",fname)
+            if pending then fail_exit() end
+            return
+        end
         local q=pending
         if not q or not q.slot or fname:lower()~=q.slot..".scop" then return end
         local path=getFS():update_path("$game_saves$",q.slot..".scoc")
@@ -486,7 +486,7 @@ local function watch_save()
         if not ok or type(data)~="table" or not valid_saved_game(q.slot) then return end
         if data.zone_exit_token~=q.token then return end
         local w=data.zone_freeplay_world
-        if (managed() or enabled()) and (not w or "zone_"..w.id.."_"..w.slot~=q.slot) then return end
+        if (managed() or enabled()) and (not w or "az_"..w.id.."_1"~=q.slot) then return end
         alife_storage_manager.get_state().zone_exit_token=nil
         q.done=time_global()
         printf("[ZoneExit] Committed %s",fname)

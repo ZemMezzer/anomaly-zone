@@ -9,6 +9,9 @@
 #include "stdafx.h"
 #include "alife_object_registry.h"
 #include "ai_debug.h"
+#include "xrServer_Objects_ALife_Monsters.h"
+extern bool zone_skip_item(u16 id);
+extern bool zone_checkpoint_active();
 
 CALifeObjectRegistry::CALifeObjectRegistry(LPCSTR section)
 {
@@ -32,7 +35,12 @@ void CALifeObjectRegistry::save(IWriter& memory_stream, CSE_ALifeDynamicObject* 
 
 	NET_Packet tNetPacket;
 	// Spawn
+	// ALife still requires an actor shell for graph registration.
+	auto* shell = object->ID == 0 && zone_checkpoint_active() ? smart_cast<CSE_ALifeTraderAbstract*>(object) : nullptr;
+	const u32 money = shell ? shell->m_dwMoney : 0;
+	if (shell) shell->m_dwMoney = 0;
 	object->Spawn_Write(tNetPacket,TRUE);
+	if (shell) shell->m_dwMoney = money;
 	memory_stream.w_u16(u16(tNetPacket.B.count));
 	memory_stream.w(tNetPacket.B.data, tNetPacket.B.count);
 
@@ -51,7 +59,7 @@ void CALifeObjectRegistry::save(IWriter& memory_stream, CSE_ALifeDynamicObject* 
 		if (!child)
 			continue;
 
-		if (!child->can_save())
+		if (!child->can_save() || (object->ID == 0 && zone_skip_item(child->ID)))
 			continue;
 
 		save(memory_stream, child, object_count);

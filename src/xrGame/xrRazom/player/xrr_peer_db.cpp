@@ -57,6 +57,46 @@ PeerPlayerData& XrrPeerDb::ensure(pcstr nickname, u64 netid)
     return res.first->second;
 }
 
+PeerPlayerData* XrrPeerDb::select_character(pcstr nickname, u64 netid, const xr_string& id)
+{
+    const auto key = to_lower(nickname);
+    auto current = m_db.find(key);
+    if (current == m_db.end() || current->second.netid != netid) return nullptr;
+    // Reject a second select on a live connection. A reconnect can have a
+    // different nickname or select another character with the same nickname.
+    auto& route = current->second;
+    auto saved = m_db.end();
+    for (auto it = m_db.begin(); it != m_db.end(); ++it)
+    {
+        if (it->second.character_id != id) continue;
+        if (it != current && it->second.connected) return nullptr;
+        saved = it;
+        break;
+    }
+    if (saved != current)
+    {
+        PeerPlayerData next;
+        if (saved != m_db.end())
+        {
+            next = std::move(saved->second);
+            m_db.erase(saved);
+        }
+        if (!route.character_id.empty())
+        {
+            route.connected = false;
+            route.proxy_host_id = 0;
+            const xr_string archive = xr_string("\x01") + route.character_id;
+            m_db[archive] = std::move(route);
+        }
+        route = std::move(next);
+    }
+    route.character_id = id;
+    route.nickname = nickname;
+    route.netid = netid;
+    route.connected = true;
+    return &route;
+}
+
 void XrrPeerDb::mark_disconnected(pcstr nickname, u64 game_time_ms)
 {
     PeerPlayerData* pd = find(nickname);
@@ -256,7 +296,7 @@ void XrrPeerDb::clear()
 // Sidecar format
 
 static const u32 XRR_PEERS_MAGIC   = 0x52525058;
-static const u32 XRR_PEERS_VERSION        = 20;
+static const u32 XRR_PEERS_VERSION        = 21;
 static const char XRR_PEERS_EXT[]  = ".xrr_peers";
 // A trailer after the records, not a version bump: every loader stops after `count` records,
 // while an older one rejects a newer version's whole file.
@@ -304,9 +344,25 @@ void XrrPeerDb::save(pcstr save_name, u16 host_car, u8 host_seat) const
 
     for (const auto& kv : m_db)
     {
-        const PeerPlayerData& pd = kv.second;
-        if (!pd.has_character) continue;
+        if (!kv.second.has_character) continue;
+        // Network transitions need the live replica. A persistent expedition
+        // keeps progress and position only, never a second inventory.
+        const bool expedition = strncmp(save_name, "az_", 3) == 0;
+        PeerPlayerData stripped;
+        if (expedition)
+        {
+            stripped = kv.second;
+            stripped.inventory.clear();
+            stripped.mdata.clear();
+            stripped.condition_blob.clear();
+            stripped.money = 0;
+            stripped.health = 1.f;
+            stripped.radiation = 0.f;
+        }
+        const PeerPlayerData& pd = expedition ? stripped : kv.second;
 
+        file->w_stringZ(kv.first.c_str());
+        file->w_stringZ(pd.character_id.c_str());
         file->w_stringZ(pd.nickname.c_str());
         file->w_u64(pd.netid);
         file->w_stringZ(pd.faction.c_str());
@@ -491,6 +547,9 @@ void XrrPeerDb::load(pcstr save_name)
 
         PeerPlayerData pd;
 
+        xr_string key;
+        file->r_stringZ(key);
+        file->r_stringZ(pd.character_id);
         file->r_stringZ(pd.nickname);
         pd.netid = file->r_u64();
         file->r_stringZ(pd.faction);
@@ -661,7 +720,6 @@ void XrrPeerDb::load(pcstr save_name)
         pd.lights = file->r_u8();
         pd.palette_index = file->r_u8();
 
-        xr_string key = to_lower(pd.nickname.c_str());
         m_db[key] = std::move(pd);
     }
 
