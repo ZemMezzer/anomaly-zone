@@ -177,7 +177,7 @@ void xrr_debug_goodwill_write(u16 from, u16 to, int goodwill, const char* src)
     }
     if (!to_dummy && !neg_to_actor) return;
 
-    // Skip no-op rewrites (the disguise evaluator re-pins ally goodwill ~4 Hz).
+    // Skip no-op rewrites.
     if (const RELATION_DATA* rel =
             RELATION_REGISTRY::relation_registry().registry().objects_ptr(from))
     {
@@ -685,7 +685,7 @@ void xrr_on_npc_community_change(u16 npc_id, pcstr bare_community)
     XrrHost* host = xrr_host();
     if (!host || !host->net.has_active_peers()) return;
     if (!bare_community || !bare_community[0]) return;
-    if (host->net.dummies().is_dummy(npc_id)) return;   // disguise channel owns proxies
+    if (host->net.dummies().is_dummy(npc_id)) return;   // faction channel owns proxies
     if (!g_pGameLevel) return;
     if (!smart_cast<CAI_Stalker*>(Level().Objects.net_Find(npc_id))) return;  // excludes the actor too
 

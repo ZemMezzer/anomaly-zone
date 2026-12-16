@@ -66,7 +66,7 @@ on an exe without xrRazom guards the global itself: `if XrrNet then`.
     - [Peer posture queries (for NPC-reaction logic)](#peer-posture-queries-for-npc-reaction-logic)
     - [Hits a peer deals](#hits-a-peer-deals)
     - [Wounded / rescue](#wounded--rescue)
-    - [Disguise](#disguise)
+    - [Faction](#faction)
     - [Warfare](#warfare)
     - [Animations](#animations)
   - [`XrrMirrors()` — mirror NPCs](#xrrmirrors--mirror-npcs)
@@ -457,7 +457,7 @@ only for the duration of one UI build, and key persistent state on netid.
 | `GetPeerNicknameAt(idx)` | `number` | `string` | Read from the live avatar entity, so it works symmetrically on host and peer (a `peer_db` lookup would return empty on peers). |
 | `GetPeerHealthAt(idx)` | `number` | `number` | 0.0–1.0; `0` if dead or unresolved. |
 | `GetPeerOutfitAt(idx)` | `number` | `string` | Equipped outfit section; `""` when unknown (fall back to the faction portrait). |
-| `GetPeerFactionAt(idx)` | `number` | `string` | Bare community for the faction marker. Host reads its authoritative `peer_db`; peers read the disguise-mirror community, keyed by netid so it survives the avatar going offline during a level transition. |
+| `GetPeerFactionAt(idx)` | `number` | `string` | Bare community for the faction marker. Host reads its authoritative `peer_db`; peers read the faction-mirror community, keyed by netid so it survives the avatar going offline during a level transition. |
 | `IsPeerHostAt(idx)` | `number` | `bool` | This entry is the session host (leader-star marker). Always `false` on the host itself. |
 | `IsPeerWoundedAt(idx)` | `number` | `bool` | "Needs rescue" marker. Returns false if the peer's avatar exists and is dead. |
 | `GetPeerFaction(nickname)` | `string` | `string` | Host-only: true faction from `peer_db`, keyed by nickname. `""` off the host. |
@@ -628,22 +628,12 @@ A mod that keeps its own lethal health state and resets it only on vanilla
 death gets its reset in `xrr_on_actor_revived` (`xrr_patch_bhs`, `xrr_patch_arszi_psy`). The revived callback
 does not fire when the player dies, or when the session ends while they are down.
 
-### Disguise
-
-The suspicion evaluator itself is C++ and host-authoritative. Lua's job is to
-report the peer's inputs, push the tuning read out of MCM / `plugins\disguise.ltx`,
-and read the resulting meter for the vanilla bar.
+### Faction
 
 | Method | Args | Returns | Notes |
 | --- | --- | --- | --- |
-| `ReportDisguise(community, is_disguised)` | `string, bool` | — | Peer: the `gameplay_disguise` community changed. Relayed to the host, which re-applies it to this peer's avatar. No-op on host / off a session. |
 | `ReportFactionChange(community)` | `string` | — | Peer: **permanent** true-faction change (host persists it). Peer-only. |
-| `ReportDisguiseInput(item_factor, spike)` | `number, number` (u8) | — | Peer → host suspicion inputs. |
-| `DisguiseSuspicion()` | — | `number` | Peer: the host-computed suspicion meter for this player's avatar. |
-| `SetDisguiseCfg(break_point, usual_mem, enemy_mem, memory_multi)` | 4×`float` | — | Arms the C++ evaluator. Push on the first host tick and on any option change. |
-| `SetDisguiseFactors(dist_en, dist_f, stay_en, stay_f, speed_en, speed_f)` | `bool,float,bool,float,bool,float` | — | Per-factor enable + weight. |
-| `SetDisguiseAwareness(a0, a1, a2, a3, a4, a5)` | 6×`float` | — | Awareness curve. |
-| `BroadcastMyDisguise(community)` | `string` | — | Host: publish its own disguise community so peers' local copy of the host shows the disguise faction. Cosmetic, multi-peer only. |
+| `BroadcastMyFaction(community)` | `string` | — | Host publishes its faction to peers. |
 
 ### Warfare
 

@@ -1047,10 +1047,9 @@ with a second world entry, because a slip in reset code stays silent until re-en
     `drain_ready_parts_resync` and `condition_changed_enough`
     (`net/xrr_item_intent_send.cpp`), the `VF_EDGE` `VEHICLE_STATE`'s `sent_flags` (`stream`,
     `sync/xrr_vehicle_sync.cpp`), and every Lua-side poller, whose bindings return nothing
-    (`xrr_patch_disguise.script`, `xrr_patch_radio_fm.script`, `xrr_patch_weather.script`,
+    (`xrr_patch_radio_fm.script`, `xrr_patch_weather.script`,
     `xrr_patch_quests.script`, the `xrr_item_mdata.script` poll);
-  - unreliable change-only streams with no keepalive: `DISGUISE_SUSPICION` (`disg_push_suspicion`,
-    `sync/xrr_disguise_sync.cpp`) and the settled `CORPSE_POSE` frame (`sync/xrr_corpse_sync.cpp`).
+  - the settled `CORPSE_POSE` frame (`sync/xrr_corpse_sync.cpp`) has no keepalive.
 
   The reverse cost: a poller whose send to its one recipient keeps failing on a live connection, or
   whose fan-out fails for every recipient, retries every poll (some every frame) and logs

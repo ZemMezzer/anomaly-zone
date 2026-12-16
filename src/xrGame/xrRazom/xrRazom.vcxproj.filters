@@ -545,7 +545,7 @@
     <ClCompile Include="sync\xrr_encyclopedia_sync.cpp">
       <Filter>sync</Filter>
     </ClCompile>
-    <ClCompile Include="sync\xrr_disguise_sync.cpp">
+    <ClCompile Include="sync\xrr_faction_sync.cpp">
       <Filter>sync</Filter>
     </ClCompile>
     <ClCompile Include="sync\xrr_peer_report.cpp">
@@ -692,7 +692,7 @@
     <ClInclude Include="sync\xrr_route_sync.h">
       <Filter>sync</Filter>
     </ClInclude>
-    <ClInclude Include="sync\xrr_disguise_sync.h">
+    <ClInclude Include="sync\xrr_faction_sync.h">
       <Filter>sync</Filter>
     </ClInclude>
     <ClInclude Include="sync\xrr_peer_report.h">

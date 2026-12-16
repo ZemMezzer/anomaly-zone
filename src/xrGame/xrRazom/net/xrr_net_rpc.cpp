@@ -25,7 +25,7 @@
 #include "../sync/xrr_vehicle_sync.h"
 #include "../sync/xrr_telekinesis_sync.h"
 #include "../sync/xrr_relation_sync.h"
-#include "../sync/xrr_disguise_sync.h"
+#include "../sync/xrr_faction_sync.h"
 #include "../sync/xrr_peer_report.h"
 #include "../sync/xrr_peer_pstor.h"
 #include "../sync/xrr_world_mdata.h"
@@ -1149,7 +1149,6 @@ static bool is_stream_sample(XrrMsgType type)
     case XrrMsgType::PLAYER_STATE:
     case XrrMsgType::VEHICLE_STATE:
     case XrrMsgType::MOUNTED_GUN_STATE:
-    case XrrMsgType::PEER_DISGUISE_INPUT:
     case XrrMsgType::DETECTOR_BEEP:
     case XrrMsgType::PLAYER_VOICE:
         return true;
@@ -1233,9 +1232,7 @@ static void dispatch_residual_up(XrrMsgType type, XrrUp& up)
     case XrrMsgType::PEER_CONDITION:              xrr_handle_peer_condition(up); return;
     case XrrMsgType::PEER_VAR:                    xrr_handle_peer_var(up); return;
     case XrrMsgType::PEER_PSTOR:                  xrr_peer_pstor_handle(up); return;
-    case XrrMsgType::PEER_DISGUISE:               xrr_handle_peer_disguise(up); return;
     case XrrMsgType::PEER_FACTION_CHANGE:         xrr_handle_peer_faction_change(up); return;
-    case XrrMsgType::PEER_DISGUISE_INPUT:         xrr_handle_peer_disguise_input(up); return;
     case XrrMsgType::PLAYER_NAME_CHANGE:          xrr_handle_player_name_change(up); return;
     case XrrMsgType::ACHIEVEMENT_EARNED:          XrrAchievementSync::handle_earned(up); return;
     case XrrMsgType::ROUTE_OPENED:                XrrRouteSync::handle_opened(up); return;
@@ -1273,10 +1270,7 @@ static void dispatch_residual_down(XrrMsgType type, XrrDown& down)
     case XrrMsgType::PEER_PSTOR:           xrr_peer_pstor_handle(down); return;
     case XrrMsgType::PEER_PROGRESS_DELTA:  xrr_handle_peer_progress_delta(down.rd, down.L); return;
     case XrrMsgType::HOST_FACTION_SET:     xrr_handle_host_faction_set(down.rd, down.L); return;
-    case XrrMsgType::DISGUISE_EXPOSE:      xrr_handle_disguise_expose(down.rd, down.L); return;
-    case XrrMsgType::DISGUISE_SUSPICION:   xrr_handle_disguise_suspicion(down.rd); return;
-    case XrrMsgType::DISGUISE_MIRROR:      xrr_handle_disguise_mirror(down); return;
-    case XrrMsgType::DISGUISE_RESTORE:     xrr_handle_disguise_restore(down.rd, down.L); return;
+    case XrrMsgType::FACTION_MIRROR:      xrr_handle_faction_mirror(down); return;
     case XrrMsgType::PLAYER_NAME_CHANGE:   xrr_handle_player_name_change(down); return;
     case XrrMsgType::PLAYER_ROSTER:        xrr_player_roster_receive(down); return;
     case XrrMsgType::ACHIEVEMENT_EARNED:   XrrAchievementSync::handle_earned(down); return;

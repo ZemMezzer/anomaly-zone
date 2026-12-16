@@ -26,7 +26,7 @@
 #include "CustomMonster.h"
 #include "relation_registry.h"
 #include "../sync/xrr_relation_sync.h"
-#include "../sync/xrr_disguise_sync.h"
+#include "../sync/xrr_faction_sync.h"
 #include "../sync/xrr_peer_report.h"
 #include "ai/crow/ai_crow.h"
 #include "xrServer.h"
@@ -189,11 +189,11 @@ static bool bulk_add_peer_avatar(XrrHost& host, CObject* obj, u16 host_id, pcstr
     entry.owner_netid   = owner_netid;
     host.net.online_bulk().add_entity(entry);
 
-    // The avatar spawns from a faction-neutral section and DISGUISE_MIRROR fires
+    // The avatar spawns from a faction-neutral section and FACTION_MIRROR fires
     // only on change, so a late joiner needs the community seeded.
     pcstr comm = *iown->CharacterInfo().Community().id();
     if (comm && std::strncmp(comm, "actor_", 6) == 0) comm += 6;
-    xrr_send_disguise_mirror_to(peer_netid, owner_netid, comm);
+    xrr_send_faction_mirror_to(peer_netid, owner_netid, comm);
     return true;
 }
 
@@ -266,7 +266,7 @@ static bool bulk_add_host_actor(XrrHost& host, u64 peer_netid)
 
     pcstr host_comm = host_faction;
     if (host_comm && std::strncmp(host_comm, "actor_", 6) == 0) host_comm += 6;
-    xrr_send_disguise_mirror_to(peer_netid, host.net.get_my_snetid(), host_comm);
+    xrr_send_faction_mirror_to(peer_netid, host.net.get_my_snetid(), host_comm);
     return true;
 }
 
@@ -397,9 +397,6 @@ static void seed_proxy_cse(CSE_Abstract* se, pcstr nickname, pcstr visual,
 // switch_online has run Lua: a handler rewriting them would dangle it.
 static pcstr resolve_proxy_community(const PeerPlayerData* pd, pcstr faction)
 {
-    if (pd && !pd->disguise_faction.empty())
-        return pd->disguise_faction.c_str();
-
     pcstr true_faction = (pd && !pd->faction.empty()) ? pd->faction.c_str() : faction;
     if (true_faction && std::strncmp(true_faction, "actor_", 6) == 0)
         true_faction += 6;
@@ -442,15 +439,7 @@ static void restore_peer_session_state(XrrHost& host, u64 peer_netid, u16 proxy_
     }
 
     if (applied_comm[0])
-        xrr_send_disguise_mirror(peer_netid, applied_comm);
-
-    xrr_send_disguise_restore(peer_netid,
-                              pd ? pd->disguise_faction.c_str() : "");
-
-    // The evaluator's suspicion inputs belong to the previous incarnation until
-    // this one's first PEER_DISGUISE_INPUT.
-    if (pd)
-        pd->disguise_input = XrrStampGate{};
+        xrr_send_faction_mirror(peer_netid, applied_comm);
 
     // Re-seeded lazily against the live post-Init rank/rep: the pre-spawn CSE
     // values read NO_RANK until InitSpecificCharacter, which would ship as fake progress.

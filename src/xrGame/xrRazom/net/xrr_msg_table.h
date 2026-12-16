@@ -102,7 +102,7 @@ XRR_MSG( PEER_PUSH,               0, ANY,  NONE,      LEVEL, "PEER_PUSH"     )  
 XRR_MSG( PEER_TELEPORT_REQUEST,   0, UP,   NONE,      LEVEL, "TP_REQ"        )  // peer reached a teleport effect
 XRR_MSG( TELEPORT_ALL,            0, DOWN, READY,     LEVEL, "TP_ALL"        )  // radius-gated, so teammates follow
 XRR_MSG( PLAYER_TAG,              0, ANY,  CONNECTED, LEVEL, "PLAYER_TAG"    )  // PLACE/REMOVE a ping marker on an entity or a spot
-XRR_MSG( RESERVED_105,            0, ANY,  NONE,      LEVEL, "RESERVED"      )  // Keep subsequent wire IDs stable.
+XRR_MSG( RESERVED_105,            0, ANY,  NONE,      LEVEL, "RESERVED_116"  )  // Keep subsequent wire IDs stable.
 XRR_MSG( PLAYER_VOICE,            0, ANY,  NONE,      LEVEL, "PLAYER_VOICE"  )  // Opus frames; unreliable, the host forwards per listener by range
 XRR_MSG( PEER_PROGRESS,           0, ANY,  NONE,      LEVEL, "PEER_PROG"     )  // rank, reputation, money: the peer owns the live value, the host persists it
 XRR_MSG( PEER_PROGRESS_DELTA,     0, DOWN, NONE,      LEVEL, "PROG_DELTA"    )  // rank/rep the engine cascade granted the peer's proxy
@@ -113,14 +113,14 @@ XRR_MSG( PEER_VAR,                0, ANY,  NONE,      LEVEL, "PEER_VAR"      )  
 // jf=1: RESTORE and SNAPSHOT_END ride behind LOAD_LEVEL, which reaches the peer
 // at the menu; they drain into the actor-state hold.
 XRR_MSG( PEER_PSTOR,              1, ANY,  NONE,      LEVEL, "PEER_PSTOR"    )  // the peer's own pstor plus its m_data surrogate; sub-action first
-XRR_MSG( PEER_DISGUISE,           0, UP,   NONE,      LEVEL, "PEER_DISG"     )  // the peer decides its proxy's community
-XRR_MSG( PEER_DISGUISE_INPUT,     0, UP,   NONE,      LEVEL, "DISG_INPUT"    )  // the actor's half of the suspicion formula, 1 Hz while disguised; unreliable, stamped
-XRR_MSG( DISGUISE_EXPOSE,         0, DOWN, NONE,      LEVEL, "DISG_EXPOSE"   )  // an NPC saw through it; the peer runs the local expose half
-XRR_MSG( DISGUISE_SUSPICION,      0, DOWN, NONE,      LEVEL, "DISG_SUSP"     )  // highest suspicion, so the vanilla bar reads true; unreliable, stamped
-XRR_MSG( DISGUISE_MIRROR,         0, DOWN, NONE,      LEVEL, "DISG_MIRROR"   )  // cosmetic: one player's community on every other copy
+XRR_MSG( RESERVED_116,            0, UP  , NONE,      LEVEL, "RESERVED_117"  )
+XRR_MSG( RESERVED_117,            0, UP  , NONE,      LEVEL, "RESERVED_118"  )
+XRR_MSG( RESERVED_118,            0, DOWN, NONE,      LEVEL, "RESERVED_119"  )
+XRR_MSG( RESERVED_119,            0, DOWN, NONE,      LEVEL, "RESERVED_123"  )
+XRR_MSG( FACTION_MIRROR,         0, DOWN, NONE,      LEVEL, "FAC_MIRROR"   )  // cosmetic: one player's community on every other copy
 XRR_MSG( PEER_FACTION_CHANGE,     0, UP,   NONE,      LEVEL, "PEER_FACTION"  )  // TRUE faction; the host persists and applies it
 XRR_MSG( HOST_FACTION_SET,        0, DOWN, NONE,      LEVEL, "HOST_FACTION"  )  // host-delegated faction task
-XRR_MSG( DISGUISE_RESTORE,        0, DOWN, NONE,      LEVEL, "DISG_RESTORE"  )  // at respawn: seed the disguise and arm the reporter
+XRR_MSG( RESERVED_123,            0, DOWN, NONE,      LEVEL, "RESERVED"      )
 
 // NPC / alife sync
 XRR_MSG( ALIFE_ENTITY_ONLINE,     0, DOWN, READY,     LEVEL, "AL_ENT_ONL"    )

@@ -463,6 +463,8 @@ local function install_guide_counts()
     local book=ui_pda_encyclopedia_tab
     local ini=ini_file("plugins\\encyclopedia.ltx")
     local hidden={
+        "encyclopedia_features_disguise",
+        "encyclopedia_achievements_unforeseen_guest",
         "encyclopedia_features_ironman_mode",
         "encyclopedia_features_azazel_mode",
         "encyclopedia_features_story_mode",

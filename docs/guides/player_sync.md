@@ -4,7 +4,7 @@ This guide describes how each player's body reaches the other machines and is ke
 - the messages that carry a player's movement, gear, weapon use, gestures and death;
 - how a join seeds them, and how the receiving body applies them;
 - the main hazard of the design: the body is a `CActor`, but it is not the player;
-- how the host keeps a player's progress, faction and disguise;
+- how the host keeps a player's progress and faction;
 - the wounded-and-rescue feature.
 
 What the other players see on their HUD and map is in [coop_ui.md](coop_ui.md).
@@ -34,7 +34,7 @@ Where files live:
   a GAMMA triage rule
 - [The player's record](#the-players-record) — PeerDb, health and vitals, rank and reputation, the
   PDA ranking, statistics
-- [Faction, goodwill and disguise](#faction-goodwill-and-disguise)
+- [Faction and goodwill](#faction-and-goodwill)
 - [Wounded and rescue](#wounded-and-rescue) — the flow, arming, the downed player, exit, rescue, the
   messages, the rescuer's view, the session rules
 - [Decisions that stand](#decisions-that-stand)
@@ -53,11 +53,11 @@ path; it does not copy it.
 **The owner is the authority for its own player.** Each machine sends the state of its own actor.
 The host relays a peer's state to the other peers. Health, death, wounded state, rank, reputation and
 statistics are decided by the machine whose player it is. The host decides what its world decides:
-NPC hostility, disguise exposure, faction relations, goodwill, and the missiles a player throws.
+NPC hostility, faction relations, goodwill, and the missiles a player throws.
 
 **The host keeps every peer's record.** PeerDb (`player/xrr_peer_db.*`) holds what a peer must get
 back after a rejoin or a level change: gear, inventory, health, rank, reputation, money, statistics,
-condition, faction, disguise. It is saved beside the host's save (`<save>.xrr_peers`). A peer has no
+condition and faction. It is saved beside the host's save (`<save>.xrr_peers`). A peer has no
 save of its own, so this record is the only memory of its player. How fresh PeerDb's pstor and m_data
 copies are at a save or a rejoin is in [session_lifecycle.md](session_lifecycle.md#actor-pstor-and-m_data).
 
@@ -486,9 +486,7 @@ every 1.5 s, for heli targeting. GAMMA's corpse-danger rewrite (`xrr_gamma_ai.lt
 that entry too, so a kill in the first 1.5 s resolves late. The class tests, site by site, are in
 [actor-and-avatar.md](../engine/actor-and-avatar.md#class-tests).
 
-**An avatar's community is `actor_<faction>`.** It follows a disguise, so an armour-less peer reads
-`actor_stalker`. A mod that keys a table by plain faction names drops avatars even after an
-`IsStalker` fix.
+**An avatar's community is `actor_<faction>`.** Equipment never changes membership.
 
 ### Literal player ids
 
@@ -754,9 +752,7 @@ credited). The peer applies it with `game_statistics.increment_statistic`.
 `patch_box_smash_attribution` credits `boxes_smashed`: the host runs the box's death callback with the
 avatar as `who`, and the peer's replayed destroy (`ForceDestroy`) has no `who`. The arena reward
 handler (`patch_arena_reward_all`) credits `arena_battles` to the claiming peer and drops the host's
-own count of it. `disg_count_watched_minute` (`sync/xrr_disguise_sync.cpp`) credits
-`minutes_disguised` once per game minute in which a host NPC watches the disguised avatar, which
-is vanilla's `increment_disguise_statistic`. These credits send rank and reputation 0, so the peer's own
+own count of it. These credits send rank and reputation 0, so the peer's own
 `game_statistics` values apply (`OnStatIncrement` turns 0 into nil).
 
 **A shared encyclopedia unlock does not count `notes` or `articles`.** Vanilla `unlock_note` and
@@ -769,14 +765,11 @@ and to the join bulk †.
 as `game_statistics.load_state` does (`xrr_net_client.script`). `increment_statistic` would award the
 rank and reputation of every counted event again.
 
-## Faction, goodwill and disguise
+## Faction and goodwill
 
 ### Faction
 
-**A peer's true faction is peer-reported and host-persisted.** `xrr_patch_disguise.script` polls
-`get_actor_true_community()` on the peer and sends a permanent change as `PEER_FACTION_CHANGE`. The host
-stores it in `PeerPlayerData::faction` and applies it to the avatar's community
-(`sync/xrr_disguise_sync.cpp`).
+The peer reports permanent changes via `PEER_FACTION_CHANGE`. The host stores the faction in `PeerPlayerData::faction`, applies it to the avatar and sends `FACTION_MIRROR` to other peers (`sync/xrr_faction_sync.cpp`).
 
 **A faction change granted by a host quest is sent to its owner.** The DRX faction task
 (`__drx_cf`) runs on the host. `xrr_patch_quest_drx.script` redirects its `drx_sl_change_factions` to
@@ -879,53 +872,6 @@ ceasefire per buyer:
 **Gap:** vanilla's `remark@aim_bribe` switch (NPCs stop and aim as you approach) runs from
 `npc_on_update` against `db.actor` and stays host-only. A peer gets no aiming, only the tip.
 
-### Disguise
-
-**Vanilla `gameplay_disguise` works in co-op, with the authority split.** A mirror NPC's binder never
-ticks on a peer, so vanilla's suspicion in `npc_on_update` is dead there. Hostility is the host's
-anyway. So:
-1. **Peer:** a 1 Hz poll (`peer_report`, armed by the restore) reports a community change
-   (`PEER_DISGUISE`) and, while disguised, its half of the suspicion formula (`PEER_DISGUISE_INPUT`):
-   the item factor and the spike, from its own MCM weights. The spike also includes vanilla's
-   equipment-slot-change spike (a scan of the actor's slots in the same poll, outside a disguise zone;
-   the first scan only seeds) †.
-2. **Host:** `xrr_disguise_host_tick` (`sync/xrr_disguise_sync.cpp`) runs vanilla's formula, ported
-   to C++, at 4 Hz: awareness, distance, stay time, the best-enemy discount, and speed from the
-   avatar's own movement. The weights come from Lua `refresh_host_config` (`xrr_patch_disguise.script`).
-3. **Host:** at the break point it calls `XrrDisguiseExposePenalty` (through
-   `disg_lua_expose_penalty`), which applies only the faction-relation hit under dynamic relations
-   (`change_faction_relations`) and returns nothing (the goodwill and reputation lines of vanilla's
-   `expose_actor` error and never apply, see the known gaps); an enemy catch, or one by the true
-   faction, changes nothing. It reverts the
-   avatar's community and sends `DISGUISE_EXPOSE` (a `u8` is-enemy flag and the catching community),
-   which carries no reputation hit †.
-4. **Peer:** `OnDisguiseExpose()` runs the local half: `set_comm(default)` and the banner †.
-5. **Host → peer:** `DISGUISE_SUSPICION` feeds the vanilla suspicion bar. The peer overrides
-   `gameplay_disguise.hud_update` only while `XrrIsConnected()`.
-6. **Host → others:** `DISGUISE_MIRROR` puts a player's community on every other copy of its body.
-
-Companions and the host's actor are left out of suspicion and pinned friendly toward a disguised
-avatar (`ForceSetGoodwill`, `XRR_DISGUISE_ALLY_GW`); `disg_unpin_allies` resets those entries to 0
-once the disguise cools or reverts.
-
-**A disguise survives a rejoin.** A rejoining peer starts a fresh game from its true faction, and
-vanilla disguise state is not restored on a peer. So:
-- PeerDb keeps `disguise_faction` apart from `faction`, so a disguise never bakes in as the true one.
-- The host sends `DISGUISE_RESTORE` at every avatar spawn, even when empty. The peer applies it with
-  `gameplay_disguise.set_comm`. An empty restore still arms the peer's reporter, so a stale first report
-  cannot wipe the restored disguise.
-- The restore waits for the actor-update tick (`apply_pending_restore`), because vanilla seeds
-  `default_comm` only at `actor_on_first_update`.
-- The host does not judge a restored disguise until this avatar's first `PEER_DISGUISE_INPUT`
-  (`disguise_input.seen`). The load-time item factor is 100, which would expose it at once.
-
-**Both unreliable disguise streams drop a reordered packet †.** `PEER_DISGUISE_INPUT` (`u32` peer
-stamp, `u8` item factor, `u8` spike) and `DISGUISE_SUSPICION` (`u32` host stamp, `u8` meter) carry
-the sender's `Device.dwTimeGlobal`. The receiver keeps an `XrrStampGate` (`net/xrr_host_clock.h`):
-per sender in `PeerPlayerData::disguise_input`, reset at each avatar incarnation in
-`restore_peer_session_state` (`player/xrr_peer_proxy.cpp`), and the peer's session state for the
-meter. The meter is sent only on a change, so a lost packet still leaves the bar stale until the
-next change.
 
 ## Wounded and rescue
 
@@ -1253,9 +1199,6 @@ Record and goodwill:
   of another faction.
 - **The cross-faction community term is not compensated** in the goodwill fallback: a peer of another
   faction keeps its own faction's standing.
-- **The disguise "exposed" news tip is not needed.**
-- **The exposure's goodwill hit stays dead.** Making it work would turn it into a shared, party-wide
-  goodwill write.
 
 Wounded and rescue:
 - **Rescue rules:** no give-up action; no one-shot deaths; the feature needs at least 2 connected
@@ -1373,18 +1316,7 @@ Behaviour:
 - **Goodwill:** a peer-side writer
   outside a condlist that the host also runs would apply twice; none is known (watch for doubled
   `forwarded shared` lines).
-- **An exposure costs no goodwill or reputation, as solo.** Vanilla `expose_actor` passes a faction
-  name to `change_factions_community_num`, whose `change_community_goodwill` binding takes an int, so
-  it errors before its goodwill and reputation hits; only the relation hit lands.
-  `XrrDisguiseExposePenalty` applies that one hit and returns nothing, and `DISGUISE_EXPOSE` carries no
-  reputation field †.
-- **Disguise:** the peer's re-disguise block after an exposure checks `anybody_see` (what mirrors
-  perceive), not the host's `anybody_remember`, so the host can expose it again at once. Per-NPC
-  suspicion memory resets on save and load, which errs in the player's favour. Another player's
-  disguise community on a copy resets to the true faction across a level change until that player's
-  next disguise change.
-- **Faction change:** a peer joining a new faction gets the membership (reactions, relations, disguise
-  base, persistence) but not the new faction's DRX storyline or the old one's cleanup. Those scripts
+- **Faction change:** a peer joining a new faction gets membership and the associated relations, but not the new faction's DRX storyline or the old one's cleanup. Those scripts
   are host-delegated and blind to the peer's a-life.
 - **Peer-side Lua can still write its own community matrix** mid-session. A live writer is
   `game_relations.online_npc_on_death`, which stays registered on a peer and, with
@@ -1434,7 +1366,7 @@ Code:
 | `player/xrr_peer_db.*`, `player/xrr_peer_data.h` | PeerDb and its sidecar |
 | `sync/xrr_peer_report.*`, `xrr_patch_pda.script` | Rank, reputation, money, statistics, condition and vars; the PDA ranking |
 | `sync/xrr_relation_sync.*` | Goodwill sharing and forwarding, the fallback, the community matrix, NPC communities |
-| `sync/xrr_disguise_sync.*` + `xrr_patch_disguise.script` | Disguise and true faction |
+| `sync/xrr_faction_sync.*` + `xrr_patch_disguise.script` | Faction changes |
 | `core/xrr_script_rewrite.cpp`, `configs/xrr_rewrites/` | The load-time rewrite of literal player tests |
 | `sync/xrr_wounded.*` + `xrr_wounded.script` | Wounded state, the session rules, rescue |
 | `sync/xrr_wounded_view.*`, `ui/xrr_wounded_render.cpp`, `player/xrr_prop.h` + `xrr_avatar_prop.cpp` | The rescuer's first-person layer; hint, prompt and ring; hand props |
@@ -1469,7 +1401,6 @@ Code:
   write and where it went. `PEER_GOODWILL from '<nick>': …` (host): a peer's write and its outcome.
   `… -> avatar …` with a traceback: a stray write aimed at an avatar. `world not live, not forwarded`
   (peer): a gated write.
-- `[xrRazom][disguise] restored disguise as …` (peer): the restore applied.
 - `[xrRazom][wounded] ENTER cause=… hp=… rad=…`, `EXIT reason=…`, `RESCUE_REQUEST -> …`,
   `RESCUE_REQUEST from … -> granted|denied`, `REVIVE hp=… rad … -> …`, `RESCUE_RESULT …`,
   `peer … is DOWN`, `peer … is UP (reason=…)`. `local actor recreated — …`: an actor respawn forgot

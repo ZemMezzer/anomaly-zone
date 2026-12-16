@@ -16,7 +16,7 @@
 #include "HudItem.h"
 #include "actor_anim_defs.h"
 #include "../mirror/xrr_mirror_registry.h"
-#include "../sync/xrr_disguise_sync.h"
+#include "../sync/xrr_faction_sync.h"
 #include "../sync/xrr_entity_release.h"
 #include "../sync/xrr_possession.h"
 #include "../sync/xrr_voice.h"
@@ -719,13 +719,13 @@ void CXrrPeerAvatar::on_mirror_setup(u64 netid, u8 weap_slot, pcstr weap_sec)
     else if (weap_sec && weap_sec[0] && weap_slot > 0)
         mgr->mirrors().ensure_weapon(ID(), weap_slot, weap_sec);
 
-    // DISGUISE_MIRROR usually lands before the avatar exists, so only the
+    // FACTION_MIRROR usually lands before the avatar exists, so only the
     // netid-keyed copy was set.
     if (netid)
     {
         const xr_string comm = mgr->dummies().community(netid);
         if (!comm.empty())
-            xrr_apply_disguise_community(ID(), comm.c_str());
+            xrr_apply_faction_community(ID(), comm.c_str());
     }
 }
 

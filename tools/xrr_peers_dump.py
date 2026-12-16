@@ -198,7 +198,7 @@ def read_peer(r, version, raw):
     p["stats_blob"] = r.stringZ()
     p["condition_blob"] = r.stringZ()
     if version >= 10:
-        p["disguise_faction"] = r.stringZ()
+        r.stringZ()  # Reserved PeerDB field
     if version >= 11:
         p["vars"] = {r.stringZ(): r.stringZ() for _ in range(r.u16())}
     if version >= 12:

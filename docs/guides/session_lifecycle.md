@@ -1222,8 +1222,7 @@ An empty map is `len 0`; a cross-level transition passes no record, so it is alw
 makes the alias. A mod that builds the value inside `save_state` (copy class: Experience Framework's
 `traits_savedata`, `item_radio`'s `RF_freq`) is fresh only at boundaries. The remedy is a per-mod
 patch that aliases the live source, not the mechanism. At a host save the sidecar is at most that
-stale. `gameplay_disguise`'s `disguise_state` is not in the manifest: the host's `DISGUISE_RESTORE`
-owns the disguise, and a stale copy-class `true` would survive a restore that says "not disguised".
+stale.
 
 **The `xrr_local_` prefix does nothing for the actor pstor.** A host key outside the allowlist never
 goes down, whatever its name, and a peer's own `xrr_local_` key goes into PeerDb like any other (the

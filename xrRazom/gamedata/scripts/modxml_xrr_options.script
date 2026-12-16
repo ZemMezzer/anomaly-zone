@@ -287,7 +287,10 @@ function on_xml_read()
         for _, page in ipairs(ui_options.options) do
             if page.id == "sound" then
                 table.insert(page.gr, build_voice_page())
-                break
+            elseif page.id == "gameplay" then
+                for _, group in ipairs(page.gr) do
+                    if group.id == "disguise" then group.sh = false end
+                end
             end
         end
         table.insert(ui_options.options, build_page())

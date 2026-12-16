@@ -439,7 +439,7 @@ void XrrPeerDb::save(pcstr save_name, u16 host_car, u8 host_seat) const
         file->w_stringZ(pd.condition_blob.c_str());
 
         // v10: never folded into `faction`, which stays the true one.
-        file->w_stringZ(pd.disguise_faction.c_str());
+        file->w_stringZ(""); // Reserved PeerDB field
 
         // v11
         file->w_u16(static_cast<u16>(pd.vars.size()));
@@ -643,7 +643,8 @@ void XrrPeerDb::load(pcstr save_name)
 
         file->r_stringZ(pd.condition_blob);
 
-        file->r_stringZ(pd.disguise_faction);
+        xr_string reserved;
+        file->r_stringZ(reserved);
 
         u16 var_count = file->r_u16();
         for (u16 vi = 0; vi < var_count; ++vi)

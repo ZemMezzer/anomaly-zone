@@ -987,9 +987,7 @@ These ride `SendQuestAccept` pseudo-ids. The NPC comes from the peer's talk lock
   (`beh_companion.ltx` `combat_ignore_cond`) still engages whoever fights a peer.
   `fighting_with_actor_npcs` stays the host actor's alone: fast travel, sleep and combat music read
   it as "the host is in combat".
-- **Goodwill †.** A companion is forced to ally toward an avatar only while that peer is disguised
-  (`disg_eval_proxy`, `sync/xrr_disguise_sync.cpp`). Whether a companion stays friendly to an
-  undisguised peer of a hostile faction is untested.
+- **Goodwill.** Companion reactions to a peer of a hostile faction are untested.
 - **Inventory, host** (`install_host_inventory`).
   - The item se var `xrr_companion_item` holds the companion's id. `publish_assignment` sets or clears it
     from vanilla's `is_assigned_item`. It is written in three places:
@@ -1293,4 +1291,4 @@ timeout.
   - The kill credit tests `who:id() == 0` or a companion.
 - **A `BUY` from a live non-companion NPC is not checked on the host.**
 - **Voiced Actor plays the voice line for a peer's order on the host.**
-- **Untested:** an undisguised peer of a hostile faction (see goodwill above).
+- **Untested:** a peer of a hostile faction (see goodwill above).

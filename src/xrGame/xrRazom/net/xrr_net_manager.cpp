@@ -51,7 +51,6 @@
 #include "../sync/xrr_telekinesis_sync.h"
 #include "../sync/xrr_physics_sync.h"
 #include "../sync/xrr_relation_sync.h"
-#include "../sync/xrr_disguise_sync.h"
 #include "../sync/xrr_peer_report.h"
 #include "../sync/xrr_teleport_sync.h"
 #include "../sync/xrr_rename_sync.h"
@@ -1158,7 +1157,6 @@ void XrrNetManager::run_host_frame_polls(XrrHost& host, lua_State* L)
     xrr_tick_deferred_box_send();
     xrr_tick_deferred_trader_ready(host);
     xrr_tick_pending_news(host);
-    xrr_disguise_host_tick(host);
     xrr_relation_sync_flush_tick(host);
     xrr_peer_progress_delta_tick(host);
     xrr_tick_pending_item_props();

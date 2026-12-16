@@ -67,17 +67,6 @@ struct PeerPlayerData
     u64        netid{ 0 };
     xr_string  faction;            // the true faction; the proxy spawns from it
 
-    // Bare community the peer is disguised as; empty = none. Kept apart from
-    // `faction` so a disguise can never bake in as the true one.
-    xr_string  disguise_faction;
-
-    // Runtime-only suspicion inputs. The default item_factor of 100 is maximum
-    // suspicion, so the evaluator waits for disguise_input.seen (reset per proxy
-    // incarnation) instead of judging a restored disguise on it.
-    u8           disguise_item_factor{ 100 };
-    u8           disguise_spike{ 0 };
-    XrrStampGate disguise_input;
-
     // Runtime-only baseline the host forwards proxy_now − base against; reseeded
     // each proxy incarnation so a restored rank never diffs against a stale base.
     s32        fwd_rank_base{ 0 };

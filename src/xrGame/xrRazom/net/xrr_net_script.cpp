@@ -36,7 +36,7 @@
 #include "../sync/xrr_achievement_sync.h"
 #include "../sync/xrr_route_sync.h"
 #include "../sync/xrr_encyclopedia_sync.h"
-#include "../sync/xrr_disguise_sync.h"
+#include "../sync/xrr_faction_sync.h"
 #include "../sync/xrr_alife_send.h"
 #include "xrr_item_intent_send.h"
 #include "../sync/xrr_peer_report.h"
@@ -772,33 +772,11 @@ static bool        lua_net_consume_auto_rejoin(XrrNetManager*)   { return xrr_wo
 static const char* lua_net_pending_join_faction(XrrNetManager*)  { return xrr_world_entry().pending_faction(); }
 static u8          lua_net_host_eco_tier(XrrNetManager*)         { return xrr_world_entry().host_eco_tier(); }
 
-static void lua_players_report_disguise(XrrPlayersFacade*, pcstr community, bool is_disguised)
-{ xrr_send_peer_disguise_report(community ? community : "", is_disguised); }
-
 static void lua_players_report_faction_change(XrrPlayersFacade*, pcstr community)
 { xrr_send_peer_faction_change(community ? community : ""); }
 
-static void lua_players_report_disguise_input(XrrPlayersFacade*, u32 item_factor, u32 spike)
-{ xrr_send_peer_disguise_input(static_cast<u8>(item_factor), static_cast<u8>(spike)); }
-
-static void lua_players_set_disguise_cfg(XrrPlayersFacade*, float break_point,
-                                         float usual_mem, float enemy_mem, float memory_multi)
-{ xrr_disguise_set_cfg(break_point, usual_mem, enemy_mem, memory_multi); }
-
-static void lua_players_set_disguise_factors(XrrPlayersFacade*, bool dist_en, float dist_f,
-                                             bool stay_en, float stay_f,
-                                             bool speed_en, float speed_f)
-{ xrr_disguise_set_factors(dist_en, dist_f, stay_en, stay_f, speed_en, speed_f); }
-
-static void lua_players_set_disguise_awareness(XrrPlayersFacade*, float a0, float a1, float a2,
-                                               float a3, float a4, float a5)
-{ xrr_disguise_set_awareness(a0, a1, a2, a3, a4, a5); }
-
-static u32 lua_players_disguise_suspicion(XrrPlayersFacade*)
-{ return xrr_peer_disguise_suspicion(); }
-
-static void lua_players_broadcast_my_disguise(XrrPlayersFacade*, pcstr community)
-{ xrr_send_my_disguise(community ? community : ""); }
+static void lua_players_broadcast_my_faction(XrrPlayersFacade*, pcstr community)
+{ xrr_send_my_faction(community ? community : ""); }
 
 // XrrMirrors
 // CompanionCount() snapshots the roster that CompanionIdAt(0..count-1) indexes.
@@ -1303,14 +1281,8 @@ void xrr_script_register(lua_State* L)
             .def("SendPeerLoadLastSaveRequest",  &lua_players_send_load_last_save_req)
             .def("SendTransitionPending",        &lua_players_send_transition_pending)
             .def("ForceSendInventorySnapshot",   &lua_players_force_send_inventory)
-            .def("ReportDisguise",               &lua_players_report_disguise)
             .def("ReportFactionChange",          &lua_players_report_faction_change)
-            .def("ReportDisguiseInput",          &lua_players_report_disguise_input)
-            .def("DisguiseSuspicion",            &lua_players_disguise_suspicion)
-            .def("SetDisguiseCfg",               &lua_players_set_disguise_cfg)
-            .def("SetDisguiseFactors",           &lua_players_set_disguise_factors)
-            .def("SetDisguiseAwareness",         &lua_players_set_disguise_awareness)
-            .def("BroadcastMyDisguise",          &lua_players_broadcast_my_disguise)
+            .def("BroadcastMyFaction",          &lua_players_broadcast_my_faction)
             .def("GetPeerCount",                 &lua_players_peer_count)
             .def("GetPeerNetidAt",               &lua_players_peer_netid_at)
             .def("GetPeerLocalIdAt",             &lua_players_peer_local_id_at)
