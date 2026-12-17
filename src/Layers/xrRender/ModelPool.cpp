@@ -15,6 +15,7 @@ static thread_local BOOL t_allow_children_duplicate = TRUE;
 #include "../../xrEngine/fmesh.h"
 #include "fhierrarhyvisual.h"
 #include "SkeletonAnimated.h"
+#include "AvatarAssembly.h"
 #include "fvisual.h"
 #include "fprogressive.h"
 #include "fskinned.h"
@@ -117,6 +118,10 @@ dxRender_Visual* CModelPool::Instance_Load(const char* N, BOOL allow_register, b
 	if (0 == strext(N)) strconcat(sizeof(name), name, N, ".ogf");
 	else xr_strcpy(name, sizeof(name), N);
 
+#ifndef _EDITOR
+	string64 body, face, gear;
+	const bool modular = az_avatar::resolve(N, name, body, face, gear);
+#endif
 	// Load data from MESHES or LEVEL
 	if (!FS.exist(N))
 	{
@@ -145,6 +150,22 @@ dxRender_Visual* CModelPool::Instance_Load(const char* N, BOOL allow_register, b
 #endif // DEBUG
 
 	IReader* data = FS.r_open(fn);
+#ifndef _EDITOR
+	if (modular)
+	{
+		CMemoryWriter assembled;
+		if (az_avatar::assemble(*data, body, face, gear, assembled))
+		{
+			IReader reader(assembled.pointer(), assembled.size());
+			V = Instance_Load(N, &reader, FALSE);
+			FS.r_close(data);
+			g_pGamePersistent->RegisterModel(V);
+			return allow_register ? Instance_Register(N, V) : V;
+		}
+		Msg("! [Avatar] Incompatible parts for %s, using %s", N, name);
+		data->rewind();
+	}
+#endif
 	ogf_header H;
 	data->r_chunk_safe(OGF_HEADER, &H, sizeof(H));
 	V = Instance_Create(H.type);

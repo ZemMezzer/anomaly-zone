@@ -143,8 +143,12 @@
 <badge x="437" y="134" width="57" height="76" stretch="1"><texture>ui_inGame2_no_data</texture></badge>
 <lore complex_mode="1" x="334" y="218" width="264" height="89"><text font="letterica16" r="235" g="233" b="218" align="l" vert_align="t"/></lore>
 <loadout_desc complex_mode="1" x="22" y="224" width="264" height="88"><text font="letterica16" r="235" g="233" b="218" align="l" vert_align="t"/></loadout_desc>
-<kit_title x="324" y="68" width="274" height="23"><text font="letterica18" r="219" g="169" b="90" align="l" vert_align="c"/></kit_title>
-<gear x="324" y="98" width="274" height="386" stretch="1"><texture>ui_inGame2_picture_window</texture></gear>
+<face_image x="324" y="65" width="108" height="108" stretch="1"><texture>ui_inGame2_bandit_1_soc</texture></face_image>
+<face_current x="442" y="76" width="156" height="32"><text font="letterica18" r="219" g="169" b="90" align="c" vert_align="c"/></face_current>
+<face_left x="470" y="119" width="28" height="30" stretch="1"><texture>ui_button_arrow_left</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></face_left>
+<face_right x="542" y="119" width="28" height="30" stretch="1"><texture>ui_button_arrow_right</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></face_right>
+<kit_title x="324" y="180" width="274" height="23"><text font="letterica18" r="219" g="169" b="90" align="l" vert_align="c"/></kit_title>
+<gear x="324" y="207" width="274" height="277" stretch="1"><texture>ui_inGame2_picture_window</texture></gear>
 <maker_error x="22" y="492" width="576" height="24"><text font="letterica16" r="236" g="151" b="105" align="l" vert_align="c"/></maker_error>
 <traits x="122" y="84" width="780" height="607">
 <auto_static x="-6" y="0" width="792" height="54" stretch="1"><texture x="0" y="543" width="612" height="47">ui\new_game\ui_new_game_popup</texture></auto_static>

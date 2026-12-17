@@ -27,6 +27,7 @@
 #include "PHScriptCall.h"
 #include "script_engine.h"
 #include "zone_catalog.h"
+#include "../xrEngine/AvatarKey.h"
 #include "ui/xrUIXmlParser.h"
 #include "zone_news.h"
 #include "xrRazom/sync/xrr_news_i18n.h"
@@ -2562,7 +2563,10 @@ LPCSTR PickMaterial(const Fvector& start_pos, const Fvector& dir, float trace_di
 
 CScriptIniFile* GetVisualUserdata(LPCSTR visual)
 {
-	string_path low_name, fn;
+	string_path low_name, fn, source;
+	string64 body, face, gear;
+	if (az_avatar::resolve(visual, source, body, face, gear))
+		visual = source;
 
 	VERIFY(xr_strlen(visual) < sizeof(low_name));
 	xr_strcpy(low_name, visual);
@@ -3591,6 +3595,11 @@ void CLevel::script_register(lua_State* L)
 	];
 	zone_catalog::bind(L);
 	zone_recovery::bind(L);
+}
+
+LPCSTR zone_actor_face()
+{
+    return zone_catalog::character_face(zone_catalog::session.character);
 }
 
 LPCSTR zone_expedition_faction() { return zone_catalog::session.rules.faction.c_str(); }

@@ -118,13 +118,6 @@
 		</text>
 	</string>
 
-	<string id="st_helm_metro">
-		<text>Apocalypse helm</text>
-	</string>
-	<string id="st_helm_metro_descr">
-		<text>%c[ui_gray_1]Believed to have first been created by a faction known as "Final Day", this helm resembles a Czech M10 Gas Mask with heavy armour plating modifications. While it is uncomfortably heavy for most, it still boasts good protective characteristics versus chemical, radioactive and physical threats. When Final Day's leaders were assassinated and the faction dissolved by a stalker named Ghost, these helmets gradually entered into circulation among well-heeled stalkers, particularly those who intended to raid the myriad underground labs across the Zone.\n \n
-		</text>
-	</string>
 
 	<string id="st_helm_tactic">
 		<text>Sphere-08 helmet</text>
@@ -134,13 +127,6 @@
 		</text>
 	</string>
 
-	<string id="helm_spartan">
-		<text>Cz-M10 Spartan helmet</text>
-	</string>
-	<string id="helm_spartan_descr">
-		<text>%c[ui_gray_1]A helmet commissioned by extremely influential stalkers, based off the Apocalypse helm designs formerly used by "Final Day". Compared to the Apocalypse, however, this helmet is not only lighter, but more protective across the board. It compares highly favourably to modern combat helmets such as the "sphere" series in addition to boasting amazing protection against anomalies. A popular choice among stalkers who can get hold of it.\n \n
-		</text>
-	</string>
 	
 	<string id="helm_dolg_battle">
 		<text>Duty Sphere M12</text>

@@ -342,14 +342,33 @@ inline int uid(lua_State* L)
     lua_pushstring(L,id.c_str());
     return 1;
 }
+// Decimal IDs generated before face selection never had leading zeroes.
+// Keep this list append-only. Old profiles keep their original CRC mapping.
+inline constexpr LPCSTR character_faces[] = {
+    "face01", "face00", "face06", "face05", "facehero", "faceisg", "facer1", "facerng1", "facerng2"
+};
+inline LPCSTR character_face(const std::string& id)
+{
+    if (id.size()>2 && id[0]=='0' && id[1]>='1' && id[1]<='9' && id[2]!='_')
+        return character_faces[id[1]-'1'];
+    return character_faces[crc32(id.data(), (u32)id.size()) % 3];
+}
 // Initial inventory is committed before any world is started or joined.
 inline int create_character(lua_State* L)
 {
     const std::string name=luaL_checkstring(L,1);
     size_t size=0;
     const auto data=luaL_checklstring(L,2,&size);
+    const int face=luaL_optinteger(L,3,0);
+    if (face<0 || face>9) return 0;
     uid(L);
-    const std::string id=lua_tostring(L,-1);
+    std::string id=lua_tostring(L,-1);
+    if (face)
+    {
+        id="0"+std::to_string(face)+id;
+        lua_pop(L,1);
+        lua_pushstring(L,id.c_str());
+    }
     const auto path=CharacterStorage.path(id);
     std::error_code ec;
     if (fs::exists(path,ec) || ec) return 0;

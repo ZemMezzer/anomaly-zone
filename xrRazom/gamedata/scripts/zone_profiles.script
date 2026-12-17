@@ -20,7 +20,14 @@ end
 
 function get(id)
     local p=read(id,false)
-    if p and type(p.items)=="table" and type(p.rev)=="number" then return p end
+    if p and type(p.items)=="table" and type(p.rev)=="number" then
+        -- Retired helmets share the replacement helmets' upgrade scheme.
+        for _,row in ipairs(p.items) do
+            if row.sec=="helm_metro" then row.sec="helm_tactic"
+            elseif row.sec=="helm_spartan" then row.sec="helm_exo" end
+        end
+        return p
+    end
 end
 
 function list()
@@ -33,30 +40,55 @@ function list()
     return out
 end
 
-local default_icon="ui_inGame2_no_data"
-local function outfit_icon(section)
-    if section and ini_sys:section_exist(section) then
-        local icon=ini_sys:r_string_ex(section,"character_portrait")
-        if icon and icon~="" then return icon end
+-- Stable engine indices in zone_catalog::character_faces, retired slots stay empty.
+local portraits={
+    "ui_inGame2_bandit_1_soc", "ui_npc_u_dolg_2_face_2",
+    "ui_npc_u_bandit_3_face_1", "ui_npc_u_neutral_2_face_1",
+    [6]="ui_inGame2_Hernandez", [7]="ui_inGame2_bandit_1"
+}
+
+function face_icon(index)
+    return portraits[index] or "ui_inGame2_no_data"
+end
+
+local function portrait_for(id)
+    if not valid(id) then return face_icon(nil) end
+    local index=id:match("^0([1-9])%d")
+    if index then return face_icon(tonumber(index)) end
+    -- Old characters predate face selection. Match the engine's unsigned CRC32.
+    local crc=-1
+    for i=1,#id do
+        crc=bit.bxor(crc,id:byte(i))
+        for j=1,8 do
+            crc=bit.bxor(bit.rshift(crc,1),bit.band(crc,1)==1 and 0xedb88320 or 0)
+        end
     end
-    return default_icon
+    return face_icon((bit.bnot(crc)%4294967296)%3+1)
 end
 
 function portrait(p)
-    for _,row in ipairs(p and p.items or {}) do
-        if row.slot==7 then return outfit_icon(row.sec) end
-    end
-    return default_icon
+    return portrait_for(p.id)
 end
 
--- The binder stores the fallback for unequipping, never a previous outfit.
-local last_outfit
+local current_id,current_icon
 function refresh_portrait()
-    local a=db.actor
-    local outfit=a:item_in_slot(7)
-    last_outfit=outfit and outfit:section() or false
-    db.actor_binder.character_icon=default_icon
-    a:set_character_icon(outfit_icon(last_outfit))
+    local id=profile or (job and job.p.id) or game.zone_session()
+    if not valid(id) or not db.actor then return end
+    current_id,current_icon=id,portrait_for(id)
+    db.actor_binder.character_icon=current_icon
+    db.actor:set_character_icon(current_icon)
+end
+
+-- Both bind_stalker_ext and the PDA rankings independently consult this option.
+-- Leave the saved preference intact for sessions without a Zone character.
+local original_get
+local function lock_portrait()
+    if original_get then return end
+    original_get=ui_options.get
+    ui_options.get=function(key,...)
+        if key=="gameplay/general/outfit_portrait" and (profile or job or waiting) then return false end
+        return original_get(key,...)
+    end
 end
 
 local population = {0.5, 0.75, 1}
@@ -166,8 +198,18 @@ local function apply_personal(p,a)
     actor_status_sleep.load_state({sleep={last_sleep=p.sleep or 0}})
 end
 
+-- Only filter creation. Engine face IDs stay stable for saves and remote players.
+selectable_faces={1,2,3,4,6,7}
+
 -- The showcase and the initial character file use the same immutable list.
-function create_character(name,traits,sections,percent,items)
+function create_character(name,traits,sections,percent,items,face)
+    if face then
+        local allowed=false
+        for _,id in ipairs(selectable_faces) do
+            if id==face then allowed=true break end
+        end
+        if not allowed then return end
+    end
     local p={traits=traits,rev=1,time=os.time(),items={},money=1600}
     p.death=zone_death.rules(percent,items)
     for _,sec in ipairs(sections) do
@@ -176,7 +218,7 @@ function create_character(name,traits,sections,percent,items)
         if sec=="ammo_9x18_fmj" then row.ammo=ini_sys:r_float_ex(sec,"box_size") end
         p.items[#p.items+1]=row
     end
-    return game.zone_create_character(name,marshal.encode(p))
+    return game.zone_create_character(name,marshal.encode(p),face)
 end
 
 local played_since
@@ -612,8 +654,7 @@ end
 
 local function tick()
     if profile and not job and GameLoaded and db.actor then
-        local outfit=db.actor:item_in_slot(7)
-        if (outfit and outfit:section() or false)~=last_outfit then refresh_portrait() end
+        if current_id~=profile or db.actor:character_icon()~=current_icon then refresh_portrait() end
     end
     local now=time_global()
     if waiting and GameLoaded and now>wait_until and not zone_freeplay.enabled() then
@@ -653,6 +694,7 @@ function save_guest()
 end
 
 function start()
+    lock_portrait()
     zone_traits.start()
     RegisterScriptCallback("load_state",preload)
     RegisterScriptCallback("actor_on_update",tick)
@@ -669,6 +711,6 @@ function start()
         local p=capture()
         captured=p and p.source_ids
     end)
-    RegisterScriptCallback("actor_on_net_destroy",function() if job then level.enable_input() end last_outfit=nil profile=nil job=nil waiting=nil guest=nil final_saved=nil end)
+    RegisterScriptCallback("actor_on_net_destroy",function() if job then level.enable_input() end current_id=nil current_icon=nil profile=nil job=nil waiting=nil guest=nil final_saved=nil end)
 end
 function enter() return init() end
