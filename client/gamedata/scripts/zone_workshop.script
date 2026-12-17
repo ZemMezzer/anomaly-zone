@@ -1,0 +1,81 @@
+-- Keep the stock interaction range, workshop UI and mechanic toolkit checks.
+local installed = false
+
+-- A fixed root bone alone still allows contacts with the floor and the other
+-- half of the bench. Freeze both shells, including tables without a binder.
+local frozen = {}
+local next_scan = 0
+
+local function freeze_fixture(obj)
+    local name = obj:name()
+    if name:match("_awr_tiski_%d+$") or name:match("_awr_stol_%d+$") then
+        local id = obj:id()
+        if frozen[id] ~= name then
+            local shell = obj:get_physics_shell()
+            if shell and shell:get_elements_number() > 0 then
+                shell:freeze()
+                frozen[id] = name
+            end
+        end
+    end
+    return false
+end
+
+local function check_workshops()
+    local now = time_global()
+    if now < next_scan or not db.actor then return end
+    next_scan = now + 1000
+    level.iterate_nearest(db.actor:position(), 15, freeze_fixture)
+end
+
+local function reset_workshops()
+    frozen = {}
+    next_scan = 0
+    check_workshops()
+end
+
+local function workshop_access(obj)
+    return obj ~= nil and obj:name():find("awr_tiski", 1, true) ~= nil
+end
+
+local function finish_old_rental(actor, npc)
+    -- A timer saved before free access must not close an active workshop.
+    if not npc then return end
+    local info = "awr_" .. npc:section() .. "_access"
+    if db.actor:has_info(info) then
+        db.actor:disable_info_portion(info)
+    end
+end
+
+local function workshop_death(victim, who)
+    -- OnDeath maintains the map marker, lights and saved workshop state.
+    if victim and who and IsStalker(victim) then
+        bind_awr.OnDeath(victim)
+    end
+end
+
+function on_game_start()
+    if installed then return end
+    installed = true
+
+    RegisterScriptCallback("actor_on_first_update", reset_workshops)
+    RegisterScriptCallback("actor_on_update", check_workshops)
+
+    bind_awr.access = workshop_access
+    xr_conditions.awr_have_no_info = function() return false end
+    xr_effects.awr_timer_msg_off = finish_old_rental
+
+    -- bind_awr may have registered its announcement callback before this module.
+    UnregisterScriptCallback("npc_on_death_callback", bind_awr.npc_on_death_callback)
+    bind_awr.npc_on_death_callback = workshop_death
+    RegisterScriptCallback("npc_on_death_callback", workshop_death)
+
+    local set_scheme = ph_idle.set_scheme
+    function ph_idle.set_scheme(obj, ini, scheme, section, ...)
+        set_scheme(obj, ini, scheme, section, ...)
+        if section == "ph_idle@close" and ini:r_string_ex(section, "tips") == "st_tiski_no_info" then
+            obj:set_tip_text("st_tiski")
+        end
+    end
+end
+
