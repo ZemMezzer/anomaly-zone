@@ -659,8 +659,50 @@ glass=get('stalker_neutral_2_backpack_helm_tactic',5)[0]
 part('battle',[head_surface(army,'sphere')]+sphere_mask(mask,glass))
 part('resp',[liner]+[head_surface(b,scale=(1.04,1,.006)) for b in get('stalker_neutral_2_backpack_helm_tactic',4,5)])
 part('tactic',get('stalker_neutral_2_backpack_helm_tactic',3,4,5))
-part('ach7ex',get('stalker_neutral_2_backpack_helm_battle_nogas',2,3,5))
-part('light',get('stalker_neutral_2_backpack_helm_tactic_nogas',2))
+def ach_cheeks(shell):
+ # Fit the inside of both cheek pads to the jaw. Move every UV copy
+ # together, leaving the outer shell and the goggles unchanged.
+ data=dict(chunks(shell))
+ rows,v,ts=geom(shell)
+ assert len(rows[0])==60 and len(ts)==238
+ moved=0
+ for j,(x,y,z) in enumerate(v):
+  if not (1.635<y<1.67 and .01<z<.061 and .053<abs(x)<.071):continue
+  width=.043 if y<1.64 else .045 if z>.055 else .049 if z>.04 else .053
+  rows[j]=st.pack('<f',math.copysign(width,x))+rows[j][4:]
+  moved+=1
+ assert moved==25,moved
+ data[3]=data[3][:8]+b''.join(rows)
+ return encode(data.items())
+
+ach,frame,lens=get('stalker_neutral_2_backpack_helm_battle_nogas',2,3,5)
+part('ach7ex',[ach_cheeks(ach),frame,lens])
+def ach7_lining(shell):
+ # Pull only the inner edge of the ACH-7 pads into the jaw and temples.
+ # The donor exports both windings and multiple UV copies at the seams.
+ data=dict(chunks(shell))
+ rows,v,ts=geom(shell)
+ assert len(rows[0])==60 and len(ts)==784
+ moved=set()
+ for j,(x,y,z) in enumerate(v):
+  if not (.06<abs(x)<.08 and 1.64<y<1.751 and -.015<z<.051):continue
+  width=.055 if z<0 or y>1.70 else .053 if y>1.66 else .049
+  rows[j]=st.pack('<f',math.copysign(width,x))+rows[j][4:]
+  moved.add(v[j])
+ assert len(moved)==10
+ # Continue the temple padding across the brow. Tuck the inner lip
+ # into the forehead without lowering the visor over the eyes.
+ brow=set()
+ for j,(x,y,z) in enumerate(v):
+  if not (1.751<y<1.755 and .085<z<.115 and abs(x)<.06):continue
+  brow.add(v[j])
+  a,b=(.049,.070) if abs(x)>.04 else (.029,.085) if abs(x)>.01 else (0.,.092)
+  rows[j]=st.pack('<3f',math.copysign(a,x),y,b)+rows[j][12:]
+ assert len(brow)==5
+ data[3]=data[3][:8]+b''.join(rows)
+ return encode(data.items())
+
+part('light',[ach7_lining(get('stalker_neutral_2_backpack_helm_tactic_nogas',2)[0])])
 part('gp5',get('stalker_neutral_2_gp5',3,1))
 part('cloth',[extend_neck(face).replace(b'act_face_01',b'act_face_08')])
 base=child(exo)
