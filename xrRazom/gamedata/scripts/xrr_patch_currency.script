@@ -97,6 +97,22 @@ function apply_late()
     if _applied_late then return end
     _applied_late = true
 
+    -- The guide's late-arrival penalty is assembled outside the string table.
+    local tip = news_manager.send_tip
+    function news_manager.send_tip(actor, text, ...)
+        if type(text) == "string" then
+            text = text:gsub("(%d+) рублей%.%. ", "%1 " .. xrr_currency.suffix() .. ". ")
+        end
+        return tip(actor, text, ...)
+    end
+    if rawget(_G, "debug_cmd_list") and debug_cmd_list.command_give then
+        local run = debug_cmd_list.command_give
+        function debug_cmd_list.command_give(name, ...)
+            if name == "money" then return rebrand_amount(run(name, ...)) end
+            return run(name, ...)
+        end
+    end
+
     if ui_item.build_desc_header then
         local _build_desc_header = ui_item.build_desc_header
         function ui_item.build_desc_header(obj, sec, str)

@@ -405,11 +405,12 @@ void CActor::net_Import_Base(NET_Packet& P)
 	//-----------------------------------------------
 };
 
+extern bool zone_observing(const CObject*);
 void CActor::net_Import_Base_proceed()
 {
 	if (g_Alive())
 	{
-		setVisible(TRUE);
+		setVisible(!zone_observing(this));
 		setEnabled(TRUE);
 	};
 	//---------------------------------------------
@@ -729,8 +730,10 @@ namespace crash_saving {
 	extern void (*save_impl)();
 }
 
+extern void zone_forget_actor(const CObject*);
 void CActor::net_Destroy()
 {
+	zone_forget_actor(this);
 	inherited::net_Destroy();
 
 	if (m_holder_id != ALife::_OBJECT_ID(-1))

@@ -1,23 +1,21 @@
 # Zone Online Freeplay
 
-This layer runs on the ordinary xrRazom host and guests. Copy the eight files below into the game on each PC, preserving the paths below xrRazom. Use matching versions of the game, mod and network transport.
+Use matching builds of the engine and xrRazom gamedata on each PC. The host controls recovery and world saves.
 
-- xrRazom/gamedata/scripts/zone_freeplay.script
-- xrRazom/gamedata/scripts/zone_profiles.script
-- xrRazom/gamedata/scripts/modxml_xrr_main_menu.script
-- xrRazom/gamedata/configs/ui/ui_zone_browser.xml
-- xrRazom/gamedata/configs/ui/ui_zone_browser_16.xml
-- xrRazom/gamedata/scripts/modxml_zone_worlds.script
-- xrRazom/gamedata/configs/text/rus/st_zone_worlds.xml
-- xrRazom/gamedata/configs/text/eng/st_zone_worlds.xml
+## Expedition recovery
 
-Use a Freeplay world without Story, Warfare, Azazel or Ironman. The host advertises the rule via the session settings overlay. It temporarily disables rescue and restores the previous preference on level teardown.
+After a lethal hit the local actor pays the character penalty once. Equipped PDAs and quest items stay with the owner. Other selected items transfer to a host-owned bag. The host records pending recoveries by character ID in the expedition. The spectator can orbit a surviving player with the mouse and cycle targets with either mouse button. Voice chat remains available.
 
-A lethal event is intercepted before engine death. The camera follows eye_right and bip01_head on a temporary stalker_azazel body with the player visual. Physics drives the fall. The body is released under the fade. Other mods may observe its death. Inventory stays on the actor. The normal corpse, ragdoll and drop flow is skipped. The level clock continues to run. Protection lasts 5.5 seconds from relocation.
+The engine waits for item transfers to finish. A survivor within 45 m of a friendly or neutral surface start, with less than 10 m of vertical separation, releases the spectators. Combat alone does not invalidate a camp. When everyone falls, including solo play, the engine ranks compatible starts by ALife graph distance. If none are reachable it uses the faction base. Cross-level recovery follows the normal host transition. Local landing checks avoid nearby anomalies and occupied ground. The former campfire and entrance rules are not used for death.
 
-Points are ranked by type and horizontal distance. Friendly occupied bases or camps come first, then campfires, then incoming level destinations and the area near local level changers. Candidates must be at least 35 metres from the death site. The resolver excludes known hostile camps, fire centres, nearby players, occupied positions and nearby online anomalies. On a small level with no usable landmark it tries navigation points in shrinking rings, down to 7 metres of separation. If no candidate passes the checks, engine death remains available.
+## Recovery tests
 
-The host rotates five checkpoints every three minutes and schedules one after local respawn. Guests do not issue world saves. Save restrictions for campfires, conditions and timers suppress these additional checkpoints. The world ID is stored in the save data. Loading an older save made before the ID was assigned creates a new sequence. Pause menus omit Save and Load. Confirming either exit while alive schedules a final Freeplay checkpoint, even with a restricted periodic save mode. The host waits for the engine save callback and checks the matching script data before disconnecting or quitting. An active guest profile is flushed locally. A failed save cancels the exit and offers a 15-second retry without saving. Keyboard shortcuts and the console remain unchanged.
+Run these commands with PowerShell 7 after building DX11-AVX. Use a compatible test client, Steam closed and LAN port 37946 available. The tests create isolated installs with new profiles under the system temp folder and log their paths. Only the db directory is shared by junction.
+
+    ./tools/freeplay/recovery.ps1 -Client F:/Games/AnomalyZoneQA -Scenario Lab
+    ./tools/freeplay/recovery.ps1 -Client F:/Games/AnomalyZoneQA -Scenario Party
+
+Lab exercises one source vertex per graph level for every playable faction, the fallback and transfer gates, then loads the Agroprom underground and checks the return and penalty. Party drives two processes through client death, camp rescue, host death and a wipe. See the application logs for RecoveryQA, LabQA and TeamQA and the screenshots folder for both spectator views. Run death_penalty_test.lua with LuaJIT from the repository root to test inventory and currency rules.
 
 ## Worlds and characters
 

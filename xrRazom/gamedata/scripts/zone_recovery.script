@@ -1,0 +1,262 @@
+-- Start records provide validated surface positions. A start is not necessarily
+-- a base: satellites of Rostok, for example, are under Duty jurisdiction.
+factions={"stalker","dolg","freedom","csky","ecolog","killer","army","bandit","monolith","renegade","greh","isg"}
+local control={lodging_house="dolg",makeshift_barracks="dolg",yanov_station="stalker",
+    river_port="monolith",brain_scorcher="monolith",l13_generators="monolith",pole_bandit_base="bandit"}
+local function friendly(f,c)
+    return f==c or not (game_relations.is_factions_enemies(f,c) or game_relations.is_factions_enemies(c,f))
+end
+
+function camps(f)
+    local cfg=ini_file("plugins\\new_game_start_locations.ltx")
+    local list,seen,home={},{}
+    for _,owner in ipairs(factions) do
+        local section=owner.."_start_locations"
+        for i=0,cfg:line_count(section)-1 do
+            local ok,key,value=cfg:r_line(section,i,"","")
+            if ok and cfg:section_exist(key) then
+                local c=seen[key]
+                if not c then
+                    local function read(k) return cfg:r_float_ex(key,k) end
+                    local gv,x,y,z=read("gvid"),read("x"),read("y"),read("z")
+                    local map=alife():level_name(game_graph():vertex(gv):level_id())
+                    local group=control[key] or owner
+                    c={gv,x,y,z,friendly(f,group) and 1 or 0,0,key=key,group=group,map=map,lv=read("lvid")}
+                    seen[key]=c
+                    list[#list+1]=c
+                end
+                if f==owner and (not home or value:find(",%s*true")) then home=c end
+            end
+        end
+    end
+    if home then home[6]=1 end
+    return list
+end
+
+local function world()
+    return alife_storage_manager.get_state().zone_freeplay_world
+end
+local function local_id()
+    return (game.zone_session())
+end
+local report,sync="zone:fallen","zone:recovery"
+local phases,hidden,dead,assigned={},{},{},{}
+local token,order,done,ready,view,cache,travel,checkpoint
+local poll,next_report=0,0
+local watching
+function observer_name() return watching end
+function peer_down(id) return hidden[id]==true end
+local sent={}
+
+-- Persist the local receipt over a host-directed transition. No balance is changed here.
+function set_fee(value)
+    if value and value>0 then
+        local s=alife_storage_manager.get_state()
+        s.recovery_fee={id=local_id(),amount=value}
+    end
+end
+function take_fee()
+    local s=alife_storage_manager.get_state()
+    local fee=s.recovery_fee
+    s.recovery_fee=nil
+    if fee and fee.id==local_id() then return fee.amount end
+end
+
+local function mark(w,id,key)
+    w.fallen=w.fallen or {}
+    w.fallen[id]=key
+    poll=0
+    checkpoint()
+end
+
+local function record(sender,data)
+    if XrrIsConnected() then return end
+    local w=world()
+    local id=sender=="host" and local_id() or game.zone_peer_character(sender)
+    if not w or not id then return end
+    local code,key=data:match("^([123])(%d+_%d+)$")
+    if not code then return end
+    local old=w.fallen and w.fallen[id]
+    if code=="3" then
+        if old==key and assigned[id] then
+            mark(w,id,nil)
+            assigned[id],phases[id]=nil,nil
+        end
+    elseif not old or old==key then
+        if not old then mark(w,id,key) end
+        phases[id]=tonumber(code)
+    end
+end
+
+local function send(code,key)
+    if XrrIsConnected() then xrr_script_event.send(report,"host",code..key)
+    else record("host",code..key) end
+end
+
+function fall()
+    token,ready,done=game.zone_uid(),false,nil
+    send("1",token)
+end
+
+function transferred()
+    if not ready then
+        ready=true
+        send("2",token)
+        next_report=time_global()+1000
+    end
+end
+
+local function refresh_ghosts()
+    local p=XrrPlayers()
+    for i=1,p:GetPeerCount() do
+        local id=p:GetPeerLocalIdAt(i)
+        local net=p:IsPeerHostAt(i) and "host" or p:GetPeerNetidAt(i)
+        if id and id>0 and id<65535 and level.object_by_id(id) then
+            if dead[net] then game.zone_ghost(id,true) hidden[id]=true
+            elseif hidden[id] then game.zone_ghost(id,false) hidden[id]=nil end
+        end
+    end
+end
+
+local function receive(data,sender)
+    if sender~="host" or not XrrIsConnected() then return end
+    local key,camp,others=data:match("^([%d_]*)|([%w_]*)|(.*)$")
+    if not key then return end
+    dead={}
+    for net in others:gmatch("[^,]+") do dead[net]=true end
+    refresh_ghosts()
+    if key=="" then done=nil return end
+    if key==done then send("3",key) return end
+    if not token then token,ready=key,true end
+    if token==key and camp~="" then order=camp end
+end
+
+local function roster()
+    local p=XrrPlayers()
+    local list={{id=local_id(),net="host",obj=db.actor:id()}}
+    for i=1,p:GetPeerCount() do
+        local net=p:GetPeerNetidAt(i)
+        local id=game.zone_peer_character(net)
+        if id then list[#list+1]={id=id,net=net,obj=p:GetPeerLocalIdAt(i)} end
+    end
+    return list
+end
+
+local function host(now)
+    local w=world()
+    if not w then return end
+    if not w.fallen and not token and not next(dead) then return end
+    local list=roster()
+    local rows,missing={},{}
+    dead={}
+    for _,p in ipairs(list) do
+        p.key=w.fallen and w.fallen[p.id]
+        local phase=0
+        if p.key then
+            dead[p.net]=true
+            missing[#missing+1]=p.net
+            phase=phases[p.id] or 2
+            if p.net=="host" and not token then token,ready=p.key,true end
+        end
+        rows[#rows+1]={p.obj,phase}
+    end
+    if w.fallen and not next(w.fallen) then w.fallen=nil end
+    if #missing>0 and not travel then
+        cache=cache or camps(select(5,game.zone_session()))
+        local index=game.zone_recovery(rows,cache,db.actor:game_vertex_id())
+        if index then
+            local c=cache[index]
+            if c.map~=level.name() then
+                travel=c
+                printf("[Recovery] Party transfer to %s (%s)",c.key,c.map)
+            else
+                for _,p in ipairs(list) do
+                    if p.key and not assigned[p.id] then assigned[p.id]=c.key end
+                end
+            end
+        end
+    end
+    if travel then
+        -- A join still loading may temporarily block the transition.
+        if not travel.retry or now>=travel.retry then
+            local c=travel
+            c.retry=now+5000
+            ChangeLevel(vector():set(c[2],c[3],c[4]),c.lv,c[1],VEC_ZERO)
+        end
+        return
+    end
+    local mask=table.concat(missing,",")
+    for _,p in ipairs(list) do
+        if p.net=="host" then order=assigned[p.id]
+        else
+            local data=(p.key or "").."|"..(assigned[p.id] or "").."|"..mask
+            local last=sent[p.net]
+            if not last or last.data~=data or (mask~="" and now>=last.retry) then
+                if xrr_script_event.send(sync,p.net,data) then sent[p.net]={data=data,retry=now+1500} end
+            end
+        end
+    end
+end
+
+function update(now)
+    if now<poll then return end
+    poll=now+500
+    if not XrrIsConnected() then host(now)
+    elseif token and now>=next_report then
+        send(ready and "2" or "1",token)
+        next_report=now+1000
+    end
+    refresh_ghosts()
+end
+
+function waiting() return token~=nil end
+
+function landing()
+    if not order then return end
+    local cfg=ini_file("plugins\\new_game_start_locations.ltx")
+    if not cfg:section_exist(order) then return end
+    return vector():set(cfg:r_float_ex(order,"x"),cfg:r_float_ex(order,"y"),cfg:r_float_ex(order,"z"))
+end
+
+function finish()
+    game.zone_watch(-1)
+    game.zone_ghost(db.actor:id(),false)
+    if token then send("3",token) end
+    done,token,ready,view,order=token,nil,nil,nil,nil
+    watching=nil
+end
+
+function observe(now)
+    local p=XrrPlayers()
+    local live,index={},1
+    for i=1,p:GetPeerCount() do
+        local net=p:IsPeerHostAt(i) and "host" or p:GetPeerNetidAt(i)
+        local id=p:GetPeerLocalIdAt(i)
+        if not dead[net] and id and id>0 and id<65535 and level.object_by_id(id) then
+            live[#live+1]=i
+            if view==id then index=#live end
+        end
+    end
+    if #live==0 then watching=nil game.zone_watch(-1) return false end
+    local i=live[index]
+    view=p:GetPeerLocalIdAt(i)
+    local step=game.zone_watch(view)
+    if not step then return false end
+    watching=p:GetPeerNicknameAt(i)
+    if step~=0 then view=p:GetPeerLocalIdAt(live[(index-1+step)%#live+1]) end
+    return true
+end
+
+function start(save)
+    checkpoint=save
+    xrr_script_event.register(report,function(data,sender)
+        if sender~="host" then record(sender,data) end
+    end)
+    xrr_script_event.register(sync,receive)
+    RegisterScriptCallback("actor_on_net_destroy",function()
+        phases,hidden,dead,assigned={},{},{},{}
+        token,order,done,ready,view,cache,travel=nil,nil,nil,nil,nil,nil,nil
+        sent={}
+        poll,next_report,watching=0,0,nil
+    end)
+end

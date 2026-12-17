@@ -178,5 +178,6 @@
     <string id="ui_zone_death_pack"><text>Backpack contents</text></string>
     <string id="ui_zone_death_all"><text>Everything</text></string>
     <string id="ui_zone_death_site"><text>Death location</text></string>
-    <string id="ui_zone_death_fee"><text>%d rubles deducted from your account.</text></string>
+    <string id="ui_zone_death_fee"><text>%d %s deducted from your account.</text></string>
+    <string id="ui_zone_observe"><text>Waiting for squad at camp  |  %s</text></string>
 </string_table>

@@ -23,6 +23,7 @@
 #include <atomic>
 #include <unordered_map>
 
+extern bool zone_observing(const CObject*);
 namespace {
 
 constexpr u32 NAME_COLOR = 0xffe6e6e6;
@@ -133,7 +134,7 @@ static void xrr_render_nameplates()
         const u16 avatar_id = kv.second;
 
         CObject* obj = Level().Objects.net_Find(avatar_id);
-        if (!obj || obj->getDestroy()) continue;
+        if (!obj || obj->getDestroy() || zone_observing(obj)) continue;
 
         CEntityAlive* alive = smart_cast<CEntityAlive*>(obj);
         if (!alive || !alive->g_Alive()) continue;

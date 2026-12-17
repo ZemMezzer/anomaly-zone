@@ -228,6 +228,7 @@ end
 
 local function fall()
     active.penalty,active.fee=zone_profiles.apply_death_penalty()
+    zone_recovery.set_fee(active.fee)
     active.body=spawn_body(db.actor)
 end
 
@@ -254,27 +255,22 @@ local function before_death(who,flags)
         flags.ret_value=false
         return
     end
-    local origin=db.actor:position()
-    local pos,name,kind=destination(origin)
-    if not pos then
-        printf("[ZoneCoop] No valid respawn point on %s",level.name())
-        return
-    end
     flags.ret_value=false
     db.actor:set_health_ex(1)
     gamemode_azazel.heal_everything()
     game_statistics.increment_statistic("deaths")
-    active={start=time_global(),pos=pos}
+    active={start=time_global()}
+    zone_recovery.fall()
     hide_hud_inventory()
     hide_hud_pda()
     level.disable_input()
     level.add_pp_effector("black_infinite.ppe",BLACK,true)
     level.set_pp_effector_factor(BLACK,0.001)
     active.fall=true
-    printf("[ZoneCoop] %s tier=%s distance=%s",name,tostring(kind),tostring(math.floor(distance(origin,pos))))
+
 end
 
-function falling() return active~=nil end
+function falling() return active~=nil and not active.settled end
 
 -- LOAD_LEVEL already contains the host-selected start or resume position.
 function arrive_guest()
@@ -410,7 +406,7 @@ local function update_exit(now)
         return
     end
     if now>q.deadline then fail_exit() return end
-    if q.slot or active or zone_profiles.busy() or not GameLoaded then return end
+    if q.slot or falling() or zone_profiles.busy() or not GameLoaded then return end
     if q.peer then
         if not XrrIsConnected() or not zone_profiles.flush_guest() then fail_exit() return end
         finish_exit()
@@ -461,7 +457,7 @@ local function watch_save()
 end
 
 local function checkpoint(now)
-    if zone_profiles.busy() or not checkpoint_due or now<checkpoint_due or active or not managed()
+    if zone_profiles.busy() or not checkpoint_due or now<checkpoint_due or falling() or not managed()
         or XrrIsConnected() or not GameLoaded or not db.actor:alive()
         or level.is_input_captured() or db.actor:is_talking() then return end
     local state=alife_storage_manager.get_state()
@@ -483,6 +479,17 @@ local function tick()
         session()
         checkpoint(now)
     end
+    if ready and GameLoaded and not zone_profiles.busy() and not arrival and enabled() then
+        zone_recovery.update(now)
+        if not active and zone_recovery.waiting() then
+            hide_hud_inventory()
+            hide_hud_pda()
+            level.disable_input()
+            level.add_pp_effector("black_infinite.ppe",BLACK,true)
+            active={start=now-3000,settled=true}
+            game.zone_ghost(db.actor:id(),true)
+        end
+    end
     if not active then return end
     if active.fall then active.fall=nil fall() active.start=now elseif active.body then follow_head() end
     local moving_items=zone_death.transferring(now)
@@ -493,24 +500,36 @@ local function tick()
         level.set_pp_effector_factor(BLACK,1)
         active.black=now
     elseif not active.moved and now-active.black>=250 and not moving_items then
-        if not clear_landing(active.pos) then
-            active.pos=destination(db.actor:position()) or active.pos
+        if not active.settled then
+            release_camera()
+            active.settled=true
+            game.zone_ghost(db.actor:id(),true)
+            zone_profiles.capture()
+            zone_recovery.transferred()
         end
-        db.actor:set_actor_position(active.pos)
-        release_camera()
+        local pos=zone_recovery.landing()
+        if not pos then
+            local watching=zone_recovery.observe(now)
+            level.set_pp_effector_factor(BLACK,watching and 0.001 or 1)
+            return
+        end
+        level.set_pp_effector_factor(BLACK,1)
+        zone_recovery.finish()
+        local landing=nearby(pos,3,pos,0,{}) or nearby(pos,6,pos,0,{}) or nearby(pos,10,pos,0,{}) or pos
+        db.actor:set_actor_position(landing)
         gamemode_azazel.heal_everything()
         active.moved=now
         protection=now+5500
     elseif active.moved then
         local elapsed=now-active.moved
         if elapsed>=1700 then
-            local penalty,fee=active.penalty,active.fee
+            local penalty,fee=active.penalty,zone_recovery.take_fee()
             cleanup()
             zone_profiles.refresh_portrait()
             if penalty then zone_profiles.capture() end
             if fee and fee>0 then
                 db.actor:give_game_news(game.translate_string("ui_zone_death_money"),
-                    string.format(game.translate_string("ui_zone_death_fee"),fee),"ui_inGame2_Dengi_otdani",0,5000)
+                    string.format(game.translate_string("ui_zone_death_fee"),fee,xrr_currency.suffix()),"ui_inGame2_Dengi_otdani",0,5000)
             end
             if XrrHosting or XrrIsConnected() then XrrNet():AfterFreeplayRespawn() end
             checkpoint_due=now+2500
@@ -527,6 +546,7 @@ function on_game_start()
         dynamic_news_manager.update_settings()
     end
     zone_profiles.start()
+    zone_recovery.start(function() checkpoint_due=time_global()+2500 end)
     zone_death.start(function() checkpoint_due=time_global()+2500 end)
     watch_save()
     RegisterScriptCallback("actor_on_first_update",function()

@@ -1328,6 +1328,8 @@ void LevelPressAction(int cmd)
 	if ((cmd == MOUSE_1 || cmd == MOUSE_2) && !!GetSystemMetrics(SM_SWAPBUTTON))
 		cmd = cmd == MOUSE_1 ? MOUSE_2 : MOUSE_1;
 
+	if (cmd == MOUSE_1 || cmd == MOUSE_2)
+		return Level().IR_OnMousePress(cmd == MOUSE_1 ? 0 : 1);
 	Level().IR_OnKeyboardPress(cmd);
 }
 
@@ -3069,6 +3071,8 @@ bool get_arm_ik_enabled(u8 hand)
 	return table;
 }
 
+#include "zone_recovery.h"
+
 void CLevel::script_register(lua_State* L)
 {
 	module(L)
@@ -3577,6 +3581,7 @@ void CLevel::script_register(lua_State* L)
         def("get_actor_alcohol", &GetActorAlcohol)
 	];
 	zone_catalog::bind(L);
+	zone_recovery::bind(L);
 }
 
 LPCSTR zone_expedition_faction() { return zone_catalog::session.rules.faction.c_str(); }

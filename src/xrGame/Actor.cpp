@@ -556,8 +556,10 @@ struct playing_pred
 	}
 };
 
+extern bool zone_observing(const CObject*);
 void CActor::Hit(SHit* pHDS)
 {
+	if (zone_observing(this)) return;
 	bool b_initiated = pHDS->aim_bullet; // physics strike by poltergeist
 
 	pHDS->aim_bullet = false;
@@ -2089,7 +2091,7 @@ void CActor::shedule_Update(u32 DT)
 
 	// если в режиме HUD, то сама модель актера не рисуется (If in HUD mode, the actor model is not drawn)
 	if (!character_physics_support()->IsRemoved())
-		setVisible(TRUE);
+		setVisible(!zone_observing(this));
 
 	// что актер видит перед собой (What the actor sees in front of him)
 	collide::rq_result& RQ = HUD().GetRQ();
@@ -2336,6 +2338,7 @@ bool canRenderLegs(CActor* actor, CHolderCustom* m_holder) noexcept
 
 void CActor::renderable_Render(IDSGraphManager* DM)
 {
+	if (zone_observing(this)) return;
 	VERIFY(_valid(XFORM()));
 
     // leg shadows are disabled for DX8 and DX9

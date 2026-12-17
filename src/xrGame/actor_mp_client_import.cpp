@@ -139,6 +139,7 @@ void CActorMP::postprocess_packet(net_update_A& N_A)
 	CrPr_SetActivationStep(0);
 }
 
+extern bool zone_observing(const CObject*);
 void CActorMP::process_packet(net_update&N)
 {
 	if (Local() && OnClient())
@@ -149,7 +150,7 @@ void CActorMP::process_packet(net_update&N)
 
 	if (g_Alive())
 	{
-		setVisible(TRUE);
+		setVisible(!zone_observing(this));
 		setEnabled(TRUE);
 	};
 

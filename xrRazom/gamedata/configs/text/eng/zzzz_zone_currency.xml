@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+    <string id="bar_arena_manager_game_100"><text>There's a fee for participation. 1,000 UAH.</text></string>
+    <string id="bar_arena_manager_game_110"><text>You owe me 2,000 UAH for participation.</text></string>
+    <string id="bar_arena_manager_game_120"><text>Pay 3,000 UAH for participation and the bloodsucker is yours.</text></string>
+    <string id="bar_arena_manager_game_130"><text>Not so fast. The price for participation is 5,000 UAH.</text></string>
+    <string id="bar_arena_manager_game_140"><text>The price for participating is 5,000 UAH.</text></string>
+    <string id="bar_arena_manager_game_1451"><text>Let me guess. Someone stole your hryvnias?</text></string>
+    <string id="buy_extra_items_txt"><text>%s %c[d_orange][%s UAH]</text></string>
+    <string id="cit_killers_merc_medic_stalker_task_1_fetch_about"><text>Yeah, there's something I need doing. While the Yantar mobile lab isn't too far away, I don't want our outfit here to grow too reliant on their medical supplies. Bring me a %s, and I can start producing sufficient medicine for all the boys here. Don't worry, I've set aside some hryvnias for this already, so I can pay you appropriately once you return with the goods.</text></string>
+    <string id="debt_pay_off_2"><text>Sure, here's your money %c[d_orange][%s UAH].</text></string>
+    <string id="debt_register_2"><text>I just need %c[d_orange][5,000 UAH].</text></string>
+    <string id="debt_register_3"><text>Ok, give me %c[d_orange][10,000 UAH].</text></string>
+    <string id="debt_register_4"><text>I want %c[d_orange][15,000 UAH].</text></string>
+    <string id="debt_register_5"><text>Fine by me. I will take %c[d_orange][20,000 UAH].</text></string>
+    <string id="debt_register_7"><text>The only reason I'm allowing this is because I heard you were helpful. I hope you're trustworthy as well. Here you go. I want %c[d_orange][%s UAH]%c[255,160,160,190] next time you show up here.</text></string>
+    <string id="dm_information_581"><text>One time I was desperate enough to enter into the Arena and I barely made it back out. I really can't advise it, you shouldn't bet your life for a few hryvnias. If you're going to die, at least make it for something important.</text></string>
+    <string id="drx_sl_agr_smart_terrain_1_6_near_2_military_colonel_kovalski_cf_task_1_about"><text>Ah, it's good to see some national pride among the youth of today! Let's see...well, you're way too irradiated to pass the physical exam for enlistment...I suppose you were instead thinking of getting commissioned as a Military Stalker, eh? We don't just let anyone in, you know.\n \nFirst bring 8,000 UAH as proof of your ability to survive here, and then we can talk seriously about this.</text></string>
+    <string id="drx_sl_agr_smart_terrain_1_6_near_2_military_colonel_kovalski_cf_task_1_text"><text>Colonel Kuznetsov has asked me to bring him 8,000 UAH as a demonstration of my resourcefulness.</text></string>
+    <string id="drx_sl_bar_dolg_general_petrenko_stalker_cf_task_1_about"><text>And I suppose you want to join Duty, eh? You have requested quite an honour. Do you think you have what it takes? To defend the world against the horrors of the Zone? To confront criminals and anarchists wherever you find them, whether they're alone or in groups? To place the values and security of both the innocent, and Duty as a whole, above your own?\n \nWe shoulder the burdens that no one else will. If you're serious, bring 12,000 UAH as a token of your commitment and I will put in a recommendation to the General for you.</text></string>
+    <string id="drx_sl_bar_dolg_general_petrenko_stalker_cf_task_1_text"><text>I've been asked to gather 12,000 UAH and bring it to Colonel Petrenko as a token of my commitment to Duty.</text></string>
+    <string id="drx_sl_cit_killers_merc_trader_stalker_cf_task_1_about"><text>That'll be 12,000 UAH - because we can't really do our normal background checks while in the Zone, consider it a pledged asset in case you later choose to opt out of your contract with us. Professionalism and preparedness are what we're all about around here. Bring your own weapons, no spitting on the floor. Sound good? </text></string>
+    <string id="drx_sl_cit_killers_merc_trader_stalker_cf_task_1_text"><text>Dushman wants 12,000 UAH as contract collateral in return for officially signing me on as a Mercenary.</text></string>
+    <string id="drx_sl_esc_m_trader_cf_task_1_about"><text>Well, it's good you've come to me then. I have a lot of connections here in the Zone. I can get you out of your commitment to your faction, but it won't be cheap. I will need to grease some palms, you know. If you can get me, say... 10,000 UAH I'll see what I can do for you.</text></string>
+    <string id="drx_sl_esc_m_trader_cf_task_1_text"><text>Sidorovich will get me out of my current faction commitments for a modest fee of 10,000 UAH.</text></string>
+    <string id="drx_sl_mar_smart_terrain_base_stalker_leader_marsh_cf_task_1_about"><text>Yes, we've been watching you...just the right amount of curious and adventurous. You will be a good fit for Clear Sky. However, we insist every initiate pays a 15,000 UAH fee. This helps fund our research and pay our protection. What do you say?</text></string>
+    <string id="drx_sl_mar_smart_terrain_base_stalker_leader_marsh_cf_task_1_text"><text>Cold will welcome you into Clear Sky for 15,000 UAH.</text></string>
+    <string id="drx_sl_mil_smart_terrain_7_7_freedom_leader_stalker_cf_task_1_about"><text>Heh, and I guess you're looking for a sweet taste of Freedom, aren't you? Yeah, I can sort you out. Just ask yourself one thing - "Do I have what it takes to be a badass"? Because you gotta have stones bigger than Death Lamps to roll with us. We have lots of good times here, sure, but when shit hits the fan, you gotta be ready to help defend your brothers against fanatics, fascists, governments...\n \nWe fight for a Free Zone. If you're serious about helping us set up an Anarchist Utopia here, kindly set aside 15,000 UAH for the boys, and I'll happily introduce you.</text></string>
+    <string id="drx_sl_mil_smart_terrain_7_7_freedom_leader_stalker_cf_task_1_text"><text>Lukash will introduce me to Freedom's way of life for a token sum of 15,000 UAH.</text></string>
+    <string id="drx_sl_pri_monolith_monolith_trader_stalker_cf_task_1_about"><text>It's good you have come to your senses, my child. We will welcome you into the order of the Monolith but you must first relinquish a token of your worldly possessions in the form of 1,000 UAH.</text></string>
+    <string id="drx_sl_pri_monolith_monolith_trader_stalker_cf_task_1_text"><text>When I become Monolith, I will have little need for money. Rabbit only asks for a paltry 1,000 UAH to let me join the almighty Monolith.</text></string>
+    <string id="drx_sl_pri_red_greh_trader_stalker_cf_task_1_about"><text>It's good you have come to your senses, my child. We will welcome you into the order of the Zone but you must first relinquish all of your worldly possessions in the form of 1,000 UAH.</text></string>
+    <string id="drx_sl_pri_red_greh_trader_stalker_cf_task_1_text"><text>You are to become a Sin member, you will have no more need for money. Give Stribog 1,000 UAH to let you join the Sinners cause.</text></string>
+    <string id="drx_sl_sl_mil_smart_terrain_7_7_freedom_leader_stalker_cf_task_1_about"><text>Heh, and I guess you're looking for a sweet taste of Freedom, aren't you? Yeah, I can sort you out. Just ask yourself one thing - "Do I have what it takes to be a badass"? Because you gotta have stones bigger than Death Lamps to roll with us. We have lots of good times here, sure, but when shit hits the fan, you gotta be ready to help defend your brothers against fanatics, fascists, governments...\n \nWe fight for a Free Zone. If you're serious about helping us set up an Anarchist Utopia here, kindly set aside 15,000 UAH for the boys, and I'll happily introduce you.</text></string>
+    <string id="drx_sl_sl_mil_smart_terrain_7_7_freedom_leader_stalker_cf_task_1_text"><text>Lukash will introduce me to Freedom's way of life for a token sum of 15,000 UAH.</text></string>
+    <string id="drx_sl_yan_stalker_sakharov_cf_task_1_about"><text>Ah, well, I'm sure you'd make for a great field assistant, but, the thing is, getting all the necessary paperwork done isn't exactly cheap, nor is it quick without some, er, motivation. You know how these government types can be.\n \nPermanent contracts, licenses, IDs...I'll need at least 17,000 UAH from you to pay for all this, especially if you want to see the results within your lifetime. If you're willing to part with such money, however, we'd gladly have you!</text></string>
+    <string id="drx_sl_yan_stalker_sakharov_cf_task_1_text"><text>Sakharov wants me to give him 17,000 UAH so he can submit all the government paperwork needed for me to become an official Ecologist.</text></string>
+    <string id="drx_sl_zat_b7_bandit_boss_sultan_cf_task_1_about"><text>You want to live the romantic life of the rogue, is that it? Look, son. Any fucking wankstain with a peashooter can go around like a common thug if he likes. He can wind up dead in a ditch too, for all I care. You want to be a man? You want to live the good life? Bring 5,000 UAH as tribute, swear fealty to me as your Sultan and I'll let you tag along with my merry men.</text></string>
+    <string id="drx_sl_zat_b7_bandit_boss_sultan_cf_task_1_text"><text>If you want to be respected as a bandit, you need to pay your dues to Sultan. He demands 5,000 UAH as tribute.</text></string>
+    <string id="encyclopedia__notes_note_from_meeker_text2"><text>
+			\n• The Steppe Eagle - a hand-made pistol based on the Desert Eagle design. Finely tuned to achieve incredible accuracy. It'll cost me 8,000 UAH.
+			\n• Alpine - a modified SIG P220 with an extended magazine. It'll cost me 65,000 UAH.
+			\n• March - modified UDP Compact, high caliber and quick-firing. It'll cost me 7,000 UAH.
+			\n• The Frasier - a handmade sub-machine gun based on the MP5. Increased caliber, improved characteristics over standard counterpart. It'll cost me 9,500.
+			\n• The Carabiner - an army-modified SPAS-12 with reduced recoil and automatic firing mode. It'll cost 11,000 UAH.
+			\n• The Armsel Protecta - a shotgun based on the design of the Striker shotgun. It'll cost me 17,000 UAH.
+			\n• Storm - a modified OTs-14 Groza manufactured for Spetsnaz special forces, secretly leaked to the masses. One of the advantages worth noting is the increased magazine capacity. It'll cost me 19,000 UAH.
+			\n• The H&amp;K G36 - a rare sight in the zone. It'll cost me 14,000 UAH.
+			\n• The FN F2000. A Belgian rarity and a decent assault rifle. It'll cost me 17,000 UAH.
+			\n• The Tide - an exclusive modification of the VSS Vintorez. Lower rate of fire, but increased stopping power. It'll cost me 20,000 UAH.
+			\n• The SVU2-A - an evolution of the SVUmk-2 sniper rifle. This weapon used to belong to Max, the legendary guardian of Freedom. It'll cost me 24,000 UAH.
+			\n• The SVD Lynx - an army modification that combines increased accuracy and stopping power. It'll cost me 18,000 UAH.
+			\n• Gauss rifle. A trophy weapon - you can count the number of these in the Zone on your fingers. Absolute accuracy and damage with almost no recoil included. The price is 150,000 UAH.
+			\n• A Monolith exoskeleton - the best combination of protective characteristics. In addition, you won't get this anywhere else, unless you are a certain representative of the brotherhood. The price is at a 100,000 UAH.
+			\n• A mercenary exoskeleton - perhaps one of the most reliable means of protection. It'll cost me 75,000 UAH.
+			\n• Bandit exoskeleton. Exclusivity in its purest form. It'll cost me 65,000 UAH.
+			\n• A Monolith suit featuring a closed-cycle breathing system; as with the exoskeleton, you are unlikely to see it anywhere else. It'll cost me 70,000 UAH.
+			\n• A Mercenary suit with a closed breathing system. Excellent protection from anomalies and a real rarity for the average stalker. It'll cost me 50,000 UAH.
+		</text></string>
+    <string id="encyclopedia__notes_note_from_spirit_text"><text>
+			Spirit's got a bad habit - he's willing to give me military supplies in exchange for vodka.
+			\nLet's see:\n
+			\n• 4 mags of 9x18 mm rounds for 5 swigs of Nemiroff (about 2 bottles)
+			\n• 2 mags of 5.45 mm rounds for 5 swigs of Nemiroff
+			\n• 4 mags of 5.45 mm rounds for 10 swigs of Nemiroff (just over 3 bottles)
+			\n• 3 boxes of 12x70 shot rounds for 10 swigs of Nemiroff
+			\n• 1 mag of 7.62mm 7N1 rounds for 10 swigs of Nemiroff
+			\n• 3 mag of 7.62x54 mm PP rounds for 15 swigs of Nemiroff (exactly 5 bottles) + 7000 UAH on top
+			\n• Berill-5M armoured suit for 20 swigs of Nemiroff (nearly 7 full bottles)
+		</text></string>
+    <string id="encyclopedia_achievements_heavy_pockets_text"><text>
+			%c[pda_white]Heavy Pockets%c[ui_gray_1] requires you to possess 1,000,000 UAH at any one moment.\n
+			\n%c[pda_blue]Rewards%c[ui_gray_1]
+			\nMost traders will begin to offer you special supplies which would only otherwise be available if you had great relations with their faction.
+		</text></string>
+    <string id="encyclopedia_achievements_iron_curtain_text"><text>
+			%c[pda_white]Iron Curtain%c[ui_gray_1] requires your faction to have the upper hand in in Zone by capturing half the territories.
+			\n \n%c[pda_green]Information%c[ui_gray_1]
+			\nThis achievement is available only for Warfare mode.
+			\nUnderground levels are ignored.
+			\n \n%c[pda_blue]Rewards%c[ui_gray_1]
+			\nYou will receive a large amount of hryvnias as spoils of war.
+		</text></string>
+    <string id="esc_smart_terrain_5_7_loner_mechanic_stalker_task_2_fetch_finish"><text>Yes, yes! This is just what I needed! Help yourself to some hryvnias, stalker. Your help is appreciated.</text></string>
+    <string id="guid_agr_mlr_military_vert_2"><text>To the checkpoint in the Cordon. %c[d_orange][5000 UAH]</text></string>
+    <string id="guid_agr_mlr_military_vert_3"><text>To the base in Yantar. %c[d_orange][7000 UAH]</text></string>
+    <string id="guid_esc_mlr_military_list_1"><text>To our base in Agroprom for five thousand hryvnias, as well as the gas station in the Darkscape for three thousand and the mobile lab at lake Yantar for ten thousand.</text></string>
+    <string id="guid_esc_mlr_military_vert_2"><text>To the military base in Agroprom. %c[d_orange][5000 UAH]</text></string>
+    <string id="guid_esc_mlr_military_vert_3"><text>To the gas station in the Darkscape. %c[d_orange][3000 UAH]</text></string>
+    <string id="guid_esc_mlr_military_vert_4"><text>To the mobile lab in Yantar. %c[d_orange][10000 UAH]</text></string>
+    <string id="inf_trader_buy_transitions_2"><text>From the Army Warehouses to Radar %c[d_orange][7000 UAH]</text></string>
+    <string id="inf_trader_buy_transitions_3"><text>From Radar to the bunker below it. %c[d_orange][11,000 UAH]</text></string>
+    <string id="inf_trader_buy_transitions_4"><text>From Radar to Pripyat. %c[d_orange][9000 UAH]</text></string>
+    <string id="inf_trader_buy_transitions_5"><text>From central Pripyat to the Outskirts. %c[d_orange][9000 UAH]</text></string>
+    <string id="inf_trader_buy_transitions_6"><text>From Pripyat to the Chernobyl NPP. %c[d_orange][30,000 UAH]</text></string>
+    <string id="inf_trader_buy_transitions_7"><text>Between the southern and northern parts of the Chernobyl NPP. %c[d_orange][35,000 UAH]</text></string>
+    <string id="information_about_stash_7_4_bandit_trader1_0"><text>I'll take it. %c[d_orange][7000 UAH]</text></string>
+    <string id="information_about_stash_aslan1_0"><text>Here. %c[d_orange][6500 UAH]</text></string>
+    <string id="information_about_stash_barah_night1_0"><text>Here. %c[d_orange][6000 UAH]</text></string>
+    <string id="information_about_stash_barmen1_0"><text>Sure. Here. %c[d_orange][7000 UAH]</text></string>
+    <string id="information_about_stash_owl_zat1_0"><text>Here. %c[d_orange][8000 UAH]</text></string>
+    <string id="jup_a6_stalker_medik_need_health_care_111"><text>Well, of course you need to be fixed up but I'm not going to do it for free. My price is 1850 UAH for complete recovery, regardless of the severity of your injuries. However, removing the radiation from your system is a separate service, another 1480 UAH on top.</text></string>
+    <string id="ka_travel_dialog_cost"><text>That will cost you %s hryvnias.</text></string>
+    <string id="ls_tip_63"><text>Ammo is a commodity in the Zone. Start collecting ammo for guns you usually don't use and you might save some hryvnias in the long run. Even if it's old, you could use it as is or make pristine ammo with gunsmith kits.</text></string>
+    <string id="ls_tip_92"><text>For a thousand hryvnias, you can pay a technician to use his workbench and vice to fix your own guns.</text></string>
+    <string id="lukash_mortal_sin_ambush_1"><text>I'm betting all of my hryvnias on you. Anyhow, you did a great job, but that's not the end. Our guys say that the enemy forces are approaching the two psy-installations right about now. Pretty sure they want them active again. I prefer the Zone being open to everyone, so let's keep it that way, shall we?</text></string>
+    <string id="mechanic_army_yan_mlr_task_3_about"><text>I'm not sure if he's told you, but Sakharov is quite pleased that you're helping me out like this. He wanted me to tell you he's set aside a healthy sum of hryvnias for the stalker who can bring me a set of expert tools. It should let us get the most out of the scientific gear we keep here - particularly our hazmat suits and exoskeletons. So, are you willing to go toolkit hunting for me one last time? </text></string>
+    <string id="meet_guid_dv_bandit_1"><text>Ah, great, another tourist. Guess you can't be too bad if they let you in though.\n \nMy name's Pug. I'm the local guide. I can take you to our outpost in the Truck Cemetery for about 1500 hryvnias, or our warehouse in Jupiter for 8000 hryvnias. Take your pick.</text></string>
+    <string id="meet_guid_jup_list_1"><text>I can offer trips to the Bar for six thousand hryvnias, Pripyat for three thousand, the Red Forest for twenty-five hundred, the Skadovsk in Zaton for two thousand and the Jupiter Underground for fifteen hundred.</text></string>
+    <string id="meet_guid_jupdepo_mon_list_1"><text>To the Red Forest for six thousand hryvnias, Outskirts for two thousand and Pripyat for one thousand.</text></string>
+    <string id="meet_povar_army_3"><text>Just a little misunderstanding. The other field assistants around here think I'm an alcoholic. I mean, really? In this day and age, you'd have to be insane *not* to drink. You think the snorks around here are bad? My friend, Topol, works at a bunker just a short walk from Pripyat! I heard about the Monolith's return and... no, I don't want to think about it. Look, if you happen to get your hands on any Nemiroff, I can hook you up with some good stuff. What do you say?
+		\nI can offer you four 9x18 mags or two mags of 5.45 for five swigs of Nemiroff, and four mags for ten.
+		\nFor ten swigs, I can share one mag of 7.62mm 7N1, or three boxes of 12x70 shot rounds, your choice.
+		\nFor fifteen swigs - that's about five full bottles - AND 7000 UAH, you get three mags of 7.62x54 mm PP rounds. They are quite expensive you know...
+		\nAnd for twenty swigs, just under seven full bottles, I'll sneak you an entire Berill suit from the bins. Don't think I'm a scoundrel - it's not that bad. The suit is surplus, and I try to get most of the bottles shipped up to Yanov for the boys.</text></string>
+    <string id="mil_freedom_guid_go_2"><text>To Yanov. %c[d_orange][6000 UAH]</text></string>
+    <string id="mil_freedom_guid_go_3"><text>To the Cordon. %c[d_orange][4500 UAH]</text></string>
+    <string id="mil_freedom_guid_go_4"><text>To Yantar. %c[d_orange][5000 UAH]</text></string>
+    <string id="mil_freedom_guid_meet_3"><text>Indeed. I've even been in an anomaly. That was when I was still a mercenary... entered a spatial bubble with my squad. It's a long story. Anyway, I offer guides to the Cordon, Yantar and Yanov station in Jupiter. Forty-five hundred, five thousand, and six thousand hryvnias respectively.</text></string>
+    <string id="mil_smart_terrain_7_10_freedom_trader_stalker_task_3_about"><text>Sleep has been a little harder around camp lately. Each night we hear screaming, but before we can do anything about it, yet another one of our men on the road gets swallowed by the darkness. We find their mangled remains strewn about the Bloodsucker Village the next day.\n \nLukash thinks a rare breed of bloodsucker may be in town. A darker, stronger, more vicious motherfucker that only comes out at night. A few of our war-dogs think we should cease night hikes until it migrates and hopefully starts messing up Duty instead, believing it's too risky for us to go after it directly.\n \nWell, I say if you've got the stones to wait for it in the Village after nightfall, I'd be thrilled to shower you in hryvnias for killing the bastard, and the rest of the lads around here will be grateful to get a good night's sleep again. Or at least as good as sleep gets this close to the Brain Scorcher. </text></string>
+    <string id="mil_smart_terrain_7_10_freedom_trader_stalker_task_4_fetch_about"><text>Yeah. You know how rough and tumble life can be in Freedom, right? Dodging bullets and fighting fanatics is just part of the daily life around here. As badass as it makes Freedom's fighters feel, it also means we're getting short on meds. Since Solid is too high off his ass to organize medical supplies, that responsibility now falls to me. If you can help out by bringing in some %s, you'd have Freedom's gratitude. And some of my hryvnias. </text></string>
+    <string id="pri_special_trader_mlr3_1"><text>Yes, hope you have the funds to afford it. [%s UAH] if you don't remember.</text></string>
+    <string id="st_achievement_22_hint"><text>You have been awarded a 50,000 UAH bonus for your contribution to the faction's war effort.</text></string>
+    <string id="st_awr_dialog_2"><text>Alright... It's yours for a thousand hryvnias.</text></string>
+    <string id="st_awr_sell_dialog_4"><text>Well, for functional parts I can give you 300 UAH per new part. The worn ones for 150. About the rest of the junk, you get 250 for new parts, and 125 for worn out parts. Eh, 60 should be good for rusty parts. These are not that useful, you know.</text></string>
+    <string id="st_bribe_text_21"><text>Hmmm. Tell you what. I can get one of their officers to forge temporary documentation for you. 5000 UAH should be enough to grease a two day pass out of him. 10,000 UAH for four days. They won't shoot you on sight while the pass is valid, but I'd advise not to push your luck with them regardless.</text></string>
+    <string id="st_bribe_text_31"><text>Stop? They won't ever stop, but they might ignore you for a bit if you save them the trouble of having to fleece you. 5000 UAH should satisfy them for two days, 10,000 UAH for four. What's it going to be?</text></string>
+    <string id="st_bribe_text_41"><text>I can't imagine what you did to piss some swamp-dwellers off. At any rate, 5000 UAH should be enough to put them in a more forgiving mood for a day or two, while 10,000 UAH should get them to relax a bit for four.</text></string>
+    <string id="st_bribe_text_51"><text>For all their ideals of 'justice' and 'order', they're not above ignoring so-called 'anarchists and criminals' for a bit if you pay them off. 5000 UAH should mollify them for two days, 10,000 UAH for four.</text></string>
+    <string id="st_bribe_text_61"><text>Should be easy enough to convince the Scientists, sure. With 5,000 UAH, you can work it out for a day or two. 10,000 UAH for four days.</text></string>
+    <string id="st_bribe_text_71"><text>Freedom? You goddamn fascist. Kidding, kidding. 5,000 UAH should make them ignore you for a day or two, 10,000 UAH for four days.</text></string>
+    <string id="st_bribe_text_81"><text>You probably do. Luckily, they live for money. 5000 UAH might buy them off for a day or two, 10,000 UAH should pay them off for four.</text></string>
+    <string id="st_bribe_text_91"><text>Alright...wait, *all* of them? Wow, you really know how to make friends, don't you? I can convince them leave you alone for two days if you pay 5000 UAH.  For four days, 10,000 UAH. Deal?</text></string>
+    <string id="st_buy_route_1"><text>I do have some intel. \nEight thousand hryvnias is the regular price for most areas and locations, ten thousand for sensitive points and twelve thousand for info on hidden passages. \nIf you're interested, I can share some information on specific "secret" routes. Forty thousand hryvnias, no less.</text></string>
+    <string id="st_buy_route_dialog"><text>%c[255,160,160,190]•%c[255,220,220,220] %s - %s for %c[255,160,160,190][%s UAH]</text></string>
+    <string id="st_dm_medic_general_text_1_0"><text>I can treat all your injuries for 1,850 UAH. I have a special serum that will put you back on your feet in no time. Unless you're irradiated - that, the serum cannot fix. Still, I could flush all that glowing shit out of you with another treatment for 1,480 UAH. So, what have you decided?</text></string>
+    <string id="st_dm_medic_general_text_2"><text>Heal my wounds. %c[d_orange][1,850 UAH]</text></string>
+    <string id="st_dm_medic_general_text_3"><text>Get the radiation out of me. %c[d_orange][1,480 UAH]</text></string>
+    <string id="st_dm_medic_general_text_4"><text>Fuck it, I need to be in a good shape. %c[d_orange][3,350 UAH]</text></string>
+    <string id="st_drugnotes_descr"><text>This notebook describes various drug deals in detail. Specific nicknames, locations and time of meets. Some deals are executed through equipment exchanges and others are paid in large amounts of hryvnias. When browsing the pages, it becomes clear that Freedom is the main distributor of natural drugs such as marijuana. Bandits are producers and distributors of the more powerful (and dangerous) synthetic drugs like salicylic acid and cocaine. Apparently, every faction in the Zone takes part in these deals. In particular, Monolith seems to be taking in large amounts drugs in exchange for more expensive types of ammunition and equipment.\n \n
+		%c[ui_gray_3]PROPERTIES:\n
+		%c[d_blue] • %c[ui_gray_2] personal belongings\n
+		%c[d_blue] • %c[ui_gray_2] valuable\n
+		</text></string>
+    <string id="st_dyn_news_spam_faction_freedom_2"><text>All volunteers who join Freedom will be issued the latest Zone survival kit free of charge, along with the finest weaponry from the West! If that ain't enough, you get a head start of 2500 hryvnias!</text></string>
+    <string id="st_encrypted_pda_text_1"><text>If you're willing to show some cash, sure. 500 UAH for every PDA I can unlock.</text></string>
+    <string id="st_item_money"><text>take out %s UAH</text></string>
+    <string id="st_jg_16"><text>Here’s the deal: within %s hours, I need to be %s. I can pay you %s hryvnias for the job, but keep in mind that you won't get the full payment if we don’t get there in time.</text></string>
+    <string id="st_msg_mission_bounty_1_2_2"><text>$trader put a bounty on someone's head. 10,000 UAH reward. This sounds good.</text></string>
+    <string id="st_paid_companion_dialog_text_3"><text>24 hours is all that I need %c[d_orange][%s UAH].</text></string>
+    <string id="st_paid_companion_dialog_text_4"><text>Okay, two days %c[d_orange][%s UAH].</text></string>
+    <string id="st_rubles"><text>hryvnias.</text></string>
+    <string id="st_trade_important_documents_ask_agr_smart_terrain_1_6_near_2_military_colonel_kovalski"><text>Interesting... Very interesting. I'll ignore to the fact that you suddenly found such documents by yourself. Anyway, I have a better idea, or rather: a business proposal. So, you pass these documents to me and forget that you have ever seen them. If you find more, bring them over here, to me personally, without any middlemen, understand? I, on my part, can pay you in cash. %s UAH for every document. So, are we agreed?</text></string>
+    <string id="st_trade_important_documents_ask_bar_dolg_leader"><text>Interesting... Let's proceed as follows... %s UAH would be the correct price. Not to mention that "Duty" aren't at their best nowadays. Thanks to these documents, we will be able to arrange the deliveries of the equipment we need. I think that you will get something from this, too. Do you agree?</text></string>
+    <string id="st_trade_important_documents_ask_bar_visitors_barman_stalker_trader"><text>What the... Alright, listen up. These documents are indeed worthy, they contain information about experiments involving the Zone. If I were you I would be careful about putting them in the wrong hands. Here's a deal, %s UAH is a good price for such documents. I will get you covered with other stuff as well. I will arrange more money for any other documents you can bring. What do you think?</text></string>
+    <string id="st_trade_important_documents_ask_cit_killers_merc_trader_stalker"><text>Truly entertaining... Documents about experiments on the territory of the Zone... In times of breakthrough, some of our important clients would offer fabulous sums for them. Times are different now, and it's not that we need them especially in this poor state, but the information here is still of sufficient value, hmmm... Let's do it. I'll take them now for %s UAH. Deal?</text></string>
+    <string id="st_trade_important_documents_ask_esc_m_trader"><text>I won't even ask where you got these from. Such documents are extraordinary. Almost everyone will benefit from them... including me. I'm ready to buy them right now for %s UAH, plus a nice thing from my stock. What do you say?</text></string>
+    <string id="st_trade_important_documents_ask_mar_smart_terrain_base_stalker_leader_marsh"><text>I guess these documents contain valuable information for our group. Unfortunately, things are not going so well currently, we have just gotten up on our feet. I can only offer you %s UAH, forgive me.</text></string>
+    <string id="st_trade_important_documents_ask_mil_smart_terrain_7_7_freedom_leader_stalker"><text>Ha, where did you get these paper? You know, this kind of info can flip the world around upside down! I definitely won't hide it. If some illegal experiments happened in the past, people must know the truth. And "this" in your hands is just the start. I can offer you %s UAH. And before you refuse, you should think of it this way: Today you are doing a good job, and tomorrow it will return to you in triple size.</text></string>
+    <string id="st_trade_important_documents_ask_yan_stalker_sakharov"><text>Very interesting stuff indeed! Such documents are not our specialty, but their contents can shed light on many of our studies. In addition, I have no doubts that our sponsors will be extremely interested in having them, which will have a very positive impact on our funding in returns. Do you want to conclude a special deal with us on this occasion? For documents like these, you can receive a monetary reward from us. I can arrange %s UAH for the documents you just gave me.</text></string>
+    <string id="st_trade_important_documents_ask_zat_b7_bandit_boss_sultan"><text>Look at you, a little brave hero who came across these out of the sudden. I will be nice today and ignore these details. I know people who would kill for such documents, this is something that has been hidden for long fucking years you know. %s UAH, and I advice you to think carefully.</text></string>
+    <string id="task_look_for_cs_history_part_4_1"><text>Following the tracks of Clear Sky: collect 150000 UAH and bring it to Leshiy</text></string>
+    <string id="travel_ds_killer_guide_main_base_2"><text>I'm ready, let's head to Zaton. %c[d_orange][8000 UAH]</text></string>
+    <string id="travel_guid_bar_2"><text>To the Cordon. %c[d_orange][3000 UAH]</text></string>
+    <string id="travel_guid_bar_3"><text>To the Garbage. %c[d_orange][700 UAH]</text></string>
+    <string id="travel_guid_bar_4"><text>To the Army Warehouses. %c[d_orange][1000 UAH]</text></string>
+    <string id="travel_guid_bar_5"><text>To Yantar. %c[d_orange][3500 UAH]</text></string>
+    <string id="travel_guid_bar_6"><text>To Jupiter. %c[d_orange][6000 UAH]</text></string>
+    <string id="travel_guid_bar_7"><text>To the Great Swamp. %c[d_orange][6000 UAH]</text></string>
+    <string id="travel_guid_dv_bandit_2"><text>To the Truck Cemetery. %c[d_orange][1500 UAH]</text></string>
+    <string id="travel_guid_dv_bandit_3"><text>To the container warehouse in Jupiter. %c[d_orange][8000 UAH]</text></string>
+    <string id="travel_guid_jup_2"><text>To the Bar. %c[d_orange][6000 UAH]</text></string>
+    <string id="travel_guid_jup_3"><text>To Pripyat. %c[d_orange][3000 UAH]</text></string>
+    <string id="travel_guid_jup_4"><text>To the Red Forest. %c[d_orange][2500 UAH]</text></string>
+    <string id="travel_guid_jup_5"><text>To Jupiter Underground. %c[d_orange][1500 UAH]</text></string>
+    <string id="travel_guid_jup_6"><text>To Zaton. %c[d_orange][2000 UAH]</text></string>
+    <string id="travel_guid_jupdepo_mon_mon_2"><text>To the Red Forest. %c[d_orange][6000 UAH]</text></string>
+    <string id="travel_guid_jupdepo_mon_mon_3"><text>To the Outskirts. %c[d_orange][2000 UAH]</text></string>
+    <string id="travel_guid_jupdepo_mon_mon_4"><text>To Pripyat. %c[d_orange][1000 UAH]</text></string>
+    <string id="travel_guid_l11pri_mon_haron_2"><text>To the Outskirts. %c[d_orange][1000 UAH]</text></string>
+    <string id="travel_guid_l11pri_mon_haron_3"><text>To Jupiter. %c[d_orange][1000 UAH]</text></string>
+    <string id="travel_guid_l11pri_mon_haron_4"><text>To the Red Forest. %c[d_orange][5000 UAH]</text></string>
+    <string id="travel_guid_marsh_csky_2"><text>The observation outpost. %c[d_orange][300 UAH]</text></string>
+    <string id="travel_guid_marsh_csky_3"><text>The pump station. %c[d_orange][500 UAH]</text></string>
+    <string id="travel_guid_marsh_csky_4"><text>The old church. %c[d_orange][500 UAH]</text></string>
+    <string id="travel_guid_marsh_csky_5"><text>The machine yard. %c[d_orange][800 UAH]</text></string>
+    <string id="travel_guid_marsh_csky_6"><text>The Rookie Village in the Cordon. %c[d_orange][1500 UAH]</text></string>
+    <string id="travel_guid_marsh_csky_7"><text>Agroprom. %c[d_orange][2000 UAH]</text></string>
+    <string id="travel_guid_marsh_csky_8"><text>The Bar. %c[d_orange][4000 UAH]</text></string>
+    <string id="travel_guid_pri_stalker_2"><text>To the Chernobyl NPP. %c[d_orange][12000 UAH]</text></string>
+    <string id="travel_guid_pri_stalker_3"><text>To Pripyat. %c[d_orange][3000 UAH]</text></string>
+    <string id="travel_guid_pri_stalker_4"><text>To the Radar. %c[d_orange][8000 UAH]</text></string>
+    <string id="travel_guid_pri_stalker_5"><text>To Jupiter. %c[d_orange][4000 UAH]</text></string>
+    <string id="travel_guid_pri_stalker_6"><text>To the Jupiter Underground. %c[d_orange][1000 UAH]</text></string>
+    <string id="travel_guid_pri_stalker_7"><text>To Zaton. %c[d_orange][4000 UAH]</text></string>
+    <string id="travel_guid_prikbo_mon_mon_2"><text>To the Red Forest. %c[d_orange][5000 UAH]</text></string>
+    <string id="travel_guid_prikbo_mon_mon_3"><text>To Jupiter. %c[d_orange][2000 UAH]</text></string>
+    <string id="travel_guid_prikbo_mon_mon_4"><text>To Pripyat. %c[d_orange][1000 UAH]</text></string>
+    <string id="travel_guid_red_forest_mon_2"><text>To the Red Forest. %c[d_orange][5000 UAH]</text></string>
+    <string id="travel_guid_red_forest_mon_3"><text>To Jupiter. %c[d_orange][2000 UAH]</text></string>
+    <string id="travel_guid_red_forest_mon_4"><text>To Pripyat. %c[d_orange][1000 UAH]</text></string>
+    <string id="travel_guid_zat_2"><text>To Pripyat. %c[d_orange][4000 UAH]</text></string>
+    <string id="travel_guid_zat_3"><text>To the Outskirts. %c[d_orange][5000 UAH]</text></string>
+    <string id="travel_guid_zat_4"><text>To Jupiter. %c[d_orange][2000 UAH]</text></string>
+    <string id="travel_zaton_killer_guide_station_base_2"><text>I'm ready. %c[d_orange][8000 UAH]</text></string>
+    <string id="trucks_cemetery_bandit_mechanic_start_0"><text>Congratulations! You've just found the only crook with a crank in this radioactive dumpster fire. Pay me hryvnias and I'll fix your shit.</text></string>
+    <string id="yan_stalker_sakharov_npc_psi_helmet_1_1"><text>If you insist, although I fear your task will prove too dangerous for equipment that is not in perfect operational condition. Do not forget: you can always bring your helmet back to us for a final calibration. If you feel something is wrong, turn back immediately. Psy-fields can be treacherous, and it wouldn't rest well on my conscience if I hear you die to one later, all thanks to my unfinished work.\n \nNow, if you're positive you do not want me to finish tweaking this model, that will be 10, 000 Hryvnias.</text></string>
+    <string id="yan_stalker_sakharov_npc_psi_helmet_1_3"><text>You don't know what relief this brings to me and my colleagues. Letting us finish the final calibrations will considerably reduce the risk of you procuring psychosis, amnesia or general insanity while exploring the Zone's psychic phenomena. As you've already provided financial aid to our cause, a final calibration will only cost you about 8,000 Hryvnias. You'll need to part with your helmet, however, and we'll need an additional two days to complete the finishing touches.</text></string>
+    <string id="yan_stalker_sakharov_npc_psi_helmet_2_1"><text>Indeed it will be. Once we finish working on this helmet, you'll be able to wander around the Zone freely, without suffering the risk of mental degradation from any psy-emitters you might encounter in your journeys. Therefore, the cost is 17,500 Hryvnias.</text></string>
+    <string id="yan_stalker_sakharov_npc_psi_helmet_2_1_free"><text>Indeed it will be. Once we finish working on this helmet, you'll be able to wander around the Zone freely, without suffering the risk of mental degradation from any psy-emitters you might encounter in your journeys. Ordinarily, the cost would be 17,500 Hryvnias, but since you have aided us in a dire time, I can confidently hand you this device free of charge. Use it well.</text></string>
+    <string id="yan_stalker_sakharov_npc_query_psi_helmet"><text>I assume you understand the risk of going through these psychically volatile areas, do you?... Oh, all right, I believe you do. You wouldn't ask me about it otherwise. Well, there has been this one model we've been working on carefully, but it remains unfinished, and it lacks final calibrations. We could grant you the psy-helmet immediately as it is for a modest sum of 10,000 Hryvnias. However, you would be placing your life in the hands of incomplete hardware!\n \nThere's one more possibility, though: we can speed up the calibration progress, but that would require us to use more funds, and for you to wait. This normally costs about 17,500 Hryvnias. If you are willing to part with such a sum, we'll begin utilizing it immediately to finish our calibrations, which should take approximately two days, give or take.</text></string>
+    <string id="zat_b22_stalker_medic_need_health_care_111"><text>I'll be honest with you - of course, you can use a medical kit or two and everything will be fine. I can solve most of your problems for say 1,850 UAH. I have a very good serum that will put you back on your feet in no time. But all these glowing radioactive particles will still be flowing around in your body. No, that the serum cannot fix. But for another 1,480 UAH on top, I'll get all this shit out of you. So, what have you decided?</text></string>
+</string_table>

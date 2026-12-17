@@ -157,6 +157,11 @@ function UIPeerList:InitControls()
     local hud_xml = utils_xml.get_hud_xml()
 
     self.dialog = hud_xml:InitStatic("companion_list", self.wnd)
+    self.observer_bg = xml:InitStatic("observer_bg", self.wnd)
+    self.observer = xml:InitTextWnd("observer", self.wnd)
+    self.observer:SetEllipsis(true)
+    self.observer:Show(false)
+    self.observer_bg:Show(false)
 
     local extent
     for i = 1, MAX_SLOTS do
@@ -270,6 +275,10 @@ function UIPeerList:Repaint()
     local hud_shown = in_session == true and main_hud_shown() == true
     local show = hud_shown and get_console_cmd(1, "xrr_show_players_hp")
 
+    local name = hud_shown and zone_recovery.observer_name()
+    self.observer_bg:Show(not not name)
+    self.observer:Show(not not name)
+    if name then self.observer:SetText(string.format(game.translate_string("ui_zone_observe"),name)) end
     self:PlaceCompanionList(in_session)
     -- The mic icon is not a player slot: xrr_show_players_hp does not hide it.
     self.self_voice:Show(hud_shown)
@@ -288,7 +297,7 @@ function UIPeerList:Repaint()
         if nick ~= "" then
             shown = shown + 1
             local slot = self.slots[shown]
-            local hp = clamp(XrrPlayers():GetPeerHealthAt(i), 0, 1)
+            local hp = zone_recovery.peer_down(XrrPlayers():GetPeerLocalIdAt(i)) and 0 or clamp(XrrPlayers():GetPeerHealthAt(i), 0, 1)
             local faction = self:ResolveFaction(i)
 
             local icon = self:ResolvePortrait(i, faction)

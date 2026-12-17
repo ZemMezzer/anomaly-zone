@@ -14,4 +14,10 @@
 		<!-- Health bar is the vanilla companion_list:slot:health node (cloned in
 		     xrr_peer_hud.script), so it is not redefined here. -->
 	</peer_list>
+    <observer_bg x="272" y="674" width="480" height="32" stretch="1">
+        <texture r="10" g="12" b="12" a="185">ui_xrr_solid</texture>
+    </observer_bg>
+    <observer x="277" y="674" width="470" height="32">
+        <text r="245" g="222" b="180" align="c" vert_align="c" font="letterica18"/>
+    </observer>
 </w>

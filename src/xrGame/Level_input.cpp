@@ -91,8 +91,10 @@ void CLevel::IR_OnMouseWheel(int direction)
 
 ENGINE_API int mouse_button_2_key[] = { MOUSE_1, MOUSE_2, MOUSE_3, MOUSE_4, MOUSE_5, MOUSE_6, MOUSE_7, MOUSE_8 };
 
+extern bool zone_orbit_input(int,int,int);
 void CLevel::IR_OnMousePress(int btn)
 {
+	if ((btn==0 || btn==1) && zone_orbit_input(0,0,btn==0 ? 1 : -1)) return;
 	IR_OnKeyboardPress(mouse_button_2_key[btn]);
 }
 
@@ -108,6 +110,7 @@ void CLevel::IR_OnMouseHold(int btn)
 
 void CLevel::IR_OnMouseMove(int dx, int dy)
 {
+	if (zone_orbit_input(dx,dy,0)) return;
     ::luabind::functor<bool> funct;
     if (ai().script_engine().functor("level_input.on_mouse_move", funct))
     {

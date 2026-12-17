@@ -178,5 +178,6 @@
     <string id="ui_zone_death_pack"><text>Содержимое рюкзака</text></string>
     <string id="ui_zone_death_all"><text>Всё</text></string>
     <string id="ui_zone_death_site"><text>Место смерти</text></string>
-    <string id="ui_zone_death_fee"><text>Со счёта списано %d руб.</text></string>
+    <string id="ui_zone_death_fee"><text>Со счёта списано %d %s.</text></string>
+    <string id="ui_zone_observe"><text>Ждём группу в лагере  |  %s</text></string>
 </string_table>
