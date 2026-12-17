@@ -61,20 +61,18 @@ exo_firmware = vivian_en
 ![svoboda_light_proto_exo_outfit]
 exo_firmware = vivian_en
 
-![army_nosorog_outfit]
-exo_firmware = vivian_en
+; The equipped outfit selects a profile via exo_firmware. HUD entries are
+; texture prefixes (green/yellow/red, plus orange for emissions) or off.
+; A voice_<event> override selects another clip in the bank, or off.
+[exo_fw_vivian_en]
+voice_bank = vivian_en
+hud_radiation = ui_inGame2_triangle_Radiation_
+hud_heat = ui_inGame2_triangle_Fire_
+hud_chemicals = ui_inGame2_triangle_Biological_
+hud_psi = zone_exo_RF_
+hud_dose = on
 
-![dolg_nosorog_outfit]
-exo_firmware = vivian_en
-
-![freedom_nosorog_outfit]
-exo_firmware = vivian_en
-
-![isg_nosorog_outfit]
-exo_firmware = vivian_en
-
-![merc_nosorog_outfit]
-exo_firmware = vivian_en
-
-![monolith_nosorog_outfit]
-exo_firmware = vivian_en
+; Reserved for psi-aware suits. Do not announce RF for a recognised psi field.
+[exo_fw_psi]:exo_fw_vivian_en
+hud_psi = ui_inGame2_triangle_Psy_
+voice_psi = off

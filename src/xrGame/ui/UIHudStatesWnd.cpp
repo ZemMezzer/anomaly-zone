@@ -55,6 +55,7 @@ CUIHudStatesWnd::~CUIHudStatesWnd()
 
 void CUIHudStatesWnd::reset_ui()
 {
+	m_surge = Clear;
 	if (g_pGameLevel)
 	{
 		Level().hud_zones_list->clear();
@@ -63,6 +64,7 @@ void CUIHudStatesWnd::reset_ui()
 	for (int i = 0; i < ALife::infl_max_count; ++i)
 	{
 		m_zone_cur_power[i] = 0.f;
+		if (i < it_max) m_indicator_color[i] = Clear;
 	}
 }
 
@@ -126,6 +128,17 @@ void CUIHudStatesWnd::InitFromXml(CUIXml& xml, LPCSTR path)
 	m_indik[ALife::infl_fire] = UIHelper::CreateStatic(xml, "indik_fire", this);
 	m_indik[ALife::infl_acid] = UIHelper::CreateStatic(xml, "indik_acid", this);
 	m_indik[ALife::infl_psi] = UIHelper::CreateStatic(xml, "indik_psi", this);
+	// Keep the native warning triangle. The RF profile replaces its central glyph.
+	m_rf_symbol = xr_new<CUIStatic>();
+	m_rf_symbol->SetAutoDelete(true);
+	m_rf_symbol->SetStretchTexture(true);
+	m_rf_symbol->Show(false);
+	m_indik[ALife::infl_psi]->AttachChild(m_rf_symbol);
+	for (auto* icon : m_indik)
+	{
+		icon->SetCustomDraw(true);
+		icon->Show(false);
+	}
 
 	//	m_lanim_name				= xml.ReadAttrib( "indik_rad", 0, "light_anim", "" );
 
@@ -655,15 +668,61 @@ void CUIHudStatesWnd::UpdateZones()
 	} // for itb
 }
 
+// Scripted fields can outlive a suit change. Cache severity, never visibility.
+void CUIHudStatesWnd::RefreshHazardIcons(CActor* actor)
+{
+	static LPCSTR const keys[] = {"hud_radiation", "hud_heat", "hud_chemicals", "hud_psi"};
+	static_assert(sizeof(keys) / sizeof(*keys) == it_max, "Missing hazard HUD key");
+	auto* outfit = actor->GetOutfit();
+	LPCSTR firmware = outfit ? READ_IF_EXISTS(pSettings, r_string, outfit->cNameSect(), "exo_firmware", nullptr) : nullptr;
+	string128 section;
+	if (firmware)
+		xr_sprintf(section, "exo_fw_%s", firmware);
+	const bool enabled = firmware && pSettings->section_exist(section);
+	static LPCSTR const colors[] = {"", "green", "yellow", "orange", "red"};
+	const float kx = UI().get_current_kx();
+	const Fvector2 size = Fvector2().set(52.f * kx, 46.f);
+	float x = 14.f * kx;
+	m_rf_symbol->Show(false);
+	for (int i = 0; i < it_max; ++i)
+	{
+		const Severity severity = (i == ALife::infl_psi && m_surge > m_indicator_color[i]) ? m_surge : m_indicator_color[i];
+		LPCSTR prefix = enabled && severity != Clear ?
+			READ_IF_EXISTS(pSettings, r_string, section, keys[i], nullptr) : nullptr;
+		auto* icon = m_indik[i];
+		const bool visible = prefix && *prefix && strcmp(prefix, "off") != 0;
+		icon->Show(visible);
+		if (!visible) continue;
+
+		icon->SetWndPos(Fvector2().set(x, 14.f));
+		icon->SetWndSize(size);
+		x += size.x + 5.f * kx;
+		string256 texture;
+		if (i == ALife::infl_psi && strcmp(prefix, "zone_exo_RF_") == 0)
+		{
+			xr_sprintf(texture, "%s%s", prefix, colors[severity]);
+			m_rf_symbol->SetWndSize(size);
+			m_rf_symbol->InitTexture(texture);
+			m_rf_symbol->Show(true);
+			prefix = "ui_inGame2_triangle_Psy_";
+		}
+		xr_sprintf(texture, "%s%s", prefix, colors[severity]);
+		icon->InitTexture(texture);
+	}
+}
+
+void CUIHudStatesWnd::SetSurgeIndicator(float power)
+{
+	m_surge = power >= .8f ? Critical : power >= .6f ? High : power >= .4f ? Moderate :
+		power >= .1f ? Low : Clear;
+}
+
 void CUIHudStatesWnd::UpdateIndicators(CActor* actor)
 {
-	if (m_fake_indicators_update)
-		return;
-
-	for (int i = 0; i < it_max; ++i) // it_max = ALife::infl_max_count-1
-	{
-		UpdateIndicatorType(actor, (ALife::EInfluenceType)i);
-	}
+	if (!m_fake_indicators_update)
+		for (int i = 0; i < it_max; ++i)
+			UpdateIndicatorType(actor, (ALife::EInfluenceType)i);
+	RefreshHazardIcons(actor);
 }
 
 void CUIHudStatesWnd::UpdateIndicatorType(CActor* actor, ALife::EInfluenceType type)
@@ -674,26 +733,6 @@ void CUIHudStatesWnd::UpdateIndicatorType(CActor* actor, ALife::EInfluenceType t
 		return;
 	}
 
-	/*	
-		u32 c_white  = color_rgba( 255, 255, 255, 255 );
-		u32 c_green  = color_rgba( 0, 255, 0, 255 );
-		u32 c_yellow = color_rgba( 255, 255, 0, 255 );
-		u32 c_red    = color_rgba( 255, 0, 0, 255 );
-	*/
-	LPCSTR texture = "";
-	string128 str;
-	switch (type)
-	{
-	case ALife::infl_rad: texture = "ui_inGame2_triangle_Radiation_";
-		break;
-	case ALife::infl_fire: texture = "ui_inGame2_triangle_Fire_";
-		break;
-	case ALife::infl_acid: texture = "ui_inGame2_triangle_Biological_";
-		break;
-	case ALife::infl_psi: texture = "ui_inGame2_triangle_Psy_";
-		break;
-	default: NODEFAULT;
-	}
 	float hit_power = m_zone_cur_power[type];
 	ALife::EHitType hit_type = m_zone_hit_type[type];
 
@@ -724,68 +763,19 @@ void CUIHudStatesWnd::UpdateIndicatorType(CActor* actor, ALife::EInfluenceType t
 			protect += it->second.fBoostValue;
 	}
 
-	//	float max_power = actor->conditions().GetZoneMaxPower( hit_type );
-	//	protect = protect / max_power; // = 0..1
-
-	if (hit_power < EPS)
+	// Danger feeds gameplay and the damage overlays even without a display.
+	const float residual = hit_power - protect;
+	m_indicator_color[type] = hit_power < EPS ? Clear : hit_power <= protect ? Low :
+		residual < m_zone_threshold[type] ? Moderate : Critical;
+	float danger = 0.f;
+	if (hit_power >= EPS && hit_power > protect && residual >= m_zone_threshold[type])
 	{
-		m_indik[type]->Show(false);
-		//		m_indik[type]->SetTextureColor( c_white );
-		//		SwitchLA( false, type );
-		actor->conditions().SetZoneDanger(0.0f, type);
-		return;
+		VERIFY(actor->conditions().GetZoneMaxPower(hit_type));
+		danger = residual / actor->conditions().GetZoneMaxPower(hit_type);
 	}
-
-	m_indik[type]->Show(true);
-	if (hit_power <= protect)
-	{
-		//		m_indik[type]->SetTextureColor( c_green );
-		//		SwitchLA( false, type );
-		xr_sprintf(str, sizeof(str), "%s%s", texture, "green");
-		texture = str;
-		m_indik[type]->InitTexture(texture);
-		actor->conditions().SetZoneDanger(0.0f, type);
-		return;
-	}
-	if (hit_power - protect < m_zone_threshold[type])
-	{
-		//		m_indik[type]->SetTextureColor( c_yellow );
-		//		SwitchLA( false, type );
-		xr_sprintf(str, sizeof(str), "%s%s", texture, "yellow");
-		texture = str;
-		m_indik[type]->InitTexture(texture);
-		actor->conditions().SetZoneDanger(0.0f, type);
-		return;
-	}
-	//	m_indik[type]->SetTextureColor( c_red );
-	//	SwitchLA( true, type );
-	xr_sprintf(str, sizeof(str), "%s%s", texture, "red");
-	texture = str;
-	m_indik[type]->InitTexture(texture);
-	VERIFY(actor->conditions().GetZoneMaxPower(hit_type));
-	actor->conditions().SetZoneDanger((hit_power - protect) / actor->conditions().GetZoneMaxPower(hit_type), type);
+	actor->conditions().SetZoneDanger(danger, type);
 }
 
-/*
-void CUIHudStatesWnd::SwitchLA( bool state, ALife::EInfluenceType type )
-{
-	if ( state == m_cur_state_LA[type] )
-	{
-		return;
-	}
-
-	if ( state )
-	{
-		m_indik[type]->SetColorAnimation( m_lanim_name.c_str(), LA_CYCLIC|LA_TEXTURECOLOR);
-		m_cur_state_LA[type] = true;
-	}
-	else
-	{
-		m_indik[type]->SetColorAnimation( NULL, 0);//off
-		m_cur_state_LA[type] = false;
-	}
-}
-*/
 float CUIHudStatesWnd::get_zone_cur_power(ALife::EHitType hit_type)
 {
 	ALife::EInfluenceType iz_type = get_indik_type(hit_type);
@@ -803,18 +793,14 @@ void CUIHudStatesWnd::DrawZoneIndicators()
 		return;
 
 	UpdateIndicators(actor);
+	DrawHazardIcons();
+}
 
-	if (m_indik[ALife::infl_rad]->IsShown())
-		m_indik[ALife::infl_rad]->Draw();
-
-	if (m_indik[ALife::infl_fire]->IsShown())
-		m_indik[ALife::infl_fire]->Draw();
-
-	if (m_indik[ALife::infl_acid]->IsShown())
-		m_indik[ALife::infl_acid]->Draw();
-
-	if (m_indik[ALife::infl_psi]->IsShown())
-		m_indik[ALife::infl_psi]->Draw();
+void CUIHudStatesWnd::DrawHazardIcons()
+{
+	for (auto* icon : m_indik)
+		if (icon->IsShown())
+			icon->Draw();
 }
 
 void CUIHudStatesWnd::FakeUpdateIndicatorType(u8 t, float power)
@@ -830,20 +816,6 @@ void CUIHudStatesWnd::FakeUpdateIndicatorType(u8 t, float power)
 	if (!actor)
 		return;
 
-	LPCSTR texture = "";
-	string128 str;
-	switch (type)
-	{
-	case ALife::infl_rad: texture = "ui_inGame2_triangle_Radiation_";
-		break;
-	case ALife::infl_fire: texture = "ui_inGame2_triangle_Fire_";
-		break;
-	case ALife::infl_acid: texture = "ui_inGame2_triangle_Biological_";
-		break;
-	case ALife::infl_psi: texture = "ui_inGame2_triangle_Psy_";
-		break;
-	default: NODEFAULT;
-	}
 	float hit_power = power;
 	ALife::EHitType hit_type = m_zone_hit_type[type];
 
@@ -877,34 +849,11 @@ void CUIHudStatesWnd::FakeUpdateIndicatorType(u8 t, float power)
 	float max_power = actor->conditions().GetZoneMaxPower(hit_type);
 	protect = protect / max_power; // = 0..1
 
-	if (hit_power < EPS)
-	{
-		m_indik[type]->Show(false);
-		actor->conditions().SetZoneDanger(0.0f, type);
-		return;
-	}
-
-	m_indik[type]->Show(true);
-	if (hit_power < protect)
-	{
-		xr_sprintf(str, sizeof(str), "%s%s", texture, "green");
-		texture = str;
-		m_indik[type]->InitTexture(texture);
-		actor->conditions().SetZoneDanger(0.0f, type);
-		return;
-	}
-	if (hit_power - protect < m_zone_threshold[type])
-	{
-		xr_sprintf(str, sizeof(str), "%s%s", texture, "yellow");
-		texture = str;
-		m_indik[type]->InitTexture(texture);
-		actor->conditions().SetZoneDanger(0.0f, type);
-		return;
-	}
-	xr_sprintf(str, sizeof(str), "%s%s", texture, "red");
-	texture = str;
-	m_indik[type]->InitTexture(texture);
-	actor->conditions().SetZoneDanger(hit_power - protect, type);
+	const float residual = hit_power - protect;
+	m_indicator_color[type] = hit_power < EPS ? Clear : hit_power < protect ? Low :
+		residual < m_zone_threshold[type] ? Moderate : Critical;
+	actor->conditions().SetZoneDanger(hit_power >= EPS && residual >= m_zone_threshold[type] ? residual : 0.f, type);
+	RefreshHazardIcons(actor);
 }
 
 void CUIHudStatesWnd::EnableFakeIndicators(bool enable)

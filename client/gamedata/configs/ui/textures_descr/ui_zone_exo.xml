@@ -1,0 +1,8 @@
+<w>
+    <file name="ui\zone_exo_rf">
+        <texture id="zone_exo_RF_green" x="2" y="5" width="60" height="54"/>
+        <texture id="zone_exo_RF_yellow" x="66" y="5" width="60" height="54"/>
+        <texture id="zone_exo_RF_orange" x="130" y="5" width="60" height="54"/>
+        <texture id="zone_exo_RF_red" x="194" y="5" width="60" height="54"/>
+    </file>
+</w>

@@ -16,7 +16,36 @@ local CHIME_GAP_MS = 175
 local SUIT_GAIN = 0.85
 -- Leading silence already present in the voice clips (milliseconds).
 local lead_in = { vivian_en = { warning = 61, systems_online = 110, bleeding = 0 } }
-local firmware
+local firmware, profile
+
+local function suit_profile(outfit)
+    local id = outfit and ini_sys:r_string_ex(outfit:section(), "exo_firmware")
+    if not id then return end
+    local section = "exo_fw_" .. id
+    if ini_sys:section_exist(section) then return section end
+end
+
+local function hud_setting(key)
+    local section = db.actor and suit_profile(db.actor:item_in_slot(7))
+    local value = section and ini_sys:r_string_ex(section, key)
+    if value and value ~= "off" then return value end
+end
+
+-- Only filter the status tile. RadiationRestore and protection are boosters.
+function dose_indicator()
+    return hud_setting("hud_dose") and actor_status.get_radiation(true) or 0
+end
+
+local function install_hud()
+    actor_status.prepare_indictors_list()
+    actor_status.indicators.Radiation.functor = {"exo_voice", "dose_indicator"}
+
+    -- Merge emission and ambient warnings into the same native HUD slot.
+    function surge_manager.CSurgeManager:displayIndicators(power)
+        level.set_exo_surge_indicator(power)
+    end
+end
+
 local surge_announced, blood_announced, blood_after, tracking
 
 -- Compatibility for clients without the ambient sensor API.
@@ -42,7 +71,7 @@ end
 local function reset()
     silence()
     initialized, equipped, bank, next_sample = false, nil, nil, nil
-    chime, firmware = nil, nil
+    chime, firmware, profile = nil, nil, nil
     surge_announced, blood_announced, tracking = false, false, false
     blood_after = nil
     for _, field in ipairs(fields) do
@@ -56,9 +85,16 @@ local function play_local(sound, delay)
     if sound:playing() then sound.volume = sound.volume * SUIT_GAIN end
 end
 
+local function clip(cue)
+    local name = profile and ini_sys:r_string_ex(profile, "voice_" .. cue)
+    if name ~= "off" then return name or cue end
+end
+
 local function play(cue)
+    local name = clip(cue)
+    if not name then return end
     silence()
-    voice = sound_object(bank .. cue)
+    voice = sound_object(bank .. name)
     current = cue
     chime = chime or sound_object("interface\\exo\\chime")
     local padding = lead_in[firmware]
@@ -83,7 +119,7 @@ local function sample_fields(actor, now)
         field.active = danger > 0 or (not ambient and field.contact_until and now < field.contact_until)
         if field.active then
             field.outside_since = nil
-            if not best or danger > highest then best, highest = field, danger end
+            if bank and clip(field.cue) and (not best or danger > highest) then best, highest = field, danger end
         elseif field.announced and not field.outside_since then
             field.outside_since = now
         end
@@ -106,7 +142,8 @@ local function update()
     if not initialized or changed then
         silence()
         initialized, equipped = true, id
-        firmware = outfit and ini_sys:r_string_ex(outfit:section(), "exo_firmware")
+        profile = suit_profile(outfit)
+        firmware = profile and ini_sys:r_string_ex(profile, "voice_bank")
         bank = banks[firmware]
         next_sample = nil
     end
@@ -155,6 +192,7 @@ local function update()
 end
 
 function on_game_start()
+    install_hud()
     if not level.get_ambient_zone_power then
         RegisterScriptCallback("on_before_hit_after_calcs", on_hit)
     end

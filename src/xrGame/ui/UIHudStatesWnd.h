@@ -65,6 +65,11 @@ private:
 	u32 m_timer_1sec;
 
 	bool m_fake_indicators_update;
+	enum Severity : u8 { Clear, Low, Moderate, High, Critical };
+	Severity m_indicator_color[it_max] = {};
+	Severity m_surge = Clear;
+	CUIStatic* m_rf_symbol = nullptr;
+	void RefreshHazardIcons(CActor* actor);
 	//	bool				m_cur_state_LA[it_max];
 	bool m_b_force_update;
 public:
@@ -89,8 +94,10 @@ public:
 	float get_main_sensor_value() { return m_radia_hit; }
 
 	void DrawZoneIndicators();
+	void DrawHazardIcons();
 	void FakeUpdateIndicatorType(u8 t, float power);
 	void EnableFakeIndicators(bool enable);
+	void SetSurgeIndicator(float power);
 
 	virtual CUIWindow* ui_cast_window() { return this; }
 

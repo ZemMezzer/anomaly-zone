@@ -96,6 +96,7 @@ void CUIGameCustom::Render()
 			item->Draw();
 	}
 	Window->Draw();
+	CUIHudStatesWnd* hazards = nullptr;
 	CEntity* pEntity = smart_cast<CEntity*>(Level().CurrentEntity());
 	if (pEntity)
 	{
@@ -113,10 +114,22 @@ void CUIGameCustom::Render()
 			}
 		}
 		if (GameIndicatorsShown() && psHUD_Flags.is(HUD_DRAW | HUD_DRAW_RT))
+		{
 			UIMainIngameWnd->Draw();
+			auto* view = smart_cast<CActor*>(Level().CurrentViewEntity());
+			auto* states = UIMainIngameWnd->get_hud_states();
+			if (view && view->g_Alive() && states && states->IsShown())
+				hazards = states;
+		}
 	}
+	// Exposure overlays are passive dialogs. Keep interactive windows above the HUD.
+	const bool foreground = hazards && !TopInputReceiver();
+	if (hazards && !foreground)
+		hazards->DrawHazardIcons();
 	m_pMessagesWnd->Draw();
 	DoRenderDialogs();
+	if (foreground)
+		hazards->DrawHazardIcons();
 }
 
 StaticDrawableWrapper* CUIGameCustom::AddCustomStatic(const char* id, bool singleInstance)

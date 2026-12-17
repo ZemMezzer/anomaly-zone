@@ -15,14 +15,23 @@ local actor = {
 }
 db = {actor=actor}
 ini_sys = {r_string_ex=function(_, section, key)
+    if section == "exo_fw_psi" and key == "voice_psi" then return "off" end
+    if section == "exo_fw_psi" or section == "exo_fw_vivian_en" then
+        return ({voice_bank="vivian_en",hud_dose="on",hud_psi=section=="exo_fw_psi" and "Psy_" or "RF_"})[key]
+    end
     assert(key=="exo_firmware")
+    if section=="psi_outfit" then return "psi" end
     if section=="exo_outfit" then return "vivian_en" end
 end}
+ini_sys.section_exist=function(_,s) return s=="exo_fw_psi" or s=="exo_fw_vivian_en" end
+actor_status={prepare_indictors_list=function() end, indicators={Radiation={},RadiationRestore={typ="booster"}},get_radiation=function(v) assert(v) return 3 end}
+local surgePower
+level.set_exo_surge_indicator=function(p) surgePower=p end
 function time_global() return now end
 function RegisterScriptCallback(name, fn) cb[name]=fn end
 zone_profiles = {busy=function() return busy end}
 zone_freeplay = {relocating=function() return travel end}
-surge_manager = {is_started=function() return surge end}
+surge_manager = {CSurgeManager={}, is_started=function() return surge end}
 local played, chimeActive, chimeStarted
 sound_object = setmetatable({s2d=5}, {__call=function(_,path)
     if path=="interface\\exo\\chime" then
@@ -222,4 +231,22 @@ for index,cue in ipairs({"radiation","chemicals","psi","heat"}) do
 end
 cb.actor_on_net_destroy()
 assert(not active and not chimeActive)
+local storm=surge_manager.CSurgeManager
+equip(nil)
+storm:displayIndicators(1)
+assert(surgePower==1 and dose_indicator()==0)
+assert(actor_status.indicators.RadiationRestore.typ=="booster")
+equip(90)
+storm:displayIndicators(1)
+assert(surgePower==1 and dose_indicator()==3)
+equip(91,"psi_outfit")
+storm:displayIndicators(1)
+storm:displayIndicators(0)
+assert(surgePower==0)
+ambient={[3]=1,[1]=.4}
+tick("radiation")
+cb.actor_on_net_destroy()
+equip(92,"plain")
+storm:displayIndicators(1)
+assert(surgePower==1 and dose_indicator()==0)
 print("exo_voice OK")

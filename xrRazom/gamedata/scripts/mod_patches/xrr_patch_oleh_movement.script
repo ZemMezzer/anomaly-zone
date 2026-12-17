@@ -34,7 +34,6 @@ local function exo_kind(avatar)
         local sec = outfit:section()
         local class = SYS_GetParam(0, sec, "repair_type", "default")
         if string.find(sec, "proto") then class = "outfit_exo_proto" end
-        if string.find(sec, "nosorog") then class = "outfit_exo_nosorog" end
         _outfit_id[id] = oid
         _outfit_kind[id] = oleh_sound_utils.exo_classes[class] or false
     end
