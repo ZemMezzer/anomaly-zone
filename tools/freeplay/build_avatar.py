@@ -703,7 +703,20 @@ def ach7_lining(shell):
  return encode(data.items())
 
 part('light',[ach7_lining(get('stalker_neutral_2_backpack_helm_tactic_nogas',2)[0])])
-part('gp5',get('stalker_neutral_2_gp5',3,1))
+def gp5_shell(block):
+ # The donor includes a partial face, two eyeballs and two small eye
+ # details behind opaque lenses. One eye shares a position with the face.
+ rows,v,ts=geom(block)
+ islands=parts([p+st.unpack_from('<2f',r,-8) for p,r in zip(v,rows)],ts)
+ hidden=[g for g in islands if len(g) in (322,70,2) and
+         all(1.68<v[j][1]<1.78 and .035<v[j][2]<.103 for t in g for j in t)]
+ if len(ts)==874 and not hidden:return block  # Cleaned GP-5 outfit donor
+ assert sorted(map(len,hidden))==[2,2,70,70,322]
+ discard={t for g in hidden for t in g}
+ return static_surface(dict(chunks(block)),rows,[t for t in ts if t not in discard])
+
+gp5,glass=get('stalker_neutral_2_gp5',3,1)
+part('gp5',[gp5_shell(gp5),glass])
 part('cloth',[extend_neck(face).replace(b'act_face_01',b'act_face_08')])
 base=child(exo)
 data,v,fs=geom(base[0])
@@ -719,7 +732,9 @@ for g in parts(v,fs):
 
 shell=dict(chunks(base[0]))
 shell[4]=st.pack('<I',3*len(hidden))+b''.join(st.pack('<HHH',*t) for t in fs if t in hidden)
-part('sealed',[encode(shell.items()),base[1],base[2]])
+# Keep only the hood and opaque lenses, even with an older donor mesh.
+assert b'act_stalker_nauch_glass' in dict(chunks(base[1]))[2]
+part('sealed',[encode(shell.items()),base[1]])
 gear={'none':True,'light':True,'ach7ex':True,'battle':True,'seva':False,'tactic':True,'resp':False,'gp5':False,'cloth':False,'sealed':False}
 helmets={}
 for k,items in dict(cloth='bandana cloth_mask rp_bala',gp5='resp respirator respirator_old respirator_gp5 ppm88 ranger',seva='protective',sealed='exo',light='hardhat hardhat_snag ach7',battle='battle',ach7ex='ach7ex',tactic='tactic m40 m50').items():
