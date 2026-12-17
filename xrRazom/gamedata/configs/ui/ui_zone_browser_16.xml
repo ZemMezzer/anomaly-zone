@@ -112,6 +112,8 @@
 <auto_static x="626" y="182" width="26" height="178" stretch="1"><texture x="612" y="580" width="30" height="222">ui\new_game\ui_new_game_popup</texture></auto_static>
 <auto_static x="22" y="96" width="264" height="30" stretch="1"><texture x="0" y="531" width="487" height="29">ui\ui_actor_multiplayer_game_menu</texture></auto_static>
 <auto_static x="22" y="165" width="264" height="38" stretch="1"><texture x="0" y="531" width="487" height="29">ui\ui_actor_multiplayer_game_menu</texture></auto_static>
+<auto_static x="22" y="342" width="264" height="38" stretch="1"><texture x="0" y="531" width="487" height="29">ui\ui_actor_multiplayer_game_menu</texture></auto_static>
+<auto_static x="22" y="430" width="264" height="38" stretch="1"><texture x="0" y="531" width="487" height="29">ui\ui_actor_multiplayer_game_menu</texture></auto_static>
 <auto_static x="304" y="78" width="1" height="407" stretch="1"><texture a="200" r="105" g="110" b="96">ui_inGame2_white_rect</texture></auto_static>
 </maker>
 <maker_title x="14" y="6" width="272" height="35"><text font="graffiti22" r="242" g="232" b="209" align="c" vert_align="c"/></maker_title>
@@ -120,19 +122,27 @@
 <call x="29" y="96" width="250" height="30"><text font="letterica18" r="244" g="242" b="222" align="l" vert_align="c"/></call>
 <group_title x="334" y="62" width="264" height="23"><text font="letterica18" r="219" g="169" b="90" align="l" vert_align="c"/></group_title>
 <loadout_title x="22" y="141" width="264" height="23"><text font="letterica18" r="219" g="169" b="90" align="l" vert_align="c"/></loadout_title>
+<death_money_title x="22" y="318" width="264" height="23"><text font="letterica18" r="219" g="169" b="90" align="l" vert_align="c"/></death_money_title>
+<death_items_title x="22" y="406" width="264" height="23"><text font="letterica18" r="219" g="169" b="90" align="l" vert_align="c"/></death_items_title>
 <spawn_title x="334" y="311" width="264" height="23"><text font="letterica18" r="219" g="169" b="90" align="l" vert_align="c"/></spawn_title>
 <group_left x="334" y="90" width="28" height="30" stretch="1"><texture>ui_button_arrow_left</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></group_left>
 <loadout_left x="22" y="170" width="28" height="30" stretch="1"><texture>ui_button_arrow_left</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></loadout_left>
+<death_money_left x="22" y="347" width="28" height="30" stretch="1"><texture>ui_button_arrow_left</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></death_money_left>
+<death_items_left x="22" y="435" width="28" height="30" stretch="1"><texture>ui_button_arrow_left</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></death_items_left>
 <group_right x="568" y="90" width="28" height="30" stretch="1"><texture>ui_button_arrow_right</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></group_right>
 <loadout_right x="256" y="170" width="28" height="30" stretch="1"><texture>ui_button_arrow_right</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></loadout_right>
+<death_money_right x="256" y="347" width="28" height="30" stretch="1"><texture>ui_button_arrow_right</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></death_money_right>
+<death_items_right x="256" y="435" width="28" height="30" stretch="1"><texture>ui_button_arrow_right</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></death_items_right>
 <group_current x="364" y="86" width="204" height="38"><text font="letterica18" r="235" g="233" b="218" align="c" vert_align="c"/></group_current>
 <loadout_current x="52" y="165" width="204" height="38"><text font="letterica18" r="235" g="233" b="218" align="c" vert_align="c"/></loadout_current>
+<death_money_current x="52" y="342" width="204" height="38"><text font="letterica18" r="235" g="233" b="218" align="c" vert_align="c"/></death_money_current>
+<death_items_current x="52" y="430" width="204" height="38"><text font="letterica18" r="235" g="233" b="218" align="c" vert_align="c"/></death_items_current>
 <spawn_left x="334" y="339" width="28" height="30" stretch="1"><texture>ui_button_arrow_left</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></spawn_left>
 <spawn_right x="568" y="339" width="28" height="30" stretch="1"><texture>ui_button_arrow_right</texture><text font="letterica18" align="c" vert_align="c" r="219" g="169" b="90"/><text_color><e r="219" g="169" b="90" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></spawn_right>
 <spawn_current x="364" y="335" width="204" height="38" complex_mode="1"><text font="letterica16" r="235" g="233" b="218" align="c" vert_align="c"/></spawn_current>
 <badge x="437" y="134" width="57" height="76" stretch="1"><texture>ui_inGame2_no_data</texture></badge>
 <lore complex_mode="1" x="334" y="218" width="264" height="89"><text font="letterica16" r="235" g="233" b="218" align="l" vert_align="t"/></lore>
-<loadout_desc complex_mode="1" x="22" y="224" width="264" height="235"><text font="letterica16" r="235" g="233" b="218" align="l" vert_align="t"/></loadout_desc>
+<loadout_desc complex_mode="1" x="22" y="224" width="264" height="88"><text font="letterica16" r="235" g="233" b="218" align="l" vert_align="t"/></loadout_desc>
 <kit_title x="324" y="68" width="274" height="23"><text font="letterica18" r="219" g="169" b="90" align="l" vert_align="c"/></kit_title>
 <gear x="324" y="98" width="274" height="386" stretch="1"><texture>ui_inGame2_picture_window</texture></gear>
 <maker_error x="22" y="492" width="576" height="24"><text font="letterica16" r="236" g="151" b="105" align="l" vert_align="c"/></maker_error>

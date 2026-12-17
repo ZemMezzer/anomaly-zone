@@ -171,4 +171,12 @@
     <string id="ui_zone_name_fragile"><text>Хрупкий</text></string>
     <string id="ui_zone_desc_fragile"><text>Низкий болевой порог мешает вам сохранять самообладание при тяжёлых ранениях.</text></string>
     <string id="ui_zone_fragile"><text>%c[255,204,0,51]•%c[default] Удвоенный шанс выронить оружие при получении сильного урона.\n%c[255,204,0,51]•%c[default] Бюреры и контролёры гарантированно выбивают оружие особыми атаками.</text></string>
+    <string id="ui_zone_death_money"><text>Потеря денег при смерти</text></string>
+    <string id="ui_zone_death_items"><text>Выпадение вещей при смерти</text></string>
+    <string id="ui_zone_death_0"><text>Нет</text></string>
+    <string id="ui_zone_death_gear"><text>Снаряжение</text></string>
+    <string id="ui_zone_death_pack"><text>Содержимое рюкзака</text></string>
+    <string id="ui_zone_death_all"><text>Всё</text></string>
+    <string id="ui_zone_death_site"><text>Место смерти</text></string>
+    <string id="ui_zone_death_fee"><text>Со счёта списано %d руб.</text></string>
 </string_table>

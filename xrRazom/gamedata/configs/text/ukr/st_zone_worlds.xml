@@ -78,4 +78,12 @@
     <string id="ui_zone_name_fragile"><text>Крихкий</text></string>
     <string id="ui_zone_desc_fragile"><text>Низький больовий поріг заважає вам зберігати самовладання при тяжких пораненнях.</text></string>
     <string id="ui_zone_fragile"><text>%c[255,204,0,51]•%c[default] Удвічі більший шанс упустити зброю при отриманні значної шкоди.\n%c[255,204,0,51]•%c[default] Бюрери й контролери гарантовано вибивають зброю особливими атаками.</text></string>
+    <string id="ui_zone_death_money"><text>Втрата грошей після смерті</text></string>
+    <string id="ui_zone_death_items"><text>Втрата речей після смерті</text></string>
+    <string id="ui_zone_death_0"><text>Ні</text></string>
+    <string id="ui_zone_death_gear"><text>Спорядження</text></string>
+    <string id="ui_zone_death_pack"><text>Вміст рюкзака</text></string>
+    <string id="ui_zone_death_all"><text>Усе</text></string>
+    <string id="ui_zone_death_site"><text>Місце смерті</text></string>
+    <string id="ui_zone_death_fee"><text>З рахунку списано %d руб.</text></string>
 </string_table>

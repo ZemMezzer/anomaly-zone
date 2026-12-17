@@ -134,6 +134,16 @@ function ZoneBrowser:__init(owner) super()
     self.loadout_desc=label("loadout_desc",maker)
     button("loadout_left",maker,"loadout_left",function(d) d:pick_kit(-1) end)
     button("loadout_right",maker,"loadout_right",function(d) d:pick_kit(1) end)
+    for _,key in ipairs({"death_money","death_items"}) do
+        local k=key
+        label(k.."_title",maker,k)
+        self[k.."_current"]=label(k.."_current",maker)
+        for _,side in ipairs({"left","right"}) do
+            local delta=side=="left" and -1 or 1
+            local id=k.."_"..side
+            button(id,maker,id,function(d) d:pick_penalty(k,delta) end)
+        end
+    end
     self.call=xml:InitEditBox("call",maker)
     self.badge=xml:InitStatic("badge",create)
     self.lore=label("lore",create)
@@ -638,10 +648,21 @@ function ZoneBrowser:editor()
     return e
 end
 
+function ZoneBrowser:pick_penalty(key,delta)
+    local options=zone_death.options[key]
+    local i=((self[key] or 1)-1+delta)%#options+1
+    self[key]=i
+    local value=options[i]
+    self[key.."_current"]:SetText(type(value)=="number" and value>0 and value.."%" or tr("death_"..value))
+end
+
 function ZoneBrowser:new_character()
     if self.submitted then return end
     self.traits=""
     self.trait_button:TextControl():SetText(tr("traits"))
+    self.death_money,self.death_items=1,1
+    self:pick_penalty("death_money",0)
+    self:pick_penalty("death_items",0)
     self.kit_index=1
     self.call:SetText("")
     self.maker_error:SetText("")
@@ -698,7 +719,8 @@ function ZoneBrowser:begin_character()
     if name=="" or #name>32 or name:find('[%c%%";]') then self.maker_error:SetText(tr("badcall")) return end
     if self.submitted then return end
     if self.world.file and not valid_saved_game(self.world.file) then self.maker_error:SetText(tr("invalid")) return end
-    local id=zone_profiles.create_character(name,self.traits,self.sections)
+    local id=zone_profiles.create_character(name,self.traits,self.sections,
+        zone_death.options.death_money[self.death_money],zone_death.options.death_items[self.death_items])
     if not id then self.maker_error:SetText(tr("invalid")) return end
     self.entries=characters()
     self:enter(id)

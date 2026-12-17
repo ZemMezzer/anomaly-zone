@@ -227,6 +227,7 @@ local function spawn_body(actor)
 end
 
 local function fall()
+    active.penalty,active.fee=zone_profiles.apply_death_penalty()
     active.body=spawn_body(db.actor)
 end
 
@@ -484,13 +485,14 @@ local function tick()
     end
     if not active then return end
     if active.fall then active.fall=nil fall() active.start=now elseif active.body then follow_head() end
+    local moving_items=zone_death.transferring(now)
     local dt=now-active.start
     if dt<2500 then
         level.set_pp_effector_factor(BLACK,math.max(0.001,(dt-1750)/750))
     elseif not active.black then
         level.set_pp_effector_factor(BLACK,1)
         active.black=now
-    elseif not active.moved and now-active.black>=250 then
+    elseif not active.moved and now-active.black>=250 and not moving_items then
         if not clear_landing(active.pos) then
             active.pos=destination(db.actor:position()) or active.pos
         end
@@ -502,7 +504,14 @@ local function tick()
     elseif active.moved then
         local elapsed=now-active.moved
         if elapsed>=1700 then
+            local penalty,fee=active.penalty,active.fee
             cleanup()
+            zone_profiles.refresh_portrait()
+            if penalty then zone_profiles.capture() end
+            if fee and fee>0 then
+                db.actor:give_game_news(game.translate_string("ui_zone_death_money"),
+                    string.format(game.translate_string("ui_zone_death_fee"),fee),"ui_inGame2_Dengi_otdani",0,5000)
+            end
             if XrrHosting or XrrIsConnected() then XrrNet():AfterFreeplayRespawn() end
             checkpoint_due=now+2500
             printf("[ZoneCoop] Respawn complete")
@@ -518,6 +527,7 @@ function on_game_start()
         dynamic_news_manager.update_settings()
     end
     zone_profiles.start()
+    zone_death.start(function() checkpoint_due=time_global()+2500 end)
     watch_save()
     RegisterScriptCallback("actor_on_first_update",function()
         ready=true

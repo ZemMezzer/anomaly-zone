@@ -171,4 +171,12 @@
     <string id="ui_zone_name_fragile"><text>Fragile</text></string>
     <string id="ui_zone_desc_fragile"><text>A low pain threshold makes it hard to keep your composure when badly wounded.</text></string>
     <string id="ui_zone_fragile"><text>%c[255,204,0,51]•%c[default] Heavy damage doubles your chance of dropping your weapon.\n%c[255,204,0,51]•%c[default] Special attacks by burers and controllers always disarm you.</text></string>
+    <string id="ui_zone_death_money"><text>Money lost on death</text></string>
+    <string id="ui_zone_death_items"><text>Items dropped on death</text></string>
+    <string id="ui_zone_death_0"><text>None</text></string>
+    <string id="ui_zone_death_gear"><text>Equipped gear</text></string>
+    <string id="ui_zone_death_pack"><text>Backpack contents</text></string>
+    <string id="ui_zone_death_all"><text>Everything</text></string>
+    <string id="ui_zone_death_site"><text>Death location</text></string>
+    <string id="ui_zone_death_fee"><text>%d rubles deducted from your account.</text></string>
 </string_table>

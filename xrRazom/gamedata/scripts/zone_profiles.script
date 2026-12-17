@@ -33,15 +33,30 @@ function list()
     return out
 end
 
-function portrait(p)
-    if p and p.portrait then return p.portrait end
-    for _,row in ipairs(p and p.items or {}) do
-        if row.slot==7 and ini_sys:section_exist(row.sec) then
-            local icon=ini_sys:r_string_ex(row.sec,"character_portrait")
-            if icon and icon~="" then return icon end
-        end
+local default_icon="ui_inGame2_no_data"
+local function outfit_icon(section)
+    if section and ini_sys:section_exist(section) then
+        local icon=ini_sys:r_string_ex(section,"character_portrait")
+        if icon and icon~="" then return icon end
     end
-    return "ui_inGame2_no_data"
+    return default_icon
+end
+
+function portrait(p)
+    for _,row in ipairs(p and p.items or {}) do
+        if row.slot==7 then return outfit_icon(row.sec) end
+    end
+    return default_icon
+end
+
+-- The binder stores the fallback for unequipping, never a previous outfit.
+local last_outfit
+function refresh_portrait()
+    local a=db.actor
+    local outfit=a:item_in_slot(7)
+    last_outfit=outfit and outfit:section() or false
+    db.actor_binder.character_icon=default_icon
+    a:set_character_icon(outfit_icon(last_outfit))
 end
 
 local population = {0.5, 0.75, 1}
@@ -152,8 +167,9 @@ local function apply_personal(p,a)
 end
 
 -- The showcase and the initial character file use the same immutable list.
-function create_character(name,traits,sections)
+function create_character(name,traits,sections,percent,items)
     local p={traits=traits,rev=1,time=os.time(),items={},money=1600}
+    p.death=zone_death.rules(percent,items)
     for _,sec in ipairs(sections) do
         if not ini_sys:section_exist(sec) then return end
         local row={sec=sec,cond=1,up={}}
@@ -173,14 +189,19 @@ local function portable(o)
         or s:match("^anim_") or s:match("^fake_") or s:match("^item_hand_"))
 end
 
+function apply_death_penalty()
+    local p=profile and get(profile)
+    if p then return zone_death.begin(p.death,portable) end
+end
+
 local function snapshot(id)
     local a=db.actor
     local ids={}
     local prev=get(id)
-    local p={id=id,traits=zone_traits.active(),rev=(prev and prev.rev or 0)+1,time=os.time(),items={},
+    local p={id=id,death=prev and prev.death,traits=zone_traits.active(),rev=(prev and prev.rev or 0)+1,time=os.time(),items={},
         name=alife():actor():character_name(),
         played_ms=(prev and prev.played_ms or 0),
-        money=a:money(),icon=a:character_icon()}
+        money=a:money()}
     personal(p,a)
     if guest then p.name=guest_name elseif profile_name then p.name=profile_name end
     local slots={}
@@ -204,7 +225,6 @@ local function snapshot(id)
         row.meta=xrr_item_mdata_capture(o:id(),true)
         p.items[#p.items+1]=row
     end,nil)
-    p.portrait=portrait(p)
     if zos_storage then
         local tmp={}
         zos_storage.save_state(tmp)
@@ -216,7 +236,7 @@ end
 
 local final_saved
 local function capture_current(disconnecting)
-    if final_saved or zone_freeplay.falling() or not profile or job or not db.actor or not db.actor:alive() or (guest and not disconnecting and not XrrIsConnected()) or (not guest and XrrIsConnected()) then return end
+    if final_saved or (not disconnecting and zone_freeplay.falling()) or not profile or job or not db.actor or not db.actor:alive() or (guest and not disconnecting and not XrrIsConnected()) or (not guest and XrrIsConnected()) then return end
     local p,ids=snapshot(profile)
     local now=time_global()
     p.played_ms=p.played_ms+math.max(0,now-(played_since or now))
@@ -496,7 +516,7 @@ local function finish(j)
     a:give_money(p.money-a:money())
     if not guest then alife():actor():set_character_name(p.name) end
     apply_personal(p,a)
-    if p.icon and p.icon~="" then db.actor_binder.character_icon=p.icon a:set_character_icon(p.icon) end
+    refresh_portrait()
     local _,_,_,_,faction=selection()
     if guest then faction=XrrNet():PendingJoinFaction() end
     if faction and faction~="" then gameplay_disguise.update_default(faction,true,true) end
@@ -591,6 +611,10 @@ local function advance(j)
 end
 
 local function tick()
+    if profile and not job and GameLoaded and db.actor then
+        local outfit=db.actor:item_in_slot(7)
+        if (outfit and outfit:section() or false)~=last_outfit then refresh_portrait() end
+    end
     local now=time_global()
     if waiting and GameLoaded and now>wait_until and not zone_freeplay.enabled() then
         waiting=nil
@@ -645,6 +669,6 @@ function start()
         local p=capture()
         captured=p and p.source_ids
     end)
-    RegisterScriptCallback("actor_on_net_destroy",function() if job then level.enable_input() end profile=nil job=nil waiting=nil guest=nil final_saved=nil end)
+    RegisterScriptCallback("actor_on_net_destroy",function() if job then level.enable_input() end last_outfit=nil profile=nil job=nil waiting=nil guest=nil final_saved=nil end)
 end
 function enter() return init() end

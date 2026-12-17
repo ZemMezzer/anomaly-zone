@@ -1,0 +1,157 @@
+-- Rules belong to a character. The host owns the physical bags and their map spots.
+options={death_money={0,5,10,20,50,75,100},death_items={0,"gear","pack","all"}}
+local section="zone_death_bag"
+local request,reply="zone:deathbag","zone:deathbox"
+local requests,empty_since,next_check={},{},0
+local pending,save_world
+
+local function choice(list,value)
+    for _,v in ipairs(list) do if v==value then return v end end
+    return 0
+end
+
+function rules(percent,items)
+    return {money=choice(options.death_money,percent),items=choice(options.death_items,items)}
+end
+
+local function collect(actor,mode,portable)
+    local ids,slots={},{}
+    if mode==0 then return ids end
+    for i=1,13 do
+        local item=actor:item_in_slot(i)
+        if item then slots[item:id()]=i end
+    end
+    actor:iterate_inventory(function(_,item)
+        if slots[item:id()]==8 then return end -- Only the slotted PDA is protected.
+        if not portable(item) or ini_sys:r_bool_ex(item:section(),"quest_item",false) then return end
+        local equipped=slots[item:id()] or actor:is_on_belt(item)
+        if mode=="all" or (mode=="gear" and equipped) or (mode=="pack" and not equipped) then
+            ids[#ids+1]=item:id()
+        end
+    end,nil)
+    return ids
+end
+
+local function spawn(owner)
+    local w=alife_storage_manager.get_state().zone_freeplay_world
+    if not w then return end
+    local se=alife():create(section,owner:position(),owner:level_vertex_id(),owner:game_vertex_id())
+    if not se then return end
+    w.death_bags=w.death_bags or {}
+    w.death_bags[se.id]="waiting"
+    empty_since[se.id]=time_global()
+    return se.id
+end
+
+local function host_request(token,sender)
+    if not XrrIsHost() or sender=="host" or not token:match("^%d+$") or #token>16 then return end
+    local now=time_global()
+    local last=requests[sender]
+    if not last or last.token~=token then
+        if last and now-last.at<5000 then return end
+        local id=XrrPlayers():PeerAvatarId(sender)
+        local avatar=id and id>0 and level.object_by_id(id)
+        if not avatar then return end
+        local box=spawn(avatar)
+        if not box then return end
+        last={id=box,token=token,at=now}
+        requests[sender]=last
+    end
+    xrr_script_event.send(reply,sender,token..":"..last.id)
+end
+
+local function receive(data,sender)
+    if sender~="host" or not pending or not XrrIsConnected() then return end
+    local token,id=data:match("^(%d+):(%d+)$")
+    if token==pending.token then pending.box=tonumber(id) end
+end
+
+function begin(settings,portable)
+    if not settings then return end
+    local rule=rules(settings.money,settings.items)
+    local a=db.actor
+    local fee=math.floor(a:money()*rule.money/100)
+    if fee>0 then a:give_money(-fee) end
+    local ids=collect(a,rule.items,portable)
+    if #ids==0 then return fee>0,fee end
+    local now=time_global()
+    pending={ids=ids,token=tostring(now),retry=now,expires=now+10000,peer=XrrIsConnected()}
+    if not pending.peer then pending.box=spawn(a) end
+    return true,fee
+end
+
+-- Wait for the exact host entity. Two players can die at the same coordinates.
+function transferring(now)
+    local p=pending
+    if not p then return false end
+    if now>=p.expires then
+        printf("! [ZoneDeath] Transfer timed out, leaving untransferred items with owner")
+        pending=nil
+        return false
+    end
+    if p.peer and not p.box and now>=p.retry then
+        p.retry=now+1000
+        xrr_script_event.send(request,"host",p.token)
+    end
+    local box=p.box and level.object_by_id(p.box)
+    if not box or box:section()~=section then return true end
+    local actor=db.actor
+    local remaining=false
+    for _,id in ipairs(p.ids) do
+        local item=level.object_by_id(id)
+        local parent=item and item:parent()
+        if parent and parent:id()==actor:id() then
+            remaining=true
+            if not p.sent then actor:transfer_item(item,box) end
+        end
+    end
+    p.sent=true
+    if not remaining then pending=nil end
+    return remaining
+end
+
+local function monitor()
+    if XrrIsConnected() or not GameLoaded or time_global()<next_check then return end
+    local now=time_global()
+    next_check=now+250
+    local w=alife_storage_manager.get_state().zone_freeplay_world
+    if not w or not w.death_bags then return end
+    for id,state in pairs(w.death_bags) do
+        local se=alife():object(id)
+        local box=level.object_by_id(id)
+        if not se or se:section_name()~=section then
+            w.death_bags[id],empty_since[id]=nil,nil
+        elseif not box then
+            empty_since[id]=nil
+        elseif not box:is_inv_box_empty() then
+            empty_since[id]=nil
+            if state=="waiting" then
+                level.map_add_object_spot_ser(id,"treasure","ui_zone_death_site")
+                w.death_bags[id]="filled"
+                if save_world then save_world() end
+            end
+        else
+            -- Let initial replication and queued inventory moves settle before removing the shell.
+            empty_since[id]=empty_since[id] or now
+            if now-empty_since[id]>=(state=="waiting" and 15000 or 750) then
+                w.death_bags[id],empty_since[id]=nil,nil
+                level.map_remove_object_spot(id,"treasure")
+                alife():release(se,true)
+                if state=="filled" and save_world then save_world() end
+            end
+        end
+    end
+end
+
+function start(schedule_save)
+    save_world=schedule_save
+    xrr_script_event.register(request,host_request)
+    xrr_script_event.register(reply,receive)
+    RegisterScriptCallback("actor_on_update",monitor)
+    RegisterScriptCallback("actor_on_item_take_from_box",function(box)
+        if box and box:section()==section and box:is_inv_box_empty() then hide_hud_inventory() end
+    end)
+    RegisterScriptCallback("actor_on_net_destroy",function()
+        requests,empty_since,next_check,pending={},{},0,nil
+    end)
+end

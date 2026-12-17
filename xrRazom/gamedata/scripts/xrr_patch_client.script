@@ -730,6 +730,7 @@ function apply()
     -- Player stashes (inv_backpack) persist until empty, unlike treasure spots.
     RegisterScriptCallback("actor_on_item_take_from_box", function(box, itm)
         if not box then return end
+        if box:section() == "zone_death_bag" then return end -- Host removes the spot with the empty bag.
         if box:section() == "inv_backpack" and not box:is_inv_box_empty() then
             return
         end
