@@ -1136,6 +1136,33 @@ float CActor::currentFOV()
 
 #include "UI\UIInventoryUtilities.h"
 
+// The owner chooses the model. Peer avatars consume the exact same key via
+// PLAYER_EQUIPPED, including when their inventory replicas are not ready yet.
+extern LPCSTR zone_actor_face();
+
+static void update_player_appearance(CActor& actor)
+{
+    if (&actor != Level().CurrentEntity() || !actor.g_Alive() || xrr_is_player_dummy(actor.ID()))
+        return;
+    CCustomOutfit* suit = actor.GetOutfit();
+    if (suit && !suit->bIsHelmetAvaliable) return;
+    LPCSTR section = suit ? suit->cNameSect().c_str() : "bare";
+    if (!pSettings->line_exist("az_outfits", section)) return;
+    LPCSTR body = pSettings->r_string("az_outfits", section);
+    auto* helmet = actor.inventory().ItemFromSlot(HELMET_SLOT);
+    LPCSTR gear = "none";
+    if (helmet)
+    {
+        LPCSTR item = helmet->object().cNameSect().c_str();
+        if (pSettings->line_exist("az_helmets", item))
+            gear = pSettings->r_string("az_helmets", item);
+    }
+    string256 key;
+    xr_sprintf(key, "actors\\az_player\\%s~%s~%s", body, zone_actor_face(), gear);
+    if (actor.cNameVisual().size() && !strcmp(actor.cNameVisual().c_str(), key)) return;
+    actor.ChangeVisual(key);
+}
+
 void CActor::UpdateCL()
 {
 	PROF_EVENT("CActor UpdateCL", PROF_CAT(GameLogic));
@@ -1160,6 +1187,7 @@ void CActor::UpdateCL()
 	}
 
 	UpdateInventoryOwner(Device.dwTimeDelta);
+	update_player_appearance(*this);
 
 	if (m_feel_touch_characters > 0)
 	{

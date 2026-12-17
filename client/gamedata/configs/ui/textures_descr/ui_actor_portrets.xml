@@ -321,9 +321,6 @@
         <texture id="ui_inGame2_dolg_prototip_psz9d"  x="3135" y="540" width="165" height="108" />
         <texture id="ui_inGame2_actor_loner_antigaz"  x="2970" y="540" width="165" height="108" />
         <texture id="ui_inGame2_dolg_3_skatus"  x="2805" y="540" width="165" height="108" />
-        <texture id="ui_inGame2_loner_light_metro_suit"  x="615" y="1044" width="123" height="87" />
-        <texture id="ui_inGame2_light_metro_all_suit"  x="615" y="1131" width="123" height="87" />
-        <texture id="ui_inGame2_heavy_metro_all_suit"  x="615" y="1131" width="123" height="87" />
         <texture id="ui_inGame2_freedom_ranger"  x="2640" y="540" width="165" height="108" />
         <texture id="ui_inGame2_dolg_ranger"  x="2475" y="540" width="165" height="108" />
         <texture id="ui_inGame2_stalker_ecolog_proto"  x="615" y="957" width="123" height="87" />

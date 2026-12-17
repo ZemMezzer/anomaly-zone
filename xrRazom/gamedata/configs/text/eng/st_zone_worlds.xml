@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
+    <string id="ui_zone_face"><text>Appearance</text></string>
     <string id="ui_zone_play"><text>Play</text></string>
     <string id="ui_zone_start_expedition"><text>Start Expedition</text></string>
     <string id="ui_zone_world"><text>Expedition</text></string>

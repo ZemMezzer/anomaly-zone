@@ -340,7 +340,7 @@
 	
 <specific_character id="sim_default_killer_2_default_13" team_default = "1">
 #include "gameplay\profiles\character_desc_killer_2.xml"
-    <icon>ui_inGame2_loner_light_metro_suit</icon>
+    <icon>ui_inGame2_stalker_merc_gas</icon>
     <snd_config>characters_voice\human\killer_3\</snd_config>
     <visual>actors\stalker_merc\stalker_merc_6</visual>
 </specific_character>
@@ -446,7 +446,7 @@
 	
 <specific_character id="sim_default_killer_3_default_6" team_default = "1">
 #include "gameplay\profiles\character_desc_killer_3.xml"
-    <icon>ui_inGame2_loner_light_metro_suit</icon>
+    <icon>ui_inGame2_stalker_merc_gas</icon>
     <snd_config>characters_voice\human\killer_3\</snd_config>
     <visual>actors\stalker_merc\stalker_merc_6</visual>
 </specific_character>

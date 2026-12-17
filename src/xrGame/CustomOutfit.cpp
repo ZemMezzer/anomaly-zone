@@ -310,6 +310,10 @@ void CCustomOutfit::ApplySkinModel(CActor* pActor, bool bDress, bool bHUDOnly)
 	if (xrr_is_player_dummy(pActor->ID()))
 		return;
 
+	// Resolve both slots together after inventory transfers have settled.
+	if (pActor == Level().CurrentEntity() && pSettings->line_exist("az_outfits", bDress ? *cNameSect() : "bare") && (!bDress || bIsHelmetAvaliable))
+		bHUDOnly = true;
+
 	if (bDress)
 	{
 		if (!bHUDOnly && m_ActorVisual.size())
