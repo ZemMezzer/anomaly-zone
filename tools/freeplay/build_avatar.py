@@ -52,7 +52,7 @@ def bones(f):
 allfiles={p.stem:p for base in [archive,root] for p in base.glob('*/*.ogf')}
 cfg=(args.configs or args.base/'configs')/'items/outfits'
 catalog={}
-integrated=set()
+prototypes={}
 for p in sorted(cfg.glob('*.ltx')):
  for sec,block in re.findall(r'^\[([^\]]+)\]([^\[]+)',p.read_text('cp1251',errors='replace'),re.M):
   m=re.search(r'^\s*actor_visual\s*=\s*([^;\s]+)',block,re.M)
@@ -60,8 +60,8 @@ for p in sorted(cfg.glob('*.ltx')):
   name=Path(m[1]).stem
   closed='outfit_restrictions_3' in block or 'outfit_restrictions_2' in block or 'outfit_restrictions_1' in block or re.search(r'helmet_avaliable\s*=\s*false',block)
   if sec.endswith('proto_exo_outfit'):
-   integrated.add(sec)
-  if closed or sec in integrated or sec=='ghillie_outfit':continue
+   prototypes[sec]=name
+  if closed or sec=='ghillie_outfit':continue
   catalog.setdefault(name,[]).append(sec)
 
 catalog['stalker_hero_1']=['bare']
@@ -308,7 +308,8 @@ def red_collar(d,rows,pts,keep):
  return encode(patch.items()),[t for t in keep if moving.isdisjoint(t)]
 
 collar_material=b'act\\act_ryukzak_black\0models\\model\0'
-low_necks=packs | strip_rig | tank_valves
+proto_bodies=set(prototypes.values())
+low_necks=packs | strip_rig | tank_valves | proto_bodies
 
 def neck_band(patch,rev):
  # Only low-cut outfits need the undercollar. Keep the base on the torso, then
@@ -392,6 +393,9 @@ def cut(f):
  total=0
  for i,b in child(f).items():
   d=dict(chunks(b))
+  # Keep all servos and shoulder braces, including the high ones.
+  if f.stem in proto_bodies and d[2].split(b'\0')[0].endswith(b'\\act_exoskeleton'):
+   continue
   fmt,n=st.unpack_from('<II',d[3])
   stride=(len(d[3])-8)//n
   fmt={60:1,64:2,70:3,76:4}[stride]
@@ -483,7 +487,7 @@ def cut(f):
   result.append((0x7000,fitted_collar(f.stem,lining(candidates,rev),rim)))
  elif f.stem in low_necks:
   _,rim=max(pair for _,_,pts,ts in candidates for pair in loops(pts,ts))
-  assert len(rim)==12,f
+  assert len(rim)==(10 if f.stem in ('stalker_soldier_9_proto','stalker_dolg_2_proto') else 12),f
   patch=fitted_collar(f.stem,lining(candidates,rev),rim,rev)
   patch=neck_band(patch,rev)
   if f.stem=='stalker_merc_sun1_old':
@@ -742,8 +746,8 @@ for k,items in dict(cloth='bandana cloth_mask rp_bala',gp5='resp respirator resp
 def section(name,entries):
  return '['+name+']\n'+''.join(f'{k} = {str(v).lower()}\n' for k,v in sorted(entries.items()))+'\n'
 cfgtext=section('az_bodies',bodies)+section('az_outfits',outfits)+section('az_faces',dict.fromkeys(faces,True))+section('az_gear',gear)+section('az_helmets',helmets)
-for sec in sorted(integrated):
- cfgtext+=f'![{sec}]\nhelmet_avaliable = false\n\n'
+for sec in sorted(prototypes):
+ cfgtext+=f'![{sec}]\nhelmet_avaliable = true\nvisual = dynamics\\outfit\\az_{sec}\n\n'
 (args.output/'configs/mod_system_az_player.ltx').write_text(cfgtext,encoding='ascii')
 print(len(bodies),len(outfits),len(helmets))
 
