@@ -31,6 +31,8 @@ inline bool assemble(IReader& source, LPCSTR body, LPCSTR face, LPCSTR gear, CMe
     if (exposed && !head.open(face, ".part")) return false;
     if (strcmp(gear,"none") && !helmet.open(gear, ".part")) return false;
 
+    // Same fit as the original liner, using the player's own face and neck.
+    const bool sphere = !strcmp(gear, "battle") || !strcmp(gear, "tactic");
     CMemoryWriter parts;
     u32 count = 0;
     if (!source.find_chunk(OGF_CHILDREN)) return false;
@@ -88,7 +90,8 @@ inline bool assemble(IReader& source, LPCSTR body, LPCSTR face, LPCSTR gear, CMe
             if (!size) break;
             const u32 start = parts.tell() + 8;
             parts.w_chunk(count++, extra->pointer(), size);
-            if (!reversed && lift == 0.f) continue;
+            const bool fitHead = sphere && extra == head.data;
+            if (!reversed && lift == 0.f && !fitHead) continue;
             // Move the private copy only. Head and headwear must stay aligned.
             IReader surface(parts.pointer() + start, size);
             const u32 bytes = surface.find_chunk(OGF_VERTICES);
@@ -107,6 +110,11 @@ inline bool assemble(IReader& source, LPCSTR body, LPCSTR face, LPCSTR gear, CMe
                 // and the entire tangent frame, leaving weights and UVs intact.
                 Fvector frame[4];
                 CopyMemory(frame, row, sizeof(frame));
+                if (fitHead)
+                {
+                    frame[0].x *= 0.93f;
+                    frame[0].z = frame[0].z * 0.78f - 0.004f;
+                }
                 if (reversed)
                     for (auto& axis : frame)
                     {
