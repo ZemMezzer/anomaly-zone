@@ -567,6 +567,34 @@ def head_surface(block,hood=None,scale=None):
   islands=parts([p+st.unpack_from('<ff',r,-8) for p,r in zip(v,rows)],ts)
   ts=[t for g in islands if (hood!='seva' or len(g)>4) and all(v[j][1]>1.55 and abs(v[j][0])<.12 for t in g for j in t) for t in g]
   assert len(ts)=={'seva':230,'sphere':256}[hood]
+  if hood=='sphere':
+   # The M12 donor's neck and chin flap overlap the separate balaclava.
+   # Both UV islands reach below the shell. Keep the underside of the rim.
+   neck=[g for g in islands if g[0] in ts and min(v[j][1] for t in g for j in t)<1.63]
+   assert sorted(map(len,neck))==[4,22]
+   discard={t for g in neck for t in g}
+   ts=[t for t in ts if t not in discard]
+   # Match the drop of the Sphere 08 shell and turn its underside
+   # inward to the head. Move both UV copies of every rim vertex.
+   # Keys are the M12 donor positions in mm (absolute X, Y, Z).
+   rim={
+    (1,1702,-88):(0,1668,-91),
+    (53,1697,-77):(55,1663,-79),(52,1697,-77):(55,1663,-79),
+    (76,1685,-55):(77,1658,-57),(74,1685,-55):(77,1658,-57),
+    (91,1671,-22):(91,1656,-22),(90,1671,-22):(91,1656,-22),
+    (1,1708,-66):(0,1652,-52),
+    (51,1704,-51):(31,1650,-40),(49,1704,-51):(31,1650,-40),
+    (60,1692,-13):(49,1649,-10),(58,1692,-13):(49,1649,-10),
+    (66,1688,24):(53,1655,20),(64,1688,24):(53,1655,20)}
+   moved=set()
+   for j in {j for t in ts for j in t}:
+    x,y,z=v[j]
+    key=tuple(round(a*1000) for a in (abs(x),y,z))
+    if key not in rim:continue
+    moved.add(key)
+    a,b,c=rim[key]
+    rows[j]=rows[j][:8]+st.pack('<3f',math.copysign(a/1000,x),b/1000,c/1000)+rows[j][20:]
+   assert moved==rim.keys(),rim.keys()-moved
   if hood=='seva':
    # The two hose sockets are open on the detached hood.
    from collections import Counter
@@ -628,12 +656,67 @@ def sphere_mask(block,glass):
  return [rubber,static_surface(d,rows,[t for t in ts if t in lens])]
 
 glass=get('stalker_neutral_2_backpack_helm_tactic',5)[0]
-part('battle',[liner,head_surface(army,'sphere')]+sphere_mask(mask,glass))
+part('battle',[head_surface(army,'sphere')]+sphere_mask(mask,glass))
 part('resp',[liner]+[head_surface(b,scale=(1.04,1,.006)) for b in get('stalker_neutral_2_backpack_helm_tactic',4,5)])
-part('tactic',[liner]+get('stalker_neutral_2_backpack_helm_tactic',3,4,5))
-part('ach7ex',get('stalker_neutral_2_backpack_helm_battle_nogas',2,3,5))
-part('light',get('stalker_neutral_2_backpack_helm_tactic_nogas',2))
-part('gp5',get('stalker_neutral_2_gp5',3,1))
+part('tactic',get('stalker_neutral_2_backpack_helm_tactic',3,4,5))
+def ach_cheeks(shell):
+ # Fit the inside of both cheek pads to the jaw. Move every UV copy
+ # together, leaving the outer shell and the goggles unchanged.
+ data=dict(chunks(shell))
+ rows,v,ts=geom(shell)
+ assert len(rows[0])==60 and len(ts)==238
+ moved=0
+ for j,(x,y,z) in enumerate(v):
+  if not (1.635<y<1.67 and .01<z<.061 and .053<abs(x)<.071):continue
+  width=.043 if y<1.64 else .045 if z>.055 else .049 if z>.04 else .053
+  rows[j]=st.pack('<f',math.copysign(width,x))+rows[j][4:]
+  moved+=1
+ assert moved==25,moved
+ data[3]=data[3][:8]+b''.join(rows)
+ return encode(data.items())
+
+ach,frame,lens=get('stalker_neutral_2_backpack_helm_battle_nogas',2,3,5)
+part('ach7ex',[ach_cheeks(ach),frame,lens])
+def ach7_lining(shell):
+ # Pull only the inner edge of the ACH-7 pads into the jaw and temples.
+ # The donor exports both windings and multiple UV copies at the seams.
+ data=dict(chunks(shell))
+ rows,v,ts=geom(shell)
+ assert len(rows[0])==60 and len(ts)==784
+ moved=set()
+ for j,(x,y,z) in enumerate(v):
+  if not (.06<abs(x)<.08 and 1.64<y<1.751 and -.015<z<.051):continue
+  width=.055 if z<0 or y>1.70 else .053 if y>1.66 else .049
+  rows[j]=st.pack('<f',math.copysign(width,x))+rows[j][4:]
+  moved.add(v[j])
+ assert len(moved)==10
+ # Continue the temple padding across the brow. Tuck the inner lip
+ # into the forehead without lowering the visor over the eyes.
+ brow=set()
+ for j,(x,y,z) in enumerate(v):
+  if not (1.751<y<1.755 and .085<z<.115 and abs(x)<.06):continue
+  brow.add(v[j])
+  a,b=(.049,.070) if abs(x)>.04 else (.029,.085) if abs(x)>.01 else (0.,.092)
+  rows[j]=st.pack('<3f',math.copysign(a,x),y,b)+rows[j][12:]
+ assert len(brow)==5
+ data[3]=data[3][:8]+b''.join(rows)
+ return encode(data.items())
+
+part('light',[ach7_lining(get('stalker_neutral_2_backpack_helm_tactic_nogas',2)[0])])
+def gp5_shell(block):
+ # The donor includes a partial face, two eyeballs and two small eye
+ # details behind opaque lenses. One eye shares a position with the face.
+ rows,v,ts=geom(block)
+ islands=parts([p+st.unpack_from('<2f',r,-8) for p,r in zip(v,rows)],ts)
+ hidden=[g for g in islands if len(g) in (322,70,2) and
+         all(1.68<v[j][1]<1.78 and .035<v[j][2]<.103 for t in g for j in t)]
+ if len(ts)==874 and not hidden:return block  # Cleaned GP-5 outfit donor
+ assert sorted(map(len,hidden))==[2,2,70,70,322]
+ discard={t for g in hidden for t in g}
+ return static_surface(dict(chunks(block)),rows,[t for t in ts if t not in discard])
+
+gp5,glass=get('stalker_neutral_2_gp5',3,1)
+part('gp5',[gp5_shell(gp5),glass])
 part('cloth',[extend_neck(face).replace(b'act_face_01',b'act_face_08')])
 base=child(exo)
 data,v,fs=geom(base[0])
@@ -649,8 +732,10 @@ for g in parts(v,fs):
 
 shell=dict(chunks(base[0]))
 shell[4]=st.pack('<I',3*len(hidden))+b''.join(st.pack('<HHH',*t) for t in fs if t in hidden)
-part('sealed',[encode(shell.items()),base[1],base[2]])
-gear={'none':True,'light':True,'ach7ex':True,'battle':False,'seva':False,'tactic':False,'resp':False,'gp5':False,'cloth':False,'sealed':False}
+# Keep only the hood and opaque lenses, even with an older donor mesh.
+assert b'act_stalker_nauch_glass' in dict(chunks(base[1]))[2]
+part('sealed',[encode(shell.items()),base[1]])
+gear={'none':True,'light':True,'ach7ex':True,'battle':True,'seva':False,'tactic':True,'resp':False,'gp5':False,'cloth':False,'sealed':False}
 helmets={}
 for k,items in dict(cloth='bandana cloth_mask rp_bala',gp5='resp respirator respirator_old respirator_gp5 ppm88 ranger',seva='protective',sealed='exo',light='hardhat hardhat_snag ach7',battle='battle',ach7ex='ach7ex',tactic='tactic m40 m50').items():
  helmets.update({'helm_'+item:k for item in items.split()})
