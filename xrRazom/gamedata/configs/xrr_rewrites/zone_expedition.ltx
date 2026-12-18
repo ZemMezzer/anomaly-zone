@@ -51,6 +51,13 @@ from_9 = "if (math.random() < (prev_health - actor.health)/2.5) then"
 to_9 = "end if zone_traits.roll_drop(impact_loss) then do"
 from_10 = "actor:drop_item(active_item)"
 to_10 = "zone_traits.impact_drop(actor,active_item)"
+; Suspend breathing and visor fog until recovery ends.
+from_11 = "local run_play = 0"
+to_11 = "local run_play = 0 function stop_breathing() if breath_sound ~= 0 then breath_sound:stop() breath_sound = 0 end snd_tg = 0 run_play = 0 actor_speed_time = 0 end"
+from_12 = "if (not opt.enable_breathing_sound) then"
+to_12 = "if zone_freeplay.recovering() or (not opt.enable_breathing_sound) then"
+from_13 = "if (not opt.enable_breathing_fog) then"
+to_13 = "if zone_freeplay.recovering() or (not opt.enable_breathing_fog) then"
 
 [item_repair]
 from_1 = "clamp(self.con_val[1] + self.con_val[2] + self.con_val[3], 0, 100)"

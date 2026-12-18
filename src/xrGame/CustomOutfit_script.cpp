@@ -47,6 +47,8 @@ void CCustomOutfit::script_register(lua_State *L)
 			.def("GetDefHitTypeProtection", &GetDefHitTypeProtection_CurrentOutfit)
 			.def("GetHitTypeProtection", &GetHitTypeProtection_CurrentOutfit)
 			.def("GetBoneArmor", &CCustomOutfit::GetBoneArmor)
+			.def("SetPlateState", &CCustomOutfit::SetPlateState)
+			.def("SetLayerProtection", &CCustomOutfit::SetLayerProtection)
 		];
 }
 

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_zone_gun_oil">
+        <text>Збройове мастило</text>
+    </string>
+    <string id="st_zone_gun_oil_descr">
+        <text>Мастило для догляду за пістолетами, рушницями та гвинтівками після вилазки.</text>
+    </string>
+    <string id="st_zone_cleaning_kit_u">
+        <text>Універсальний набір для чищення</text>
+    </string>
+    <string id="st_zone_cleaning_kit_u_descr">
+        <text>Щітки, йоржики та ганчірки для чищення пістолетів, рушниць і гвинтівок різних калібрів.</text>
+    </string>
+    <string id="st_zone_toolkit_r5">
+        <text>Ремкомплект для зброї</text>
+    </string>
+    <string id="st_zone_toolkit_r5_descr">
+        <text>Польовий ремонт зброї. На верстаті використовується для встановлення поліпшень.</text>
+    </string>
+    <string id="st_zone_armor_repair_fa">
+        <text>Набір екстреного ремонту броні</text>
+    </string>
+    <string id="st_zone_armor_repair_fa_descr">
+        <text>Клей, латки й армована стрічка для швидкого ремонту костюмів і шоломів у польових умовах.</text>
+    </string>
+    <string id="st_zone_sewing_kit_b">
+        <text>Швейний набір</text>
+    </string>
+    <string id="st_zone_sewing_kit_b_descr">
+        <text>Дозволяє зашити тканину зі станом понад 10%.</text>
+    </string>
+    <string id="st_zone_medium_repair_kit">
+        <text>Ремкомплект для броні</text>
+    </string>
+    <string id="st_zone_medium_repair_kit_descr">
+        <text>Ремонт тканин у полі та захисних шарів на верстаті.</text>
+    </string>
+    <string id="st_zone_helmet_repair_kit">
+        <text>Ремкомплект для шоломів</text>
+    </string>
+    <string id="st_zone_helmet_repair_kit_descr">
+        <text>Набір для ремонту шоломів і масок. На верстаті дозволяє замінити пошкоджені лінзи.</text>
+    </string>
+    <string id="st_zone_exo_repair_kit">
+        <text>Ремкомплект для екзоскелетів</text>
+    </string>
+    <string id="st_zone_exo_repair_kit_descr">
+        <text>Відновлює 25% каркаса за одне застосування на верстаті.</text>
+    </string>
+</string_table>

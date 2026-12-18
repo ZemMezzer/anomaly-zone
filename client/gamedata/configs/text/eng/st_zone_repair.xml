@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_zone_gun_oil">
+        <text>Gun oil</text>
+    </string>
+    <string id="st_zone_gun_oil_descr">
+        <text>Lubricant for routine maintenance of pistols, shotguns and rifles after a trip into the Zone.</text>
+    </string>
+    <string id="st_zone_cleaning_kit_u">
+        <text>Universal cleaning kit</text>
+    </string>
+    <string id="st_zone_cleaning_kit_u_descr">
+        <text>Brushes, bore cleaners and patches for pistols, shotguns and rifles of all calibres.</text>
+    </string>
+    <string id="st_zone_toolkit_r5">
+        <text>Weapon repair kit</text>
+    </string>
+    <string id="st_zone_toolkit_r5_descr">
+        <text>Field repairs for firearms. Also used to install upgrades at a workbench.</text>
+    </string>
+    <string id="st_zone_armor_repair_fa">
+        <text>Emergency armour patch kit</text>
+    </string>
+    <string id="st_zone_armor_repair_fa_descr">
+        <text>Adhesive, patches and reinforced tape for quick field repairs to suits and helmets.</text>
+    </string>
+    <string id="st_zone_sewing_kit_b">
+        <text>Sewing kit</text>
+    </string>
+    <string id="st_zone_sewing_kit_b_descr">
+        <text>Repairs fabric above 10% condition.</text>
+    </string>
+    <string id="st_zone_medium_repair_kit">
+        <text>Armour repair kit</text>
+    </string>
+    <string id="st_zone_medium_repair_kit_descr">
+        <text>Repairs fabric in the field and protective layers at a workbench.</text>
+    </string>
+    <string id="st_zone_helmet_repair_kit">
+        <text>Helmet repair kit</text>
+    </string>
+    <string id="st_zone_helmet_repair_kit_descr">
+        <text>Repairs helmets and masks. Also used to replace damaged lenses at a workbench.</text>
+    </string>
+    <string id="st_zone_exo_repair_kit">
+        <text>Exoskeleton repair kit</text>
+    </string>
+    <string id="st_zone_exo_repair_kit_descr">
+        <text>Restores 25% of the frame at a workbench per use.</text>
+    </string>
+</string_table>

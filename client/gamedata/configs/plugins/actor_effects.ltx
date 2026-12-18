@@ -611,7 +611,7 @@ p = duality_h=0.14
 	6050 = xr_effects.enable_imput(db.actor, nil)
 	6650 = actor_effects.use_weapon(1)
 
-[cleaning_kit_p_dummy]
+[cleaning_kit_u_dummy]
 	0 = actor_effects.use_weapon(0)
 	1 = xr_effects.disable_ui_lite_with_imput(db.actor, nil)
 ;	378 = actor_effects.use_helmet(0)
@@ -625,12 +625,8 @@ p = duality_h=0.14
 	9080 = xr_effects.enable_imput(db.actor, nil)
 	9680 = actor_effects.use_weapon(1)
 
-[cleaning_kit_s_dummy]:cleaning_kit_p_dummy
-[cleaning_kit_r5_dummy]:cleaning_kit_p_dummy
-[cleaning_kit_r7_dummy]:cleaning_kit_p_dummy
-[cleaning_kit_u_dummy]:cleaning_kit_p_dummy
 
-[toolkit_p_dummy]
+[toolkit_r5_dummy]
 	0 = actor_effects.use_weapon(0)
 	1 = xr_effects.disable_ui_lite_with_imput(db.actor, nil)
 ;	2 = level.add_pp_effector('slow_fade.ppe', 8023, false)
@@ -646,10 +642,6 @@ p = duality_h=0.14
 	11600 = actor_effects.use_helmet(1)
 	12200 = xr_effects.enable_nv_and_imput(db.actor, nil)
 	12800 = actor_effects.use_weapon(1)
-
-[toolkit_s_dummy]:toolkit_p_dummy
-[toolkit_r5_dummy]:toolkit_p_dummy
-[toolkit_r7_dummy]:toolkit_p_dummy
 
 [toolkit_u_dummy]
 	0 = actor_effects.use_weapon(0)
@@ -669,10 +661,8 @@ p = duality_h=0.14
 	12800 = actor_effects.use_weapon(1)
 	
 [exo_repair_kit_dummy]:toolkit_u_dummy
-[heavy_repair_kit_dummy]:toolkit_u_dummy
 [seva_repair_kit_dummy]:toolkit_u_dummy
 [proto_repair_kit_dummy]:toolkit_u_dummy
-[light_repair_kit_dummy]:toolkit_u_dummy
 [medium_repair_kit_dummy]:toolkit_u_dummy
 [helmet_repair_kit_dummy]:toolkit_u_dummy
 [armor_repair_pro_dummy]:toolkit_u_dummy
@@ -692,40 +682,6 @@ p = duality_h=0.14
 	9080 = xr_effects.enable_imput(db.actor, nil)
 	9680 = actor_effects.use_weapon(1)
 
-[gun_oil_ru_d_dummy]
-	0 = actor_effects.use_weapon(0)
-	1 = xr_effects.disable_ui_lite_with_imput(db.actor, nil)
-;	378 = actor_effects.use_helmet(0)
-;	379 = xr_effects.disable_nv(db.actor, nil)
-	550 = level.add_cam_effector('camera_effects\\item_use_fast.anm', 8063, false,'')
-	1040 = xr_effects.disable_ui_inventory(db.actor, nil)
-	1460 = xr_effects.play_inv_drink_flask_2()
-	3020 = level.add_cam_effector('camera_effects\\item_use.anm', 8064, false,'')
-	7681 = xr_effects.enable_ui_lite(db.actor, nil)
-;	8480 = actor_effects.use_helmet(1)
-	9080 = xr_effects.enable_imput(db.actor, nil)
-	9680 = actor_effects.use_weapon(1)
-
-[gun_oil_ru_dummy]:gun_oil_ru_d_dummy
-[solvent_dummy]:gun_oil_ru_d_dummy
-
-[glue_b_dummy]
-	0 = actor_effects.use_weapon(0)
-	1 = xr_effects.disable_ui_lite_with_imput(db.actor, nil)
-;	378 = actor_effects.use_helmet(0)
-;	379 = xr_effects.disable_nv(db.actor, nil)
-	550 = level.add_cam_effector('camera_effects\\item_use_fast.anm', 8063, false,'')
-	1040 = xr_effects.disable_ui_inventory(db.actor, nil)
-	1460 = xr_effects.play_inv_repair_sewing_kit_fast()
-	3020 = level.add_cam_effector('camera_effects\\item_use.anm', 8064, false,'')
-	7681 = xr_effects.enable_ui_lite(db.actor, nil)
-;	8480 = actor_effects.use_helmet(1)
-	9080 = xr_effects.enable_imput(db.actor, nil)
-	9680 = actor_effects.use_weapon(1)
-
-[glue_a_dummy]:glue_b_dummy
-[glue_e_dummy]:glue_b_dummy
-
 [sewing_kit_b_dummy]
 	0 = actor_effects.use_weapon(0)
 	1 = xr_effects.disable_ui_lite_with_imput(db.actor, nil)
@@ -743,9 +699,6 @@ p = duality_h=0.14
 	12200 = xr_effects.enable_nv_and_imput(db.actor, nil)
 	12800 = actor_effects.use_weapon(1)
 
-[sewing_kit_a_dummy]:sewing_kit_b_dummy
-[sewing_kit_h_dummy]:sewing_kit_b_dummy
-
 [armor_repair_fa_dummy]
 	0 = actor_effects.use_weapon(0)
 	1 = xr_effects.disable_ui_lite_with_imput(db.actor, nil)
@@ -760,12 +713,9 @@ p = duality_h=0.14
 	9080 = xr_effects.enable_nv_and_imput(db.actor, nil)
 	9680 = actor_effects.use_weapon(1)
 
-[sewing_thread_dummy]:sewing_kit_b_dummy
-[heavy_sewing_thread_dummy]:sewing_kit_b_dummy
-
-[leatherman_tool_dummy]:cleaning_kit_p_dummy
-[ramrod_tool_dummy]:cleaning_kit_p_dummy
-[rasp_tool_dummy]:cleaning_kit_p_dummy
+[leatherman_tool_dummy]:cleaning_kit_u_dummy
+[ramrod_tool_dummy]:cleaning_kit_u_dummy
+[rasp_tool_dummy]:cleaning_kit_u_dummy
 
 [fieldcooker_dummy]
 	0 = actor_effects.use_weapon(0)

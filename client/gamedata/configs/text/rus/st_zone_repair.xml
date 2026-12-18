@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_zone_gun_oil">
+        <text>Оружейная смазка</text>
+    </string>
+    <string id="st_zone_gun_oil_descr">
+        <text>Масло для ухода за пистолетами, дробовиками и винтовками. Помогает устранить лёгкий износ после вылазки.</text>
+    </string>
+    <string id="st_zone_cleaning_kit_u">
+        <text>Универсальный чистящий набор</text>
+    </string>
+    <string id="st_zone_cleaning_kit_u_descr">
+        <text>Набор щёток, ершей и ветоши для чистки оружия разных калибров. Подходит для пистолетов, дробовиков и винтовок.</text>
+    </string>
+    <string id="st_zone_toolkit_r5">
+        <text>Оружейный ремкомплект</text>
+    </string>
+    <string id="st_zone_toolkit_r5_descr">
+        <text>Полевой ремонт оружия. На верстаке используется для установки улучшений.</text>
+    </string>
+    <string id="st_zone_armor_repair_fa">
+        <text>Набор экстренного ремонта брони</text>
+    </string>
+    <string id="st_zone_armor_repair_fa_descr">
+        <text>Клей, заплаты и армированная лента для быстрой починки костюмов и шлемов в полевых условиях.</text>
+    </string>
+    <string id="st_zone_sewing_kit_b">
+        <text>Швейный набор</text>
+    </string>
+    <string id="st_zone_sewing_kit_b_descr">
+        <text>Подходит для подшивки ткани с состоянием выше 10%.</text>
+    </string>
+    <string id="st_zone_medium_repair_kit">
+        <text>Ремкомплект брони</text>
+    </string>
+    <string id="st_zone_medium_repair_kit_descr">
+        <text>Для ремонта тканей в полевых условиях и защитных слоёв на верстаке.</text>
+    </string>
+    <string id="st_zone_helmet_repair_kit">
+        <text>Ремкомплект шлемов</text>
+    </string>
+    <string id="st_zone_helmet_repair_kit_descr">
+        <text>Набор для ремонта шлемов и масок. На верстаке позволяет заменить повреждённые линзы.</text>
+    </string>
+    <string id="st_zone_exo_repair_kit">
+        <text>Ремкомплект экзоскелетов</text>
+    </string>
+    <string id="st_zone_exo_repair_kit_descr">
+        <text>Восстанавливает каркас на верстаке на 25% за применение.</text>
+    </string>
+</string_table>

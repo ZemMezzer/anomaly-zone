@@ -1,0 +1,29 @@
+[ui_inventory]
+from_1 = "function UIInventory:On_CC_DragDrop(bag_from, idx_from)"
+to_1 = "function UIInventory:On_CC_DragDrop(bag_from, idx_from) if ui_zone_plates.bag_event(self,bag_from,idx_from,false) then return end"
+from_2 = "function UIInventory:On_CC_Mouse1_DB(bag, idx)"
+to_2 = "function UIInventory:On_CC_Mouse1_DB(bag, idx) if ui_zone_plates.bag_event(self,bag,idx,true) then return end"
+from_3 = "function UIInventory:OnKeyboard(dik, keyboard_action)"
+to_3 = "function UIInventory:OnKeyboard(dik, keyboard_action) if ui_zone_plates.key(self,dik,keyboard_action) then return true end"
+from_4 = "function UIInventory:Update()"
+to_4 = "function UIInventory:Update() ui_zone_plates.update(self)"
+from_5 = "function UIInventory:Close()"
+to_5 = "function UIInventory:Close() ui_zone_plates.close()"
+from_6 = "local bone_value = c_outfit:GetBoneArmor"
+to_6 = "if zone_gear.has_slots(sec) then cond=1 end local bone_value = c_outfit:GetBoneArmor"
+from_7 = "-- Artefacts"
+to_7 = "ui_zone_plates.belt_stats(self.stat_arty,actor) --[["
+from_8 = "-- Boosters"
+to_8 = "]] -- Boosters"
+from_9 = "for name,v in pairs(self.stat_list) do"
+to_9 = "self.stat_list.wound.max=1 self.stat_list.fire_wound.max=1 for name,v in pairs(self.stat_list) do"
+
+[utils_ui]
+from_1 = "if obj and value and gr.condition then"
+to_1 = "if stat=='fire_wound_protection' or stat=='wound_protection' then gr.magnitude=1 end if obj and value and gr.condition and gr.section~='hit_absorbation_sect' and not (gr.value_functor and gr.value_functor[2]=='get_outfit_protection') then"
+
+[utils_item]
+from_1 = "return bone_value * obj:condition()"
+to_1 = "return outfit and zone_gear.has_slots(sec) and bone_value or bone_value * obj:condition()"
+from_2 = "if profile.cond_factor and cond < profile.cond_factor"
+to_2 = "if not (profile.mode==1 and zone_gear.is_plate(sec)) and profile.cond_factor and cond < profile.cond_factor"

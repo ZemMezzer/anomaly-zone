@@ -1,0 +1,474 @@
+-- Slot order is independent of the parts dictionary: two identical plates are valid.
+local plates = {prt_o_ballistic_6=true, prt_o_ballistic_13=true, prt_o_ballistic_15=true}
+local capacities = {o_medium=1, o_sci=1, o_heavy=2}
+local fabric = {prt_o_fabrics_1=true,prt_o_fabrics_reinforced=true,prt_o_retardant_1=true}
+local physical_hit
+local stocks, pending = {}, {}
+local function owned(obj)
+    return obj and db.actor and obj:parent() and obj:parent():id() == db.actor:id()
+end
+
+local function pct(obj)
+    return math.floor(obj:condition()*100 + 0.5)
+end
+
+local function factory(sec)
+    if stocks[sec] then return stocks[sec] end
+    local count = capacities[ini_sys:r_string_ex(sec,"kind")] or 0
+    local parts = itms_manager.ini_parts:r_string_ex("con_parts_list",sec) or ""
+    local capacity = parts:find("prt_o_support_1",1,true) and 3 or count
+    local stock = {count=capacity, supplied=count, weight=0}
+    if count > 0 then
+        local list = itms_manager.ini_parts:r_string_ex("factory_plates",sec)
+        local base = list and str_explode(list,",") or {}
+        for i=1,count do
+            local p = base[i] or base[1] or (count==2 and "prt_o_ballistic_15" or "prt_o_ballistic_13")
+            stock[i] = p
+            stock.weight = stock.weight + ini_sys:r_float_ex(p,"inv_weight")
+        end
+    end
+    stocks[sec] = stock
+    return stock
+end
+
+local function apply(obj, stock, slots)
+    local armor, weight = 0, -stock.weight
+    for _,p in ipairs(slots) do
+        if p.con>0 then armor = armor + ini_sys:r_float_ex(p.sec,"plate_armor") end
+        weight = weight + ini_sys:r_float_ex(p.sec,"inv_weight")
+    end
+    local suit = obj:cast_CustomOutfit()
+    if suit and suit.SetPlateState then suit:SetPlateState(armor, weight) end
+end
+
+local function save(obj, stock, slots)
+    se_save_var(obj:id(),nil,"zone_plates",slots)
+    apply(obj,stock,slots)
+    refresh_layers(obj,nil,slots)
+    ui_zone_plates.changed(obj)
+end
+
+local function loadout(obj)
+    if not obj or not IsOutfit(obj) then return end
+    local stock = factory(obj:section())
+    if stock.count == 0 then return end
+    local slots = se_load_var(obj:id(),nil,"zone_plates")
+    if not slots then
+        slots = {version=1}
+        local old = se_load_var(obj:id(),nil,"parts") or {}
+        for i=1,stock.supplied do
+            local p = stock[i]
+            slots[i] = {sec=p, con=old[p] or pct(obj)}
+        end
+        save(obj,stock,slots)
+    end
+    return slots,stock
+end
+
+local function sync(obj)
+    if obj then pending[obj:id()]=nil end
+    if obj and IsOutfit(obj) then evaluate(obj) end
+    local slots,stock = loadout(obj)
+    if slots then apply(obj,stock,slots) end
+end
+
+-- The section names stay in con_parts_list. Only the condition map needs indexed keys.
+function part_key(parts,i)
+    local n=1
+    for j=1,i-1 do if parts[j]==parts[i] then n=n+1 end end
+    return n==1 and parts[i] or parts[i].."#"..n
+end
+
+function part_section(key)
+    return (key:gsub("#%d+$",""))
+end
+
+local function plate_bonus(slots,field)
+    local values={}
+    for _,p in ipairs(slots or {}) do
+        if p.con>0 then values[#values+1]=ini_sys:r_float_ex(p.sec,field) end
+    end
+    table.sort(values)
+    local n=#values
+    return (values[n] or 0)+0.6*(values[n-1] or 0)+0.2*(values[n-2] or 0)
+end
+
+function refresh_layers(obj,data,slots)
+    if not obj or not IsOutfit(obj) then return end
+    data=data or se_load_var(obj:id(),nil,"parts")
+    if not data then return end
+    local w,e,n=0,0,0
+    for key,con in pairs(data) do
+        local sec=part_section(key)
+        if fabric[sec] then
+            n=n+1
+            w=w+ini_sys:r_float_ex(sec,"layer_wound")*con/100
+            e=e+ini_sys:r_float_ex(sec,"layer_explosion")*con/100
+        end
+    end
+    if n==0 then return end
+    slots=slots or loadout(obj)
+    w=math.min(0.87,w+plate_bonus(slots,"layer_wound"))
+    e=math.min(0.90,e+plate_bonus(slots,"layer_explosion"))
+    local suit=obj:cast_CustomOutfit()
+    if suit and suit.SetLayerProtection then suit:SetLayerProtection(w,e) end
+    return w,e
+end
+
+local worn_id,worn_pct
+local broken_suits={}
+local function update_worn()
+    -- The engine still needs the old protection during the before-hit callback.
+    for id,name in pairs(broken_suits) do
+        broken_suits[id]=nil
+        local suit=level.object_by_id(id)
+        if suit and suit:name()==name then
+            sync(suit)
+            ui_zone_plates.changed(suit)
+        end
+    end
+    local obj=db.actor:item_in_slot(7)
+    if not obj then worn_id=nil return end
+    local con=pct(obj)
+    if worn_id~=obj:id() or worn_pct~=con then
+        worn_id,worn_pct=obj:id(),con
+        sync(obj)
+    end
+end
+
+local function remove(obj,i)
+    if not owned(obj) then return end
+    local slots,stock = loadout(obj)
+    local p = slots and slots[i]
+    if not p or not alife_object(obj:id()) then return end
+    if alife_create_item(p.sec,db.actor,{cond=p.con/100}) then
+        table.remove(slots,i)
+        save(obj,stock,slots)
+    end
+end
+
+
+local function insert(part,obj,src,dst)
+    if src~=2 or (dst~=1 and dst~=2) or not owned(part) or not owned(obj) then return end
+    if not plates[part:section()] then return end
+    local slots,stock = loadout(obj)
+    if not slots or #slots>=stock.count or not alife_object(obj:id()) then return end
+    local id = part:id()
+    if pending[id] == part:name() or not alife_object(id) then return end
+    local p = {sec=part:section(), con=pct(part)}
+    if p.con==0 then return end
+    pending[id] = part:name()
+    local peer = XrrIsConnected and XrrIsConnected() and not XrrOwnsWorld and not XrrNet():PeerChainWindow()
+    if peer then XrrNet():SetPeerChainWindow(true) end
+    local ok,released = pcall(alife_release_id,id)
+    if peer then XrrNet():SetPeerChainWindow(false) end
+    if not ok or not released then pending[id]=nil return end
+    slots[#slots+1] = p
+    save(obj,stock,slots)
+end
+
+function has_slots(sec)
+    return factory(sec).count>0
+end
+
+function plate_menu(obj)
+    if owned(obj) and IsOutfit(obj) and has_slots(obj:section()) then
+        return game.translate_string("st_gear_plate_menu")
+    end
+end
+
+function available(obj)
+    return plates[obj:section()] and owned(obj) and not pending[obj:id()]
+end
+
+sync_outfit = sync
+plate_slots = loadout
+install = insert
+extract = remove
+
+local function inventory()
+    pending = {}
+    db.actor:iterate_inventory(function(_,obj) sync(obj) end)
+end
+
+-- Rates are wear points for a unit-power hit before material resistance.
+local function wear_plates(slots,kind,power)
+    local field,rate
+    if kind==hit.fire_wound then
+        field,rate="plate_armor",12
+    elseif kind==hit.explosion then
+        field,rate="layer_explosion",8
+    elseif kind==hit.wound then
+        field,rate="layer_wound",1 -- former mean of 4 points at 25% chance
+    else
+        return false,false
+    end
+    local live={}
+    for _,p in ipairs(slots) do
+        if p.con>0 then live[#live+1]=p end
+    end
+    if #live==0 then return false,false end
+    local share=power*rate/#live
+    local broken=false
+    for _,p in ipairs(live) do
+        local resistance=ini_sys:r_float_ex(p.sec,field)
+        -- Carry fractional wear between hits while keeping condition in whole percent.
+        local wear=(p.wear or 0)+share/(1+10*resistance)
+        local loss=math.floor(wear+1e-8)
+        p.con=math.max(0,p.con-loss)
+        p.wear=p.con>0 and math.max(0,wear-loss) or nil
+        broken=broken or p.con==0
+    end
+    return true,broken
+end
+
+function is_plate(sec) return plates[sec]==true end
+
+local function commit_wear(obj,slots,broken)
+    se_save_var(obj:id(),nil,"zone_plates",slots)
+    if broken then
+        broken_suits[obj:id()]=obj:name()
+        utils_obj.play_sound("interface\\zone_plate_break")
+    else
+        ui_zone_plates.changed(obj)
+    end
+end
+
+local function hit_plate(h,bone,flags)
+    if h.power<=0 or flags.ret_value==false then return end
+    local bullet=h.type==hit.fire_wound
+    if not bullet and h.type~=hit.wound and h.type~=hit.explosion then return end
+    local obj = db.actor:item_in_slot(7)
+    if not obj then return end
+    if not bullet then physical_hit={id=obj:id(),until_time=time_global()+250} end
+    local slots, stock = loadout(obj)
+    if not slots or #slots==0 then return end
+    if bullet then
+        if not bone or bone<0 or bone>=65535 then return end
+        local name = db.actor:bone_name(bone,false)
+        if not name or (name~="bip01_pelvis" and not name:find("^bip01_spine")) then return end
+    end
+    local changed,broken=wear_plates(slots,h.type,h.power)
+    if not changed then return end
+    commit_wear(obj,slots,broken)
+end
+
+local function debug_break_plate()
+    if not db.actor or not db.actor:alive() then return end
+    local obj=db.actor:item_in_slot(7)
+    local slots=loadout(obj)
+    for _,p in ipairs(slots or {}) do
+        if p.con>0 then
+            p.con,p.wear=0,nil
+            commit_wear(obj,slots,true)
+            return
+        end
+    end
+end
+
+local function debug_kill_player()
+    if db.actor and db.actor:alive() then db.actor:kill(db.actor) end
+end
+
+local function add_debug_actions()
+    ui_debug_launcher.inject("action",{
+        name=game.translate_string("st_gear_debug_break"),key="DIK_B",
+        functor={debug_break_plate},hide_ui=2
+    })
+    ui_debug_launcher.inject("action",{
+        name=game.translate_string("st_gear_debug_kill"),key="DIK_END",
+        functor={debug_kill_player},hide_ui=2
+    })
+end
+
+function description(obj)
+    if obj and IsOutfit(obj) then evaluate(obj) end
+    local slots,stock = loadout(obj)
+    if not slots then return "" end
+    apply(obj,stock,slots)
+    local lines = {game.translate_string("st_gear_slots") .. " " .. #slots .. "/" .. stock.count}
+    for i,p in ipairs(slots) do
+        lines[#lines+1] = i .. ". " .. ui_item.get_sec_name(p.sec) .. " (" .. p.con .. "%)"
+    end
+    return "\\n \\n%c[ui_gray_2]" .. table.concat(lines,"\\n")
+end
+
+function salvage(obj,items,conditions)
+    local slots = loadout(obj)
+    for _,p in ipairs(slots or {}) do
+        items[#items+1] = p.sec
+        conditions[#items] = p.con
+    end
+end
+
+function on_game_start()
+    if DEV_DEBUG then add_debug_actions() end
+    RegisterScriptCallback("actor_on_first_update",inventory)
+    RegisterScriptCallback("actor_on_update",update_worn)
+    RegisterScriptCallback("actor_on_item_take",sync)
+    RegisterScriptCallback("ActorMenu_on_item_drag_drop",insert)
+    RegisterScriptCallback("actor_on_before_hit",hit_plate)
+    local describe = ui_item.item_description
+    function ui_item.item_description(obj,str)
+        return describe(obj,str) .. description(obj)
+    end
+end
+
+-- Keep component state on the item, alongside the engine condition snapshot.
+local frame = "prt_o_support_1"
+local special = {
+    prt_o_retardant_2="medium_repair_kit", prt_o_retardant_7="medium_repair_kit",
+    prt_o_retardant_9="medium_repair_kit", [frame]="exo_repair_kit"
+}
+local reusable = {leatherman_tool=true,rasp_tool=true,ramrod_tool=true}
+local compatibility = {
+    gun_oil={bolt=true,bolt_carrier=true,trigger_components=true},
+    cleaning_kit_u={barrel=true,gas_tube=true,bolt=true},
+    toolkit_r5={barrel=true,gas_tube=true,bolt=true,bolt_carrier=true,trigger_components=true,forearm=true,ejector=true},
+    rasp_tool={bolt=true,bolt_carrier=true,gas_tube=true},
+    ramrod_tool={barrel=true,gas_tube=true},
+    leatherman_tool={trigger_components=true,forearm=true,ejector=true}
+}
+local limits = {barrel=30,bolt=20,bolt_carrier=20}
+local function mean(data,sec)
+    local sum,n = 0,0
+    for k,v in pairs(data) do
+        if k~=sec then sum=sum+v n=n+1 end
+    end
+    return n>0 and math.ceil(sum/n) or data[sec]
+end
+
+function evaluate(obj)
+    local sec = ini_sys:r_string_ex(obj:section(),"parent_section") or obj:section()
+    local raw = itms_manager.ini_parts:r_string_ex("con_parts_list",sec)
+    if not raw then return end
+    local list = str_explode(raw,",")
+    local parts = {}
+    for i=1,#list do parts[i]=part_key(list,i) end
+    local current = pct(obj)
+    local old = se_load_var(obj:id(),nil,"parts") or {}
+    local data = {[sec]=current}
+    local base = old[sec] or current
+    local delta = current-base
+    local clean = old[sec] and delta==0
+    local damage=delta<0 and physical_hit and physical_hit.id==obj:id() and time_global()<=physical_hit.until_time
+    if damage then physical_hit=nil end
+    for _,part in ipairs(parts) do
+        if not old[part] or old[part]%1~=0 then clean=false end
+        data[part] = math.min(100,math.max(0,math.floor((old[part] or base)+(damage and 0 or delta)+0.5)))
+    end
+    for k in pairs(old) do if not data[k] then clean=false end end
+    if clean and mean(old,sec)==current then refresh_layers(obj,old) return old,sec end
+    if damage then
+        -- Apply the engine wear budget once, to one exposed layer first.
+        local candidates={}
+        for _,k in ipairs(parts) do
+            if fabric[part_section(k)] and data[k]>0 then candidates[#candidates+1]=k end
+        end
+        local remaining=-delta*#parts
+        while remaining>0 and #candidates>0 do
+            local k=table.remove(candidates,math.random(#candidates))
+            local loss=math.min(remaining,data[k])
+            data[k]=data[k]-loss
+            remaining=remaining-loss
+        end
+    end
+    -- Preserve the engine's total after damage, mechanic service and legacy migrations.
+    local diff = 0
+    if mean(data,sec)~=current then
+        for _,part in ipairs(parts) do diff=diff+current-data[part] end
+    end
+    while diff~=0 do
+        local step = diff>0 and 1 or -1
+        for _,part in ipairs(parts) do
+            local v = data[part]+step
+            if v>=0 and v<=100 then data[part]=v diff=diff-step end
+            if diff==0 then break end
+        end
+    end
+    item_parts.set_parts_con(obj:id(),data)
+    refresh_layers(obj,data)
+    return data,sec
+end
+
+local function improve(part,con,tool,amount)
+    if special[part] or plates[part] then return con end
+    if fabric[part] then
+        if tool~="sewing_kit_b" and tool~="armor_repair_fa" and tool~="medium_repair_kit" and tool~="helmet_repair_kit" then return con end
+        if con<=10 then return con end
+    else
+        local kind=ini_sys:r_string_ex(part,"repair_type")
+        if not (compatibility[tool] and compatibility[tool][kind]) then return con end
+        if con<=(limits[kind] or 10) then return con end
+        if kind=="barrel" and tool=="ramrod_tool" then return math.max(con,math.min(90,con+amount)) end
+    end
+    return math.min(100,con+amount)
+end
+
+-- false: supported target with no eligible repair. nil: stock logic (knives, masks).
+function field(obj,tool,amount,commit)
+    local name=obj:section()
+    local isPart = name:find("^prt_[ow]_")
+    local data,sec
+    if not isPart then
+        if not (IsOutfit(obj) or IsWeapon(obj) or IsHeadgear(obj)) then return end
+        data,sec=evaluate(obj)
+        if not data then return end
+    end
+    if tool=="exo_repair_kit" then return false end
+    local old=pct(obj)
+    local min=math.floor(100*(ini_sys:r_float_ex(tool,"repair_min_condition") or 0)+0.5)
+    if not reusable[tool] and tool~="sewing_kit_b" and old<min then return false end
+    if zone_traits and zone_traits.repair_target then
+        amount=zone_traits.repair_target(obj,0,amount)
+    end
+    amount=math.floor(amount+0.5)
+    local result,changed
+    if isPart then
+        result=improve(name,old,tool,amount)
+        changed=result>old
+    else
+        data=dup_table(data)
+        for part,con in pairs(data) do
+            if part~=sec then
+                data[part]=improve(part_section(part),con,tool,amount)
+                if data[part]>con then changed=true end
+            end
+        end
+        result=mean(data,sec)
+    end
+    if not changed then return false end
+    if commit then
+        if not owned(obj) then return false end
+        if data then
+            data[sec]=result
+            item_parts.set_parts_con(obj:id(),data)
+        end
+        obj:set_condition(result/100)
+        if data then refresh_layers(obj,data) end
+    end
+    return result
+end
+
+function consume(tool)
+    if not reusable[tool:section()] then utils_item.discharge(tool) end
+end
+
+function bench_tool(part)
+    return special[part]
+end
+
+function bench_repair(obj,part)
+    if not owned(obj) or not special[part] then return false end
+    local tool=db.actor:object(special[part])
+    if not owned(tool) then return false end
+    local data,sec=evaluate(obj)
+    if not data or not data[part] or data[part]>=100 then return false end
+    data[part]=math.min(100,data[part]+25)
+    data[sec]=mean(data,sec)
+    item_parts.set_parts_con(obj:id(),data)
+    obj:set_condition(data[sec]/100)
+    refresh_layers(obj,data)
+    consume(tool)
+    return true
+end

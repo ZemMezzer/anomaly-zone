@@ -168,11 +168,11 @@ void ui_actor_state_wnd::UpdateActorInfo(CInventoryOwner* owner)
 		IKinematics* ikv = smart_cast<IKinematics*>(actor->Visual());
 		VERIFY(ikv);
 		u16 spine_bone = ikv->LL_BoneID("bip01_spine");
-		fwou_value += outfit->GetBoneArmor(spine_bone) * outfit->GetCondition();
+		fwou_value += outfit->EffectiveBoneArmor(spine_bone);
 		if (!outfit->bIsHelmetAvaliable)
 		{
 			u16 spine_bone = ikv->LL_BoneID("bip01_head");
-			fwou_value += outfit->GetBoneArmor(spine_bone) * outfit->GetCondition();
+			fwou_value += outfit->EffectiveBoneArmor(spine_bone);
 		}
 	}
 	if (helmet)
