@@ -108,14 +108,7 @@
 		<text>Multitool</text>
 	</string>
 	<string id="st_leatherman_tool_descr">
-		<text>A worn but functional multitool, used to disassemble weapons and armour on parts and to maintain worn and rusty trigger mechanisms.\n \n
-		%c[ui_gray_3]PROPERTIES:\n
-		%c[d_purple] • %c[ui_gray_2] disassembling tool\n
-		%c[d_blue] • %c[ui_gray_2] technological item\n
-		%c[d_blue] • %c[ui_gray_2] toolkit\n
-		%c[d_blue] • %c[ui_gray_2] high quality\n
-		%c[d_orange] • %c[ui_gray_2] usable for weapon parts maintenance\n
-		</text>
+		<text>A multitool for repairing removed weapon parts. Works on strikers, trigger mechanisms, handguards and ejectors.</text>
 	</string>
 
 	<string id="st_rasp_tool">

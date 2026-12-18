@@ -5,7 +5,7 @@
 	Last edit: 2020/3/15
 	Workshop UI
 
-	Repair/Upgrade/Craft DIY interface
+	Repair/Upgrade DIY interface
 --]]
 
 
@@ -49,32 +49,6 @@ function get_workshop_ui(...)
 end
 
 
--------------------------------------------------------------------
-class "list_element" (CUIListBoxItem)
-
-function list_element:__init(idx, name) super(idx, name)
-
-	self.idx					= idx
-	self.name					= name
-
-	self.text					= self:GetTextItem()
-	self.text:SetWndRect		(Frect():set(0,0,300,22))
-	self:SetTextColor			(GetARGB(255, 130, 128, 120))
-	self.text:SetFont			(GetFontLetterica18Russian())
-	self.text:SetWndSize		(vector2():set(400,22))
-	self.text:SetEllipsis		(true)
-	self.text:SetText			(game.translate_string(self.name))
-end
-
-function list_element:__finalize()
-end
-
-
-
---######################################################################################################################
---#														< WOKSHOP > 	  												#
---######################################################################################################################
-
 class "UIWorkshop" (CUIScriptWnd)
 
 function UIWorkshop:__init() super()
@@ -98,27 +72,14 @@ function UIWorkshop:InitControls()
 	self.background    = xml:InitStatic("background", self)
 
 	self.dialog	= xml:InitStatic("workshop:frame",self)
-
-	self.cap_tab = xml:InitTextWnd("workshop:cap_tab" , self.dialog)
-	self.info_ico = xml:InitStatic("workshop:pic_info" , self.dialog)
-
-	self.btn_tab_state = self.xml:Init3tButton("workshop:btn_state", self.dialog)
-	self:Register(self.btn_tab_state, "button_state")
-
-	self.btn_tab_repair = self.xml:Init3tButton("workshop:btn_repair", self.dialog)
-	self:Register(self.btn_tab_repair, "button_repair")
-
-	self.btn_tab_upgrade = self.xml:Init3tButton("workshop:btn_upgrade", self.dialog)
-	self:Register(self.btn_tab_upgrade, "button_upgrade")
-
-	self.btn_tab_craft = self.xml:Init3tButton("workshop:btn_craft", self.dialog)
-	self:Register(self.btn_tab_craft, "button_craft")
-
-	self.dlg_state				= UIWorkshopState(xml, self, 0, 0)
-	self.dlg_state:Show			(true)
-	self.dialog:AttachChild		(self.dlg_state)
-	xml:InitWindow				("tab_size", 0, self.dlg_state)
-
+	xml:InitStatic("workshop:back",self.dialog)
+	xml:InitTextWnd("workshop:title",self.dialog)
+	xml:InitStatic("workshop:mode_track",self.dialog)
+	for _,id in ipairs({"repair","upgrade","close"}) do
+		local btn=xml:Init3tButton("workshop:btn_"..id,self.dialog)
+		self["btn_tab_"..id]=btn
+		self:Register(btn,"tab_"..id)
+	end
 	self.dlg_repair				= UIWorkshopRepair(xml, self, 0, 0)
 	self.dlg_repair:Show		(false)
 	self.dialog:AttachChild		(self.dlg_repair)
@@ -129,23 +90,20 @@ function UIWorkshop:InitControls()
 	self.dialog:AttachChild		(self.dlg_upgrade)
 	xml:InitWindow				("tab_size", 0, self.dlg_upgrade)
 
-	self.dlg_craft				= UIWorkshopCraft(xml, self, 0, 0)
-	self.dlg_craft:Show			(false)
-	self.dialog:AttachChild		(self.dlg_craft)
-	xml:InitWindow				("tab_size", 0, self.dlg_craft)
-
+	self.active_repair=xml:InitStatic("workshop:active_repair",self.dialog)
+	self.active_upgrade=xml:InitStatic("workshop:active_upgrade",self.dialog)
 	self.item_info = utils_ui.UIInfoItem(self, 500)
 	self.upgr_info = utils_ui.UIInfoUpgr(self, 500)
 end
 
 function UIWorkshop:InitCallBacks()
-	self:AddCallback("button_state",		ui_events.BUTTON_CLICKED,         self.OnButton_state,			self)
-	self:AddCallback("button_repair",		ui_events.BUTTON_CLICKED,         self.OnButton_repair,			self)
-	self:AddCallback("button_upgrade",		ui_events.BUTTON_CLICKED,         self.OnButton_upgrade,		self)
-	self:AddCallback("button_craft",		ui_events.BUTTON_CLICKED,         self.OnButton_craft,			self)
+	self:AddCallback("tab_repair",ui_events.BUTTON_CLICKED,self.OnButton_repair,self)
+	self:AddCallback("tab_upgrade",ui_events.BUTTON_CLICKED,self.OnButton_upgrade,self)
+	self:AddCallback("tab_close",ui_events.BUTTON_CLICKED,self.Close,self)
 end
 
 function UIWorkshop:Reset(owner, mechanic, toolkits_workshop, dbg)
+	self.dlg_upgrade.spent_kits={}
 	self.dbg = dbg and true or false
 	self.owner = owner
 	self.mechanic = mechanic
@@ -159,62 +117,42 @@ function UIWorkshop:Reset(owner, mechanic, toolkits_workshop, dbg)
 		end
 	end
 
-	-- Switch to state tab
-	self:OnButton_state()
+	local worn=db.actor:item_in_slot(7)
+	self.focus_id=worn and worn:id()
+	self:OnButton_repair()
+	self.background:Show(device():is_paused())
+end
 
-	-- Background depends on UI owner
-	if device():is_paused() then
-		self.background:Show(true)
-	else
-		self.background:Show(false)
+function UIWorkshop:SelectTab(repair)
+	self.item_info:Update()
+	self.upgr_info:Update()
+	self.btn_tab_repair:Show(not repair)
+	self.btn_tab_upgrade:Show(repair)
+	self.active_repair:Show(repair)
+	self.active_upgrade:Show(not repair)
+	self.dlg_repair:Show(repair)
+	self.dlg_upgrade:Show(not repair)
+	local page=repair and self.dlg_repair or self.dlg_upgrade
+	page:Reset()
+	local inv=repair and page.CC.inventory or page.CC
+	local idx=self.focus_id and inv:GetCell_ID(self.focus_id,true)
+	if idx then
+		inv:On_Select(idx)
+		page:On_CC_Mouse1("inventory",idx)
 	end
 end
 
-function UIWorkshop:OnButton_state()
-	self.cap_tab:SetText(game.translate_string("st_tab_state"))
-	self.dlg_repair:Show(false)
-	self.dlg_upgrade:Show(false)
-	self.dlg_craft:Show(false)
-
-	self.dlg_state:Show(true)
-	self.dlg_state:Reset()
-end
-
 function UIWorkshop:OnButton_repair()
-	self.cap_tab:SetText(game.translate_string("st_tab_repair"))
-	self.dlg_state:Show(false)
-	self.dlg_upgrade:Show(false)
-	self.dlg_craft:Show(false)
-
-	self.dlg_repair:Show(true)
-	self.dlg_repair:Reset()
+	self:SelectTab(true)
 end
 
 function UIWorkshop:OnButton_upgrade()
-	self.cap_tab:SetText(game.translate_string("st_tab_upgrade"))
-	self.dlg_state:Show(false)
-	self.dlg_repair:Show(false)
-	self.dlg_craft:Show(false)
-
-	self.dlg_upgrade:Show(true)
-	self.dlg_upgrade:Reset()
-end
-
-function UIWorkshop:OnButton_craft()
-	self.cap_tab:SetText(game.translate_string("st_tab_craft"))
-	self.dlg_state:Show(false)
-	self.dlg_repair:Show(false)
-	self.dlg_upgrade:Show(false)
-
-	self.dlg_craft:Show(true)
-	self.dlg_craft:Reset()
+	self:SelectTab(false)
 end
 
 function UIWorkshop:Close()
-	self.dlg_state:Show			(false)
-	self.dlg_repair:Show		(false)
-	self.dlg_upgrade:Show		(false)
-	self.dlg_craft:Show			(false)
+	self.dlg_repair:Show(false)
+	self.dlg_upgrade:Show(false)
 
 	self:HideDialog()
 	self:Show(false)
@@ -225,117 +163,32 @@ function UIWorkshop:Close()
 	end
 end
 
-
-
---######################################################################################################################
---#															1. STATE													#
---######################################################################################################################
-
-class "UIWorkshopState" (CUIScriptWnd)
-
-function UIWorkshopState:__init(xml, owner, x, y) super(xml, owner, x, y)
-	self.owner = owner
-	self.xml = xml
-
-	self:InitControls(x, y)
-	self:InitCallBacks()
-end
-
-function UIWorkshopState:__finalize()
-end
-
-function UIWorkshopState:InitControls(x, y)
-	local xml = self.xml
-
-	self:SetWndPos(vector2():set(x,y))
-	--self:SetAutoDelete(true)
-
-	self.btn_back = xml:Init3tButton("workshop:state:btn_back", self)
-	self:Register(self.btn_back, "button_cancel")
-
-	self.toolkit_b = {}
-	self.toolkit_txt = {}
-	self.toolkit_ico = {}
-	self.toolkit_ico_temp = {}
-
-	for i=1,#workshop_toolkits do
-		self.toolkit_b[i] = xml:InitStatic("workshop:state:pic_toolkit_" .. tostring(i) .. "_b", self)
-		self.toolkit_txt[i] = xml:InitTextWnd("workshop:state:txt_toolkit_" .. tostring(i), self)
-		self.toolkit_ico[i] = xml:InitStatic("workshop:state:pic_toolkit_" .. tostring(i), self)
+local function init_page(page,mode)
+	local xml=page.xml
+	local path="workshop:"..mode..":"
+	xml:InitFrame(path.."inventory",page)
+	xml:InitFrame(path.."item",page)
+	xml:InitTextWnd(path.."cap_inv",page)
+	page.name_label=xml:InitTextWnd(path.."name",page)
+	page.itm_con_r=xml:InitTextWnd(path.."text_item_r_con",page)
+	if mode=="repair" then
+		xml:InitFrame(path.."spare",page)
+		xml:InitTextWnd(path.."cap_parts",page)
+		xml:InitTextWnd(path.."cap_spare",page)
+	else
+		xml:InitFrame(path.."tree",page)
+		xml:InitTextWnd(path.."cap_tools",page)
+		page.tools={}
+		for i=1,3 do page.tools[i]=xml:InitStatic(path.."tool_"..i,page) end
 	end
-
-	self.info_text = xml:InitTextWnd("workshop:text_info" , self)
-	--SetTip("state_intro", nil, nil, nil, true, self.info_text)
 end
 
-function UIWorkshopState:InitCallBacks()
-	self:AddCallback("button_cancel",		ui_events.BUTTON_CLICKED,         self.Close,			self)
+local function show_item(page,obj)
+	page.owner.focus_id=obj:id()
+	page.name_label:SetText(ui_item.get_sec_name(obj:section()))
+	page.itm_con_r:SetText(math.floor(obj:condition()*100+0.5).."%")
+	page.itm_ico_r:Show(true)
 end
-
-
-function UIWorkshopState:Reset()
-	self.toolkits_state = dup_table(self.owner.toolkits_state or {})
-	self.toolkits_workshop = dup_table(self.owner.toolkits_workshop or {})
-
-	-- Toolkits availability
-	for i=1,#workshop_toolkits do
-		local toolkit_sec = workshop_toolkits[i]
-		local clr = clr_list["g"]
-		local avail
-		if self.toolkits_workshop[i] then
-			self.toolkit_ico[i]:InitTexture("ui_inGame2_btn_workshop_toolkit_" .. tostring(i) .. "_h")
-			avail = game.translate_string("st_itm_desc_state_avail_workshop")
-		elseif self.toolkits_state[i] then
-			self.toolkit_ico[i]:InitTexture("ui_inGame2_btn_workshop_toolkit_" .. tostring(i) .. "_h")
-			avail = game.translate_string("st_itm_desc_state_avail")
-		else
-			self.toolkit_ico[i]:InitTexture("ui_inGame2_btn_workshop_toolkit_" .. tostring(i) .. "_d")
-			clr = clr_list["r"]
-			avail = game.translate_string("st_itm_desc_state_not_avail")
-		end
-		--self.toolkit_ico[i]::SetStretchTexture(true)
-		local str = ui_item.get_sec_name(toolkit_sec) .. "\\n " .. clr .. avail
-
-		self.toolkit_txt[i]:SetText(str)
-	end
-
-	-- Mechanic availability
-	local mech_name = game.translate_string("st_ui_workshop_owner_nobody")
-	local str_intro = game.translate_string("st_ui_workshop_info_state_intro")
-	local str_owner = game.translate_string("st_ui_workshop_owner")
-	local mech_sec = self.owner.mechanic
-	if mech_sec then
-		local obj_mech = get_story_object(mech_sec)
-		if obj_mech then
-			mech_name = obj_mech:character_name()
-		end
-	end
-	self.info_text:SetText( str_intro .. clr_list["b2"] .. " \\n • " .. strformat(str_owner,mech_name) )
-end
-
-
-function UIWorkshopState:Close()
-	self.owner:Close()
-end
-
-function UIWorkshopState:OnKeyboard(dik, keyboard_action)
-	local res = CUIScriptWnd.OnKeyboard(self,dik,keyboard_action)
-	if (res == false) then
-		local bind = dik_to_bind(dik)
-		if keyboard_action == ui_events.WINDOW_KEY_PRESSED then
-			if dik == DIK_keys.DIK_ESCAPE then
-				self:Close()
-			end
-		end
-	end
-	return res
-end
-
-
-
---######################################################################################################################
---#															2. REPAIR													#
---######################################################################################################################
 
 class "UIWorkshopRepair" (CUIScriptWnd)
 
@@ -350,9 +203,8 @@ function UIWorkshopRepair:__init(xml, owner, x, y) super(xml, owner, x, y)
 	self.parts = {} -- table of item parts section with their original condition, index is part number
 	self.new_con = {} -- table of replacement item parts objects, index is part number
 
-	self.toolkit = {}
-	self.toolkit_inv = {}
-	self.toolkit_pick = {}
+
+
 
 	self:InitControls(x, y)
 	self:InitCallBacks()
@@ -367,24 +219,14 @@ function UIWorkshopRepair:InitControls(x, y)
 	self:SetWndPos(vector2():set(x,y))
 	--self:SetAutoDelete(true)
 
-	xml:InitStatic("workshop:repair:cap_inv", self)
-	xml:InitStatic("workshop:repair:cap_toolkit", self)
-	xml:InitStatic("workshop:repair:cap_inv_parts", self)
-	xml:InitStatic("workshop:repair:pic_inv_b", self)
-	xml:InitStatic("workshop:repair:pic_inv_parts_b", self)
-
-	self.dot = xml:InitStatic("workshop:repair:pic_c_dot", self)
-	self.line_r = xml:InitStatic("workshop:repair:pic_c_line_r", self)
-
-	self.btn_back = xml:Init3tButton("workshop:repair:btn_back", self)
-	self:Register(self.btn_back, "button_cancel")
-
+	init_page(self,"repair")
 	self.btn_repair = xml:Init3tButton("workshop:repair:btn_repair", self)
 	self:Register(self.btn_repair, "button_repair")
+	self.btn_swap = xml:Init3tButton("workshop:repair:btn_swap", self)
+	self:Register(self.btn_swap, "button_swap")
 
 
 	-- Repair parts
-	self.itm_line     = {}
 	self.itm_b        = {}
 	self.itm_selected = {}
 	self.itm_name     = {}
@@ -393,29 +235,21 @@ function UIWorkshopRepair:InitControls(x, y)
 	self.itm_ico_temp = {}
 	self.itm_btn      = {}
 	for i=1,6 do
-		self.itm_line[i]     = xml:InitStatic("workshop:repair:pic_c_line_" .. tostring(i) , self)
 		self.itm_b[i]        = xml:InitStatic("workshop:repair:pic_item_" .. tostring(i) .. "_b" , self)
 		self.itm_selected[i] = xml:InitStatic("workshop:repair:pic_item_selected_" .. tostring(i) , self)
-		self.itm_btn[i]      = xml:Init3tButton("workshop:repair:inv_btn_part_" .. tostring(i) , self)
 		self.itm_name[i]     = xml:InitTextWnd("workshop:repair:text_item_" .. tostring(i) .. "_name" , self)
 		self.itm_con[i]      = xml:InitTextWnd("workshop:repair:text_item_" .. tostring(i) .. "_con" , self)
 		self.itm_ico[i]      = xml:InitStatic("workshop:repair:pic_item_" .. tostring(i) , self)
 		self.itm_ico_temp[i] = xml:InitStatic("workshop:repair:pic_item_" .. tostring(i) , self)
 
-		self:Register(self.itm_btn[i],"button_click_part")
+		self.itm_btn[i] = xml:Init3tButton("workshop:repair:inv_btn_part_"..i,self)
+		self:Register(self.itm_btn[i],"button_click_part_"..i)
 	end
 
 	-- Repair item
-	self.itm_b_r        = xml:InitStatic("workshop:repair:pic_item_r_b" , self)
 	self.itm_ico_r      = xml:InitStatic("workshop:repair:pic_item_r" , self)
 	self.itm_ico_temp_r = xml:InitStatic("workshop:repair:pic_item_r" , self)
-	self.itm_con_r      = xml:InitTextWnd("workshop:repair:text_item_r_con" , self)
 
-	-- Required toolkit
-	self.itm_b_rq        = xml:InitStatic("workshop:repair:pic_item_rq_b" , self)
-	self.itm_ico_rq      = xml:InitStatic("workshop:repair:pic_item_rq" , self)
-	self.itm_ico_temp_rq = xml:InitStatic("workshop:repair:pic_item_rq" , self)
-	self.itm_num_rq      = xml:InitTextWnd("workshop:repair:text_item_rq_num" , self)
 
 	self.info_text = xml:InitTextWnd("workshop:text_info" , self)
 
@@ -428,18 +262,22 @@ function UIWorkshopRepair:InitControls(x, y)
 	for name,cc in pairs(self.CC) do
 		cc.can_select	 = true
 		cc.disable_drag  = true
-		cc.disable_stack = true -- important, to sync indexes with meals table
+		cc.disable_stack = true
 		cc:SetGridSpecs(35, 2)
 	end
 end
 
 function UIWorkshopRepair:InitCallBacks()
-	self:AddCallback("button_cancel",		ui_events.BUTTON_CLICKED,         self.Close,			self)
+	self:AddCallback("button_swap",ui_events.BUTTON_CLICKED,self.Swap,self)
 	self:AddCallback("button_repair",		ui_events.BUTTON_CLICKED,         self.Repair,			self)
 
-	self:AddCallback("button_inv",			ui_events.BUTTON_CLICKED,         self.ListPartScheme,			self)
-	self:AddCallback("button_click_part",	ui_events.BUTTON_CLICKED,         self.ListSpareParts,		self)
-	self:AddCallback("button_inv_part",		ui_events.BUTTON_CLICKED,         self.ReplacePart,		self)
+	for i=1,6 do
+		self:AddCallback("button_click_part_"..i,ui_events.BUTTON_CLICKED,function(page)
+			page.highlight_btn=page.selected_btn~=i and i or nil
+			page:ListSpareParts()
+		end,self)
+	end
+
 end
 
 
@@ -447,23 +285,26 @@ function UIWorkshopRepair:Reset()
 	self.toolkits_state = dup_table(self.owner.toolkits_state or {})
 	self.toolkits_workshop = dup_table(self.owner.toolkits_workshop or {})
 
-	self.btn_back:Show(false)
 	self.btn_repair:Enable(false)
-	self.dot:Show(false)
-	self.line_r:Show(false)
-	self.itm_b_r:Show(false)
+	self.btn_swap:Enable(false)
+	self.info_text:SetText("")
 	self.itm_con_r:SetText("")
 	self.itm_ico_r:Show(false)
+	self.name_label:SetText(game.translate_string("zb_pick"))
+	self.itm_con_r:SetText("")
 	for i=1,6 do
-		self.itm_line[i]:Show(false)
 		self.itm_b[i]:Show(false)
 		self.itm_selected[i]:Show(false)
 		self.itm_btn[i]:Show(false)
 		self.itm_name[i]:SetText("")
 		self.itm_con[i]:SetText("")
-		self.itm_ico[i]:InitTexture("ui_button_inv_d")
+		self.itm_ico[i]:Show(false)
 	end
 
+	empty_table(self.parts)
+	empty_table(self.new_con)
+	self.selected_btn=nil
+	self.highlight_btn=nil
 	self:ListInventory()
 end
 
@@ -488,8 +329,8 @@ function UIWorkshopRepair:Update()
 			focused = true
 			--return
 		end
-		if self.itm_btn[i] and self.itm_btn[i]:IsCursorOverWindow() then
-			self.highlight_btn = i
+		if self.parts[i] and self.itm_btn[i]:IsShown() and self.itm_btn[i]:IsCursorOverWindow() then
+			info_box:Update()
 			focused = true
 			--return
 		end
@@ -509,7 +350,7 @@ function UIWorkshopRepair:ListInventory()
 	db.actor:iterate_inventory(function(owner,obj)
 		local sec = obj:section()
 		sec = ini_sys:r_string_ex(sec,"parent_section") or sec -- for weapons with scopes
-		if itms_manager.ini_parts:r_string_ex("con_parts_list",sec) then
+		if not zone_gear.weapon_list(obj) and itms_manager.ini_parts:r_string_ex("con_parts_list",sec) then
 			size_t = size_t + 1
 			inv[size_t] = obj
 		end
@@ -517,7 +358,7 @@ function UIWorkshopRepair:ListInventory()
 
 	self.CC["inventory"]:Reinit(inv)
 
-	SetTip("repair_intro", nil, nil, nil, true, self.info_text)
+	self.info_text:SetText("")
 end
 
 function UIWorkshopRepair:ListPartScheme()
@@ -532,24 +373,16 @@ function UIWorkshopRepair:ListPartScheme()
 	empty_table(self.parts)
 	self.selected_btn = nil
 	self.highlight_btn = nil
-	local ps_cnt = 0
 
-	--self.dot:Show(true)
-	--self.line_r:Show(true)
-	self.itm_b_r:Show(true)
 
 	itms_manager.play_item_sound(obj)
 
 	local sec = obj:section()
 	sec = ini_sys:r_string_ex(sec,"parent_section") or sec -- for weapons with scopes
-	local con = math.ceil(100*(obj:condition()))
+	local con = math.floor(100*obj:condition()+0.5)
+	show_item(self,obj)
 	utils_xml.set_upgr_icon(obj, sec, self.itm_ico_r, self.itm_ico_temp_r)
 	self.itm_con_r:SetText(con .. "%")
-
-	-- Prepare toolkit
-	local toolkits_num = self:UpdateToolkits(0)
-	self.btn_repair:Enable(false)
-	for i=1,6 do self.itm_btn[i]:Enable(true) end
 
 	-- Prepare parts
 	local parts = itms_manager.ini_parts:r_string_ex("con_parts_list",sec)
@@ -565,178 +398,133 @@ function UIWorkshopRepair:ListPartScheme()
 	for i=1,6 do
 		if self.parts[i] and self.parts[i].sec and (self.parts[i].sec ~= "na") and self.parts[i].con then
 			local part_name = ui_item.get_sec_name(self.parts[i].sec) or ""
-			if self.parts[i].key~=self.parts[i].sec then part_name=part_name.." "..self.parts[i].key:match("#%d+$") end
 			local con = self.parts[i].con
 			local clr = utils_xml.get_color_con(con)
-			local kit = zone_gear.bench_tool(self.parts[i].sec)
-			local obj_part = db.actor:object(kit or self.parts[i].sec)
-			if kit then
-				if con<100 then part_name = part_name .. " (+" .. zone_gear.bench_gain(obj,con) .. "%)" end
-				if con>=100 then obj_part=nil end
-			end
-			--self.itm_line[i]:Show(true)
 			self.itm_b[i]:Show(true)
+			self.itm_ico[i]:Show(true)
 			self.itm_selected[i]:InitTexture("ui_button_inv_d")
 			self.itm_selected[i]:Show(true)
-			self.itm_btn[i]:Show(obj_part and (toolkits_num > 0) and true or false)
+			self.itm_btn[i]:Show(true)
 			self.itm_name[i]:SetText(part_name)
 			self.itm_con[i]:SetText(clr .. con .. "%")
-			utils_xml.set_icon(self.parts[i].sec, obj_part == nil, self.itm_ico_temp[i], self.itm_ico[i])
-			ps_cnt = ps_cnt + (obj_part and 1 or 0)
 		else
-			self.itm_line[i]:Show(false)
 			self.itm_b[i]:Show(false)
 			self.itm_selected[i]:Show(false)
 			self.itm_btn[i]:Show(false)
 			self.itm_name[i]:SetText("")
 			self.itm_con[i]:SetText("")
-			self.itm_ico[i]:InitTexture("ui_button_inv_d")
+			self.itm_ico[i]:Show(false)
 		end
 	end
 
-	self.info_text:SetText(game.translate_string("st_gear_bench"))
+	self:ListSpareParts()
+end
+
+local function fits(part,sec)
+	return (not zone_gear.bench_tool(part.sec) and sec==part.sec) or zone_gear.bench_matches(part.sec,sec)
 end
 
 function UIWorkshopRepair:ListSpareParts()
-	if (not self.highlight_btn) then
-		return
-	end
-
-	self.selected_btn = self.highlight_btn
-	local sec_part = self.parts[self.selected_btn].sec
-	local con_part = self.parts[self.selected_btn].con
-	local kit = zone_gear.bench_tool(sec_part)
-	if kit then
-		local obj=self.CC["inventory"]:GetCell_Selected(true)
-		if not obj or next(self.new_con) then return end
-		if not db.actor:object(kit) then return end
-		self.CC["parts"]:Reinit({db.actor:object(kit)})
-		self.info_text:SetText(ui_item.get_sec_name(kit) .. " (+" .. zone_gear.bench_gain(obj,con_part) .. "%)")
-		return
-	end
-
-	local cc = self.CC["parts"]
-	local inv, inf, size_t = {},{}, 0
-	db.actor:iterate_inventory(function(owner,obj)
-		local sec = obj:section()
-		local reserved=false
-		for j,r in pairs(self.new_con) do if j~=self.selected_btn and r.id==obj:id() then reserved=true end end
-		if sec==sec_part and not reserved then
-			size_t = size_t + 1
-			inv[size_t] = obj
-			inf[size_t] = math.ceil(obj:condition() * 100)
+	local obj=self.CC.inventory:GetCell_Selected(true)
+	if not obj then return end
+	local slot=self.highlight_btn
+	if slot and not self.parts[slot] then return end
+	self.selected_btn=slot
+	self.kit=nil
+	self.btn_repair:Enable(false)
+	self.btn_swap:Enable(next(self.new_con)~=nil)
+	local inv,bright={},{}
+	db.actor:iterate_inventory(function(_,item)
+		if item:id()==self.spent_kit then return end
+		local sec=item:section()
+		local show=false
+		for i,part in ipairs(self.parts) do
+			if fits(part,sec) then
+				local reserved=false
+				for j,r in pairs(self.new_con) do
+					if j~=i and r.id==item:id() then reserved=true end
+				end
+				if not reserved then
+					if not slot or slot==i then show=true end
+					if sec==part.sec or zone_gear.bench_gain(obj,part.sec,part.con,sec)>0 then bright[i]=true end
+				end
+			end
 		end
+		if show then inv[#inv+1]=item end
 	end)
-
-	cc:Reinit(inv, inf)
-
-	local fnt = GetFontSmall()
-	for idx,ci in pairs(self.CC["parts"].cell) do
-		if ci:IsShown() then
-			local con100 = ci.flags.info
-			local con = ci.flags.info / 100
-			local g = clamp(512 * con, 0, 255)
-			local r = clamp(512 * (1- con), 0, 255)
-			ci:Add_CustomText(con100.."%", nil, nil, GetARGB(255,r,g,50), fnt)
+	local total,count=0,0
+	for i,part in ipairs(self.parts) do
+		if part.con and part.sec~="na" then
+			local pending=self.new_con[i]
+			local con=pending and pending.con or part.con
+			total,count=total+con,count+1
+			self.itm_con[i]:SetText(utils_xml.get_color_con(con)..(pending and part.con.."%  >  " or "")..con.."%")
+			self.itm_selected[i]:InitTexture(pending and "ui_button_inv_t" or i==slot and "ui_button_inv_h" or "ui_button_inv_d")
+			utils_xml.set_icon(part.sec,not bright[i],self.itm_ico_temp[i],self.itm_ico[i])
 		end
 	end
-
-	-- Hide unusable parts
+	if count>0 then self.itm_con_r:SetText(math.ceil(total/count).."%") end
+	local cc=self.CC.parts
+	cc:Reinit(inv)
 	for idx,ci in pairs(cc.cell) do
-		local obj = ci:IsShown() and cc:GetObj(idx)
-		if obj then
-			if (obj:condition() <= (con_part / 100)) then
-				ci.flags.usable = false
-				ci:Colorize("hide")
-			else
-				ci.flags.usable = true
-				ci:Colorize("def")
+		local item=ci:IsShown() and cc:GetObj(idx)
+		if item then
+			local sec=item:section()
+			local con=math.floor(item:condition()*100+0.5)
+			for _,part in ipairs(self.parts) do
+				if part.sec==sec then
+					ci:Add_CustomText(con.."%",nil,nil,GetARGB(255,math.min(255,5*(100-con)),math.min(255,5*con),50),GetFontSmall())
+					break
+				end
 			end
 		end
 	end
-
-	SetTip("repair_tip_3", "repair_warning_3", "repair_solution_3", sec_part, pst, self.info_text)
+	local part=slot and self.parts[slot]
+	local msg=""
+	if next(self.new_con) then
+		msg=game.translate_string("zb_return")
+	elseif part and part.con>=100 then
+		msg=game.translate_string("zb_full")
+	elseif part and #inv==0 then
+		msg=game.translate_string("zb_missing").." "..ui_item.get_sec_name(zone_gear.bench_tool(part.sec) or part.sec)
+	end
+	self.info_text:SetText(msg)
 end
 
 function UIWorkshopRepair:ReplacePart()
-	local obj_part = self.CC["parts"]:GetCell_Selected(true)
-	if not (obj_part and self.selected_btn) then
-		return
-	end
-
-	local part = self.parts[self.selected_btn]
-	local kit = zone_gear.bench_tool(part.sec)
-	if kit then
-		if obj_part:section()~=kit or next(self.new_con) then return end
-		local obj=self.CC["inventory"]:GetCell_Selected(true)
-		if not obj then return end
-		self.new_con[self.selected_btn]={kit=kit,con=part.con+zone_gear.bench_gain(obj,part.con)}
-		self.itm_con[self.selected_btn]:SetText(self.new_con[self.selected_btn].con .. "%")
-		self.btn_repair:Enable(true)
-		self.CC["parts"]:Reset()
-		for i=1,#self.parts do self.itm_btn[i]:Enable(false) end
-		return
-	end
-	if obj_part:section()~=part.sec then return end
-	for j,r in pairs(self.new_con) do if j~=self.selected_btn and r.id==obj_part:id() then return end end
-	self.itm_selected[self.selected_btn]:InitTexture("ui_button_inv_t")
-
-	print_ws("- UIWorkshopRepair:ReplacePart() | picked replacement part (%s) [%s] - condition: %s", obj_part:id(), obj_part:section(), obj_part:condition())
-
-	-- Save the condition of selected part
-	local new_part_con = math.floor(obj_part:condition()*100+0.5)
-
-	self.new_con[self.selected_btn] = {}
-	self.new_con[self.selected_btn].id = obj_part:id()
-	self.new_con[self.selected_btn].con = new_part_con
-
-	-- Calculate individual condition and update text
-	self.btn_repair:Enable(true)
-	local tot_con = 0
-	local cnt = 0
-	local active = 0
-	for i=1,6 do
-		if self.parts[i] and self.parts[i].sec and (self.parts[i].sec ~= "na") then
-			local t = self.parts[i].con
-			if self.new_con[i] then
-				t = self.new_con[i].con
-				active = active + 1
-			end
-			local clr = utils_xml.get_color_con(t)
-			self.itm_con[i]:SetText(clr .. t .. "%")
-			tot_con = tot_con + t --AdjustCon(self.parts[i].sec, t, #self.parts, IsOutfit(self.object))
-			cnt = cnt + 1
+	local item=self.CC.parts:GetCell_Selected(true)
+	local obj=self.CC.inventory:GetCell_Selected(true)
+	if not item or not obj then return end
+	local sec=item:section()
+	local slot=self.selected_btn
+	if not slot then
+		-- Prefer the most damaged compatible layer when selecting directly from the backpack.
+		for i,p in ipairs(self.parts) do
+			if fits(p,sec) and (not slot or p.con<self.parts[slot].con) then slot=i end
 		end
 	end
-
-	-- Calculate total condition and update text
-	tot_con = clamp(math.ceil(tot_con/cnt),0,100)
-	self.itm_con_r:SetText(tot_con .. "%")
-
-	-- Update remaining toolkit count
-	self:UpdateToolkits(active)
-
-	-- Hide part inventory
-	self.CC["parts"]:Reset()
-
-	utils_obj.play_sound("interface\\items\\inv_items_cloth_" .. tostring(math.random(2,3)))
-
-	SetTip("repair_tip_4", nil, nil, nil, true, self.info_text)
-
-	-- Reset
-	self.selected_btn = nil
-	self.highlight_btn = nil
-end
-
-function UIWorkshopRepair:UpdateToolkits(num)
-	-- Swapping parts only needs the bench. Integrated repairs use a kit instead.
-	self.itm_b_rq:Show(false)
-	self.itm_ico_rq:Show(false)
-	self.itm_num_rq:Show(false)
-	for i=1,#self.parts do
-		self.itm_btn[i]:Enable(not zone_gear.bench_tool(self.parts[i].sec) or num==0)
+	local part=slot and self.parts[slot]
+	if not part or not fits(part,sec) then return end
+	self.highlight_btn=slot
+	if sec==part.sec then
+		for j,r in pairs(self.new_con) do if j~=slot and r.id==item:id() then return end end
+		local old=self.new_con[slot]
+		if old and old.id==item:id() then
+			self.new_con[slot]=nil
+		else
+			self.new_con[slot]={id=item:id(),con=math.floor(item:condition()*100+0.5)}
+		end
+		self:ListSpareParts()
+		return
 	end
-	return 1
+	self:ListSpareParts()
+	local gain=zone_gear.bench_gain(obj,part.sec,part.con,sec)
+	if gain<=0 or next(self.new_con) then return end
+	self.kit=item:id()
+	self.CC.parts:On_Select(self.CC.parts:GetCell_ID(self.kit,true))
+	self.itm_con[slot]:SetText(part.con.."%  >  "..(part.con+gain).."%")
+	self.info_text:SetText(ui_item.get_sec_name(sec).." (+"..gain.."%)")
+	self.btn_repair:Enable(true)
 end
 
 function UIWorkshopRepair:On_CC_Mouse1(cont, idx)
@@ -757,76 +545,55 @@ function UIWorkshopRepair:Close()
 end
 
 function UIWorkshopRepair:Repair()
-	local obj = self.CC["inventory"]:GetCell_Selected(true)
-	if (not obj) then
-		return
-	end
-
-	for i,replacement in pairs(self.new_con) do
-		if replacement.kit then
-			if zone_gear.bench_repair(obj,self.parts[i].sec) then self:Close() end
-			return
-		end
-		local spare = level.object_by_id(replacement.id)
-		if not spare or not spare:parent() or spare:parent():id()~=db.actor:id() or spare:section()~=self.parts[i].sec then return end
-	end
-	local tot_con = 0
-	local cnt = 0
-	if is_not_empty(self.new_con) then
-		for i=1,6 do
-			if self.parts[i] and self.parts[i].sec and (self.parts[i].sec ~= "na") then
-				if self.new_con[i] and self.new_con[i].id then
-					self.parts[i].con = self.new_con[i].con
-					print_ws("- UIWorkshopRepair:Repair() | replaced part spotted | part: %s - condition: %s - order: %s - id: %s", self.parts[i].sec, self.new_con[i].con, i, self.new_con[i].id)
-
-					-- Release replacement parts
-					alife_release_id(self.new_con[i].id)
-				end
-
-				tot_con = tot_con + self.parts[i].con --AdjustCon(self.parts[i].sec, self.parts[i].con, #self.parts, IsOutfit(self.object))
-				cnt = cnt + 1
-				print_ws("/ UIWorkshopRepair:Repair() | total condition calculation | part: %s - condition: %s - order: %s - total sum: %s", self.parts[i].sec, self.parts[i].con, i, tot_con)
-			end
-		end
-	else
-		print_ws("! UIWorkshopRepair:Repair() | no new parts have been replaced")
-		return
-	end
-
-
-
-	-- Apply condition changes
-	local id = obj:id()
-	local sec = obj:section()
-	sec = ini_sys:r_string_ex(sec,"parent_section") or sec -- for weapons with scopes
-
-	local final_con = (cnt > 0) and (clamp(math.ceil(tot_con/cnt),1,100)/100)
-	local weapon = level.object_by_id(id)
-	if weapon and final_con and (final_con >= 0) and (final_con <= 1) then
-		weapon:set_condition(final_con)
-		print_ws("- UIWorkshopRepair:Repair() | object with id (%s) is set to a new condition: %s", id, final_con)
-	else
-		printe("! UIWorkshopRepair:Repair() | object with id (%s) is either not found. Or didn't register new condition (%s)!", id, final_con)
-	end
-
-	local result_part_tbl = {}
-	result_part_tbl[sec] = math.ceil(tot_con/cnt)
-	for i=1,#self.parts do
-		result_part_tbl[self.parts[i].key] = self.parts[i].con
-	end
-	item_parts.set_parts_con(id, result_part_tbl)
-	zone_gear.refresh_layers(obj,result_part_tbl)
-
-	for k,v in pairs(result_part_tbl) do
-		print_ws("~ UIWorkshopRepair:Repair() | item's new part table [%s] = %s",k,v)
-	end
-
-	-- Effect
-	actor_effects.play_item_fx("craft_dummy")
-
-	self:Close()
+	local obj=self.CC.inventory:GetCell_Selected(true)
+	local part=self.parts[self.selected_btn]
+	local kit=self.kit and level.object_by_id(self.kit)
+	if not (obj and part and kit) then return end
+	local spent=utils_item.get_item_remaining_uses(kit)<=1 and self.kit or nil
+	if zone_gear.bench_repair(obj,part.key,kit) then self:RefreshAfterService(spent) end
 end
 
+function UIWorkshopRepair:Swap()
+	local obj=self.CC.inventory:GetCell_Selected(true)
+	if not obj or not obj:parent() or obj:parent():id()~=db.actor:id() or not next(self.new_con) then return end
+	local data,sec=zone_gear.evaluate(obj)
+	if not data then return end
+	local swaps={}
+	for i,r in pairs(self.new_con) do
+		local p=self.parts[i]
+		local spare=level.object_by_id(r.id)
+		if not spare or not spare:parent() or spare:parent():id()~=db.actor:id() or spare:section()~=p.sec
+			or zone_gear.bench_tool(p.sec) or data[p.key]~=p.con or swaps[r.id]
+			or math.floor(spare:condition()*100+0.5)~=r.con then return end
+		swaps[r.id]={item=spare,key=p.key,con=r.con}
+	end
+	-- Components are stored as section and condition. Reuse the matching inventory item.
+	for _,s in pairs(swaps) do
+		s.item:set_condition(data[s.key]/100)
+		data[s.key]=s.con
+	end
+	local total,count=0,0
+	for k,v in pairs(data) do
+		if k~=sec then total,count=total+v,count+1 end
+	end
+	data[sec]=math.ceil(total/count)
+	item_parts.set_parts_con(obj:id(),data)
+	obj:set_condition(data[sec]/100)
+	zone_gear.refresh_layers(obj,data)
+	self:RefreshAfterService()
+end
+
+function UIWorkshopRepair:RefreshAfterService(spent)
+	local slot=self.selected_btn
+	-- The last use can remove the kit from the inventory on the next frame.
+	self.spent_kit=spent
+	self.owner:OnButton_repair()
+	if slot and self.parts[slot] then
+		self.highlight_btn=slot
+		self:ListSpareParts()
+	end
+	self.spent_kit=nil
+end
 
 function UIWorkshopRepair:OnKeyboard(dik, keyboard_action)
 	local res = CUIScriptWnd.OnKeyboard(self,dik,keyboard_action)
@@ -894,23 +661,7 @@ function UIWorkshopUpgrade:InitControls(x, y)
 
 	self:SetWndPos(vector2():set(x,y))
 	--self:SetAutoDelete(true)
-
-	-- Base
-	xml:InitStatic("workshop:upgrade:cap_inv", self)
-	xml:InitStatic("workshop:upgrade:cap_upgrades", self)
-
-	xml:InitStatic("workshop:upgrade:pic_inv_b", self)
-	xml:InitStatic("workshop:upgrade:pic_upgr_menu_b", self)
-	xml:InitStatic("workshop:upgrade:pic_item_r_b", self)
-
-	xml:InitStatic("workshop:upgrade:pic_c_line_1", self)
-	--xml:InitStatic("workshop:upgrade:pic_c_line_2", self)
-	xml:InitStatic("workshop:upgrade:pic_c_line_3", self)
-	--xml:InitStatic("workshop:upgrade:pic_c_line_4", self)
-
-	self.btn_back = xml:Init3tButton("workshop:upgrade:btn_back", self)
-	self:Register(self.btn_back, "button_cancel")
-
+	init_page(self,"upgrade")
 	self.btn_upgrade = xml:Init3tButton("workshop:upgrade:btn_upgrade", self)
 	self:Register(self.btn_upgrade, "button_upgrade")
 
@@ -918,38 +669,43 @@ function UIWorkshopUpgrade:InitControls(x, y)
 	self.itm_ico_r = xml:InitStatic("workshop:upgrade:pic_item_r" , self)
 	self.itm_ico_temp_r = xml:InitStatic("workshop:upgrade:pic_item_r" , self)
 
-	self.info_text = xml:InitTextWnd("workshop:text_info" , self)
 
 	-- Inventory
 	self.CC = utils_ui.UICellContainer("inventory", self, nil, "workshop:upgrade:cont_inv", self)
 	self.CC.can_select	 = true
 	self.CC.disable_drag  = true
-	self.CC.disable_stack = true -- important, to sync indexes with meals table
+	self.CC.disable_stack = true
 	self.CC:SetGridSpecs(35, 2)
 
 	-- Upgrades tree
 	self.scroll_upgr = xml:InitScrollView("workshop:upgrade:scrollbar_upgr", self)
+	self.tool_tip = xml:InitFrame("workshop:upgrade:tool_tip", self)
+	self.tool_name = xml:InitTextWnd("workshop:upgrade:tool_name", self.tool_tip)
+	self.tool_tip:Show(false)
 end
 
 function UIWorkshopUpgrade:InitCallBacks()
-	self:AddCallback("button_cancel",		ui_events.BUTTON_CLICKED,         self.Close,			self)
 	self:AddCallback("button_upgrade",		ui_events.BUTTON_CLICKED,         self.Upgrade,		self)
 
-	self:AddCallback("button_inv",			ui_events.BUTTON_CLICKED,         self.OnButton_inv,			self)
 	self:AddCallback("check_upgrade", 		ui_events.BUTTON_CLICKED, 			self.EvaluateUpgrades, 		self)
 end
 
 
 function UIWorkshopUpgrade:Reset()
+	self.tool_tip:Show(false)
 	self.toolkits_state = dup_table(self.owner.toolkits_state or {})
 	self.toolkits_workshop = dup_table(self.owner.toolkits_workshop or {})
 
 	self.scroll_upgr:Clear()
 	empty_table(self.upgr_xml)
 	self.itm_ico_r:Show(false)
-	self.btn_back:Show(false)
+	self.name_label:SetText(game.translate_string("zb_pick"))
+	self.itm_con_r:SetText("")
 	self.btn_upgrade:Enable(false)
 
+	for i=1,3 do
+		self.tools[i]:InitTexture("ui_inGame2_btn_workshop_toolkit_"..i..(self.toolkits_state[i] and "_h" or "_d"))
+	end
 	self:LoadInventory()
 end
 
@@ -958,6 +714,19 @@ function UIWorkshopUpgrade:Update()
 
 	local info_box = self.owner.item_info
 	local upgr_box = self.owner.upgr_info
+
+
+	for i,icon in ipairs(self.tools) do
+		if icon:IsCursorOverWindow() then
+			self.update_cache["type"] = nil
+			upgr_box:Update()
+			info_box:Update()
+			self.tool_name:SetText(ui_item.get_sec_name(workshop_toolkits[i]))
+			self.tool_tip:Show(true)
+			return
+		end
+	end
+	self.tool_tip:Show(false)
 
 	-- Item cell containers
 	local found_cell = self.CC:Update(info_box)
@@ -1072,7 +841,6 @@ function UIWorkshopUpgrade:LoadInventory()
 
 	self.CC:Reinit(inv)
 
-	self.info_text:SetText(game.translate_string("st_zone_workshop"))
 end
 
 function UIWorkshopUpgrade:ListUpgradeTree()
@@ -1085,6 +853,7 @@ function UIWorkshopUpgrade:ListUpgradeTree()
 	local sec = obj:section()
 
 	-- Setup item icon
+	show_item(self,obj)
 	utils_xml.set_upgr_icon(obj, sec, self.itm_ico_r, self.itm_ico_temp_r)
 
 
@@ -1155,7 +924,6 @@ function UIWorkshopUpgrade:EvaluateUpgrades()
 
 				utils_obj.play_sound("interface\\inv_slot")
 
-				SetTip("upgrade_tip_3", nil, nil, nil, true, self.info_text)
 
 				self.btn_upgrade:Enable(true)
 			end
@@ -1169,7 +937,6 @@ function UIWorkshopUpgrade:EvaluateUpgrades()
 		end
 	end
 
-	self.info_text:SetText(game.translate_string("st_zone_workshop"))
 end
 
 function UIWorkshopUpgrade:EvaluateUpgrade(row, col, info)
@@ -1254,6 +1021,7 @@ function UIWorkshopUpgrade:CollectUpgradekits()
 
 	-- Collect upgrade toolkits in inventory
 	db.actor:iterate_inventory( function(tmp, obj)
+		if self.spent_kits[obj:id()]==obj:name() then return end
 		local sec = obj:section()
 		local legacy = sec:match("^upgr_[ow]_([123])_")
 		if legacy then sec = "upgr_kit_" .. legacy end
@@ -1324,6 +1092,7 @@ function UIWorkshopUpgrade:Upgrade()
 	end
 
 	-- Commit in prerequisite order. Charge only the kit reserved for each new node.
+	local spent = self.spent_kits
 	local previous = inventory_upgrades.force_upgrade
 	inventory_upgrades.force_upgrade = true
 	local ok, err = pcall(function()
@@ -1335,7 +1104,10 @@ function UIWorkshopUpgrade:Upgrade()
 					if not self.owner.dbg and not (kit and kit:parent() and kit:parent():id()==db.actor:id()) then return end
 					obj:install_upgrade(section)
 					if not obj:has_upgrade(section) then return end
-					if kit then utils_item.discharge(kit) end
+					if kit then
+						local name=kit:name()
+						if utils_item.discharge(kit)==0 then spent[id]=name end
+					end
 				end
 			end
 		end
@@ -1343,14 +1115,21 @@ function UIWorkshopUpgrade:Upgrade()
 	inventory_upgrades.force_upgrade = previous
 	if not ok then error(err) end
 
-	-- Effect
-	if self.owner.dbg then
-
-	else
-		actor_effects.play_item_fx("craft_dummy")
+	-- Refresh the current tree in place, keeping selection and scroll position.
+	-- Released kits may still be visible to iterate_inventory until the next frame.
+	self.inst_upgr = utils_item.get_upgrades_installed(obj, nil, true)
+	self.upgr_tools = self:CollectUpgradekits()
+	empty_table(self.upgr_tools_pick)
+	empty_table(self.update_cache)
+	self.btn_upgrade:Enable(false)
+	self.owner.upgr_info:Update()
+	show_item(self,obj)
+	for row,columns in pairs(self.upgr) do
+		for col,info in pairs(columns) do
+			self.upgr_xml[row][col].btn:SetCheck(self.inst_upgr[info.section] and true or false)
+			self:EvaluateUpgrade(row,col,info)
+		end
 	end
-
-	self:Close()
 end
 
 function UIWorkshopUpgrade:OnKeyboard(dik, keyboard_action)
@@ -1369,674 +1148,6 @@ function UIWorkshopUpgrade:OnKeyboard(dik, keyboard_action)
 end
 
 
-
---######################################################################################################################
---#															4. CRAFT													#
---######################################################################################################################
-
-class "UIWorkshopCraft" (CUIScriptWnd)
-
-function UIWorkshopCraft:__init(xml, owner, x, y) super(xml, owner, x, y)
-	self.owner = owner
-	self.xml = xml
-
-	self.last_index = nil -- little trick to get clicked item from inv
-	self.last_type = nil
-	self.selected_index = nil
-
-	-- Table of all craft recipes
-	self.recipes = {}
-	self.recipes_items = {
-		["recipe_basic_0"]    = true,
-		["recipe_advanced_0"] = true,
-		["recipe_expert_0"]   = true,
-		["recipe_drug_0"]     = true,
-		["recipe_ammo_0"]     = true,
-	}
-	self.recipes_type = {}
-	-- self.recipes_type[indx] = title
-	-- self.recipes[indx][num]["section"] = x_morphine
-	-- self.recipes[indx][num]["recipe"] = recipe_drug_3
-	-- self.recipes[indx][num][1] = {salicidic_acid,1}
-	-- self.recipes[indx][num][2] = {drug_booster,4}
-	-- self.recipes[indx][num][3] = {e_syringe,2}
-
-	-- Craft objects
-	self.craft_item = {}
-	self.craft_item_remain = {}
-	self.craft_allow = {}
-	self.craft_item_r = nil
-	self.craft_allow_r = nil
-
-	self:InitControls(x, y)
-	self:InitCallBacks()
-
-	self:LoadRecipes()
-	SetTip("craft_intro", nil, nil, nil, true, self.info_text)
-end
-
-function UIWorkshopCraft:__finalize()
-end
-
-function UIWorkshopCraft:InitControls(x, y)
-	local xml = self.xml
-
-	self:SetWndPos(vector2():set(x,y))
-	--self:SetAutoDelete(true)
-
-	-- Base
-	xml:InitStatic("workshop:craft:cap_menu", self)
-	xml:InitStatic("workshop:craft:cap_list", self)
-	xml:InitStatic("workshop:craft:cap_recipes", self)
-	xml:InitStatic("workshop:craft:pic_menu_b", self)
-	xml:InitStatic("workshop:craft:pic_recipe_b", self)
-	xml:InitStatic("workshop:craft:pic_inv_b", self)
-
-	self.btn_back = xml:Init3tButton("workshop:craft:btn_back", self)
-	self:Register(self.btn_back, "button_cancel")
-
-	self.btn_craft = xml:Init3tButton("workshop:craft:btn_craft", self)
-	self:Register(self.btn_craft, "button_craft")
-
-	self.info_text = xml:InitTextWnd("workshop:text_info" , self)
-
-	-- Components
-	self.cap_components = xml:InitStatic("workshop:craft:cap_components", self)
-	self.itm_line = {}
-	self.itm_line_c = {}
-	self.itm_b = {}
-	self.itm_name = {}
-	self.itm_num = {}
-	self.itm_ico = {}
-	self.itm_ico_temp = {}
-	for i=1,4 do
-		self.itm_line[i] = xml:InitStatic("workshop:craft:pic_c_line_" .. tostring(i) , self)
-		self.itm_b[i] = xml:InitStatic("workshop:craft:pic_item_" .. tostring(i) .. "_b" , self)
-		self.itm_name[i] = xml:InitTextWnd("workshop:craft:text_item_" .. tostring(i) .. "_name" , self)
-		self.itm_num[i] = xml:InitTextWnd("workshop:craft:text_item_" .. tostring(i) .. "_num" , self)
-		self.itm_ico[i] = xml:InitStatic("workshop:craft:pic_item_" .. tostring(i) , self)
-		self.itm_ico_temp[i] = xml:InitStatic("workshop:craft:pic_item_" .. tostring(i) , self)
-		if i > 1 then
-			self.itm_line_c[i] = xml:InitStatic("workshop:craft:pic_c_line_" .. tostring(i-1) .. "_" .. tostring(i) , self)
-		end
-	end
-
-	-- Result
-	self.itm_line_r1 = xml:InitStatic("workshop:craft:pic_c_line_r1" , self)
-	--self.itm_line_r2 = xml:InitStatic("workshop:craft:pic_c_line_r2" , self)
-	self.itm_line_r3 = xml:InitStatic("workshop:craft:pic_c_line_r3" , self)
-
-	self.itm_b_r = xml:InitStatic("workshop:craft:pic_item_r_b" , self)
-	self.itm_name_r = xml:InitTextWnd("workshop:craft:text_item_r_name" , self)
-	self.itm_num_r = xml:InitTextWnd("workshop:craft:text_item_r_num" , self)
-	self.itm_ico_r = xml:InitStatic("workshop:craft:pic_item_r" , self)
-	self.itm_ico_temp_r = xml:InitStatic("workshop:craft:pic_item_r" , self)
-	self.cap_r = xml:InitStatic("workshop:craft:cap_result", self)
-
-	self.itm_name_t = xml:InitTextWnd("workshop:craft:text_item_t_name" , self)
-	self.itm_b_t = xml:InitStatic("workshop:craft:pic_item_t_b" , self)
-	self.itm_ico_t = xml:InitStatic("workshop:craft:pic_item_t" , self)
-	self.itm_ico_temp_t = xml:InitStatic("workshop:craft:pic_item_t" , self)
-
-
-	-- List
-	self.list_menu = xml:InitListBox("workshop:craft:list_menu",self)
-	self.list_menu:ShowSelectedItem(true)
-	self.list_menu:Show(true)
-	self:Register(self.list_menu, "list_menu")
-
-	-- Scrolls
-	self.CC = {
-		["list"] = utils_ui.UICellContainer("list", self, nil, "workshop:craft:cont_list", self),
-		["recipe"] = utils_ui.UICellContainer("recipe", self, nil, "workshop:craft:cont_recipe", self),
-	}
-	self.CC["list"].can_select	 = true
-
-	for name,cc in pairs(self.CC) do
-		cc.showcase  = true
-		cc.disable_drag  = true
-		cc.disable_stack = true -- important, to sync indexes with meals table
-		cc:SetGridSpecs(35, 2)
-	end
-end
-
-function UIWorkshopCraft:InitCallBacks()
-	self:AddCallback("button_cancel",		ui_events.BUTTON_CLICKED,         self.Close,			self)
-	self:AddCallback("button_craft",		ui_events.BUTTON_CLICKED,         self.Craft,			self)
-	self:AddCallback("list_menu", 			ui_events.LIST_ITEM_CLICKED, 	  self.ListItems, 			self)
-end
-
-
-function UIWorkshopCraft:Reset()
-	self.toolkits_state = dup_table(self.owner.toolkits_state or {})
-	self.toolkits_workshop = dup_table(self.owner.toolkits_workshop or {})
-
-	-- Elements
-	self.btn_craft:Enable(false)
-	self.btn_back:Show(false)
-	self:ShowComponents(false)
-
-	-- Show/Hide recipes
-	self:ListRecipes()
-
-	-- Hide listed items
-	self.CC["list"]:Reset()
-end
-
-function UIWorkshopCraft:Update()
-	CUIScriptWnd.Update(self)
-
-	local info_box = self.owner.item_info
-
-	-- Item of active recipe
-	for i=1,4 do
-		if self.itm_ico[i] and self.itm_ico[i]:IsCursorOverWindow() then
-			local item = self.last_type and self.last_index and self.recipes[self.last_type] and self.recipes[self.last_type][self.selected_index]
-			if item and item[i] then
-				info_box:Update(nil,item[i][1])
-				return
-			end
-		end
-	end
-
-	-- Item cells
-	local found_cell = false
-	for name,cc in pairs(self.CC) do
-		found_cell = cc:Update(info_box) or found_cell
-	end
-	if found_cell then
-		return
-	end
-
-	info_box:Update()
-end
-
-
-function UIWorkshopCraft:LoadRecipes()
-	-- Less parts on achievement
-	local ach = 0
-	if (game_achievements.has_achievement("artificer_eagerness")) then
-		ach = 1
-	end
-
-	local ind = 1
-	local ini = itms_manager.ini_craft
-	while ini:section_exist(tostring(ind)) do
-		local ind_str = tostring(ind)
-		local n = ini:line_count(ind_str) or 0
-		self.recipes[ind] = {}
-		for i=0, n-1 do
-			local result, id, value = ini:r_line(ind_str , i , "", "")
-			if (id == "title") then
-				self.recipes_type[ind] = value
-			end
-			id = string.sub(id,3)
-			if ini_sys:section_exist(id) then
-				local t = str_explode(value,",")
-				if (#t == 6) or (#t == 8) or (#t == 10) then
-					local x = #self.recipes[ind] + 1
-					self.recipes[ind][x] = {}
-					self.recipes[ind][x].sec = id
-					self.recipes[ind][x].tool = tonumber(t[1]) or 1
-					self.recipes[ind][x].rsp = t[2]
-					if t[3] and t[4] then -- support item 1
-						if ini_sys:section_exist(tostring(t[3])) then
-							local amt = tonumber(t[4])
-							self.recipes[ind][x][1] = {tostring(t[3]), (amt > 4) and (amt - ach) or amt}
-						else
-							printe("! Workshop UI craft | componenet section [%s] not found for [%s] recipe!", tostring(t[3]), id)
-						end
-					end
-					if t[5] and t[6] then -- support item 2
-						if ini_sys:section_exist(tostring(t[5])) then
-							local amt = tonumber(t[6])
-							self.recipes[ind][x][2] = {tostring(t[5]), (amt > 4) and (amt - ach) or amt}
-						else
-							printe("! UIWorkshopCraft:LoadRecipes() | componenet section [%s] not found for [%s] recipe!", tostring(t[5]), id)
-						end
-					end
-					if t[7] and t[8] then -- support item 3
-						if ini_sys:section_exist(tostring(t[7])) then
-							local amt = tonumber(t[8])
-							self.recipes[ind][x][3] = {tostring(t[7]), (amt > 4) and (amt - ach) or amt}
-						else
-							printe("! UIWorkshopCraft:LoadRecipes() | componenet section [%s] not found for [%s] recipe!", tostring(t[7]), id)
-						end
-					end
-					if t[9] and t[10] then -- support item 4
-						if ini_sys:section_exist(tostring(t[9])) then
-							local amt = tonumber(t[10])
-							self.recipes[ind][x][4] = {tostring(t[9]), (amt > 4) and (amt - ach) or amt}
-						else
-							printe("! UIWorkshopCraft:LoadRecipes() | componenet section [%s] not found for [%s] recipe!", tostring(t[9]), id)
-						end
-					end
-				end
-			elseif (id ~= "tle") then
-				printe("! UIWorkshopCraft:LoadRecipes() | section [%s] not found!",id)
-			end
-		end
-
-		ind = ind + 1
-	end
-
-	--utils_data.print_table(self.recipes)
-	--utils_data.print_table(self.recipes_type)
-
-	for i=1,#self.recipes_type do
-		local _itm = list_element(i, self.recipes_type[i])
-		self.list_menu:AddExistingItem(_itm)
-	end
-end
-
-function UIWorkshopCraft:ListRecipes()
-
-	-- Recipes showcase
-	if is_empty(self.CC["recipe"].cell) then
-		local inv, size_t = {}, 0
-		for recipe,_ in pairs(GetItemList("recipe")) do
-			size_t = size_t + 1
-			inv[size_t] = recipe
-		end
-		self.CC["recipe"]:Reinit(inv)
-	end
-
-	-- Show/hide unlocked/locked recipes items
-	for recipe,_ in pairs(GetItemList("recipe")) do
-		local state = false
-		if ui_pda_encyclopedia_tab.is_unlocked_note("encyclopedia__notes_" .. recipe) then
-			state = true
-		end
-		self.recipes_items[recipe] = state
-	end
-
-	for idx,ci in pairs(self.CC["recipe"].cell) do
-		if ci:IsShown() then
-			if self.recipes_items[ci.section] then
-				ci:Colorize("def")
-			else
-				ci:Colorize("hide")
-			end
-		end
-	end
-end
-
-function UIWorkshopCraft:ListItems()
-	local xml = self.xml
-
-	self.btn_craft:Enable(false)
-
-	utils_obj.play_sound("interface\\inv_page")
-
-	local menu = self.list_menu:GetSelectedItem()
-	if (not menu) then return end
-	self.last_type = menu.idx
-
-	local r = self.recipes[self.last_type]
-	local inv, ind, size_t = {},{}, 0
-	for i,v in pairs(r) do
-		size_t = size_t + 1
-		inv[size_t] = v.sec
-		ind[size_t] = i
-	end
-	self.CC["list"]:Reinit(inv, ind)
-
-	for i,ci in pairs(self.CC["list"].cell) do
-		if ci:IsShown() then
-			local ii = ci.flags.info
-			local sec = r[ii].rsp
-			if self.recipes_items[sec] then
-				ci:Colorize("def")
-			else
-				ci:Colorize("hide")
-			end
-		end
-	end
-
-	SetTip("craft_tip_1", nil, nil, nil, true, self.info_text)
-end
-
-function UIWorkshopCraft:On_CC_Mouse1(cont, idx)
-	if cont ~= "list" then
-		return
-	end
-
-	local ci = self.CC["list"].cell[idx]
-	if (not ci) then
-		return
-	end
-
-	self.last_index = ci.flags.info
-	if (not self.last_index) then
-		return
-	end
-
-	local item = self.last_type and self.last_index and self.recipes[self.last_type] and self.recipes[self.last_type][self.last_index]
-	if (not item) then
-		return
-	end
-
-	if (not self.recipes_items[item.rsp]) then
-		SetTip(nil, "craft_warning_2", "craft_solution_2", item.sec, false, self.info_text)
-		self:ShowComponents(false)
-		return
-	end
-
-	utils_obj.play_sound("interface\\items\\inv_items_cloth_" .. tostring(math.random(2,3)))
-
-	-- Reset
-	self.craft_item = {}
-	self.craft_item_remain = {}
-	self.craft_allow = {}
-	self.craft_item_r = nil
-	self.craft_allow_r = nil
-	self.selected_index = self.last_index
-
-	for i=1,4 do
-		local sh = false
-		if item[i] then
-			sh = true
-		end
-		self.itm_line[i]:Show(sh)
-		self.itm_b[i]:Show(sh)
-		self.itm_name[i]:Show(sh)
-		self.itm_num[i]:Show(sh)
-		self.itm_ico[i]:Show(sh)
-		if i > 1 then
-			self.itm_line_c[i]:Show(sh)
-		end
-
-		if item[i] then
-			self:UpdateItem(i, item[i][1], item[i][2], false, nil, nil)
-		end
-	end
-
-	self.cap_components:Show(true)
-	self.itm_line_r1:Show(true)
-	--self.itm_line_r2:Show(true)
-	self.itm_line_r3:Show(true)
-
-	self.itm_b_r:Show(true)
-	self.itm_name_r:Show(true)
-	self.itm_num_r:Show(true)
-	self.itm_ico_r:Show(true)
-	self.cap_r:Show(true)
-
-	self.itm_name_t:Show(true)
-	self.itm_b_t:Show(true)
-	self.itm_ico_t:Show(true)
-	self.itm_ico_temp_t:Show(true)
-
-	self:UpdateItem(nil, item.sec, 1, true, item.tool, workshop_toolkits[item.tool])
-end
-
-function UIWorkshopCraft:UpdateItem (n, sec, amount, result, toolkit_idx, toolkit_sec)
-
-	-- Text (Amount)
-	local amt = amount
-	local box = 1
-	if IsItem("ammo",sec) then
-		box = IsItem("ammo",sec)
-		amt = box * amount
-	end
-	--self.itm_num[n]:SetText("x" .. tostring(amt))
-
-	-- Text (Name)
-	local parts_id = {}
-	local counter = 0
-	local name = ui_item.get_sec_name(sec)
-
-
-	if (not result) then
-		-- Reset
-		self.craft_item[n] = {}
-		self.craft_item_remain[n] = {}
-		self.craft_allow[n] = false
-
-		self.itm_name[n]:SetText(name)
-		self.itm_num[n]:SetTextColor(GetARGB(250, 255, 50, 50)) --GetARGB(200, 255, 50, 20)
-
-		-- Collect valid items
-		local function search(temp, item)
-			if (item:section() == sec) and (not parts_id[item:id()]) then
-				local cnt = IsItem("multiuse",nil,item) and item:get_remaining_uses() or 1
-				parts_id[item:id()] = cnt
-			end
-		end
-		db.actor:iterate_inventory(search,nil)
-
-		-- Check and Allow/Prevent
-		local count = 0
-		for _,cnt in pairs(parts_id) do
-			count = count + cnt
-		end
-
-		-- Ammo boxes
-		if IsItem("ammo",sec) then -- ammo
-			local full_ammo = 0
-			local full_ammo_txt = 0
-			for id,_ in pairs(parts_id) do
-				local ammo = level.object_by_id(id)
-				if ammo then
-					local size = ammo:ammo_get_count()
-					local box_size = ammo:ammo_box_size()
-					full_ammo_txt = full_ammo_txt + size
-					if (size >= box_size) then
-						full_ammo = full_ammo + 1
-					else
-						parts_id[id] = nil
-					end
-					if (full_ammo >= amount) then
-						self.itm_num[n]:SetTextColor(GetARGB(200, 50, 255, 50))
-						self.craft_allow[n] = true
-					end
-				end
-			end
-			self.itm_num[n]:SetText(tostring(full_ammo_txt) .. "/" .. tostring(amt))
-
-		-- Normal items
-		else
-			if (count >= amount) then
-				self.itm_num[n]:SetTextColor(GetARGB(200, 50, 255, 50))
-				self.craft_allow[n] = true
-			end
-			self.itm_num[n]:SetText(tostring(count) .. "/" .. tostring(amt))
-		end
-
-		-- Store items id
-		count = 0
-		for id,cnt in pairs(parts_id) do
-			count = count + cnt
-
-			-- to delete
-			if (count <= amount) then
-				self.craft_item[n][#self.craft_item[n] + 1] = id
-			end
-
-			if count == amount then
-				break
-			end
-
-			-- to discharge
-			if count > amount then
-				self.craft_item_remain[n] = { id = id , cnt = (count - amount) }
-				break
-			end
-		end
-
-		utils_xml.set_icon(sec, (not self.craft_allow[n]), self.itm_ico_temp[n], self.itm_ico[n])
-
-	-- if its the result item
-	else
-		local stop = false
-		local toolkit_name = ui_item.get_sec_name(toolkit_sec)
-
-		for i=1,4 do
-			if self.craft_allow[i] == false then
-				stop = true
-				SetTip(nil, "craft_warning_4", "craft_solution_4", nil, false, self.info_text)
-				break
-			end
-		end
-		if not (stop) then
-			if (not self.toolkits_state[toolkit_idx]) then
-				stop = true
-				SetTip(nil, "craft_warning_3", "craft_solution_3", toolkit_sec, false, self.info_text)
-			end
-		end
-
-		if (not stop) then
-			self.craft_allow_r = true
-			self.itm_num_r:SetTextColor(GetARGB(250, 50, 255, 50))
-			SetTip("craft_tip_5", nil, nil, sec, true, self.info_text)
-			self.btn_craft:Enable(true)
-		else
-			self.itm_num_r:SetTextColor(GetARGB(250, 255, 50, 50))
-			self.btn_craft:Enable(false)
-		end
-
-		if IsItem("ammo",sec) then
-			amount = box
-		end
-		self.craft_item_r = {sec , amount}
-
-		-- Repesent finale uses if its mulit-use item
-		local amount_txt = tostring(amount) or ""
-		if IsItem("multiuse",sec) then
-			local uses = ini_sys:r_float_ex(sec,"max_uses") or amount
-			amount_txt = tostring(uses) or ""
-		end
-
-		self.itm_name_r:SetText(name)
-		self.itm_num_r:SetText(amount_txt)
-		utils_xml.set_icon(sec, (not self.craft_allow_r), self.itm_ico_temp_r, self.itm_ico_r)
-
-		self.itm_name_t:SetText(toolkit_name)
-		utils_xml.set_icon(toolkit_sec, (not self.toolkits_state[toolkit_idx]), self.itm_ico_temp_t, self.itm_ico_t)
-	end
-end
-
-function UIWorkshopCraft:ShowComponents(sh)
-	for i=1,4 do
-		self.itm_line[i]:Show(sh)
-		self.itm_b[i]:Show(sh)
-		self.itm_name[i]:Show(sh)
-		self.itm_num[i]:Show(sh)
-		self.itm_ico[i]:Show(sh)
-		if i > 1 then
-			self.itm_line_c[i]:Show(sh)
-		end
-	end
-
-	self.cap_components:Show(sh)
-	self.itm_line_r1:Show(sh)
-	--self.itm_line_r2:Show(sh)
-	self.itm_line_r3:Show(sh)
-
-	self.itm_b_r:Show(sh)
-	self.itm_name_r:Show(sh)
-	self.itm_num_r:Show(sh)
-	self.itm_ico_r:Show(sh)
-	self.cap_r:Show(sh)
-
-	self.itm_name_t:Show(sh)
-	self.itm_b_t:Show(sh)
-	self.itm_ico_t:Show(sh)
-	self.itm_ico_temp_t:Show(sh)
-end
-
-
-function UIWorkshopCraft:Close()
-	self.owner:Close()
-end
-
-function UIWorkshopCraft:Craft()
-	if (not self.craft_allow_r) then
-		return
-	end
-
-	-- Remove supportive items
-	for i=1,#self.craft_item do
-		-- Release
-		if #self.craft_item[i] > 0 then
-			for j=1,#self.craft_item[i] do
-				alife_release_id(self.craft_item[i][j])
-			end
-		end
-
-		-- Discharge
-		local id_r = self.craft_item_remain[i].id
-		if id_r then
-			local obj_itm = level.object_by_id(id_r)
-			local cnt = self.craft_item_remain[i].cnt
-			if obj_itm and cnt then
-				print_ws("- UIWorkshopCraft:Craft() | discharge item (%s) [%s] %s times", id_r, obj_itm:section(), cnt)
-				for k=1,cnt do
-					utils_item.discharge(obj_itm)
-				end
-			end
-		end
-	end
-
-	-- Craft
-	if IsItem("ammo",self.craft_item_r[1]) then
-		alife_create_item(self.craft_item_r[1], db.actor, {ammo = self.craft_item_r[2]})
-	else
-		for i = 1, self.craft_item_r[2] do
-			alife_create_item(self.craft_item_r[1], db.actor)
-		end
-	end
-
-	-- Increase Statistic
-	game_statistics.increment_statistic("items_crafted")
-
-	-- Effect
-	actor_effects.play_item_fx("craft_dummy")
-
-	self:Close()
-end
-
-function UIWorkshopCraft:OnKeyboard(dik, keyboard_action)
-	local res = CUIScriptWnd.OnKeyboard(self,dik,keyboard_action)
-	if (res == false) then
-		for name,cc in pairs(self.CC) do
-			cc:OnKeyboard(dik, keyboard_action)
-		end
-
-		local bind = dik_to_bind(dik)
-		if keyboard_action == ui_events.WINDOW_KEY_PRESSED then
-			if dik == DIK_keys.DIK_ESCAPE then
-				self:Close()
-			end
-		end
-	end
-	return res
-end
-
-
-
--------------------------------------------------------------------
--- Utilities
--------------------------------------------------------------------
-
-function SetTip(tip, warning, solution, sec, pass, XMLtxt)
-	local str = "" -- "• "
-	local name = sec and ui_item.get_sec_name(sec) or ""
-	if tip and pass then
-		local str_tip = game.translate_string("st_ui_workshop_info_" .. tip)
-		str = str .. clr_list["dark"] .. strformat(str_tip, name)
-	else
-		if warning then
-			local str_warning = game.translate_string("st_ui_workshop_info_" .. warning)
-			str = str .. clr_list["o"] .. strformat(str_warning, name)
-		end
-		if solution then
-			local str_solution = game.translate_string("st_ui_workshop_info_" .. solution)
-			str = str .. clr_list["dark"] .. " \\n" .. strformat(str_solution, name)
-		end
-	end
-	XMLtxt:SetText(str)
-end
 
 function AdjustCon(sec_part, con, num, is_outfit)
 	if (not is_outfit) then

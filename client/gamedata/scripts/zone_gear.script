@@ -148,21 +148,25 @@ local function remove(obj,i)
 end
 
 
-local function insert(part,obj,src,dst)
-    if src~=2 or (dst~=1 and dst~=2) or not owned(part) or not owned(obj) then return end
-    if not plates[part:section()] then return end
-    local slots,stock = loadout(obj)
-    if not slots or #slots>=stock.count or not alife_object(obj:id()) then return end
+local function consume_component(part)
     local id = part:id()
     if pending[id] == part:name() or not alife_object(id) then return end
-    local p = {sec=part:section(), con=pct(part)}
-    if p.con==0 then return end
     pending[id] = part:name()
     local peer = XrrIsConnected and XrrIsConnected() and not XrrOwnsWorld and not XrrNet():PeerChainWindow()
     if peer then XrrNet():SetPeerChainWindow(true) end
     local ok,released = pcall(alife_release_id,id)
     if peer then XrrNet():SetPeerChainWindow(false) end
     if not ok or not released then pending[id]=nil return end
+    return true
+end
+
+local function insert(part,obj,src,dst)
+    if src~=2 or (dst~=1 and dst~=2) or not owned(part) or not owned(obj) then return end
+    if not plates[part:section()] then return end
+    local slots,stock = loadout(obj)
+    if not slots or #slots>=stock.count or not alife_object(obj:id()) then return end
+    local p = {sec=part:section(), con=pct(part)}
+    if not consume_component(part) then return end
     slots[#slots+1] = p
     save(obj,stock,slots)
 end
@@ -186,9 +190,10 @@ plate_slots = loadout
 install = insert
 extract = remove
 
+local check_slot
 local function inventory()
     pending = {}
-    db.actor:iterate_inventory(function(_,obj) sync(obj) end)
+    db.actor:iterate_inventory(function(_,obj) sync(obj) check_slot(obj) end)
 end
 
 -- Rates are wear points for a unit-power hit before material resistance.
@@ -236,11 +241,18 @@ end
 
 local function hit_plate(h,bone,flags)
     if h.power<=0 or flags.ret_value==false then return end
-    local bullet=h.type==hit.fire_wound
-    if not bullet and h.type~=hit.wound and h.type~=hit.explosion then return end
+    local kind=h.type
+    if kind==hit.strike then
+        -- Gravity zones use strike or explosion. Only normalize plate wear.
+        local sec=h.draftsman and h.draftsman:section()
+        if not sec or not (sec:find("^zone_mine_gravitational_") or sec:find("^zone_mosquito_bald") or sec=="zone_gravi_zone") then return end
+        kind=hit.explosion
+    end
+    local bullet=kind==hit.fire_wound
+    if not bullet and kind~=hit.wound and kind~=hit.explosion then return end
     local obj = db.actor:item_in_slot(7)
     if not obj then return end
-    if not bullet then physical_hit={id=obj:id(),until_time=time_global()+250} end
+    if not bullet and h.type~=hit.strike then physical_hit={id=obj:id(),until_time=time_global()+250} end
     local slots, stock = loadout(obj)
     if not slots or #slots==0 then return end
     if bullet then
@@ -255,7 +267,7 @@ local function hit_plate(h,bone,flags)
         if scale then power=power*scale end
         return false
     end)
-    local changed,broken=wear_plates(slots,h.type,power)
+    local changed,broken=wear_plates(slots,kind,power)
     if not changed then return end
     commit_wear(obj,slots,broken)
 end
@@ -300,15 +312,54 @@ function description(obj)
     return "\\n \\n%c[ui_gray_2]" .. table.concat(lines,"\\n")
 end
 
-function salvage(obj,items,conditions)
-    local slots = loadout(obj)
-    for _,p in ipairs(slots or {}) do
-        items[#items+1] = p.sec
-        conditions[#items] = p.con
+-- An absent part is distinct from a fitted, worn-out part (0).
+-- Keep it in the same map so profiles and scope swaps carry it too.
+local missing=-1
+function weapon_list(obj)
+    if not obj or not IsWeapon(obj) then return end
+    local sec=ini_sys:r_string_ex(obj:section(),"parent_section") or obj:section()
+    local raw=itms_manager.ini_parts:r_string_ex("con_parts_list",sec)
+    if raw and raw:find("prt_w_",1,true) then return str_explode(raw,",") end
+end
+
+function weapon_menu(obj)
+    if owned(obj) and weapon_list(obj) then return game.translate_string("st_gear_weapon_menu") end
+end
+
+function incomplete(obj)
+    if not obj or not IsWeapon(obj) then return false end
+    local data=se_load_var(obj:id(),nil,"parts")
+    if data then
+        for _,v in pairs(data) do if v==missing then return true end end
+    end
+    return false
+end
+
+local function prevent_fire(flags)
+    if incomplete(db.actor:active_item()) then flags.ret_value=false end
+end
+
+local function stow(obj)
+    for i=1,3 do
+        local weapon=db.actor:item_in_slot(i)
+        if weapon and weapon:id()==obj:id() then db.actor:move_to_ruck(obj) return end
     end
 end
 
+check_slot=function(obj)
+    if not incomplete(obj) then return end
+    -- Don't move the item recursively inside the engine slot callback.
+    local id,name=obj:id(),obj:name()
+    CreateTimeEvent("weapon_parts",id,0,function()
+        local item=level.object_by_id(id)
+        if owned(item) and item:name()==name and incomplete(item) then stow(item) end
+        return true
+    end)
+end
+
 function on_game_start()
+    RegisterScriptCallback("actor_on_weapon_before_fire",prevent_fire)
+    RegisterScriptCallback("actor_item_to_slot",check_slot)
     if DEV_DEBUG then add_debug_actions() end
     RegisterScriptCallback("actor_on_first_update",inventory)
     RegisterScriptCallback("actor_on_update",update_worn)
@@ -331,16 +382,16 @@ local reusable = {leatherman_tool=true,rasp_tool=true,ramrod_tool=true}
 local compatibility = {
     gun_oil={bolt=true,bolt_carrier=true,trigger_components=true},
     cleaning_kit_u={barrel=true,gas_tube=true,bolt=true},
-    toolkit_r5={barrel=true,gas_tube=true,bolt=true,bolt_carrier=true,trigger_components=true,forearm=true,ejector=true},
+    toolkit_r5={striker=true,barrel=true,gas_tube=true,bolt=true,bolt_carrier=true,trigger_components=true,forearm=true,ejector=true},
     rasp_tool={bolt=true,bolt_carrier=true,gas_tube=true},
     ramrod_tool={barrel=true,gas_tube=true},
-    leatherman_tool={trigger_components=true,forearm=true,ejector=true}
+    leatherman_tool={striker=true,trigger_components=true,forearm=true,ejector=true}
 }
 local limits = {barrel=30,bolt=20,bolt_carrier=20}
 local function mean(data,sec)
     local sum,n = 0,0
     for k,v in pairs(data) do
-        if k~=sec then sum=sum+v n=n+1 end
+        if k~=sec then sum=sum+math.max(0,v) n=n+1 end
     end
     return n>0 and math.ceil(sum/n) or data[sec]
 end
@@ -354,6 +405,12 @@ function evaluate(obj)
     for i=1,#list do parts[i]=part_key(list,i) end
     local current = pct(obj)
     local old = se_load_var(obj:id(),nil,"parts") or {}
+    -- A condition sync must never manufacture missing components.
+    if IsWeapon(obj) and old[sec] then
+        for _,v in pairs(old) do
+            if v==missing then return old,sec end
+        end
+    end
     local data = {[sec]=current}
     local base = old[sec] or current
     local delta = current-base
@@ -398,10 +455,80 @@ function evaluate(obj)
     return data,sec
 end
 
+function weapon_slots(obj)
+    local list=weapon_list(obj)
+    if not list then return end
+    local data=evaluate(obj)
+    local rows={}
+    for i,sec in ipairs(list) do
+        local key=part_key(list,i)
+        rows[i]={sec=sec,key=key,con=data[key]}
+    end
+    return rows
+end
+
+local function change_slot(obj,key,value)
+    local data,sec=evaluate(obj)
+    data[key]=value
+    data[sec]=mean(data,sec)
+    item_parts.set_parts_con(obj:id(),data)
+    obj:set_condition(data[sec]/100)
+end
+
+-- Bill only for serviceable parts. A worn spring is replaced by the player.
+function service_condition(obj,commit)
+    local parts=weapon_list(obj)
+    if not parts then
+        if commit then obj:set_condition(0.99999) end
+        return obj:condition()
+    end
+    if incomplete(obj) then return 1 end
+    local data,sec=evaluate(obj)
+    local loss=0
+    for i,part in ipairs(parts) do
+        if part~="prt_w_p_spring_1" then
+            local key=part_key(parts,i)
+            loss=loss+100-data[key]
+            if commit then data[key]=100 end
+        end
+    end
+    if commit then
+        data[sec]=mean(data,sec)
+        item_parts.set_parts_con(obj:id(),data)
+        obj:set_condition(data[sec]/100)
+    end
+    return 1-loss/(100*#parts)
+end
+
+function remove_weapon_part(obj,i)
+    if not weapon_menu(obj) or not alife_object(obj:id()) then return end
+    local slot=weapon_slots(obj)[i]
+    if not slot or slot.con==missing then return end
+    local se=alife_create_item(slot.sec,db.actor,{cond=slot.con/100})
+    if not se then return end
+    change_slot(obj,slot.key,missing)
+    stow(obj)
+    return se.id
+end
+
+function fit_weapon_part(obj,part,index)
+    if not weapon_menu(obj) or not owned(part) or not alife_object(obj:id()) then return end
+    for i,slot in ipairs(weapon_slots(obj)) do
+        if (not index or index==i) and slot.sec==part:section() and slot.con==missing then
+            local con=pct(part)
+            if not consume_component(part) then return end
+            change_slot(obj,slot.key,con)
+            return true
+        end
+    end
+end
+
+local sewing_tools = {sewing_kit_b=true,armor_repair_fa=true,medium_repair_kit=true,helmet_repair_kit=true}
+
 local function improve(part,con,tool,amount)
     if special[part] or plates[part] then return con end
     if fabric[part] then
-        if tool~="sewing_kit_b" and tool~="armor_repair_fa" and tool~="medium_repair_kit" and tool~="helmet_repair_kit" then return con end
+        if not sewing_tools[tool] then return con end
         if con<=10 then return con end
     else
         local kind=ini_sys:r_string_ex(part,"repair_type")
@@ -429,6 +556,7 @@ function field(obj,tool,amount,commit)
     local name=obj:section()
     local isPart = name:find("^prt_[ow]_")
     local data,sec
+    if weapon_list(obj) then return false end
     if not isPart then
         if not (IsOutfit(obj) or IsWeapon(obj) or IsHeadgear(obj)) then return end
         data,sec=evaluate(obj)
@@ -476,19 +604,31 @@ function bench_tool(part)
     return special[part]
 end
 
-function bench_gain(obj,condition)
-    local gain,carry=repair_gain(obj,25)
-    return math.min(100-condition,gain),carry
+-- Integrated parts use dedicated kits. Fabric follows the same limits as field repairs.
+function bench_matches(part,tool)
+    return special[part]==tool or (fabric[part] and sewing_tools[tool])
 end
 
-function bench_repair(obj,part)
-    if not owned(obj) or not special[part] then return false end
-    local tool=db.actor:object(special[part])
-    if not owned(tool) then return false end
+function bench_gain(obj,part,con,tool)
+    if con>=100 or not bench_matches(part,tool) then return 0 end
+    if special[part] then
+        local gain,carry=repair_gain(obj,25)
+        return math.min(100-con,gain),carry
+    end
+    local min=ini_sys:r_float_ex(tool,"repair_min_condition") or 0
+    if tool~="sewing_kit_b" and pct(obj)<math.floor(min*100+0.5) then return 0 end
+    local base=ini_sys:r_float_ex(tool,"repair_add_condition") or 0
+    local gain,carry=repair_gain(obj,math.floor(base*100+0.5))
+    return improve(part,con,tool,gain)-con,carry
+end
+
+function bench_repair(obj,key,tool)
+    if not owned(obj) or not owned(tool) then return false end
     local data,sec=evaluate(obj)
-    if not data or not data[part] or data[part]>=100 then return false end
-    local gain,carry=bench_gain(obj,data[part])
-    data[part]=data[part]+gain
+    if not data or not data[key] then return false end
+    local gain,carry=bench_gain(obj,part_section(key),data[key],tool:section())
+    if gain<=0 then return false end
+    data[key]=data[key]+gain
     data[sec]=mean(data,sec)
     item_parts.set_parts_con(obj:id(),data)
     obj:set_condition(data[sec]/100)

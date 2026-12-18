@@ -10,13 +10,6 @@
 ITEMS
 -->
 
-	<string id="st_prt_i_ammo">
-		<text>Составные части боеприпасов</text>
-	</string>
-	<string id="st_prt_i_ammo_descr">
-		<text>Даже при наличии, казалось бы, безупречного снаряжения можно столкнуться с одним или несколькими «плохими» патронами, которые могут сыграть злую шутку с не слишком везучими сталкерами, когда у тех клинит оружие по причине плохого патрона. Знающие же сталкеры, напротив, с радостью найдут применение этим патронам - разобрав их на составные части, последние можно использовать и для создания куда более хороших боеприпасов.\n \n
-		</text>
-	</string>
 
 	<string id="st_prt_i_paper">
 		<text>Листы бумаги</text>
@@ -27,14 +20,6 @@ ITEMS
 		</text>
 	</string>
 
-	<string id="st_prt_i_textolite">
-		<text>Текстолитовая основа</text>
-	</string>
-	<string id="st_prt_i_textolite_descr">
-		<text>
-		Представляет собой слоистый пластик на основе ткани из волокон и полимерного связующего вещества (бакелита, полиэфирной смолы, эпоксидной смолы). При должной сноровке может здорово помочь в починке.\n \n
-		</text>
-	</string>
 
 	<string id="st_textile_patch_b">
 		<text>Лист лёгкой ткани</text>
@@ -63,14 +48,6 @@ ITEMS
 		</text>
 	</string>
 
-	<string id="st_prt_i_capacitors">
-		<text>Коробка конденсаторов</text>
-	</string>
-	<string id="st_prt_i_capacitors_descr">
-		<text>
-		Электрические конденсаторы служат для накопления электроэнергии. Простейший конденсатор состоит из двух металлических пластин-обкладок и диэлектрика, находящегося между ними. Сами по себе довольно редки в Зоне, но весьма полезны.\n \n
-		</text>
-	</string>
 
 	<string id="st_prt_i_transistors">
 		<text>Коробка транзисторов</text>
@@ -81,14 +58,6 @@ ITEMS
 		</text>
 	</string>
 
-	<string id="st_prt_i_resistors">
-		<text>Коробка резисторов</text>
-	</string>
-	<string id="st_prt_i_resistors_descr">
-		<text>
-		Резисторы являются самыми распространёнными электрическими компонентами, которые можно найти в электронике. Они регулируют ток, протекающий через электрическую цепь, в том числе и защищая электроприборы от слишком высокого тока. В коробе имеется неплохой набор резисторов с разными значениями сопротивления и допуска, варьирующимися от 12 и до 82 МОм.\n \n
-		</text>
-	</string>
 
 	<string id="st_prt_i_copper">
 		<text>Моток медной проволоки</text>
@@ -99,14 +68,6 @@ ITEMS
 		</text>
 	</string>
 
-	<string id="st_prt_i_wood">
-		<text>Деревянные части</text>
-	</string>
-	<string id="st_prt_i_wood_descr">
-		<text>
-		Части кедровой древесины. Чаще всего используются в столярных работах на открытом воздухе для изготовления мебели и других изделий из древесины. Не очень-то полезны в Зоне, однако применение всё же можно найти.\n \n
-		</text>
-	</string>
 
 	<string id="st_prt_i_scrap">
 		<text>Металлолом</text>
@@ -117,51 +78,13 @@ ITEMS
 		</text>
 	</string>
 
-	<string id="st_prt_i_fasteners">
-		<text>Крепёжные детали</text>
-	</string>
-	<string id="st_prt_i_fasteners_descr">
-		<text>В наличии: винты, шайбы, гайки, гвозди и кусочки металлических пластин - целое разнообразие разных типов и размеров. Могут быть использованы для экстренного ремонта снаряжения или же создания других предметов.\n \n
-		</text>
-	</string>
-
-	<string id="st_prt_i_plastic">
-		<text>Полиэтиленовая плёнка</text>
-	</string>
-	<string id="st_prt_i_plastic_descr">
-		<text>Небольшая упаковка из полиэтиленовой плёнки низкой плотности. Несмотря на рваные куски, плёнка всё ещё может пригодиться для хранения и защиты еды или медикаментов.\n \n
-		</text>
-	</string>
-
-	<string id="st_prt_i_glass">
-		<text>Стекло</text>
-	</string>
-	<string id="st_prt_i_glass_descr">
-		<text>.</text>
-	</string>
-
-	<string id="st_prt_i_ceramic">
-		<text>Керамика</text>
-	</string>
-	<string id="st_prt_i_ceramic_descr">
-		<text>.</text>
-	</string>
-
-	<string id="st_prt_i_leather">
-		<text>Рулон кожи</text>
-	</string>
-	<string id="st_prt_i_leather_descr">
-		<text>.</text>
-	</string>
 
 
 
-	<string id="st_prt_i_rubber">
-		<text>Резина</text>
-	</string>
-	<string id="st_prt_i_rubber_descr">
-		<text>.</text>
-	</string>
+
+
+
+
 
 	<string id="st_prt_i_triggermechanism">
 		<text>Ударно-спусковой механизм</text>

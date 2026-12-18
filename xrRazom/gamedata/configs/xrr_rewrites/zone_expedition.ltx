@@ -21,7 +21,7 @@ from_1 = "opt_temp["other/localization"]"
 to_1 = "opt_temp["video/hud/localization"]"
 ; Register before init_opt_coder indexes the stock checkboxes.
 from_2 = "local function code_option(gr, id, num)"
-to_2 = "local function code_option(gr, id, num) if id=='video/player' and gr[#gr].id~='visor_damage' then table.insert(gr,{id='visor_damage',type='check',val=1,def=true}) end"
+to_2 = "local function code_option(gr, id, num) if id=='control/general' then for i=#gr,1,-1 do if gr[i].id=='disassembly_warning' then table.remove(gr,i) end end end if id=='video/player' and gr[#gr].id~='visor_damage' then table.insert(gr,{id='visor_damage',type='check',val=1,def=true}) end"
 ; Effects and Helmet share the video/player storage prefix. Reset only visible rows.
 from_3 = "if s_find(id,self.last_path) then"
 to_3 = "if s_find(id,self.last_path) and (self.last_path~='video/player' or self._Cap[s_gsub(id,_opt_,'_')]) then"

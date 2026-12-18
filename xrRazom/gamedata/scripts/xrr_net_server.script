@@ -218,76 +218,8 @@ function xrr_host_on_container_detach(item_id, typ)
     end
 end
 
--- Bypasses item_parts.func_disassembly: its Alt-warning gate reads the host's own MCM and keys.
--- Actor-facing effects belong to the requester, so they are muted for a window.
-local dis_suppress_until = 0
-local dis_wraps_installed = false
-
-local function install_disassembly_suppression()
-    if dis_wraps_installed then return end
-    dis_wraps_installed = true
-    local orig_news = actor_menu.set_item_news
-    actor_menu.set_item_news = function(...)
-        if time_global() < dis_suppress_until then return end
-        return orig_news(...)
-    end
-    local orig_fx = actor_effects.play_item_fx
-    actor_effects.play_item_fx = function(...)
-        if time_global() < dis_suppress_until then return end
-        return orig_fx(...)
-    end
-    local orig_stat = game_statistics.increment_statistic
-    game_statistics.increment_statistic = function(key, ...)
-        if key == "items_disassembled" and time_global() < dis_suppress_until then return end
-        return orig_stat(key, ...)
-    end
-    -- The animation plays on the peer: skip vanilla's matching 3 s part-spawn delay.
-    local orig_anim = actor_effects.is_animations_on
-    actor_effects.is_animations_on = function(...)
-        if time_global() < dis_suppress_until then return false end
-        return orig_anim(...)
-    end
-end
-
--- Mod patches read this to mute their own disassembly feedback; set only for the synchronous call.
-local _disassembling_for_peer = false
-function xrr_host_disassembling_for_peer()
-    return _disassembling_for_peer
-end
-
-function xrr_host_on_container_disassemble(item_id, tool_section, avatar_id)
-    local obj = level.object_by_id(item_id)
-    if not obj then
-        printf("![xrRazom] host_disassemble: item %s not live", tostring(item_id))
-        return
-    end
-    local avatar = avatar_id and avatar_id ~= 65535 and level.object_by_id(avatar_id)
-    local tool = avatar and tool_section and tool_section ~= ""
-                 and avatar:object(tool_section) or nil
-    if not tool then
-        -- The peer validated its tool, so the avatar is out of step.
-        printf("![xrRazom] host_disassemble: tool [%s] not in avatar %s — refused",
-            tostring(tool_section), tostring(avatar_id))
-        return
-    end
-
-    install_disassembly_suppression()
-    dis_suppress_until = time_global() + 5000
-
-    local section = obj:section()
-    local disassemble = IsWeapon(obj) and item_parts.disassembly_weapon
-        or (IsOutfit(obj) or IsHeadgear(obj)) and item_parts.disassembly_outfit
-        or item_parts.disassembly_item
-    _disassembling_for_peer = true
-    local ok, err = pcall(disassemble, obj, tool)
-    _disassembling_for_peer = false
-    if not ok then
-        printe("![xrRazom] host_disassemble: [%s](%s) threw: %s", section, tostring(item_id), tostring(err))
-        return
-    end
-    log("[xrRazom] host_disassemble: [" .. section .. "](" .. tostring(item_id)
-        .. ") with [" .. tool_section .. "] for avatar " .. tostring(avatar_id))
-end
+-- Older peers may still send this request. Never consume or spawn items.
+function xrr_host_on_container_disassemble() end
 
 -- Mutant loot never exists as corpse items. The roll stays with the looter (loot_mutant
 -- credits the looter's skill XP), so the host only extends vanilla's "looted" open-lock.
@@ -530,4 +462,3 @@ _G.xrr_host_on_peer_item_drop        = xrr_host_on_peer_item_drop
 _G.xrr_host_on_peer_new_character    = xrr_host_on_peer_new_character
 _G.xrr_host_on_container_detach      = xrr_host_on_container_detach
 _G.xrr_host_on_container_disassemble = xrr_host_on_container_disassemble
-_G.xrr_host_disassembling_for_peer   = xrr_host_disassembling_for_peer

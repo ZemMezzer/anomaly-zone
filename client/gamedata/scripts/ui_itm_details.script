@@ -199,7 +199,7 @@ function UIItemSheet:Reset(obj)
 	if parts then
 		local t,t_con = {},{}
 		for k,v in pairs(parts) do
-			if (k ~= sec) then
+			if v>=0 and (k ~= sec) then
 				t[#t+1] = zone_gear.part_section(k)
 				t_con[#t_con+1] = v
 			end
@@ -247,14 +247,6 @@ function UIItemSheet:Reset(obj)
 			self.CC["workshop"] = self:AddContainer(xml, "cont", 0, {workshop_kits})
 			self:AddLine(xml, 0)
 		end
-	end
-	
--- Disassembly
-	local disassemble_list = parse_list(itms_manager.ini_parts,"nor_parts_list",sec)
-	if disassemble_list and (#disassemble_list > 0) and (kind ~= "i_quest") then
-		self:AddText(xml, "text_b_l", 0, game.translate_string("st_ui_disassemly_list")) 
-		self.CC["diss"] = self:AddContainer(xml, "cont", 0, disassemble_list)
-		self:AddLine(xml, 0)
 	end
 	
 -- Supported repair material

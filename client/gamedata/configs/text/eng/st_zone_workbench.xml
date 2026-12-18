@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="zb_title"><text>Workbench</text></string>
+    <string id="zb_repair"><text>Repair</text></string>
+    <string id="zb_upgrade"><text>Modification</text></string>
+    <string id="zb_close"><text>Close</text></string>
+    <string id="zb_gear"><text>Equipment</text></string>
+    <string id="zb_pick"><text>Select equipment on the left</text></string>
+    <string id="zb_parts"><text>Components</text></string>
+    <string id="zb_spare"><text>Compatible parts and repair kits</text></string>
+    <string id="zb_apply"><text>Install</text></string>
+    <string id="zb_fix"><text>Repair</text></string>
+    <string id="zb_tools"><text>Available tools</text></string>
+    <string id="zb_missing"><text>Required </text></string>
+    <string id="zb_full"><text>Part in perfect condition</text></string>
+    <string id="zb_ready"><text>Review changes and confirm repair.</text></string>
+    <string id="zb_swap"><text>Replace</text></string>
+    <string id="zb_return"><text>Removed components will return to your backpack.</text></string>
+</string_table>

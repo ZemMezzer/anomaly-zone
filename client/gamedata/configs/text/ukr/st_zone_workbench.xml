@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="zb_title"><text>Верстак</text></string>
+    <string id="zb_repair"><text>Ремонт</text></string>
+    <string id="zb_upgrade"><text>Модифікація</text></string>
+    <string id="zb_close"><text>Закрити</text></string>
+    <string id="zb_gear"><text>Спорядження</text></string>
+    <string id="zb_pick"><text>Виберіть спорядження ліворуч</text></string>
+    <string id="zb_parts"><text>Деталі</text></string>
+    <string id="zb_spare"><text>Сумісні деталі й ремкомплекти</text></string>
+    <string id="zb_apply"><text>Встановити</text></string>
+    <string id="zb_fix"><text>Полагодити</text></string>
+    <string id="zb_tools"><text>Доступні інструменти</text></string>
+    <string id="zb_missing"><text>Потрібно </text></string>
+    <string id="zb_full"><text>Деталь справна</text></string>
+    <string id="zb_ready"><text>Перевірте зміни й підтвердьте ремонт.</text></string>
+    <string id="zb_swap"><text>Замінити</text></string>
+    <string id="zb_return"><text>Зняті деталі повернуться до рюкзака.</text></string>
+</string_table>

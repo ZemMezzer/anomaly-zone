@@ -10,14 +10,6 @@
 ITEMS
 -->
 
-	<string id="st_prt_i_ammo">
-		<text>Ammo parts</text>
-	</string>
-	<string id="st_prt_i_ammo_descr">
-		<text>
-		Even with good supplies, it’s not uncommon to end up with one or more cartridges of what might be considered as “bad” ammunition. Unlucky stalkers might find themselves in very bad situations when their weapons jam at critical moments due to bad cartridges. On the contrary, these ammo parts can be reused for the creation of better variants. That's why some stalkers prefer to keep them around.\n \n
-		</text>
-	</string>
 
 	<string id="st_prt_i_paper">
 		<text>Paper sheets</text>
@@ -28,14 +20,6 @@ ITEMS
 		</text>
 	</string>
 
-	<string id="st_prt_i_textolite">
-		<text>Textolite base</text>
-	</string>
-	<string id="st_prt_i_textolite_descr">
-		<text>
-		Layered plastic based on fabric of fibers and polymeric binder (bakelite, polyester resin, epoxy resin). With proper skill it can be great help in repairing.\n \n
-		</text>
-	</string>
 
 	<string id="st_textile_patch_b">
 		<text>Cloth sheet</text>
@@ -64,14 +48,6 @@ ITEMS
 		</text>
 	</string>
 
-	<string id="st_prt_i_capacitors">
-		<text>A pack of capacitors</text>
-	</string>
-	<string id="st_prt_i_capacitors_descr">
-		<text>
-		Electric capacitors can store electricity. The simplest capacitor consists of two metal plates and a dielectric between them. It is a main component is most of electrical devices due to its important job in rectifying alternative current, storing electrical energy and bypassing noise. They are quite rare in the Zone, but they are very useful.\n \n
-		</text>
-	</string>
 
 	<string id="st_prt_i_transistors">
 		<text>A box of transistors</text>
@@ -82,14 +58,6 @@ ITEMS
 		</text>
 	</string>
 
-	<string id="st_prt_i_resistors">
-		<text>A box of resistors</text>
-	</string>
-	<string id="st_prt_i_resistors_descr">
-		<text>
-		Resistors are the most common electronics components found in electronics. They limit and direct the passage of electrical current through circuit's branches to ensure other components are getting proper voltage feeding. This box contains a good set of resistors with different resistance values and tolerance, ranging from 12 up to 82M ohms.\n \n
-		</text>
-	</string>
 
 	<string id="st_prt_i_copper">
 		<text>Copper wire</text>
@@ -100,14 +68,6 @@ ITEMS
 		</text>
 	</string>
 
-	<string id="st_prt_i_wood">
-		<text>Wooden parts</text>
-	</string>
-	<string id="st_prt_i_wood_descr">
-		<text>
-		Pieces of wide-grained, light cedar wood. Mostly used for outdoor projects such as furniture, decks and tools. White it's not that useful in a place like the Zone, it could be used in crafting.\n \n
-		</text>
-	</string>
 
 	<string id="st_prt_i_scrap">
 		<text>Metallic scrap</text>
@@ -118,52 +78,13 @@ ITEMS
 		</text>
 	</string>
 
-	<string id="st_prt_i_fasteners">
-		<text>Fasteners</text>
-	</string>
-	<string id="st_prt_i_fasteners_descr">
-		<text>
-		Handful of screws, washers, nuts, nails and small pieces of metallic plates. A variety of many different types and sizes. Could be used to aid in repairing gear in the field, or perhaps even in crafting.\n \n
-		</text>
-	</string>
-
-	<string id="st_prt_i_plastic">
-		<text>Plastic film</text>
-	</string>
-	<string id="st_prt_i_plastic_descr">
-		<text>A small pack made of low density polyethylene film. These thin plastic membranes are used to separate areas or volumes, hold items and act as barriers. Plastic films are used in a wide variety of applications. Despite being partly torn, polyethylene's characteristics makes it a great solution for packaging and isolating, especially for food and medicine.\n \n
-		</text>
-	</string>
-
-	<string id="st_prt_i_glass">
-		<text>Glass pieces</text>
-	</string>
-	<string id="st_prt_i_glass_descr">
-		<text>.</text>
-	</string>
-
-	<string id="st_prt_i_ceramic">
-		<text>Ceramic base</text>
-	</string>
-	<string id="st_prt_i_ceramic_descr">
-		<text>.</text>
-	</string>
-
-	<string id="st_prt_i_leather">
-		<text>Leather roll</text>
-	</string>
-	<string id="st_prt_i_leather_descr">
-		<text>.</text>
-	</string>
 
 
 
-	<string id="st_prt_i_rubber">
-		<text>Rubber</text>
-	</string>
-	<string id="st_prt_i_rubber_descr">
-		<text>.</text>
-	</string>
+
+
+
+
 
 	<string id="st_prt_i_triggermechanism">
 		<text>Trigger mechanism</text>

@@ -17,26 +17,8 @@ itm_pda_rare                             ;NO TRADE
 itm_pda_uncommon                         ;NO TRADE
 pri_a25_explosive_charge_item            ;NO TRADE
 
-[trade_generic_sell]:mechanic, toolkits_h
+[trade_generic_sell]:mechanic, upgrade_items, parts
 kerosene                           = 1, 1
-rope                               = 1, 1
-synthrope                          = 1, 1
-tarpaulin                          = 1, 1
-beadspread                         = 1, 1
-boots                              = 1, 1
-gloves                             = 1, 1
-recipe_basic_1                     = 1, 1
-recipe_basic_2                     = 1, 1
-recipe_basic_3                     = 1, 1
-recipe_basic_4                     = 1, 1
-recipe_advanced_1                  = 1, 1
-recipe_advanced_2                  = 1, 1
-recipe_advanced_3                  = 1, 1
-recipe_advanced_4                  = 1, 1
-recipe_expert_1                    = 1, 1
-recipe_expert_2                    = 1, 1
-recipe_expert_3                    = 1, 1
-recipe_expert_4                    = 1, 1
 af_surge                           = 1, 1
 af_frames                          = 1, 1
 af_grid                            = 1, 1
@@ -52,10 +34,7 @@ af_freon_up                        = 1, 1
 af_cooler_up                       = 1, 1
 af_camelbak_up                     = 1, 1
 
-
 [supplies_1]:common_stock		;-- no tools
-swiss_knife             = 1, 1
-ball_hammer             = 2, 1
 duct_tape               = 2, 1
 grease                  = 2, 1
 
@@ -72,40 +51,14 @@ leatherman_tool         = 1, 1
 rasp_tool               = 1, 1
 ramrod_tool             = 1, 1
 
-
 ; Repair kits and tools
 toolkit_r5                         = 1, 1
 medium_repair_kit                  = 1, 1
 exo_repair_kit                     = 1, 1
 
-; Workshop tools and supplies
-itm_basickit                       = 1, 1
-itm_advancedkit                    = 1, 1
-itm_expertkit                      = 1, 1
-itm_ammokit                        = 1, 1
-grooming                           = 1, 1
+; Workshop supplies
 steel_wool                         = 1, 1
 kerosene                           = 1, 1
-rope                               = 1, 1
-synthrope                          = 1, 1
-tarpaulin                          = 1, 1
-beadspread                         = 1, 1
-boots                              = 1, 1
-gloves                             = 1, 1
-
-; Workshop manuals
-recipe_basic_1                     = 1, 1
-recipe_basic_2                     = 1, 1
-recipe_basic_3                     = 1, 1
-recipe_basic_4                     = 1, 1
-recipe_advanced_1                  = 1, 1
-recipe_advanced_2                  = 1, 1
-recipe_advanced_3                  = 1, 1
-recipe_advanced_4                  = 1, 1
-recipe_expert_1                    = 1, 1
-recipe_expert_2                    = 1, 1
-recipe_expert_3                    = 1, 1
-recipe_expert_4                    = 1, 1
 
 ; Equipment attachments
 af_surge                           = 1, 1
@@ -126,60 +79,7 @@ af_plates_up                       = 1, 1
 af_camelbak_up                     = 1, 1
 fieldcraft_plate_attch             = 1, 1
 
-; Materials
-prt_i_ammo                         = 1, 1
-prt_i_paper                        = 1, 1
-prt_i_textolite                    = 1, 1
-prt_i_capacitors                   = 1, 1
-prt_i_transistors                  = 1, 1
-prt_i_resistors                    = 1, 1
-prt_i_copper                       = 1, 1
-prt_i_wood                         = 1, 1
-prt_i_scrap                        = 1, 1
-prt_i_fasteners                    = 1, 1
-prt_i_glass                        = 1, 1
-prt_i_ceramic                      = 1, 1
-prt_i_leather                      = 1, 1
-prt_i_plastic                      = 1, 1
-prt_i_rubber                       = 1, 1
-
-; Armor parts
-prt_o_fabrics_1                    = 1, 1
-prt_o_fabrics_reinforced = 1, 1
-prt_o_retardant_1                  = 1, 1
-prt_o_retardant_2                  = 1, 1
-prt_o_retardant_7                  = 1, 1
-prt_o_retardant_9                  = 1, 1
-prt_o_ballistic_6                  = 1, 1
-prt_o_ballistic_13                 = 1, 1
-prt_o_ballistic_15                 = 1, 1
-
-; Other spare parts
-prt_w_barrel_3                     = 1, 1
-prt_w_barrel_4                     = 1, 1
-prt_w_barrel_8                     = 1, 1
-prt_w_barrel_11                    = 1, 1
-prt_w_barrel_13                    = 1, 1
-prt_w_trigger_components_2         = 1, 1
-prt_w_bolt_carrier_1               = 1, 1
-prt_w_bolt_6                       = 1, 1
-prt_w_bolt_15                      = 1, 1
-prt_w_gas_tube_2                   = 1, 1
-prt_w_gas_tube_5                   = 1, 1
-prt_w_gas_tube_9                   = 1, 1
-prt_w_p_barrel_1                   = 1, 1
-prt_w_p_trigger_2                  = 1, 1
-prt_w_p_spring_1                   = 1, 1
-
-; Armor upgrades
-upgr_kit_1 = 5, 1
-upgr_kit_2 = 3, 1
-upgr_kit_3 = 1, 1
-
-; Other upgrades
-
 [supplies_2]:supplies_1		;-- basic tools delivered
-swiss_knife             = 2, 1
 sharpening_stones		= 2, 1
 
 gun_oil                 = 2, 1
@@ -193,8 +93,6 @@ medium_repair_kit       = 1, 1
 leatherman_tool         = 2, 1
 rasp_tool               = 2, 1
 ramrod_tool             = 2, 1
-
-
 
 [supplies_3]:supplies_2		;-- advanced tools delivered
 sharpening_stones		= 3, 1
@@ -212,8 +110,6 @@ leatherman_tool         = 2, 1
 rasp_tool               = 3, 1
 ramrod_tool             = 3, 1
 
-
-
 [supplies_4]:supplies_3		;-- expert tools delivered
 sharpening_stones		= 3, 1
 
@@ -225,7 +121,6 @@ sewing_kit_b            = 3, 1
 armor_repair_fa         = 3, 1
 helmet_repair_kit       = 2, 1
 medium_repair_kit       = 2, 1
-exo_repair_kit          = 1, 1
 
 leatherman_tool         = 2, 1
 rasp_tool               = 3, 1

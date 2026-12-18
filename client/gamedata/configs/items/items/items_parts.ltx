@@ -104,24 +104,6 @@ cond_part										       = true ;-- for ui_item.script
 ;;--///////////////////////////////////////////////////////////////////////////
 ;;--===========================================================================
 
-[prt_i_ammo]:tch_part ;;-- Lead
-visual				                                   = dynamics\equipments\trade\ammo.ogf
-description			                                   = st_prt_i_ammo_descr
-inv_name			                                   = st_prt_i_ammo
-inv_name_short			                               = st_prt_i_ammo
-inv_grid_width			                               = 1
-inv_grid_height			                               = 1
-inv_grid_x			                                   = 0
-inv_grid_y			                                   = 46
-cost				                                   = 52
-inv_weight			                                   = 0.13
-attach_angle_offset		                               = -0.287979, 1.560923, 1.544060
-attach_position_offset		                           = 0.096910, -0.013594, 0.107925
-attach_bone_name		                               = bip01_r_hand
-auto_attach				                               = false
-snd_on_take								 		       = bolt
-tier                                                   = 1
-
 [prt_i_paper]:tch_part ;;-- Paper Sheet
 visual                                                 = dynamics\equipments\quest\notes_letter_1.ogf
 cost				                                   = 61
@@ -141,41 +123,6 @@ repair_part_bonus	 	                               = 0.01
 snd_on_take								 		       = paper
 tier                                                   = 1
 
-[prt_i_textolite]:tch_part ;;-- Textolite base
-visual                                                 = dynamics\equipments\quest\materials_textolite.ogf
-cost				                                   = 178
-inv_name                                               = st_prt_i_textolite
-inv_name_short                                         = st_prt_i_textolite
-description                                            = st_prt_i_textolite_descr
-inv_weight                                             = 0.05
-inv_grid_width                                         = 1
-inv_grid_height                                        = 1
-inv_grid_x                                             = 2
-inv_grid_y                                             = 46
-attach_angle_offset		                               = 0.000000, -1.204452, -1.262921
-attach_position_offset	                               = 0.081856, -0.035081, 0.011694
-attach_bone_name		                               = bip01_l_hand
-auto_attach				                               = false
-repair_part_bonus	 	                               = 0.02
-tier                                                   = 2
-
-[prt_i_capacitors]:tch_part ;;-- Pack of Capacitors
-visual                                                 = dynamics\equipments\quest\box_condensers.ogf
-cost				                                   = 193
-inv_name                                               = st_prt_i_capacitors
-inv_name_short                                         = st_prt_i_capacitors
-description                                            = st_prt_i_capacitors_descr
-inv_weight                                             = 0.13
-inv_grid_width                                         = 1
-inv_grid_height                                        = 1
-inv_grid_x                                             = 3
-inv_grid_y                                             = 46
-attach_angle_offset		                               = 0.000000, -1.204452, -1.262921
-attach_position_offset	                               = 0.081856, -0.035081, 0.011694
-attach_bone_name		                               = bip01_l_hand
-auto_attach				                               = false
-tier                                                   = 2
-
 [prt_i_transistors]:tch_part ;;-- Pack of Transistors
 visual                                                 = dynamics\equipments\quest\box_transistors.ogf
 cost				                                   = 240
@@ -186,23 +133,6 @@ inv_weight                                             = 0.12
 inv_grid_width                                         = 1
 inv_grid_height                                        = 1
 inv_grid_x                                             = 4
-inv_grid_y                                             = 46
-attach_angle_offset		                               = 0.000000, -1.204452, -1.262921
-attach_position_offset	                               = 0.081856, -0.035081, 0.011694
-attach_bone_name		                               = bip01_l_hand
-auto_attach				                               = false
-tier                                                   = 2
-
-[prt_i_resistors]:tch_part ;;-- Pack of Resistors
-visual                                                 = dynamics\equipments\quest\box_resistors.ogf
-cost				                                   = 140
-inv_name                                               = st_prt_i_resistors
-inv_name_short                                         = st_prt_i_resistors
-description                                            = st_prt_i_resistors_descr
-inv_weight                                             = 0.1
-inv_grid_width                                         = 1
-inv_grid_height                                        = 1
-inv_grid_x                                             = 5
 inv_grid_y                                             = 46
 attach_angle_offset		                               = 0.000000, -1.204452, -1.262921
 attach_position_offset	                               = 0.081856, -0.035081, 0.011694
@@ -228,23 +158,6 @@ auto_attach				                               = false
 repair_part_bonus	 	                               = 0.04
 tier                                                   = 2
 
-[prt_i_wood]:tch_part ;;-- Wooden parts
-visual				                                   = dynamics\part\prt_i_wood.ogf
-description			                                   = st_prt_i_wood_descr
-inv_name			                                   = st_prt_i_wood
-inv_name_short			                               = st_prt_i_wood
-inv_grid_width			                               = 1
-inv_grid_height			                               = 1
-inv_grid_x			                                   = 7
-inv_grid_y			                                   = 46
-cost				                                   = 132
-inv_weight			                                   = 0.27
-attach_angle_offset		                               = -0.287979, 1.560923, 1.544060
-attach_position_offset		                           = 0.096910, -0.013594, 0.107925
-attach_bone_name		                               = bip01_r_hand
-auto_attach				                               = false
-tier                                                   = 1
-
 [prt_i_scrap]:tch_part ;;-- Scrap parts
 visual				                                   = dynamics\equipments\trade\ammo.ogf
 description			                                   = st_prt_i_scrap_descr
@@ -263,112 +176,6 @@ auto_attach				                               = false
 repair_part_bonus	 	                               = 0.01
 snd_on_take								 		       = part
 tier                                                   = 1
-
-[prt_i_fasteners]:tch_part ;;-- Scrap parts
-visual				                                   = dynamics\equipments\trade\ammo.ogf
-description			                                   = st_prt_i_fasteners_descr
-inv_name			                                   = st_prt_i_fasteners
-inv_name_short			                               = st_prt_i_fasteners
-inv_grid_width			                               = 1
-inv_grid_height			                               = 1
-inv_grid_x			                                   = 9
-inv_grid_y			                                   = 46
-cost				                                   = 73
-inv_weight			                                   = 0.02
-attach_angle_offset		                               = -0.287979, 1.560923, 1.544060
-attach_position_offset		                           = 0.096910, -0.013594, 0.107925
-attach_bone_name		                               = bip01_r_hand
-auto_attach				                               = false
-repair_part_bonus	 	                               = 0.02
-snd_on_take								 		       = part
-tier                                                   = 1
-
-[prt_i_glass]:tch_part ;;-- Glass parts
-visual				                                   = dynamics\equipments\trade\parts.ogf
-description			                                   = st_prt_i_glass_descr
-inv_name			                                   = st_prt_i_glass
-inv_name_short			                               = st_prt_i_glass
-inv_grid_width			                               = 1
-inv_grid_height			                               = 1
-inv_grid_x			                                   = 10
-inv_grid_y			                                   = 46
-cost				                                   = 24
-inv_weight			                                   = 0.36
-attach_angle_offset		                               = -0.287979, 1.560923, 1.544060
-attach_position_offset		                           = 0.096910, -0.013594, 0.107925
-attach_bone_name		                               = bip01_r_hand
-auto_attach				                               = false
-tier                                                   = 1
-
-[prt_i_ceramic]:tch_part ;;-- Glass parts
-visual				                                   = dynamics\equipments\trade\parts.ogf
-description			                                   = st_prt_i_ceramic_descr
-inv_name			                                   = st_prt_i_ceramic
-inv_name_short			                               = st_prt_i_ceramic
-inv_grid_width			                               = 1
-inv_grid_height			                               = 1
-inv_grid_x			                                   = 11
-inv_grid_y			                                   = 46
-cost				                                   = 46
-inv_weight			                                   = 0.42
-attach_angle_offset		                               = -0.287979, 1.560923, 1.544060
-attach_position_offset		                           = 0.096910, -0.013594, 0.107925
-attach_bone_name		                               = bip01_r_hand
-auto_attach				                               = false
-tier                                                   = 1
-
-[prt_i_leather]:tch_part ;;-- Leather roll
-visual				                                   = dynamics\equipments\trade\parts.ogf
-description			                                   = st_prt_i_leather_descr
-inv_name			                                   = st_prt_i_leather
-inv_name_short			                               = st_prt_i_leather
-inv_grid_width			                               = 1
-inv_grid_height			                               = 1
-inv_grid_x			                                   = 12
-inv_grid_y			                                   = 46
-cost				                                   = 54
-inv_weight			                                   = 0.24
-attach_angle_offset		                               = -0.287979, 1.560923, 1.544060
-attach_position_offset		                           = 0.096910, -0.013594, 0.107925
-attach_bone_name		                               = bip01_r_hand
-auto_attach				                               = false
-tier                                                   = 1
-
-[prt_i_plastic]:tch_part ;;-- Plastic base
-visual				                                   = dynamics\part\prt_i_plastic.ogf
-description			                                   = st_prt_i_plastic_descr
-inv_name			                                   = st_prt_i_plastic
-inv_name_short			                               = st_prt_i_plastic
-inv_grid_width			                               = 1
-inv_grid_height			                               = 1
-inv_grid_x			                                   = 13
-inv_grid_y			                                   = 46
-cost				                                   = 144
-inv_weight			                                   = 0.01
-attach_angle_offset		                               = -0.287979, 1.560923, 1.544060
-attach_position_offset		                           = 0.096910, -0.013594, 0.107925
-attach_bone_name		                               = bip01_r_hand
-auto_attach				                               = false
-repair_part_bonus	 	                               = 0.01
-tier                                                   = 1
-
-[prt_i_rubber]:tch_part ;;-- Rubber base
-visual				                                   = dynamics\equipments\trade\parts.ogf
-description			                                   = st_prt_i_rubber_descr
-inv_name			                                   = st_prt_i_rubber
-inv_name_short			                               = st_prt_i_rubber
-inv_grid_width			                               = 1
-inv_grid_height			                               = 1
-inv_grid_x			                                   = 14
-inv_grid_y			                                   = 46
-cost				                                   = 22
-inv_weight			                                   = 0.13
-attach_angle_offset		                               = -0.287979, 1.560923, 1.544060
-attach_position_offset		                           = 0.096910, -0.013594, 0.107925
-attach_bone_name		                               = bip01_r_hand
-auto_attach				                               = false
-tier                                                   = 1
-
 
 ;;--===========================================================================
 ;;--///////////////////////////////////////////////////////////////////////////
@@ -617,7 +424,7 @@ inv_name_short		                                   = st_gear_8
 inv_grid_x			                                   = 54
 inv_grid_y			                                   = 52
 inv_weight			                                   = 0.1
-cost                                                   = 850
+cost                                                   = 200
 repair_type				                               = spring
 snd_on_take								 		       = part
 tier                                                   = 2
@@ -757,6 +564,8 @@ tier                                                   = 4
 plate_armor = 0.17
 
 [prt_o_support_1]:tch_part_con
+can_trade = false
+kind = i_integrated
 visual			     	                               = dynamics\outfit\exo_outfit
 description			                                   = st_prt_o_support_1_descr
 inv_name			                                   = st_prt_o_support_1

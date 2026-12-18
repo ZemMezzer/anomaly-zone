@@ -30,11 +30,47 @@ local function strip_retired_upgrades(row)
     end
 end
 
+-- Preserve the number of carried items when reading pre-removal profiles.
+local retired_recipes={
+    recipe_basic_1=true,
+    recipe_basic_2=true,
+    recipe_basic_3=true,
+    recipe_basic_4=true,
+    recipe_advanced_1=true,
+    recipe_advanced_2=true,
+    recipe_advanced_3=true,
+    recipe_advanced_4=true,
+    recipe_expert_1=true,
+    recipe_expert_2=true,
+    recipe_expert_3=true,
+    recipe_expert_4=true,
+    recipe_drug_1=true,
+    recipe_drug_2=true,
+    recipe_drug_3=true,
+    recipe_drug_4=true,
+    recipe_ammo_1=true,
+    recipe_ammo_2=true,
+    recipe_ammo_3=true,
+    recipe_ammo_4=true,
+}
+local retired_materials={
+    prt_i_ammo=true,
+    prt_i_capacitors=true,
+    prt_i_resistors=true,
+    prt_i_wood=true,
+    prt_i_fasteners=true,
+    prt_i_plastic=true,
+    prt_i_textolite=true, prt_i_ceramic=true, prt_i_glass=true,
+    prt_i_rubber=true, prt_i_leather=true
+}
+
 function get(id)
     local p=read(id,false)
     if p and type(p.items)=="table" and type(p.rev)=="number" then
         -- Retired helmets share the replacement helmets' upgrade scheme.
         for _,row in ipairs(p.items) do
+            if retired_recipes[row.sec] then row.sec="prt_i_paper" end
+            if retired_materials[row.sec] then row.sec="prt_i_scrap" end
             strip_retired_upgrades(row)
             local tier=row.sec:match("^upgr_[ow]_([123])_")
             if tier then row.sec="upgr_kit_"..tier end
