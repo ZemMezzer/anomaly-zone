@@ -729,54 +729,6 @@ void CXrrPeerAvatar::on_mirror_setup(u64 netid, u8 weap_slot, pcstr weap_sec)
     }
 }
 
-void CXrrPeerAvatar::note_detector_section(pcstr detector)
-{
-    xr_string new_sec = detector ? detector : "";
-    if (new_sec == m_xrr_detector_sec) return;
-    m_xrr_detector_sec = new_sec;
-
-    IKinematicsAnimated* ka = smart_cast<IKinematicsAnimated*>(Visual());
-    if (!ka) { m_xrr_device_torso.reset(); return; }
-
-    XrrDeviceTorso::EType type = new_sec.empty() ? XrrDeviceTorso::eNone
-                                              : XrrDeviceTorso::classify(new_sec.c_str());
-    // Binoculars arrive as a real CWeapon with the native binocular pose.
-    if (type == XrrDeviceTorso::eNone || type == XrrDeviceTorso::eBinoculars)
-    {
-        m_xrr_device_torso.deactivate(ka);
-        return;
-    }
-    m_xrr_device_torso.activate(type, ka);
-}
-
-MotionID CXrrPeerAvatar::xrr_device_torso_motion(u32 mstate_rl, u32 moving_idx)
-{
-    if (!m_xrr_device_torso.is_active()) return MotionID();
-
-    IKinematicsAnimated* ka = smart_cast<IKinematicsAnimated*>(Visual());
-    if (!ka) return MotionID();
-
-    // Native actor state mapped onto the selector's stalker-shaped inputs.
-    CWeapon*  weapon  = smart_cast<CWeapon*>(inventory().ActiveItem());
-    CMissile* ms = smart_cast<CMissile*>(inventory().ActiveItem());
-
-    using namespace MonsterSpace;
-    EBodyState body = (mstate_rl & mcCrouch) ? eBodyStateCrouch : eBodyStateStand;
-    EMovementType move =
-          (moving_idx == u32(STorsoWpn::eIdle)) ? eMovementTypeStand
-        : (moving_idx == u32(STorsoWpn::eWalk)) ? eMovementTypeWalk
-                                                : eMovementTypeRun;
-    EMentalState mental = ((weapon || ms) && !m_bSafemode) ? eMentalStateDanger
-                                                      : eMentalStateFree;
-    const bool zoomed = weapon && weapon->IsZoomed();
-
-    u32 anim_slot = 0;   // 0 = empty hands
-    if (CHudItem* hi = smart_cast<CHudItem*>(inventory().ActiveItem()))
-        anim_slot = hi->animation_slot();
-
-    return m_xrr_device_torso.select(ka, body, move, mental, weapon, ms, zoomed, anim_slot);
-}
-
 bool CXrrPeerAvatar::xrr_torso_pitch_active()
 {
     if (!inherited::xrr_torso_pitch_active())

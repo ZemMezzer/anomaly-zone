@@ -5,6 +5,7 @@
 #include "../xrEngine/iinputreceiver.h"
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "actor_flags.h"
+#include "xrRazom/mirror/xrr_device_torso.h"
 #include "actor_defs.h"
 #include "fire_disp_controller.h"
 #include "entity_alive.h"
@@ -310,9 +311,15 @@ protected:
 	// looped clip, or once another torso blend replaced this one.
 	u32 m_xrr_torso_overlay_end_ms{ 0 };
 
-	// xrRazom: peer-avatar torso clip while a device is in hand (XrrDeviceTorso
-	// selects it). Invalid keeps the vanilla selection; always invalid for the real player.
-	virtual MotionID xrr_device_torso_motion(u32 /*mstate_rl*/, u32 /*moving_idx*/) { return MotionID(); }
+	// Local inventory and replicated equipment feed the same third-person poses.
+	XrrDeviceTorso m_xrr_device_torso;
+	xr_string m_xrr_detector_sec;
+	void note_detector_section(pcstr detector);
+	MotionID xrr_device_torso_motion(u32 state, u32 moving);
+	bool xrr_render_local_device(IDSGraphManager* DM);
+public:
+	CInventoryItem* xrr_held_device();
+protected:
 
 	// xrRazom: full-body scripted gesture, played on legs, torso and head alike as
 	// vanilla does for all_attack_X. Invalid keeps the vanilla per-part selection;

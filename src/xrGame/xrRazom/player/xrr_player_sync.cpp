@@ -689,29 +689,35 @@ bool xrr_player_sync_is_afk()
     return s_player_sync.afk_ms >= XRR_PUSH_AFK_MS;
 }
 
-static u16 read_active_device_id(CActor* actor)
+CInventoryItem* CActor::xrr_held_device()
 {
-    if (PIItem det = actor->inventory().ItemFromSlot(DETECTOR_SLOT))
+    if (PIItem det = inventory().ItemFromSlot(DETECTOR_SLOT))
     {
         CCustomDevice* dev = smart_cast<CCustomDevice*>(det);
         if (dev && dev->GetState() != CHUDState::eHidden)
-            return static_cast<u16>(det->object().ID());
+            return det;
     }
-    if (PIItem binoc = actor->inventory().ItemFromSlot(BINOCULAR_SLOT))
+    if (PIItem binoc = inventory().ItemFromSlot(BINOCULAR_SLOT))
     {
         CHudItemObject* hud = smart_cast<CHudItemObject*>(binoc);
         if (hud && hud->GetState() != CHUDState::eHidden)
-            return static_cast<u16>(binoc->object().ID());
+            return binoc;
     }
     // ActiveItem(), not PDA_SLOT: a PDA looted from the ruck never occupies the slot.
-    if (PIItem active = actor->inventory().ActiveItem())
+    if (PIItem active = inventory().ActiveItem())
     {
         // Id via active->object(): CPda::object() is ambiguous.
         CPda* pda = smart_cast<CPda*>(active);
         if (pda && pda->GetState() != CHUDState::eHidden)
-            return static_cast<u16>(active->object().ID());
+            return active;
     }
-    return u16(-1);
+    return nullptr;
+}
+
+static u16 read_active_device_id(CActor* actor)
+{
+    CInventoryItem* device = actor->xrr_held_device();
+    return device ? device->object().ID() : u16(-1);
 }
 
 static u16 slot_item_id(CActor* actor, u16 slot)

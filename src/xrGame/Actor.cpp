@@ -2472,7 +2472,10 @@ void CActor::renderable_Render(IDSGraphManager* DM)
 	else
 	{
 		inherited::renderable_Render(DM);
-		CInventoryOwner::renderable_Render(DM);
+		if (this == Actor() && xrr_render_local_device(DM))
+			CAttachmentOwner::renderable_Render(DM); // The active PDA was drawn at the hand.
+		else
+			CInventoryOwner::renderable_Render(DM);
 	}
 }
 

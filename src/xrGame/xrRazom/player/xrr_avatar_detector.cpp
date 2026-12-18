@@ -2,6 +2,8 @@
 #include "pch_script.h"
 #include "xrr_peer_avatar.h"
 #include "Flashlight.h"
+#include "Inventory.h"
+#include "../xrEngine/Render.h"
 #include "../Include/xrRender/Kinematics.h"
 
 namespace
@@ -51,6 +53,33 @@ namespace
         xform.c = pos;
         return xform;
     }
+}
+
+// Draw the local world model without enabling a network attachment or
+// changing the item's transform, physics, HUD state or first-person lights.
+// Return true only when this replaces the normal active-item render.
+bool CActor::xrr_render_local_device(IDSGraphManager* DM)
+{
+    if (!g_Alive() || m_holder || m_xrr_gesture_playing) return false;
+    CInventoryItem* item = xrr_held_device();
+    if (!item || attached(item)) return false;
+    auto& obj = item->object();
+    pcstr sec = obj.cNameSect().c_str();
+    if (XrrDeviceTorso::classify(sec) == XrrDeviceTorso::eBinoculars) return false;
+
+    IKinematics* skeleton = smart_cast<IKinematics*>(Visual());
+    auto* model = item->object().Visual();
+    if (!skeleton || !model) return false;
+    const u16 bone = skeleton->LL_BoneID(READ_IF_EXISTS(pSettings, r_string, sec, "attach_bone_name", "bip01_l_hand"));
+    if (bone == BI_NONE) return false;
+
+    Fmatrix transform;
+    transform.mul_43(skeleton->LL_GetBoneInstance(bone).mTransform, held_device_offset(sec));
+    transform.mulA_43(XFORM());
+    if (IKinematics* mesh = smart_cast<IKinematics*>(model))
+        mesh->CalculateBones(TRUE);
+    DM->add_Dynamic(model, &transform);
+    return item == inventory().ActiveItem();
 }
 
 void CXrrPeerAvatar::reconcile_held_device()

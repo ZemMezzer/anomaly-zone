@@ -89,8 +89,6 @@ public:
     // 0x40 = an edge of a phased set (XrrPhasedGesture).
     void play_use_anim(pcstr motion, u8 flags, float duration_sec, pcstr item_section);
 
-    void note_detector_section(pcstr detector);
-
     // Use-animation prop (the guitar), visual only; null or "" removes it.
     void ensure_prop(pcstr section);
 
@@ -134,8 +132,6 @@ protected:
 
     void make_Interpolation() override;
 
-    MotionID xrr_device_torso_motion(u32 mstate_rl, u32 moving_idx) override;
-
     MotionID xrr_full_body_motion() override;
 
     MotionID xrr_head_motion() override;
@@ -162,10 +158,6 @@ private:
     void reconcile_held_device();
     void hold_device(CInventoryItem* item);
     void release_held_device(CInventoryItem* item);
-
-    XrrDeviceTorso m_xrr_device_torso;
-
-    xr_string m_xrr_detector_sec;
 
     u16       m_xrr_device_id{ u16(-1) };   // the item held; 0xFFFF = none
     bool      m_xrr_device_attached{ false };   // false for binoculars and a missing bone

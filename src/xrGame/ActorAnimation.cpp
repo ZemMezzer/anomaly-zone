@@ -388,6 +388,54 @@ char* mov_state[] = {
 	"sprint",
 };
 
+void CActor::note_detector_section(pcstr detector)
+{
+    xr_string new_sec = detector ? detector : "";
+    if (new_sec == m_xrr_detector_sec) return;
+    m_xrr_detector_sec = new_sec;
+
+    IKinematicsAnimated* ka = smart_cast<IKinematicsAnimated*>(Visual());
+    if (!ka) { m_xrr_device_torso.reset(); return; }
+
+    XrrDeviceTorso::EType type = new_sec.empty() ? XrrDeviceTorso::eNone
+                                              : XrrDeviceTorso::classify(new_sec.c_str());
+    // Binoculars arrive as a real CWeapon with the native binocular pose.
+    if (type == XrrDeviceTorso::eNone || type == XrrDeviceTorso::eBinoculars)
+    {
+        m_xrr_device_torso.deactivate(ka);
+        return;
+    }
+    m_xrr_device_torso.activate(type, ka);
+}
+
+MotionID CActor::xrr_device_torso_motion(u32 mstate_rl, u32 moving_idx)
+{
+    if (!m_xrr_device_torso.is_active()) return MotionID();
+
+    IKinematicsAnimated* ka = smart_cast<IKinematicsAnimated*>(Visual());
+    if (!ka) return MotionID();
+
+    // Native actor state mapped onto the selector's stalker-shaped inputs.
+    CWeapon*  weapon  = smart_cast<CWeapon*>(inventory().ActiveItem());
+    CMissile* ms = smart_cast<CMissile*>(inventory().ActiveItem());
+
+    using namespace MonsterSpace;
+    EBodyState body = (mstate_rl & mcCrouch) ? eBodyStateCrouch : eBodyStateStand;
+    EMovementType move =
+          (moving_idx == u32(STorsoWpn::eIdle)) ? eMovementTypeStand
+        : (moving_idx == u32(STorsoWpn::eWalk)) ? eMovementTypeWalk
+                                                : eMovementTypeRun;
+    EMentalState mental = ((weapon || ms) && !m_bSafemode) ? eMentalStateDanger
+                                                      : eMentalStateFree;
+    const bool zoomed = weapon && weapon->IsZoomed();
+
+    u32 anim_slot = 0;   // 0 = empty hands
+    if (CHudItem* hi = (weapon || ms) ? smart_cast<CHudItem*>(inventory().ActiveItem()) : nullptr)
+        anim_slot = hi->animation_slot();
+
+    return m_xrr_device_torso.select(ka, body, move, mental, weapon, ms, zoomed, anim_slot);
+}
+
 void CActor::g_SetAnimation(u32 mstate_rl)
 {
 	if (!g_Alive())
@@ -772,7 +820,12 @@ void CActor::g_SetAnimation(u32 mstate_rl)
 			}
 		}
 	}
-	// xrRazom: peer avatars' device-in-hand torso clip. One-shot torso anims and
+	if (this == Actor())
+	{
+		CInventoryItem* device = xrr_held_device();
+		note_detector_section(device ? device->object().cNameSect().c_str() : nullptr);
+	}
+	// xrRazom: device-in-hand torso clip. One-shot torso anims and
 	// a full-body gesture keep priority over it.
 	if (!M_full.valid() && !m_bAnimTorsoPlayed && !(mstate_rl & mcClimb))
 	{
