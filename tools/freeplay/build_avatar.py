@@ -51,6 +51,7 @@ def bones(f):
 
 allfiles={p.stem:p for base in [archive,root] for p in base.glob('*/*.ogf')}
 cfg=(args.configs or args.base/'configs')/'items/outfits'
+detachable={}
 catalog={}
 prototypes={}
 for p in sorted(cfg.glob('*.ltx')):
@@ -61,6 +62,7 @@ for p in sorted(cfg.glob('*.ltx')):
   closed='outfit_restrictions_3' in block or 'outfit_restrictions_2' in block or 'outfit_restrictions_1' in block or re.search(r'helmet_avaliable\s*=\s*false',block)
   if sec.endswith('proto_exo_outfit'):
    prototypes[sec]=name
+  if p.name=='o_exoskeleton.ltx':detachable[sec]=name
   if closed or sec=='ghillie_outfit':continue
   catalog.setdefault(name,[]).append(sec)
 
@@ -102,7 +104,7 @@ def backwards(f):
   if i==0:root_turn=abs(st.unpack_from('<f',record,192)[0])>3
  return root_turn != (abs(st.unpack_from('<f',record,192)[0])>3)
 
-def lining(candidates,rev):
+def lining(candidates,rev,exact_4w=False):
  # Match the sewn edge even across UV splits; pull the centre down inside.
  exact=[(area,r,d,rows,pts) for d,rows,pts,ts in candidates for area,r in loops(pts,ts)]
  if exact:
@@ -128,6 +130,7 @@ def lining(candidates,rev):
    # bone and the remainder to the last, so swap the pair at the seam.
    if n==2:ids=ids[::-1]
    bones4=ids+(ids[-1],)*(4-n)
+   if exact_4w and n==4:x,y,z=st.unpack_from("<3f",r,8)
    if n==2:x,y,z=st.unpack_from('<3f',r,4)
    weights=st.unpack_from('<'+str(n-1)+'f',r,48+2*n)+(0,)*(4-n)
   verts.append(st.pack('<4H17f',*bones4,x,y,z,0,1,0,1,0,0,0,0,-1,*weights,u+x*.12,v-z*.12))
@@ -228,7 +231,7 @@ def fitted_collar(name,patch,rim,rev=None):
  verts=[]
  tris=[]
  front=-1 if name in coats or name in ('st_nt_1','stalker_neutral2apex') else 1
- if name in low_necks:
+ if name in low_necks or name in detachable.values():
   d[2]=collar_material
   front=-1 if rev else 1
  for ring in range(4):
@@ -743,9 +746,42 @@ gear={'none':True,'light':True,'ach7ex':True,'battle':True,'seva':False,'tactic'
 helmets={}
 for k,items in dict(cloth='bandana cloth_mask rp_bala',gp5='resp respirator respirator_old respirator_gp5 ppm88 ranger',seva='protective',sealed='exo',light='hardhat hardhat_snag ach7',battle='battle',ach7ex='ach7ex',tactic='tactic m40 m50').items():
  helmets.update({'helm_'+item:k for item in items.split()})
+def open_exo(f):
+ result=[(0,st.pack('<I',zlib.crc32(f.read_bytes())))]
+ candidates=[]
+ for i,b in child(f).items():
+  tex=dict(chunks(b))[2].split(b'\0')[0]
+  if tex.endswith(b'act_exoskeleton'):continue
+  data,v,fs=geom(b)
+  keep=[]
+  if not tex.endswith(b'act_stalker_nauch_glass'):
+   uv=[p+st.unpack_from('<2f',r,-8 if len(r)>60 else 48) for p,r in zip(v,data)]
+   for g in parts(uv,fs):
+    x,y,z=zip(*(v[j] for t in g for j in t))
+    if min(y)>1.50 and max(map(abs,x))<.14 and max(y)>1.59:continue
+    keep.extend(g)
+  if keep:
+   # Some exoskeletons export both windings of each triangle.
+   unique={tuple(sorted(v[j] for j in t)):t for t in keep}
+   candidates.append((dict(chunks(b)),data,uv,list(unique.values())))
+  if len(keep)!=len(fs):
+   result.append((i+1,st.pack('<I',3*len(keep))+b''.join(st.pack('<HHH',*t) for t in keep)))
+ _,rim=max(pair for _,_,pts,ts in candidates for pair in loops(pts,ts))
+ assert len(rim) in (12,16),f
+ patch=fitted_collar(f.stem,lining(candidates,False,exact_4w=True),rim,False)
+ result.append((0x7000,patch))
+ (out/(f.stem+'.cut')).write_bytes(encode(result))
+
+for sec,name in detachable.items():
+ f=allfiles[name]
+ open_exo(f)
+ bodies[name]='actors\\'+f.parent.name+'\\'+f.name
+ outfits[sec]=name
+
 def section(name,entries):
  return '['+name+']\n'+''.join(f'{k} = {str(v).lower()}\n' for k,v in sorted(entries.items()))+'\n'
 cfgtext=section('az_bodies',bodies)+section('az_outfits',outfits)+section('az_faces',dict.fromkeys(faces,True))+section('az_gear',gear)+section('az_helmets',helmets)
+cfgtext+=section('az_detachable',{sec:'dynamics\\outfit\\az_open_'+sec for sec in detachable})
 for sec in sorted(prototypes):
  cfgtext+=f'![{sec}]\nhelmet_avaliable = true\nvisual = dynamics\\outfit\\az_{sec}\n\n'
 (args.output/'configs/mod_system_az_player.ltx').write_text(cfgtext,encoding='ascii')

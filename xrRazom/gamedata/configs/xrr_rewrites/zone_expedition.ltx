@@ -59,10 +59,6 @@ to_12 = "if zone_freeplay.recovering() or (not opt.enable_breathing_sound) then"
 from_13 = "if (not opt.enable_breathing_fog) then"
 to_13 = "if zone_freeplay.recovering() or (not opt.enable_breathing_fog) then"
 
-[item_repair]
-from_1 = "clamp(self.con_val[1] + self.con_val[2] + self.con_val[3], 0, 100)"
-to_1 = "zone_traits.repair_target(obj_1,self.con_val[1],self.con_val[2]+self.con_val[3])"
-
 ; Apply once to the combined continuous and event drain, including the psi screen.
 [item_device]
 from_1 = "loss = loss / amper_factor"

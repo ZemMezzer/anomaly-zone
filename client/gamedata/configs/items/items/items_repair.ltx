@@ -248,10 +248,9 @@ inv_grid_x			                               = 0
 inv_grid_y			                               = 58
 max_uses								           = 6
 
-repair_min_condition 	                           = 0.20
+repair_min_condition 	                           = 0.00
 repair_max_condition 	                           = 0.99
-repair_add_condition 	                           = 0.15
-repair_part_bonus	 	                           = 0.1
+repair_add_condition 	                           = 0.25
 repair_use_parts	 	                           = true
 repair_only				                           = helmet, helmet_light
 repair_parts_sections	                           = prt_i_copper, af_aam, af_aac, af_iam, af_cooler, af_surge, af_grid, af_frames, swiss_knife, sewing_kit_b, armor_repair_fa, ball_hammer, explo_jerrycan_fuel_empty, explo_balon_gas, explo_balon_gas_empty
@@ -267,7 +266,7 @@ $spawn 							                   = "devices\repair_kit_10"
 description						                   = st_zone_medium_repair_kit_descr
 inv_name						                   = st_zone_medium_repair_kit
 inv_name_short					                   = st_zone_medium_repair_kit
-cost							                   = 17360
+cost							                   = 9000
 inv_weight						                   = 6.484
 empty_weight						               = 1.569
 visual							                   = dynamics\repair\armor_repair_pro.ogf
@@ -306,10 +305,9 @@ inv_grid_x         				                   = 8
 inv_grid_y         				                   = 58
 max_uses								           = 6
 
-repair_min_condition 			                   = 0.40
+repair_min_condition 			                   = 0.00
 repair_max_condition 			                   = 0.99
-repair_add_condition 			                   = 0.1
-repair_part_bonus	 			                   = 0.1
+repair_add_condition 			                   = 0.25
 repair_use_parts	 			                   = true
 repair_only				                           = outfit_exo
 repair_parts_sections			                   = prt_i_scrap, prt_i_copper, swiss_knife, boots, rope, synthrope, duct_tape, prt_o_fabrics_1, prt_o_fabrics_reinforced, af_kevlar, af_plates, csky_patch, dolg_patch, ecolog_patch, freedom_patch, stalker_patch, bandit_patch, monolith_patch, army_patch, killer_patch, renegade_patch, isg_patch, greh_patch, tarpaulin, beadspread, underwear, ball_hammer
@@ -351,9 +349,6 @@ repair_use_actor_effects                           = true
 tier                                               = 3
 use_condition = false
 repair_tool = true
-use1_functor = item_repair.menu_tool
-use1_action_functor = item_repair.func_tool
-use1_allow_db = true
 script_binding = bind_item.bind
 
 [ramrod_tool]:tch_repair0
@@ -384,9 +379,6 @@ repair_use_actor_effects                           = true
 tier                                               = 3
 use_condition = false
 repair_tool = true
-use1_functor = item_repair.menu_tool
-use1_action_functor = item_repair.func_tool
-use1_allow_db = true
 script_binding = bind_item.bind
 
 [leatherman_tool]:identity_immunities
@@ -418,9 +410,6 @@ auto_attach				                           = false
 use_condition                                      = false
 allow_repair                                       = true
 
-use1_functor         							   = item_repair.menu_tool
-use1_action_functor  							   = item_repair.func_tool
-use1_allow_db         					           = true
 
 degradation_factor						           = 0.025
 

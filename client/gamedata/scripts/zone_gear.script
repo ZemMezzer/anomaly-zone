@@ -38,6 +38,16 @@ local function apply(obj, stock, slots)
         weight = weight + ini_sys:r_float_ex(p.sec,"inv_weight")
     end
     local suit = obj:cast_CustomOutfit()
+    local sec=obj:section()
+    if suit and suit.SetExoHelmetDetached and owned(obj) and ini_sys:line_exist("az_detachable",sec) then
+        local detached=(se_load_var(obj:id(),nil,"parts") or {}).helm_exo==-1
+        if detached then weight=weight-ini_sys:r_float_ex("helm_exo","inv_weight") end
+        suit:SetExoHelmetDetached(detached)
+        local open=ini_sys:r_string_ex("az_detachable",sec)
+        local current=obj:get_visual_name()
+        if detached and current~=open then obj:set_visual_name(open,false)
+        elseif not detached and current==open then obj:set_visual_name(ini_sys:r_string_ex(sec,"visual"),false) end
+    end
     if suit and suit.SetPlateState then suit:SetPlateState(armor, weight) end
 end
 
@@ -67,7 +77,7 @@ end
 
 local function sync(obj)
     if obj then pending[obj:id()]=nil end
-    if obj and IsOutfit(obj) then evaluate(obj) end
+    if obj and (IsOutfit(obj) or IsHeadgear(obj)) then evaluate(obj) end
     local slots,stock = loadout(obj)
     if slots then apply(obj,stock,slots) end
 end
@@ -93,10 +103,43 @@ local function plate_bonus(slots,field)
     return (values[n] or 0)+0.6*(values[n-1] or 0)+0.2*(values[n-2] or 0)
 end
 
+local insulation={"prt_o_retardant_2","prt_o_retardant_7","prt_o_retardant_9"}
+local insulated={}
+for _,key in ipairs(insulation) do insulated[key]=true end
+
+local function armor(obj)
+    if IsOutfit(obj) then return obj:cast_CustomOutfit() end
+    if IsHeadgear(obj) then return obj:cast_Helmet() end
+end
+
+local function publish_insulation(obj,data)
+    local gear=armor(obj)
+    if not gear or not gear.SetInsulation or gear:InsulationChanged() then return end
+    local exact=se_load_var(obj:id(),nil,"zone_insulation") or {}
+    local function left(key)
+        local value=data[key]
+        if not value then return -1 end
+        if exact[key] and math.ceil(exact[key])==value then return exact[key] end
+        return value
+    end
+    gear:SetInsulation(left(insulation[1]),left(insulation[2]),left(insulation[3]))
+end
+
+-- Remainders belong to the old insert, even if the spare has the same displayed condition.
+function reset_insulation_wear(obj,key)
+    if not insulated[key] then return end
+    local exact=se_load_var(obj:id(),nil,"zone_insulation")
+    if not exact or not exact[key] then return end
+    exact[key]=nil
+    se_save_var(obj:id(),nil,"zone_insulation",next(exact) and exact or nil)
+end
+
 function refresh_layers(obj,data,slots)
-    if not obj or not IsOutfit(obj) then return end
+    if not obj or not (IsOutfit(obj) or IsHeadgear(obj)) then return end
     data=data or se_load_var(obj:id(),nil,"parts")
     if not data then return end
+    publish_insulation(obj,data)
+    if not IsOutfit(obj) then return end
     local w,e,n=0,0,0
     for key,con in pairs(data) do
         local sec=part_section(key)
@@ -115,7 +158,8 @@ function refresh_layers(obj,data,slots)
     return w,e
 end
 
-local worn_id,worn_pct
+local worn={}
+local armor_slots={7,12}
 local broken_suits={}
 local function update_worn()
     -- The engine still needs the old protection during the before-hit callback.
@@ -127,12 +171,22 @@ local function update_worn()
             ui_zone_plates.changed(suit)
         end
     end
-    local obj=db.actor:item_in_slot(7)
-    if not obj then worn_id=nil return end
-    local con=pct(obj)
-    if worn_id~=obj:id() or worn_pct~=con then
-        worn_id,worn_pct=obj:id(),con
-        sync(obj)
+    for _,slot in ipairs(armor_slots) do
+        local obj=db.actor:item_in_slot(slot)
+        local last=worn[slot]
+        if last and (not obj or last.id~=obj:id()) then
+            local prev=level.object_by_id(last.id)
+            if prev and prev:name()==last.name then evaluate(prev) end
+            worn[slot]=nil
+            last=nil
+        end
+        if obj then
+            local gear=armor(obj)
+            if not last or last.con~=pct(obj) or (gear and gear.InsulationChanged and gear:InsulationChanged()) then
+                sync(obj)
+                worn[slot]={id=obj:id(),name=obj:name(),con=pct(obj)}
+            end
+        end
     end
 end
 
@@ -301,7 +355,7 @@ local function add_debug_actions()
 end
 
 function description(obj)
-    if obj and IsOutfit(obj) then evaluate(obj) end
+    if obj and (IsOutfit(obj) or IsHeadgear(obj)) then evaluate(obj) end
     local slots,stock = loadout(obj)
     if not slots then return "" end
     apply(obj,stock,slots)
@@ -335,8 +389,34 @@ function incomplete(obj)
     return false
 end
 
+-- A broken component stays installed and can still be serviced.
+function blocks_fire(obj)
+    if not weapon_list(obj) then return false end
+    local data,sec=evaluate(obj)
+    for key,condition in pairs(data) do
+        if key~=sec and condition<=0 then return true end
+    end
+    return false
+end
+
 local function prevent_fire(flags)
-    if incomplete(db.actor:active_item()) then flags.ret_value=false end
+    if blocks_fire(db.actor:active_item()) then flags.ret_value=false end
+end
+
+-- The shot callback precedes FireTrace. Check wear after the engine applies it.
+local fired_id
+local function remember_shot(actor,weapon)
+    if actor:id()==db.actor:id() and weapon then fired_id=weapon:id() end
+end
+
+local function check_burst()
+    if not fired_id then return end
+    local weapon=level.object_by_id(fired_id)
+    fired_id=nil
+    if owned(weapon) and blocks_fire(weapon) then
+        local state=weapon:get_state()
+        if state==5 or state==6 then weapon:switch_state(0) end -- eFire/eFire2 -> eIdle
+    end
 end
 
 local function stow(obj)
@@ -359,6 +439,8 @@ end
 
 function on_game_start()
     RegisterScriptCallback("actor_on_weapon_before_fire",prevent_fire)
+    RegisterScriptCallback("actor_on_weapon_fired",remember_shot)
+    RegisterScriptCallback("actor_on_update",check_burst)
     RegisterScriptCallback("actor_item_to_slot",check_slot)
     if DEV_DEBUG then add_debug_actions() end
     RegisterScriptCallback("actor_on_first_update",inventory)
@@ -376,7 +458,8 @@ end
 local frame = "prt_o_support_1"
 local special = {
     prt_o_retardant_2="medium_repair_kit", prt_o_retardant_7="medium_repair_kit",
-    prt_o_retardant_9="medium_repair_kit", [frame]="exo_repair_kit"
+    prt_o_retardant_9="medium_repair_kit", [frame]="exo_repair_kit",
+    az_helm_shell="helmet_repair_kit", helm_exo="helmet_repair_kit"
 }
 local reusable = {leatherman_tool=true,rasp_tool=true,ramrod_tool=true}
 local compatibility = {
@@ -391,7 +474,7 @@ local limits = {barrel=30,bolt=20,bolt_carrier=20}
 local function mean(data,sec)
     local sum,n = 0,0
     for k,v in pairs(data) do
-        if k~=sec then sum=sum+math.max(0,v) n=n+1 end
+        if k~=sec and not (k=="helm_exo" and v==missing) then sum=sum+math.max(0,v) n=n+1 end
     end
     return n>0 and math.ceil(sum/n) or data[sec]
 end
@@ -403,6 +486,15 @@ function evaluate(obj)
     local list = str_explode(raw,",")
     local parts = {}
     for i=1,#list do parts[i]=part_key(list,i) end
+    -- Item-take can precede the deferred condition setter on newly spawned helmets.
+    if sec=="helm_exo" then
+        local transfer=se_load_var(obj:id(),nil,"zone_helmet_transfer")
+        if transfer then
+            se_save_var(obj:id(),nil,"zone_helmet_transfer",nil)
+            obj:set_condition(transfer.condition/100)
+            if transfer.parts then item_parts.set_parts_con(obj:id(),transfer.parts) end
+        end
+    end
     local current = pct(obj)
     local old = se_load_var(obj:id(),nil,"parts") or {}
     -- A condition sync must never manufacture missing components.
@@ -412,9 +504,19 @@ function evaluate(obj)
         end
     end
     local data = {[sec]=current}
+    if old.helm_exo==missing and ini_sys:line_exist("az_detachable",sec) then
+        data.helm_exo=missing
+        for i=#parts,1,-1 do if parts[i]=="helm_exo" then table.remove(parts,i) end end
+    end
     local base = old[sec] or current
     local delta = current-base
-    local clean = old[sec] and delta==0
+    local gear=armor(obj)
+    local changed=gear and gear.InsulationChanged and gear:InsulationChanged()
+    local clean = old[sec] and delta==0 and not changed
+    local regular=#parts
+    for _,key in ipairs(parts) do
+        if insulated[key] then regular=regular-1 end
+    end
     local damage=delta<0 and physical_hit and physical_hit.id==obj:id() and time_global()<=physical_hit.until_time
     if damage then physical_hit=nil end
     for _,part in ipairs(parts) do
@@ -429,7 +531,7 @@ function evaluate(obj)
         for _,k in ipairs(parts) do
             if fabric[part_section(k)] and data[k]>0 then candidates[#candidates+1]=k end
         end
-        local remaining=-delta*#parts
+        local remaining=-delta*regular
         while remaining>0 and #candidates>0 do
             local k=table.remove(candidates,math.random(#candidates))
             local loss=math.min(remaining,data[k])
@@ -439,7 +541,8 @@ function evaluate(obj)
     end
     -- Preserve the engine's total after damage, mechanic service and legacy migrations.
     local diff = 0
-    if mean(data,sec)~=current then
+    local separate=regular<#parts and old[sec] and (delta<0 or changed)
+    if not separate and mean(data,sec)~=current then
         for _,part in ipairs(parts) do diff=diff+current-data[part] end
     end
     while diff~=0 do
@@ -450,9 +553,70 @@ function evaluate(obj)
             if diff==0 then break end
         end
     end
+    -- The engine already applied the same hit to each insert. Never charge
+    -- the total condition delta a second time or spread unrelated damage to it.
+    if separate then
+        local exact={}
+        for i,key in ipairs(insulation) do
+            if data[key] then
+                local left=changed and gear:InsulationLeft(i-1) or -1
+                if left>=0 then
+                    exact[key]=left
+                    data[key]=math.ceil(left)
+                else
+                    data[key]=old[key] or data[key]
+                end
+            end
+        end
+        if changed then
+            se_save_var(obj:id(),nil,"zone_insulation",exact)
+            gear:SetInsulation(exact[insulation[1]] or -1,exact[insulation[2]] or -1,exact[insulation[3]] or -1)
+        end
+        data[sec]=mean(data,sec)
+        if data[sec]~=current then
+            -- Keep the sub-percent engine wear between small exposure ticks.
+            local remainder=math.max(-0.00499,math.min(0.00499,obj:condition()-current/100))
+            obj:set_condition(math.max(0,math.min(1,data[sec]/100+remainder)))
+        end
+    end
     item_parts.set_parts_con(obj:id(),data)
     refresh_layers(obj,data)
     return data,sec
+end
+
+function toggle_helmet(obj,helmet)
+    if not owned(obj) or not ini_sys:line_exist("az_detachable",obj:section()) then return end
+    local suit=obj:cast_CustomOutfit()
+    if not suit or not suit.SetExoHelmetDetached then return end
+    local data,sec=evaluate(obj)
+    if not data or not data.helm_exo then return end
+    local returned_id
+    if data.helm_exo==missing then
+        if not owned(helmet) or helmet:section()~="helm_exo" then return end
+        local worn=db.actor:item_in_slot(12)
+        if worn and (worn:id()==helmet:id() or (db.actor:item_in_slot(7) and db.actor:item_in_slot(7):id()==obj:id())) then return false,"zb_occupied" end
+        local upgraded=false
+        helmet:iterate_installed_upgrades(function() upgraded=true return false end)
+        if upgraded then return false,"zb_upgraded" end
+        local saved=evaluate(helmet)
+        if not saved or not consume_component(helmet) then return end
+        se_save_var(obj:id(),nil,"zone_helmet_parts",saved)
+        data.helm_exo=saved.helm_exo
+    else
+        if helmet then return end
+        local se=alife_create_item("helm_exo",db.actor,{cond=data.helm_exo/100})
+        if not se then return end
+        returned_id=se.id
+        local saved=se_load_var(obj:id(),nil,"zone_helmet_parts")
+        se_save_var(se.id,nil,"zone_helmet_transfer",{condition=data.helm_exo,parts=saved})
+        se_save_var(obj:id(),nil,"zone_helmet_parts",nil)
+        data.helm_exo=missing
+    end
+    data[sec]=mean(data,sec)
+    item_parts.set_parts_con(obj:id(),data)
+    obj:set_condition(data[sec]/100)
+    sync(obj)
+    return true,nil,returned_id
 end
 
 function weapon_slots(obj)
@@ -523,7 +687,7 @@ function fit_weapon_part(obj,part,index)
     end
 end
 
-local sewing_tools = {sewing_kit_b=true,armor_repair_fa=true,medium_repair_kit=true,helmet_repair_kit=true}
+local sewing_tools = {sewing_kit_b=true,armor_repair_fa=true,medium_repair_kit=true}
 
 local function improve(part,con,tool,amount)
     if special[part] or plates[part] then return con end
@@ -551,51 +715,6 @@ local function save_gain(obj,carry)
     se_save_var(obj:id(),nil,"zone_repair_carry",carry>0 and carry or nil)
 end
 
--- false: supported target with no eligible repair. nil: stock logic (knives, masks).
-function field(obj,tool,amount,commit)
-    local name=obj:section()
-    local isPart = name:find("^prt_[ow]_")
-    local data,sec
-    if weapon_list(obj) then return false end
-    if not isPart then
-        if not (IsOutfit(obj) or IsWeapon(obj) or IsHeadgear(obj)) then return end
-        data,sec=evaluate(obj)
-        if not data then return end
-    end
-    if tool=="exo_repair_kit" then return false end
-    local old=pct(obj)
-    local min=math.floor(100*(ini_sys:r_float_ex(tool,"repair_min_condition") or 0)+0.5)
-    if not reusable[tool] and tool~="sewing_kit_b" and old<min then return false end
-    local carry
-    amount,carry=repair_gain(obj,amount)
-    local result,changed
-    if isPart then
-        result=improve(name,old,tool,amount)
-        changed=result>old
-    else
-        data=dup_table(data)
-        for part,con in pairs(data) do
-            if part~=sec then
-                data[part]=improve(part_section(part),con,tool,amount)
-                if data[part]>con then changed=true end
-            end
-        end
-        result=mean(data,sec)
-    end
-    if not changed then return false end
-    if commit then
-        if not owned(obj) then return false end
-        if data then
-            data[sec]=result
-            item_parts.set_parts_con(obj:id(),data)
-        end
-        obj:set_condition(result/100)
-        save_gain(obj,carry)
-        if data then refresh_layers(obj,data) end
-    end
-    return result
-end
-
 function consume(tool)
     if not reusable[tool:section()] then utils_item.discharge(tool) end
 end
@@ -604,30 +723,87 @@ function bench_tool(part)
     return special[part]
 end
 
--- Integrated parts use dedicated kits. Fabric follows the same limits as field repairs.
-function bench_matches(part,tool)
-    return special[part]==tool or (fabric[part] and sewing_tools[tool])
+local direct={protective_glass="armor_repair_fa",helmet="helmet_repair_kit",helmet_light="helmet_repair_kit",knife="sharpening_stones"}
+
+local function has_scheme(obj)
+    local sec=ini_sys:r_string_ex(obj:section(),"parent_section") or obj:section()
+    return itms_manager.ini_parts:r_string_ex("con_parts_list",sec)
 end
 
-function bench_gain(obj,part,con,tool)
-    if con>=100 or not bench_matches(part,tool) then return 0 end
-    if special[part] then
-        local gain,carry=repair_gain(obj,25)
-        return math.min(100-con,gain),carry
+function repair_target(obj)
+    if not owned(obj) then return false end
+    local sec=obj:section()
+    if fabric[sec] or sec=="az_helm_lenses" then return true end
+    if sec:find("^prt_w_") then return ini_sys:r_string_ex(sec,"repair_type")~="spring" end
+    if not (IsWeapon(obj) or IsHeadgear(obj) or IsOutfit(obj)) then return false end
+    return has_scheme(obj)~=nil or direct[ini_sys:r_string_ex(sec,"repair_type")]~=nil
+end
+
+function repair_rows(obj)
+    local raw=has_scheme(obj)
+    if not raw then return {{sec=obj:section(),key=obj:section(),con=pct(obj),single=true}} end
+    local list,rows=str_explode(raw,","),{}
+    local data=evaluate(obj)
+    for i,part in ipairs(list) do
+        local key=part_key(list,i)
+        rows[i]={sec=part,key=key,con=data[key]}
     end
+    return rows
+end
+
+function can_swap(part,field)
+    return part=="az_helm_lenses" or fabric[part] or (not field and special[part]=="medium_repair_kit")
+end
+
+function bench_matches(part,tool)
+    if special[part] then return special[part]==tool end
+    if fabric[part] then return sewing_tools[tool] end
+    local kind=ini_sys:r_string_ex(part,"repair_type")
+    if part:find("^prt_w_") then return compatibility[tool] and compatibility[tool][kind] end
+    return direct[kind]==tool
+end
+
+local tools={"sewing_kit_b","armor_repair_fa","medium_repair_kit","helmet_repair_kit","exo_repair_kit",
+    "gun_oil","cleaning_kit_u","toolkit_r5","rasp_tool","ramrod_tool","leatherman_tool","sharpening_stones"}
+
+function tools_for(part)
+    local result={}
+    for _,tool in ipairs(tools) do
+        if bench_matches(part,tool) then result[#result+1]=tool end
+    end
+    return result
+end
+
+function uses_charge(sec)
+    return not reusable[sec]
+end
+
+function bench_gain(obj,part,con,tool,field)
+    if con<0 or (field and special[part]) or con>=100 or not bench_matches(part,tool) then return 0 end
     local min=ini_sys:r_float_ex(tool,"repair_min_condition") or 0
-    if tool~="sewing_kit_b" and pct(obj)<math.floor(min*100+0.5) then return 0 end
+    if not reusable[tool] and tool~="sewing_kit_b" and con<math.floor(min*100+0.5) then return 0 end
     local base=ini_sys:r_float_ex(tool,"repair_add_condition") or 0
     local gain,carry=repair_gain(obj,math.floor(base*100+0.5))
+    if special[part] or direct[ini_sys:r_string_ex(part,"repair_type")] then return math.min(100-con,gain),carry end
     return improve(part,con,tool,gain)-con,carry
 end
 
-function bench_repair(obj,key,tool)
-    if not owned(obj) or not owned(tool) then return false end
+function bench_repair(obj,key,tool,field)
+    if not repair_target(obj) or not owned(tool) or obj:id()==tool:id() then return false end
+    if not has_scheme(obj) then
+        if key~=obj:section() then return false end
+        local gain,carry=bench_gain(obj,key,pct(obj),tool:section(),field)
+        if gain<=0 then return false end
+        obj:set_condition((pct(obj)+gain)/100)
+        save_gain(obj,carry)
+        consume(tool)
+        return true
+    end
     local data,sec=evaluate(obj)
     if not data or not data[key] then return false end
-    local gain,carry=bench_gain(obj,part_section(key),data[key],tool:section())
+    local gain,carry=bench_gain(obj,part_section(key),data[key],tool:section(),field)
     if gain<=0 then return false end
+    reset_insulation_wear(obj,key)
     data[key]=data[key]+gain
     data[sec]=mean(data,sec)
     item_parts.set_parts_con(obj:id(),data)

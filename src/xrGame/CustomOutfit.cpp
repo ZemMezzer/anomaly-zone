@@ -10,6 +10,7 @@
 #include "inventory_space.h"
 #include "Inventory.h"
 #include "Actor.h"
+#include "ActorCondition.h"
 #include "game_cl_base.h"
 #include "Level.h"
 #include "BoneProtections.h"
@@ -148,7 +149,14 @@ void CCustomOutfit::ReloadBonesProtection()
 
 void CCustomOutfit::Hit(float hit_power, ALife::EHitType hit_type)
 {
-	hit_power *= GetHitImmunity(hit_type);
+	float immunity = GetHitImmunity(hit_type);
+	if (auto* actor = smart_cast<CActor*>(H_Parent()))
+	{
+		if (hit_type == ALife::eHitTypeRadiation)
+			return;
+		immunity = m_insulation.Wear(hit_type, hit_power, immunity, actor->conditions().TraitWear(false));
+	}
+	hit_power *= immunity;
 	ChangeCondition(-hit_power);
 }
 
@@ -165,7 +173,7 @@ float CCustomOutfit::GetDefHitTypeProtection(ALife::EHitType hit_type)
 		return _max(0.f, m_layerWound + (m_HitTypeProtection[hit_type] - m_stockWound) * GetCondition());
 	if (hit_type == ALife::eHitTypeExplosion && m_layerExplosion >= 0.f)
 		return _max(0.f, m_layerExplosion + (m_HitTypeProtection[hit_type] - m_stockExplosion) * GetCondition());
-	return m_HitTypeProtection[hit_type] * GetCondition();
+	return m_HitTypeProtection[hit_type] * m_insulation.Factor(hit_type, GetCondition());
 }
 
 float CCustomOutfit::GetHitTypeProtection(ALife::EHitType hit_type, s16 element)

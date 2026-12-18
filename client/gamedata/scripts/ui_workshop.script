@@ -34,6 +34,12 @@ local clr_list = {
 
 -------------------------------------------------------------------
 GUI = nil -- instance, don't touch
+function open_field(obj)
+	if not zone_gear.repair_target(obj) then return end
+	hide_hud_inventory()
+	return get_workshop_ui(nil,nil,nil,false,obj)
+end
+
 function get_workshop_ui(...)
 	if (not GUI) then
 		GUI = UIWorkshop()
@@ -73,8 +79,8 @@ function UIWorkshop:InitControls()
 
 	self.dialog	= xml:InitStatic("workshop:frame",self)
 	xml:InitStatic("workshop:back",self.dialog)
-	xml:InitTextWnd("workshop:title",self.dialog)
-	xml:InitStatic("workshop:mode_track",self.dialog)
+	self.title=xml:InitTextWnd("workshop:title",self.dialog)
+	self.mode_track=xml:InitStatic("workshop:mode_track",self.dialog)
 	for _,id in ipairs({"repair","upgrade","close"}) do
 		local btn=xml:Init3tButton("workshop:btn_"..id,self.dialog)
 		self["btn_tab_"..id]=btn
@@ -102,8 +108,12 @@ function UIWorkshop:InitCallBacks()
 	self:AddCallback("tab_close",ui_events.BUTTON_CLICKED,self.Close,self)
 end
 
-function UIWorkshop:Reset(owner, mechanic, toolkits_workshop, dbg)
-	self.dlg_upgrade.spent_kits={}
+function UIWorkshop:Reset(owner, mechanic, toolkits_workshop, dbg, focus)
+	self.field=focus~=nil
+	self.title:SetText(game.translate_string(self.field and "zb_repair" or "zb_title"))
+	self.mode_track:Show(not self.field)
+	self.spent_items={}
+	self.dlg_repair.returned_id=nil
 	self.dbg = dbg and true or false
 	self.owner = owner
 	self.mechanic = mechanic
@@ -117,18 +127,19 @@ function UIWorkshop:Reset(owner, mechanic, toolkits_workshop, dbg)
 		end
 	end
 
-	local worn=db.actor:item_in_slot(7)
+	local worn=focus or db.actor:item_in_slot(7)
 	self.focus_id=worn and worn:id()
 	self:OnButton_repair()
 	self.background:Show(device():is_paused())
 end
 
 function UIWorkshop:SelectTab(repair)
+	if self.field and not repair then return end
 	self.item_info:Update()
 	self.upgr_info:Update()
 	self.btn_tab_repair:Show(not repair)
-	self.btn_tab_upgrade:Show(repair)
-	self.active_repair:Show(repair)
+	self.btn_tab_upgrade:Show(repair and not self.field)
+	self.active_repair:Show(repair and not self.field)
 	self.active_upgrade:Show(not repair)
 	self.dlg_repair:Show(repair)
 	self.dlg_upgrade:Show(not repair)
@@ -311,6 +322,21 @@ end
 function UIWorkshopRepair:Update()
 	CUIScriptWnd.Update(self)
 
+	-- Inventory transfers finish after the button callback, sometimes several frames later.
+	for id,name in pairs(self.owner.spent_items) do
+		local item=level.object_by_id(id)
+		if not item or item:name()~=name or not item:parent() or item:parent():id()~=db.actor:id() then
+			self.owner.spent_items[id]=nil
+		end
+	end
+	if self.returned_id then
+		local item=level.object_by_id(self.returned_id)
+		if item and item:parent() and item:parent():id()==db.actor:id() then
+			self.returned_id=nil
+			self:RefreshAfterService()
+		end
+	end
+
 	-- Updating item info box and item cell containers
 	local info_box = self.owner.item_info
 
@@ -322,19 +348,9 @@ function UIWorkshopRepair:Update()
 		return
 	end
 
-	local focused = false
-	for i=1,6 do
-		if self.parts[i] and self.parts[i].sec and (self.parts[i].sec ~= "na") and self.itm_ico[i]:IsCursorOverWindow() then
-			info_box:Update(nil, self.parts[i].sec)
-			focused = true
-			--return
-		end
-		if self.parts[i] and self.itm_btn[i]:IsShown() and self.itm_btn[i]:IsCursorOverWindow() then
-			info_box:Update()
-			focused = true
-			--return
-		end
-		if focused then
+	for i,part in ipairs(self.parts) do
+		if self.itm_btn[i]:IsShown() and self.itm_btn[i]:IsCursorOverWindow() then
+			info_box:Update(nil,part.sec)
 			return
 		end
 	end
@@ -348,9 +364,7 @@ function UIWorkshopRepair:ListInventory()
 
 	local inv, size_t = {}, 0
 	db.actor:iterate_inventory(function(owner,obj)
-		local sec = obj:section()
-		sec = ini_sys:r_string_ex(sec,"parent_section") or sec -- for weapons with scopes
-		if not zone_gear.weapon_list(obj) and itms_manager.ini_parts:r_string_ex("con_parts_list",sec) then
+		if self.owner.spent_items[obj:id()]~=obj:name() and zone_gear.repair_target(obj) then
 			size_t = size_t + 1
 			inv[size_t] = obj
 		end
@@ -384,22 +398,13 @@ function UIWorkshopRepair:ListPartScheme()
 	utils_xml.set_upgr_icon(obj, sec, self.itm_ico_r, self.itm_ico_temp_r)
 	self.itm_con_r:SetText(con .. "%")
 
-	-- Prepare parts
-	local parts = itms_manager.ini_parts:r_string_ex("con_parts_list",sec)
-	parts = parts and str_explode(parts,",") or {}
-	local parts_con = item_parts.get_parts_con(obj, nil, true)
-	for i=1,#parts do
-		self.parts[i] = {}
-		self.parts[i].sec = parts[i]
-		self.parts[i].key = zone_gear.part_key(parts,i)
-		self.parts[i].con = parts_con[self.parts[i].key]
-	end
-
+	self.parts=zone_gear.repair_rows(obj)
 	for i=1,6 do
 		if self.parts[i] and self.parts[i].sec and (self.parts[i].sec ~= "na") and self.parts[i].con then
 			local part_name = ui_item.get_sec_name(self.parts[i].sec) or ""
+
 			local con = self.parts[i].con
-			local clr = utils_xml.get_color_con(con)
+			local clr = utils_xml.get_color_con(math.max(0,con))
 			self.itm_b[i]:Show(true)
 			self.itm_ico[i]:Show(true)
 			self.itm_selected[i]:InitTexture("ui_button_inv_d")
@@ -420,8 +425,11 @@ function UIWorkshopRepair:ListPartScheme()
 	self:ListSpareParts()
 end
 
-local function fits(part,sec)
-	return (not zone_gear.bench_tool(part.sec) and sec==part.sec) or zone_gear.bench_matches(part.sec,sec)
+function UIWorkshopRepair:fits(part,sec)
+	if part.sec=="helm_exo" and part.con<0 then return not self.owner.field and sec==part.sec end
+	if part.con<0 or (self.owner.field and zone_gear.bench_tool(part.sec)) then return false end
+	if sec==part.sec then return not part.single and zone_gear.can_swap(sec,self.owner.field) end
+	return zone_gear.bench_matches(part.sec,sec)
 end
 
 function UIWorkshopRepair:ListSpareParts()
@@ -432,21 +440,23 @@ function UIWorkshopRepair:ListSpareParts()
 	self.selected_btn=slot
 	self.kit=nil
 	self.btn_repair:Enable(false)
+	self.attach_id=nil
+	self.btn_swap:TextControl():SetTextST("zb_swap")
 	self.btn_swap:Enable(next(self.new_con)~=nil)
 	local inv,bright={},{}
 	db.actor:iterate_inventory(function(_,item)
-		if item:id()==self.spent_kit then return end
+		if self.owner.spent_items[item:id()]==item:name() then return end
 		local sec=item:section()
 		local show=false
 		for i,part in ipairs(self.parts) do
-			if fits(part,sec) then
+			if self:fits(part,sec) then
 				local reserved=false
 				for j,r in pairs(self.new_con) do
 					if j~=i and r.id==item:id() then reserved=true end
 				end
 				if not reserved then
 					if not slot or slot==i then show=true end
-					if sec==part.sec or zone_gear.bench_gain(obj,part.sec,part.con,sec)>0 then bright[i]=true end
+					if sec==part.sec or zone_gear.bench_gain(obj,part.sec,part.con,sec,self.owner.field)>0 then bright[i]=true end
 				end
 			end
 		end
@@ -457,8 +467,8 @@ function UIWorkshopRepair:ListSpareParts()
 		if part.con and part.sec~="na" then
 			local pending=self.new_con[i]
 			local con=pending and pending.con or part.con
-			total,count=total+con,count+1
-			self.itm_con[i]:SetText(utils_xml.get_color_con(con)..(pending and part.con.."%  >  " or "")..con.."%")
+			if part.sec~="helm_exo" or con>=0 then total,count=total+math.max(0,con),count+1 end
+			self.itm_con[i]:SetText(con<0 and game.translate_string("st_gear_weapon_empty") or utils_xml.get_color_con(con)..(pending and part.con.."%  >  " or "")..con.."%")
 			self.itm_selected[i]:InitTexture(pending and "ui_button_inv_t" or i==slot and "ui_button_inv_h" or "ui_button_inv_d")
 			utils_xml.set_icon(part.sec,not bright[i],self.itm_ico_temp[i],self.itm_ico[i])
 		end
@@ -483,9 +493,18 @@ function UIWorkshopRepair:ListSpareParts()
 	local msg=""
 	if next(self.new_con) then
 		msg=game.translate_string("zb_return")
+	elseif part and part.sec=="helm_exo" and not self.owner.field and ini_sys:line_exist("az_detachable",obj:section()) then
+		self.btn_swap:TextControl():SetTextST(part.con<0 and "zb_attach" or "zb_detach")
+		self.btn_swap:Enable(part.con>=0)
+	elseif part and self.owner.field and zone_gear.bench_tool(part.sec) then
+		msg=""
+	elseif part and part.con<0 then
+		msg=game.translate_string("st_gear_weapon_empty")
 	elseif part and part.con>=100 then
 		msg=game.translate_string("zb_full")
-	elseif part and #inv==0 then
+	elseif part and #zone_gear.tools_for(part.sec)==0 then
+		msg=game.translate_string("zb_replace_only")
+	elseif part and #inv==0 and zone_gear.can_swap(part.sec,self.owner.field) then
 		msg=game.translate_string("zb_missing").." "..ui_item.get_sec_name(zone_gear.bench_tool(part.sec) or part.sec)
 	end
 	self.info_text:SetText(msg)
@@ -500,12 +519,21 @@ function UIWorkshopRepair:ReplacePart()
 	if not slot then
 		-- Prefer the most damaged compatible layer when selecting directly from the backpack.
 		for i,p in ipairs(self.parts) do
-			if fits(p,sec) and (not slot or p.con<self.parts[slot].con) then slot=i end
+			if self:fits(p,sec) and (sec==p.sec or zone_gear.bench_gain(obj,p.sec,p.con,sec,self.owner.field)>0)
+				and (not slot or p.con<self.parts[slot].con) then slot=i end
 		end
 	end
 	local part=slot and self.parts[slot]
-	if not part or not fits(part,sec) then return end
+	if not part or not self:fits(part,sec) then return end
 	self.highlight_btn=slot
+	if sec=="helm_exo" and part.sec==sec then
+		if next(self.new_con) then return end
+		self:ListSpareParts()
+		self.attach_id=item:id()
+		self.CC.parts:On_Select(self.CC.parts:GetCell_ID(self.attach_id,true))
+		self.btn_swap:Enable(true)
+		return
+	end
 	if sec==part.sec then
 		for j,r in pairs(self.new_con) do if j~=slot and r.id==item:id() then return end end
 		local old=self.new_con[slot]
@@ -518,7 +546,7 @@ function UIWorkshopRepair:ReplacePart()
 		return
 	end
 	self:ListSpareParts()
-	local gain=zone_gear.bench_gain(obj,part.sec,part.con,sec)
+	local gain=zone_gear.bench_gain(obj,part.sec,part.con,sec,self.owner.field)
 	if gain<=0 or next(self.new_con) then return end
 	self.kit=item:id()
 	self.CC.parts:On_Select(self.CC.parts:GetCell_ID(self.kit,true))
@@ -549,12 +577,23 @@ function UIWorkshopRepair:Repair()
 	local part=self.parts[self.selected_btn]
 	local kit=self.kit and level.object_by_id(self.kit)
 	if not (obj and part and kit) then return end
-	local spent=utils_item.get_item_remaining_uses(kit)<=1 and self.kit or nil
-	if zone_gear.bench_repair(obj,part.key,kit) then self:RefreshAfterService(spent) end
+	local spent=zone_gear.uses_charge(kit:section()) and utils_item.get_item_remaining_uses(kit)<=1 and self.kit or nil
+	if zone_gear.bench_repair(obj,part.key,kit,self.owner.field) then self:RefreshAfterService(spent) end
 end
 
 function UIWorkshopRepair:Swap()
 	local obj=self.CC.inventory:GetCell_Selected(true)
+	local part=self.parts[self.selected_btn]
+	if obj and part and part.sec=="helm_exo" and not self.owner.field and not next(self.new_con) then
+		local helmet=self.attach_id and level.object_by_id(self.attach_id)
+		if (part.con<0) ~= (helmet~=nil) then return end
+		local ok,reason,returned_id=zone_gear.toggle_helmet(obj,helmet)
+		if ok then
+			self.returned_id=returned_id
+			self:RefreshAfterService(self.attach_id)
+		elseif reason then self.info_text:SetText(game.translate_string(reason)) end
+		return
+	end
 	if not obj or not obj:parent() or obj:parent():id()~=db.actor:id() or not next(self.new_con) then return end
 	local data,sec=zone_gear.evaluate(obj)
 	if not data then return end
@@ -563,18 +602,19 @@ function UIWorkshopRepair:Swap()
 		local p=self.parts[i]
 		local spare=level.object_by_id(r.id)
 		if not spare or not spare:parent() or spare:parent():id()~=db.actor:id() or spare:section()~=p.sec
-			or zone_gear.bench_tool(p.sec) or data[p.key]~=p.con or swaps[r.id]
+			or not zone_gear.can_swap(p.sec,self.owner.field) or data[p.key]~=p.con or swaps[r.id]
 			or math.floor(spare:condition()*100+0.5)~=r.con then return end
 		swaps[r.id]={item=spare,key=p.key,con=r.con}
 	end
 	-- Components are stored as section and condition. Reuse the matching inventory item.
 	for _,s in pairs(swaps) do
+		zone_gear.reset_insulation_wear(obj,s.key)
 		s.item:set_condition(data[s.key]/100)
 		data[s.key]=s.con
 	end
 	local total,count=0,0
 	for k,v in pairs(data) do
-		if k~=sec then total,count=total+v,count+1 end
+		if k~=sec and not (k=="helm_exo" and v<0) then total,count=total+v,count+1 end
 	end
 	data[sec]=math.ceil(total/count)
 	item_parts.set_parts_con(obj:id(),data)
@@ -585,14 +625,13 @@ end
 
 function UIWorkshopRepair:RefreshAfterService(spent)
 	local slot=self.selected_btn
-	-- The last use can remove the kit from the inventory on the next frame.
-	self.spent_kit=spent
+	local item=spent and level.object_by_id(spent)
+	if item then self.owner.spent_items[spent]=item:name() end
 	self.owner:OnButton_repair()
 	if slot and self.parts[slot] then
 		self.highlight_btn=slot
 		self:ListSpareParts()
 	end
-	self.spent_kit=nil
 end
 
 function UIWorkshopRepair:OnKeyboard(dik, keyboard_action)
@@ -833,7 +872,7 @@ function UIWorkshopUpgrade:LoadInventory()
 	db.actor:iterate_inventory(function(owner,obj)
 		local sec = obj:section()
 		local upgr_list = ini_sys:r_string_ex(sec,"upgrades")
-		if upgr_list and (upgr_list ~= "") then
+		if self.owner.spent_items[obj:id()]~=obj:name() and upgr_list and (upgr_list ~= "") then
 			size_t = size_t + 1
 			inv[size_t] = obj
 		end
@@ -1021,7 +1060,7 @@ function UIWorkshopUpgrade:CollectUpgradekits()
 
 	-- Collect upgrade toolkits in inventory
 	db.actor:iterate_inventory( function(tmp, obj)
-		if self.spent_kits[obj:id()]==obj:name() then return end
+		if self.owner.spent_items[obj:id()]==obj:name() then return end
 		local sec = obj:section()
 		local legacy = sec:match("^upgr_[ow]_([123])_")
 		if legacy then sec = "upgr_kit_" .. legacy end
@@ -1092,7 +1131,7 @@ function UIWorkshopUpgrade:Upgrade()
 	end
 
 	-- Commit in prerequisite order. Charge only the kit reserved for each new node.
-	local spent = self.spent_kits
+	local spent = self.owner.spent_items
 	local previous = inventory_upgrades.force_upgrade
 	inventory_upgrades.force_upgrade = true
 	local ok, err = pcall(function()

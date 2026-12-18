@@ -195,65 +195,23 @@ function UIItemSheet:Reset(obj)
 	end
 	
 -- Parts
-	local parts = item_parts.get_parts_con(obj, nil, true)
-	if parts then
+	local parts = zone_gear.repair_rows(obj)
+	if parts[1] and not parts[1].single then
 		local t,t_con = {},{}
-		for k,v in pairs(parts) do
-			if v>=0 and (k ~= sec) then
-				t[#t+1] = zone_gear.part_section(k)
-				t_con[#t_con+1] = v
-			end
+		for i,part in ipairs(parts) do
+			t[i],t_con[i]=part.sec,part.con
 		end
-		self:AddText(xml, "text_b_l", 0, game.translate_string("st_ui_awr_parts_list")) 
+		local label=IsWeapon(obj) and "zb_weapon_parts" or IsHeadgear(obj) and "zb_helmet_parts" or "zb_armor_parts"
+		self:AddText(xml, "text_b_l", 0, game.translate_string(label))
 		self.CC["part"] = self:AddContainer(xml, "cont", 0, t, t_con)
 		local fnt = GetFontSmall()
 		for idx,ci in pairs(self.CC["part"].cell) do
 			if ci:IsShown() then
-				local con = utils_item.get_cond_static(ci.flags.info)
-				local clr = utils_xml.get_color_con(ci.flags.info, true)
+				local con = ci.flags.info<0 and "-" or utils_item.get_cond_static(ci.flags.info)
+				local clr = utils_xml.get_color_con(math.max(0,ci.flags.info), true)
 				ci:Add_CustomText( con, nil, nil, clr, fnt)
 			end
 		end
-		self:AddLine(xml, 0)
-	end
-	
--- Repair
-	local repair_type = ini_sys:r_string_ex(sec,"repair_type")
-	if repair_type then
-		
-		-- Repair kits
-		local repair_kits = {}
-		for k,v in pairs(GetItemList("repair")) do
-			if v[repair_type] then
-				repair_kits[#repair_kits + 1] = k
-			end
-		end
-		if (#repair_kits > 0) then
-			self:AddText(xml, "text_b_l", 0, game.translate_string("st_ui_repair_kit_list")) 
-			self.CC["repair"] = self:AddContainer(xml, "cont", 0, repair_kits)
-			self:AddLine(xml, 0)
-		end
-		
-		-- Workshop kits
-		local workshop_kits
-		for k,v in pairs(GetItemList("workshop")) do
-			if v[repair_type] then
-				workshop_kits = k
-				break
-			end
-		end
-		if workshop_kits then
-			self:AddText(xml, "text_b_l", 0, game.translate_string("st_ui_workshop_kit_list")) 
-			self.CC["workshop"] = self:AddContainer(xml, "cont", 0, {workshop_kits})
-			self:AddLine(xml, 0)
-		end
-	end
-	
--- Supported repair material
-	local repair_parts = parse_list(ini_sys, sec, "repair_parts_sections")
-	if repair_parts and (#repair_parts > 0) then
-		self:AddText(xml, "text_b_l", 0, game.translate_string("st_ui_repair_parts_include")) 
-		self.CC["support"] = self:AddContainer(xml, "cont", 0, repair_parts)
 		self:AddLine(xml, 0)
 	end
 	

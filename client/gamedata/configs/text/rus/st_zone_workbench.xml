@@ -16,4 +16,20 @@
     <string id="zb_ready"><text>Проверьте изменения и подтвердите ремонт.</text></string>
     <string id="zb_swap"><text>Заменить</text></string>
     <string id="zb_return"><text>Снятые детали вернутся в рюкзак.</text></string>
+    <string id="zb_action"><text>ремонт</text></string>
+    <string id="zb_weapon_parts"><text>Детали оружия</text></string>
+    <string id="zb_armor_parts"><text>Детали костюма</text></string>
+    <string id="zb_helmet_parts"><text>Детали шлема</text></string>
+    <string id="zb_bench_only"><text>Ремонт возможен только на верстаке</text></string>
+    <string id="zb_compatible"><text>Подходящие инструменты</text></string>
+    <string id="zb_replace_only"><text>Только замена</text></string>
+    <string id="zb_shell"><text>Корпус шлема</text></string>
+    <string id="zb_lenses"><text>Защитные стёкла</text></string>
+    <string id="zb_lining"><text>Подкладка</text></string>
+    <string id="zb_detach"><text>Снять шлем</text></string>
+    <string id="zb_attach"><text>Установить шлем</text></string>
+    <string id="zb_shell_descr"><text>Жёсткая основа шлема.</text></string>
+    <string id="zb_lenses_descr"><text>Сменный комплект для шлемов и противогазов. Стёкла можно заменить в полевых условиях или устранить мелкие повреждения набором экстренного ремонта брони.</text></string>
+    <string id="zb_occupied"><text>Сначала снимите надетый шлем.</text></string>
+    <string id="zb_upgraded"><text>Для установки нужен экзошлем без улучшений.</text></string>
 </string_table>

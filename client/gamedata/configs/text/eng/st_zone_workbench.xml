@@ -16,4 +16,20 @@
     <string id="zb_ready"><text>Review changes and confirm repair.</text></string>
     <string id="zb_swap"><text>Replace</text></string>
     <string id="zb_return"><text>Removed components will return to your backpack.</text></string>
+    <string id="zb_action"><text>repair</text></string>
+    <string id="zb_weapon_parts"><text>Weapon parts</text></string>
+    <string id="zb_armor_parts"><text>Outfit parts</text></string>
+    <string id="zb_helmet_parts"><text>Helmet parts</text></string>
+    <string id="zb_bench_only"><text>Repair requires a workbench</text></string>
+    <string id="zb_compatible"><text>Compatible tools</text></string>
+    <string id="zb_replace_only"><text>Replacement only</text></string>
+    <string id="zb_shell"><text>Helmet shell</text></string>
+    <string id="zb_lenses"><text>Protective lenses</text></string>
+    <string id="zb_lining"><text>Lining</text></string>
+    <string id="zb_detach"><text>Remove helmet</text></string>
+    <string id="zb_attach"><text>Install helmet</text></string>
+    <string id="zb_shell_descr"><text>Rigid helmet shell.</text></string>
+    <string id="zb_lenses_descr"><text>Replacement lenses for helmets and gas masks. Replace them in the field or fix minor damage with an emergency armor repair kit.</text></string>
+    <string id="zb_occupied"><text>Take off your helmet first.</text></string>
+    <string id="zb_upgraded"><text>An unmodified exo helmet is required.</text></string>
 </string_table>

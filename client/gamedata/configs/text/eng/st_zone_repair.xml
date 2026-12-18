@@ -22,7 +22,7 @@
         <text>Emergency armour patch kit</text>
     </string>
     <string id="st_zone_armor_repair_fa_descr">
-        <text>Adhesive, patches and reinforced tape for quick field repairs to suits and helmets.</text>
+        <text>Adhesive, patches and reinforced tape for minor repairs to fabrics and protective lenses.</text>
     </string>
     <string id="st_zone_sewing_kit_b">
         <text>Sewing kit</text>
@@ -40,12 +40,12 @@
         <text>Helmet repair kit</text>
     </string>
     <string id="st_zone_helmet_repair_kit_descr">
-        <text>Repairs helmets and masks. Also used to replace damaged lenses at a workbench.</text>
+        <text>Repairs helmet shells and integrated exo helmets. Workbench only. Restores 25% durability per use, even at zero durability.</text>
     </string>
     <string id="st_zone_exo_repair_kit">
         <text>Exoskeleton repair kit</text>
     </string>
     <string id="st_zone_exo_repair_kit_descr">
-        <text>Restores 25% of the frame at a workbench per use.</text>
+        <text>Repairs exoskeleton frames. Workbench only. Restores 25% durability per use, even at zero durability.</text>
     </string>
 </string_table>
