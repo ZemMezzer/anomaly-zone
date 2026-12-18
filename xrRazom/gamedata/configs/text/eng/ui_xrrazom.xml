@@ -114,7 +114,7 @@
 
 	<!-- Keybinding (Controls options screen) -->
 	<string id="kb_grp_xrrazom">
-		<text>xrRazom Co-op</text>
+		<text>Multiplayer</text>
 	</string>
 	<string id="kb_xrr_tag">
 		<text>Place / remove ping tag</text>
@@ -195,7 +195,7 @@
 		<text>Ping tag lifetime (s)</text>
 	</string>
 	<string id="ui_mm_xrrazom_xrr_player_tag_duration_desc">
-		<text>How long your ping tag stays visible to everyone. Bind the ping key in Settings -> Control -> Keybinds (xrRazom Co-op).</text>
+		<text>How long your ping tag stays visible to everyone. Bind the ping key in Settings -> Control -> Keybinds (Multiplayer).</text>
 	</string>
 
 	<string id="ui_mm_xrrazom_xrr_session_friendly_fire">
@@ -471,7 +471,7 @@
 		<text>Voice chat</text>
 	</string>
 	<string id="ui_mm_sound_xrr_voice_voice_enable_desc">
-		<text>Talk to the other players with the voice key or an open microphone (Voice mode) and hear them where they stand, or over the radio when they are too far away and the session allows it. Bind the key in Settings -> Control -> Keybinds (xrRazom Co-op). Off: you neither send nor hear voice.</text>
+		<text>Talk to the other players with the voice key or an open microphone (Voice mode) and hear them where they stand, or over the radio when they are too far away and the session allows it. Bind the key in Settings -> Control -> Keybinds (Multiplayer). Off: you neither send nor hear voice.</text>
 	</string>
 	<string id="ui_mm_sound_xrr_voice_voice_device">
 		<text>Microphone</text>

@@ -47,7 +47,7 @@ function ZoneBrowser:__init(owner) super()
         self:AddCallback(name,ui_events.BUTTON_CLICKED,fn,self)
         return b
     end
-    -- Keep the background and hit area together when rows or pages change.
+    -- Keep the background and hit area together when rows change.
     local function action(id,parent,name,fn)
         local base=xml:InitStatic(id.."_base",parent)
         local control=button(id,base,name,fn)
@@ -63,23 +63,30 @@ function ZoneBrowser:__init(owner) super()
     self.note=label("note",panel)
     local footer=xml:InitStatic("footer",panel)
     self.footer=footer
-    self.page=label("page",footer)
-    self.prev=action("previous",footer,"prev",function(d) d:turn(-1) end)
-    self.nextpage=action("next",footer,"next",function(d) d:turn(1) end)
     local _,back_button=action("back",footer,"back",self.back)
     self.back_button=back_button
     self.confirm_delete=action("confirm_delete",footer,"confirm_delete",self.delete_confirmed)
-    self.confirm_name=action("confirm_name",footer,"confirm_name",self.save_name)
-    self.rename_box=xml:InitStatic("rename_box",panel)
+    local rename=xml:InitStatic("rename_panel",self)
+    self.rename_panel=rename
+    label("rename_title",rename,"rename")
+    self.rename_error=label("rename_error",rename)
+    local rename_footer=xml:InitStatic("rename_footer",rename)
+    local _,cancel=action("back",rename_footer,"cancel_rename",self.back)
+    cancel:TextControl():SetText(tr("cancel_delete"))
+    self.confirm_name=action("confirm_name",rename_footer,"confirm_name",self.save_name)
+    self.rename_box=xml:InitStatic("rename_box",rename)
     self.rename_input=xml:InitEditBox("rename_input",self.rename_box)
     self.delete_name=label("delete_name",panel)
     self.delete_warning=label("delete_warning",panel)
     self.add,self.add_button=action("add",footer,"add",self.add_entry)
     self.cards={}
-    for i=1,4 do
+    self.entry_scroll=xml:InitScrollView("entry_scroll",panel)
+    self.entry_pad=xml:InitStatic("entry_pad",nil)
+    self.entry_scroll:AddWindow(self.entry_pad,true)
+    self.make_card=function(i)
         local index=i
-        local row=xml:InitStatic("row",panel)
-        row:SetWndPos(vector2():set(22,70+(i-1)*96))
+        local row=xml:InitStatic("row",self.entry_pad)
+        row:SetWndPos(vector2():set(0,(i-1)*96))
         local card={row=row,icon=xml:InitStatic("icon",row),primary=label("primary",row),
             secondary=label("secondary",row),meta=label("meta",row)}
         card.select=action("select",row,"select"..i,function(d) d:choose(index) end)
@@ -297,6 +304,7 @@ end
 
 function ZoneBrowser:render()
     self.gear_info:Update()
+    self.rename_panel:Show(self.pending_rename~=nil)
     self.hover_trait=nil
     self.trait_hint:Show(false)
     local extra=self.mode=="advanced"
@@ -362,9 +370,13 @@ function ZoneBrowser:render()
     self.panel:Show(not extra and not create and self.mode~="maker")
     self.create:Show(create)
     if extra or create or self.mode=="maker" then return end
-    local pending=self.pending_delete or self.pending_rename
+    if self.pending_rename then
+        self.panel:Show(false)
+        self.rename_error:SetText("")
+        return
+    end
+    local pending=self.pending_delete
     local count=pending and 0 or #self.entries
-    -- Keep pagination stationary, including on a short final page.
     local footer_y=174+(math.min(4,math.max(1,count))-1)*96
     -- Preserve the original metal header and footer at every list height.
     local height=footer_y+57
@@ -372,24 +384,18 @@ function ZoneBrowser:render()
     self.panel:SetWndSize(vector2():set(self.panel:GetWidth(),height))
     self.panel:SetWndPos(vector2():set((1024-self.panel:GetWidth())/2,(768-height)/2))
     self.footer:SetWndPos(vector2():set(22,footer_y))
-    local pages=math.max(1,math.ceil(count/4))
+    self.entry_scroll:Show(count>0)
     self.confirm_delete:Show(self.pending_delete~=nil)
     self.delete_name:Show(self.pending_delete~=nil)
     self.delete_warning:Show(self.pending_delete~=nil)
-    self.confirm_name:Show(self.pending_rename~=nil)
-    self.rename_box:Show(self.pending_rename~=nil)
     self.add:Show(not pending)
     self.back_button:TextControl():SetText(tr(pending and "cancel_delete" or "back"))
     if pending then
-        self.title:SetText(tr(self.pending_rename and "rename" or pending.world_id and "delete_world" or "delete_character"))
+        self.title:SetText(tr(pending.world_id and "delete_world" or "delete_character"))
         self.subtitle:SetText("")
         self.note:Show(false)
         self.delete_name:SetText(pending.title)
         self.delete_warning:SetText(tr(pending.world_id and "lose_world" or "lose_character"))
-        self.prev:Show(false)
-        self.nextpage:Show(false)
-        self.page:Show(false)
-        for _,card in ipairs(self.cards) do card.row:Show(false) end
         return
     end
     self.title:SetText(tr(self.mode=="worlds" and count==0 and "expeditions" or self.mode))
@@ -397,12 +403,26 @@ function ZoneBrowser:render()
     self.note:Show(not create and count==0)
     self.add_button:TextControl():SetText(tr(self.mode=="worlds" and "start_expedition" or "add"))
     self.note:SetText(tr(self.mode=="character" and "none" or "empty"))
-    self.prev:Show(self.current>1)
-    self.nextpage:Show(self.current<pages)
-    self.page:Show(pages>1)
-    self.page:SetText(self.current.." / "..pages)
+    local view,pad=self.entry_scroll,self.entry_pad
+    local pos=self.scroll_entries==self.entries and view:GetCurrentScrollPos() or 0
+    if self.mode=="worlds" and self.world_scroll then
+        pos=self.world_scroll
+        self.world_scroll=nil
+    end
+    self.scroll_entries=self.entries
+    local height=math.max(1,count*96-8)
+    local visible=math.min(376,height)
+    if pad:GetHeight()~=height or view:GetHeight()~=visible then
+        pad:SetAutoDelete(false)
+        view:RemoveWindow(pad)
+        view:SetWndSize(vector2():set(view:GetWidth(),visible))
+        pad:SetWndSize(vector2():set(pad:GetWidth(),height))
+        view:AddWindow(pad,true)
+    end
+    view:SetScrollPos(math.min(pos,height-visible))
+    for i=#self.cards+1,count do self.make_card(i) end
     for i,card in ipairs(self.cards) do
-        local r=self.entries[(self.current-1)*4+i]
+        local r=self.entries[i]
         card.row:Show(r~=nil)
         if r then
             local removable=r.world_id or r.character_id
@@ -466,7 +486,7 @@ end
 
 function ZoneBrowser:ask_rename(i)
     if self.submitted or self.pending_delete or self.pending_rename then return end
-    local row=self.entries[(self.current-1)*4+i]
+    local row=self.entries[i]
     if not row then return end
     self.pending_rename=row
     self:render()
@@ -478,7 +498,7 @@ function ZoneBrowser:save_name()
     if not row then return end
     local name=self.rename_input:GetText():match("^%s*(.-)%s*$")
     if not game.zone_rename(row.world_id or row.character_id,row.world_id~=nil,name) then
-        self.subtitle:SetText(tr("badname"))
+        self.rename_error:SetText(tr("badname"))
         return
     end
     row.title=name
@@ -489,7 +509,7 @@ end
 
 function ZoneBrowser:ask_delete(i)
     if self.pending_rename or self.pending_delete or self.submitted then return end
-    local row=self.entries[(self.current-1)*4+i]
+    local row=self.entries[i]
     if not row or not (row.world_id or row.character_id) then return end
     self.pending_delete=row
     self:render()
@@ -507,7 +527,7 @@ function ZoneBrowser:delete_confirmed()
         ok=zone_profiles.delete_character(row.character_id)
         self.entries=characters()
     end
-    self.current=math.max(1,math.min(self.current,math.ceil(#self.entries/4)))
+    self.scroll_entries=self.entries
     self:render()
     if not ok then self.subtitle:SetText(tr("delete_failed")) end
 end
@@ -517,7 +537,7 @@ function ZoneBrowser:open(mode)
     self.pending_delete=nil
     self.mode=mode
     self.world=nil
-    self.current=1
+    self.world_scroll=nil
     self.entries=mode=="worlds" and worlds() or {}
     if self.remote then
         self.world={title="Freeplay"}
@@ -532,7 +552,7 @@ end
 function ZoneBrowser:add_entry()
     if self.mode=="character" then return self:new_character() end
     if self.mode~="worlds" then return end
-    self.list_entries,self.list_page=self.entries,self.current
+    self.list_entries,self.world_scroll=self.entries,self.entry_scroll:GetCurrentScrollPos()
     self.mode="create"
     self.settings={difficulty=1,economy=1,population=1,emission=4,psi_storm=5,story=false,routes=true,friendly_fire=false,fast_travel=true}
     for k in pairs(self.options) do self:cycle(k,true) end
@@ -545,14 +565,6 @@ function ZoneBrowser:add_entry()
     end
     self.group_index=1
     self:pick_group(0)
-    self:render()
-end
-
-function ZoneBrowser:turn(delta)
-    if self.pending_delete or self.pending_rename then return end
-    local page=self.current+delta
-    if page<1 or page>math.ceil(#self.entries/4) then return end
-    self.current=page
     self:render()
 end
 
@@ -581,8 +593,8 @@ function ZoneBrowser:back()
         return
     end
     if self.mode=="create" then
-        self.mode,self.entries,self.current="worlds",self.list_entries,self.list_page
-        self.list_entries,self.list_page=nil,nil
+        self.mode,self.entries="worlds",self.list_entries
+        self.list_entries=nil
         self:render()
         return
     end
@@ -590,7 +602,6 @@ function ZoneBrowser:back()
         self.world=nil
         self.mode=self.parent_mode
         self.entries=self.saved
-        self.current=self.previous
         self:render()
         return
     end
@@ -603,10 +614,10 @@ function ZoneBrowser:proceed()
     local name=self.input:GetText():match("^%s*(.-)%s*$")
     if name=="" or #name>32 or name:find('[%c%%";]') then self.name_hint:SetText(tr("badname")) return end
     self.name_hint:SetText("")
-    self.parent_mode,self.saved,self.previous="create",{},1
+    self.parent_mode,self.saved="create",{}
     if not self.settings.start then self.name_hint:SetText(tr("invalid")) return end
     self.world={title=name,settings=self.settings}
-    self.mode,self.entries,self.current="character",characters(),1
+    self.mode,self.entries="character",characters()
     self:render()
 end
 
@@ -777,7 +788,7 @@ end
 
 function ZoneBrowser:choose(i)
     if self.pending_delete or self.pending_rename then return end
-    local row=self.entries[(self.current-1)*4+i]
+    local row=self.entries[i]
     if not row then return end
     if self.mode=="worlds" then
         if not game.zone_stage_world(row.world_id) or not valid_saved_game(row.file) then
@@ -786,8 +797,8 @@ function ZoneBrowser:choose(i)
         end
         self.parent_mode=self.mode
         self.world=row
-        self.saved,self.previous=self.entries,self.current
-        self.mode,self.entries,self.current="character",characters(),1
+        self.saved,self.world_scroll=self.entries,self.entry_scroll:GetCurrentScrollPos()
+        self.mode,self.entries="character",characters()
         self:render()
         return
     end
@@ -797,10 +808,6 @@ end
 function ZoneBrowser:OnKeyboard(dik,action)
     if action==ui_events.WINDOW_KEY_PRESSED then
         if dik==DIK_keys.DIK_ESCAPE then self:back() return true end
-        if self.mode~="advanced" and self.mode~="create" and self.mode~="maker" and self.mode~="traits" then
-            if dik==DIK_keys.DIK_LEFT then self:turn(-1) return true end
-            if dik==DIK_keys.DIK_RIGHT then self:turn(1) return true end
-        end
     end
     return CUIScriptWnd.OnKeyboard(self,dik,action)
 end

@@ -7,6 +7,8 @@
 <panel_body x="-6" y="54" width="632" height="400" stretch="1"><texture x="0" y="590" width="612" height="284">ui\new_game\ui_new_game_popup</texture></panel_body>
 <title x="14" y="6" width="272" height="35"><text font="graffiti22" r="242" g="232" b="209" align="c" vert_align="c"/></title>
 <subtitle x="288" y="9" width="310" height="34"><text font="letterica18" r="219" g="169" b="90" align="r" vert_align="c"/></subtitle>
+<entry_scroll x="12" y="70" width="596" height="376" always_show_scroll="0"/>
+<entry_pad x="0" y="0" width="576" height="1"/>
 <row x="0" y="0" width="576" height="88" stretch="1">
 <auto_static x="0" y="0" width="576" height="88" stretch="1"><texture x="541" y="573" width="408" height="145" a="220">ui\ui_actor_hint_wnd</texture></auto_static>
 <auto_static x="0" y="0" width="576" height="88" stretch="1"><texture>ui_inGame2_picture_window</texture></auto_static>
@@ -24,22 +26,24 @@
 <remove x="0" y="0" width="120" height="26" frame_mode="1"><texture>ui_zone_button</texture><text font="letterica18" align="c" vert_align="c">ui_zone_remove</text><text_color><e r="226" g="163" b="134" a="255"/><h r="255" g="197" b="149" a="255"/><t r="255" g="238" b="215" a="255"/></text_color></remove>
 <delete_name x="22" y="64" width="576" height="32"><text font="graffiti22" r="237" g="189" b="110" align="c" vert_align="c"/></delete_name>
 <delete_warning complex_mode="1" x="45" y="100" width="530" height="60"><text font="letterica18" r="235" g="226" b="207" align="c" vert_align="c"/></delete_warning>
-<confirm_delete_base x="207" y="0" width="162" height="30" stretch="1"/>
+<confirm_delete_base x="414" y="0" width="162" height="30" stretch="1"/>
 <confirm_delete x="0" y="0" width="162" height="30" frame_mode="1"><texture>ui_zone_button</texture><text font="letterica18" align="c" vert_align="c">ui_zone_remove</text><text_color><e r="241" g="148" b="118" a="255"/><h r="255" g="193" b="139" a="255"/><t r="255" g="238" b="215" a="255"/></text_color></confirm_delete>
-<confirm_name_base x="207" y="0" width="162" height="30" stretch="1"/>
-<confirm_name x="0" y="0" width="162" height="30" frame_mode="1"><texture>ui_zone_button</texture><text font="letterica18" align="c" vert_align="c">ui_zone_store_name</text><text_color><e r="241" g="148" b="118" a="255"/><h r="255" g="193" b="139" a="255"/><t r="255" g="238" b="215" a="255"/></text_color></confirm_name>
-<rename_box x="22" y="97" width="390" height="38" stretch="1"><texture x="0" y="531" width="487" height="29">ui\ui_actor_multiplayer_game_menu</texture></rename_box>
+<confirm_name_base x="282" y="0" width="108" height="30" stretch="1"/>
+<confirm_name x="0" y="0" width="108" height="30" frame_mode="1"><texture>ui_zone_button</texture><text font="letterica18" align="c" vert_align="c">ui_zone_store_name</text><text_color><e r="241" g="148" b="118" a="255"/><h r="255" g="193" b="139" a="255"/><t r="255" g="238" b="215" a="255"/></text_color></confirm_name>
+<rename_panel x="295" y="282" width="434" height="204" stretch="1">
+<auto_static x="-6" y="0" width="446" height="54" stretch="1"><texture x="0" y="543" width="612" height="47">ui\new_game\ui_new_game_popup</texture></auto_static>
+<auto_static x="440" y="14" width="26" height="178" stretch="1"><texture x="612" y="580" width="30" height="222">ui\new_game\ui_new_game_popup</texture></auto_static><auto_static x="-6" y="54" width="446" height="87" stretch="1"><texture x="0" y="590" width="612" height="284">ui\new_game\ui_new_game_popup</texture></auto_static></rename_panel>
+<rename_title x="14" y="6" width="190" height="35"><text font="graffiti22" r="242" g="232" b="209" align="c" vert_align="c"/></rename_title>
+<rename_error x="22" y="115" width="390" height="24"><text font="letterica16" r="241" g="148" b="118" align="c" vert_align="c"/></rename_error>
+<rename_footer x="22" y="147" width="390" height="30">
+<auto_static x="-28" y="-6" width="446" height="63" stretch="1"><texture x="0" y="874" width="612" height="66">ui\new_game\ui_new_game_popup</texture></auto_static></rename_footer>
+<rename_box x="22" y="78" width="390" height="38" stretch="1"><texture x="0" y="531" width="487" height="29">ui\ui_actor_multiplayer_game_menu</texture></rename_box>
 <rename_input x="9" y="4" width="372" height="30"><text font="letterica18" r="244" g="242" b="222" align="l" vert_align="c"/></rename_input>
 <note x="22" y="70" width="576" height="88"><text font="letterica18" r="191" g="194" b="181" align="c" vert_align="c"/></note>
 <footer x="22" y="463" width="576" height="30">
 <auto_static x="-28" y="-6" width="632" height="63" stretch="1"><texture x="0" y="874" width="612" height="66">ui\new_game\ui_new_game_popup</texture></auto_static></footer>
 <back_base x="0" y="0" width="108" height="30" stretch="1"/>
 <back x="0" y="0" width="108" height="30" frame_mode="1"><texture>ui_zone_button</texture><text font="letterica18" align="c" vert_align="c" r="235" g="233" b="218">ui_zone_back</text><text_color><e r="235" g="226" b="207" a="255"/><h r="255" g="223" b="144" a="255"/><t r="255" g="255" b="242" a="255"/></text_color></back>
-<previous_base x="200" y="0" width="48" height="30" stretch="1"/>
-<previous x="0" y="0" width="48" height="30" stretch="1"><texture>ui_button_arrow_left</texture><text font="letterica18" align="c" vert_align="c" r="235" g="233" b="218"/><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></previous>
-<next_base x="328" y="0" width="48" height="30" stretch="1"/>
-<next x="0" y="0" width="48" height="30" stretch="1"><texture>ui_button_arrow_right</texture><text font="letterica18" align="c" vert_align="c" r="235" g="233" b="218"/><text_color><e r="235" g="233" b="218" a="255"/><h r="255" g="208" b="125" a="255"/><t r="255" g="255" b="245" a="255"/></text_color></next>
-<page x="248" y="0" width="80" height="30"><text font="letterica18" r="235" g="233" b="218" align="c" vert_align="c"/></page>
 <add_base x="414" y="0" width="162" height="30" stretch="1"/>
 <add x="0" y="0" width="162" height="30" frame_mode="1"><texture>ui_zone_button</texture><text font="letterica18" align="c" vert_align="c" r="247" g="210" b="149">ui_zone_add</text><text_color><e r="235" g="226" b="207" a="255"/><h r="255" g="223" b="144" a="255"/><t r="255" g="255" b="242" a="255"/></text_color></add>
 <creation x="202" y="150" width="620" height="467" stretch="1">
