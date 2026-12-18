@@ -51,8 +51,12 @@ float monster_aura::override_if_debug(pcstr var_name, float const value) const
 #endif // DEBUG
 }
 
+extern bool zone_observing(const CObject*);
+
 float monster_aura::calculate() const
 {
+	// The observer camera moves, but the actor remains at the death site.
+	if (zone_observing(Actor())) return 0.f;
 	float const distance = m_object->Position().distance_to(Actor()->Position());
 
 	float const epsilon = 0.0001f;
@@ -137,7 +141,7 @@ bool monster_aura::check_work_condition() const
 
 	return m_enabled &&
 		Actor() &&
-		Actor()->g_Alive();
+		Actor()->g_Alive() && !zone_observing(Actor());
 }
 
 void monster_aura::remove_pp_effector()
@@ -146,10 +150,9 @@ void monster_aura::remove_pp_effector()
 	{
 		RemoveEffector(Actor(), m_pp_index);
 		m_pp_index = 0;
-
-		m_sound.stop();
-		m_detect_sound.stop();
 	}
+	if (m_sound._feedback()) m_sound.stop();
+	if (m_detect_sound._feedback()) m_detect_sound.stop();
 }
 
 float monster_aura::get_post_process_factor() const

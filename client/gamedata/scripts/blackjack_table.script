@@ -100,7 +100,8 @@ function draw(ui,v)
     row(v.dealer,true)
     if v.result then
         ui:Text(result_text(v),512,338,690,true)
-        ui:Text("У вас   "..money(math.floor(db.actor:money())),512,376,500)
+        local payout=v.delta>0 and ("Выплата "..money(v.bet+v.delta).."     ") or ""
+        ui:Text(payout.."У вас   "..money(math.floor(db.actor:money())),512,376,690)
         ui:Button("Завершить игру",354,651,210,"leave")
         ui:Button("Сыграть ещё",670,651,210,"again",nil,true)
     elseif ui.confirm then

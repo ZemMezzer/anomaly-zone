@@ -652,7 +652,7 @@ local kits={
     {"research","itm_backpack","detector_geiger","detector_simple","lead_box","antirad"},
     {"hunter","kit_hunt","sharpening_stones","kolbasa","beans"},
     {"medic","itm_backpack","medkit_scientic","drug_coagulant","stimpack","bandage","bandage"},
-    {"tech","itm_backpack","swiss_knife","duct_tape","gun_oil","sharpening_stones"}
+    {"tech","itm_backpack","sewing_kit_b","armor_repair_fa","gun_oil","sharpening_stones"}
 }
 
 local function network_name(name)

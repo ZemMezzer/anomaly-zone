@@ -15,10 +15,13 @@ CPPEffectorPsyDogAura::CPPEffectorPsyDogAura(const SPPInfo& ppi, u32 time_to_fad
 	m_time_state_started = Device.dwTimeGlobal;
 }
 
+extern bool zone_observing(const CObject*);
+
 void CPPEffectorPsyDogAura::switch_off()
 {
 	m_effector_state = eStateFadeOut;
 	m_time_state_started = Device.dwTimeGlobal;
+	if (zone_observing(Actor())) m_time_state_started -= m_time_to_fade + 1;
 }
 
 
@@ -44,6 +47,8 @@ BOOL CPPEffectorPsyDogAura::update()
 			return FALSE;
 		}
 	}
+	// Keep the controller pointer valid until it releases this effector.
+	if (zone_observing(Actor())) m_factor = 0.f;
 	return TRUE;
 }
 
@@ -62,8 +67,13 @@ void CPsyDogAura::reinit()
 
 void CPsyDogAura::update_schedule()
 {
-	if (!m_object->g_Alive())
+	if (!m_object->g_Alive() || !m_actor || zone_observing(m_actor))
+	{
+		m_time_actor_saw_phantom = 0;
+		m_time_phantom_saw_actor = 0;
+		on_death();
 		return;
+	}
 
 	m_time_phantom_saw_actor = 0;
 

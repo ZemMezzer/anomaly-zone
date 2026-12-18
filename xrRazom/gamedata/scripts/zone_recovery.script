@@ -3,33 +3,126 @@
 factions={"stalker","dolg","freedom","csky","ecolog","killer","army","bandit","monolith","renegade","greh","isg"}
 local control={lodging_house="dolg",makeshift_barracks="dolg",yanov_station="stalker",
     river_port="monolith",brain_scorcher="monolith",l13_generators="monolith",pole_bandit_base="bandit"}
+-- Some old worlds report a faction as its own enemy. Read the configured
+-- column indices for recovery only, without rewriting the world's diplomacy.
+local defaults
+local function default_friendly(f,c)
+    if not defaults then
+        defaults={}
+        local ini=ini_file("creatures\\game_relations.ltx")
+        local columns={}
+        for name,index in ini:r_string("game_relations","communities"):gmatch("([%w_]+)%s*,%s*(%d+)") do
+            columns[tonumber(index)+1]=name
+        end
+        for _,name in ipairs(factions) do
+            local row={}
+            local values=ini:r_string_ex("communities_relations",name) or ""
+            for value in values:gmatch("%-?%d+") do row[#row+1]=tonumber(value) end
+            defaults[name]={}
+            for i,v in ipairs(row) do
+                if columns[i] then defaults[name][columns[i]]=v>game_relations.ENEMIES end
+            end
+        end
+    end
+    return defaults[f] and defaults[c] and defaults[f][c] and defaults[c][f]
+end
+
 local function friendly(f,c)
-    return f==c or not (game_relations.is_factions_enemies(f,c) or game_relations.is_factions_enemies(c,f))
+    if f==c then return true end
+    local enemy=game_relations.is_factions_enemies
+    if enemy(f,f) or enemy(c,c) then return default_friendly(f,c) end
+    return not (enemy(f,c) or enemy(c,f))
 end
 
 function camps(f)
     local cfg=ini_file("plugins\\new_game_start_locations.ltx")
     local list,seen,home={},{}
+    local function add(key,owner)
+        local c=seen[key]
+        if not c then
+            local function read(k) return cfg:r_float_ex(key,k) end
+            local gv,x,y,z=read("gvid"),read("x"),read("y"),read("z")
+            local map=alife():level_name(game_graph():vertex(gv):level_id())
+            local group=control[key] or owner
+            c={gv,x,y,z,friendly(f,group) and 1 or 0,0,key=key,group=group,map=map,lv=read("lvid")}
+            seen[key]=c
+            list[#list+1]=c
+        end
+        return c
+    end
     for _,owner in ipairs(factions) do
         local section=owner.."_start_locations"
         for i=0,cfg:line_count(section)-1 do
             local ok,key,value=cfg:r_line(section,i,"","")
             if ok and cfg:section_exist(key) then
-                local c=seen[key]
-                if not c then
-                    local function read(k) return cfg:r_float_ex(key,k) end
-                    local gv,x,y,z=read("gvid"),read("x"),read("y"),read("z")
-                    local map=alife():level_name(game_graph():vertex(gv):level_id())
-                    local group=control[key] or owner
-                    c={gv,x,y,z,friendly(f,group) and 1 or 0,0,key=key,group=group,map=map,lv=read("lvid")}
-                    seen[key]=c
-                    list[#list+1]=c
-                end
+                local c=add(key,owner)
                 if f==owner and (not home or value:find(",%s*true")) then home=c end
             end
         end
     end
+    -- Old Farm is a loner camp, but not a selectable expedition start.
+    if cfg:section_exist("farm_base_neytral") then add("farm_base_neytral","stalker") end
     if home then home[6]=1 end
+    return list
+end
+
+-- A squad can be assigned to a base long before it arrives.
+local function occupied(sim,record,f)
+    local center=record.smrt.position
+    local present=false
+    for id in pairs(record.squads) do
+        local squad=sim:object(id)
+        if squad and center:distance_to(squad.position)<=45 and math.abs(center.y-squad.position.y)<10 then
+            local group=squad:get_squad_community()
+            if group and group~="none" then
+                if group=="monster" or group=="zombied" or not friendly(f,group) then return false end
+                present=true
+            end
+        end
+    end
+    return present
+end
+
+-- Only a surviving teammate can unlock a local base. Wipes use validated starts.
+function local_camps(f,starts)
+    local map,sim,graph=level.name(),alife(),game_graph()
+    local list={}
+    if level_weathers.bLevelUnderground then return list end
+    local bases={}
+    for _,record in pairs(SIMBOARD.smarts) do
+        local o=record.smrt
+        if o and o.props and (o.props.base or 0)>0 and graph:valid_vertex_id(o.m_game_vertex_id)
+            and sim:level_name(graph:vertex(o.m_game_vertex_id):level_id())==map then
+            bases[#bases+1]={obj=o,open=occupied(sim,record,f)}
+        end
+    end
+    -- A named start must not bypass a captured or deserted base.
+    for _,c in ipairs(starts) do
+        if c.map==map then
+            local point=vector():set(c[2],c[3],c[4])
+            local nearest,dist=nil,45
+            for _,base in ipairs(bases) do
+                local d=point:distance_to(base.obj.position)
+                if d<=dist and math.abs(point.y-base.obj.position.y)<10 then nearest,dist=base,d end
+            end
+            if nearest and control[c.key] and not friendly(f,c.group) then nearest.blocked=true end
+            if friendly(f,c.group) and (not nearest or nearest.open) then
+                list[#list+1]={c[1],c[2],c[3],c[4],1,0,key=c.key,map=map,lv=c.lv}
+                if nearest and dist<5 then nearest.named=c.key end
+            end
+        end
+    end
+    for _,base in ipairs(bases) do
+        if base.open and not base.blocked then
+            local o=base.obj
+            local lv=o.m_level_vertex_id
+            local pos=level.vertex_position(lv)
+            if pos:distance_to(o.position)<10 then
+                list[#list+1]={o.m_game_vertex_id,pos.x,pos.y,pos.z,1,0,
+                    key=base.named or "base_"..map.."_"..lv,map=map,lv=lv}
+            end
+        end
+    end
     return list
 end
 
@@ -162,10 +255,12 @@ local function host(now)
     end
     if w.fallen and not next(w.fallen) then w.fallen=nil end
     if #missing>0 and not travel then
-        cache=cache or camps(select(5,game.zone_session()))
-        local index=game.zone_recovery(rows,cache,db.actor:game_vertex_id())
+        local faction=select(5,game.zone_session())
+        cache=cache or camps(faction)
+        local candidates=#missing<#list and local_camps(faction,cache) or cache
+        local index=game.zone_recovery(rows,candidates,db.actor:game_vertex_id())
         if index then
-            local c=cache[index]
+            local c=candidates[index]
             if c.map~=level.name() then
                 travel=c
                 printf("[Recovery] Party transfer to %s (%s)",c.key,c.map)
@@ -211,11 +306,21 @@ end
 
 function waiting() return token~=nil end
 
-function landing()
-    if not order then return end
+function camp_position(key)
+    if not key then return end
+    -- Peers need only the host-selected navigation vertex, never their local squad state.
+    local map,lv=key:match("^base_([%w_]+)_(%d+)$")
+    if map then
+        if map==level.name() then return level.vertex_position(tonumber(lv)) end
+        return
+    end
     local cfg=ini_file("plugins\\new_game_start_locations.ltx")
-    if not cfg:section_exist(order) then return end
-    return vector():set(cfg:r_float_ex(order,"x"),cfg:r_float_ex(order,"y"),cfg:r_float_ex(order,"z"))
+    if not cfg:section_exist(key) then return end
+    return vector():set(cfg:r_float_ex(key,"x"),cfg:r_float_ex(key,"y"),cfg:r_float_ex(key,"z"))
+end
+
+function landing()
+    return camp_position(order)
 end
 
 function finish()

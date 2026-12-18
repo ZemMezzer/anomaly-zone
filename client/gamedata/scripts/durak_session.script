@@ -163,12 +163,9 @@ local function settle(r,n,result)
     if amount>cash(n) or (r.who==local_seat and -amount>cash(db.actor)) then return cancel(r,n) end
     -- Deferred settlement: saving, interruption and loading never strand a pot.
     if amount~=0 then
-        if r.who==local_seat then
-            if amount>0 then n:transfer_money(amount,db.actor)
-            else db.actor:transfer_money(-amount,n) end
-        else
-            n:give_money(-amount)
-        end
+        -- Apply opposite deltas explicitly, including on older engine builds.
+        n:give_money(-amount)
+        if r.who==local_seat then db.actor:give_money(amount) end
     end
     if r.bj then
         -- Keep the seat reserved briefly for another round. Acknowledging

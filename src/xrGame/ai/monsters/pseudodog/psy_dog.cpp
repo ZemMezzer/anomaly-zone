@@ -301,7 +301,8 @@ void CPsyDogPhantom::Think()
 
 	CParticlesPlayer::StartParticles(m_particles_appear, Fvector().set(0.0f, 0.1f, 0.0f), ID());
 
-	if (EnemyMan.get_enemy() != Actor())
+	extern bool zone_observing(const CObject*);
+	if (EnemyMan.get_enemy() != Actor() || zone_observing(Actor()))
 		return;
 
 	Actor()->Cameras().AddCamEffector(xr_new<CMonsterEffectorHit>(m_appear_effector.ce_time,

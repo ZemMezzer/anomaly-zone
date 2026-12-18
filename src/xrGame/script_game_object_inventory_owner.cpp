@@ -772,10 +772,10 @@ void CScriptGameObject::TransferMoney(int money, CScriptGameObject* pForWho)
 	}
 
     // Leave negative money transfer possibility intact, unknown how it is used in 3rd party
-    u32 current_money = pOurOwner->get_money();
+    const u32 before = pOurOwner->get_money();
     GiveMoneySafe(pOurOwner, -money, true);
-    int transfered_money = pOurOwner->get_money() - current_money;
-    GiveMoneySafe(pOtherOwner, transfered_money, true);
+    const int transferred = static_cast<int>(before - pOurOwner->get_money());
+    GiveMoneySafe(pOtherOwner, transferred, true);
 }
 
 void CScriptGameObject::GiveMoney(int money)

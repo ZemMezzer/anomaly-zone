@@ -54,6 +54,13 @@ local retired_recipes={
     recipe_ammo_4=true,
 }
 local retired_materials={
+    rope=true, meinkampf=true, beadspread=true, boots=true,
+    gloves=true, picture_woman=true, underwear=true, porn=true,
+    porn2=true, tarpaulin=true, synthrope=true, cutlery=true,
+    grease=true, ball_hammer=true, steel_wool=true, duct_tape=true,
+    journal=true, swiss_knife=true, grooming=true, explo_jerrycan_fuel_empty=true,
+    explo_balon_gas_empty=true, itm_repairkit_tier_3=true, itm_repairkit_tier_2=true, itm_repairkit_tier_1=true,
+    itm_outfit_toolkit=true, itm_gunsmith_toolkit=true,
     rasp_tool=true, ramrod_tool=true, leatherman_tool=true,
     prt_i_ammo=true,
     prt_i_capacitors=true,
