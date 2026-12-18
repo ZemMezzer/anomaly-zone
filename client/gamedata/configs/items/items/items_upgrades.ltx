@@ -1,0 +1,312 @@
+
+[tch_upgr]:identity_immunities
+$spawn 								= "devices\roubles"
+$prefetch 							= 16
+class 								= II_ATTCH
+kind							= i_upgrade
+cform								= skeleton
+visual								= dynamics\equipments\trade\jbox.ogf
+inv_grid_width     					= 2
+inv_grid_height    					= 1
+inv_grid_x         					= 126
+inv_grid_y         					= 10
+attach_angle_offset					= -0.287979, 1.560923, 1.544060
+attach_position_offset				= 0.096910, -0.013594, 0.107925
+attach_bone_name					= bip01_r_hand
+auto_attach							= false
+
+
+[upgr_kit_1]:tch_upgr
+visual = dynamics\upgrade\upgr_o_1.ogf
+inv_name = st_zone_upgr_kit_1
+inv_name_short = st_zone_upgr_kit_1
+description = st_zone_upgr_kit_1_desc
+inv_grid_x = 128
+inv_grid_y = 3
+cost = 2400
+inv_weight = 0.6
+tier = 2
+
+[upgr_kit_2]:tch_upgr
+visual = dynamics\upgrade\upgr_o_2.ogf
+inv_name = st_zone_upgr_kit_2
+inv_name_short = st_zone_upgr_kit_2
+description = st_zone_upgr_kit_2_desc
+inv_grid_x = 130
+inv_grid_y = 3
+cost = 5100
+inv_weight = 0.9
+tier = 3
+
+[upgr_kit_3]:tch_upgr
+visual = dynamics\upgrade\upgr_o_3.ogf
+inv_name = st_zone_upgr_kit_3
+inv_name_short = st_zone_upgr_kit_3
+description = st_zone_upgr_kit_3_desc
+inv_grid_x = 132
+inv_grid_y = 3
+cost = 8600
+inv_weight = 1.2
+tier = 4
+
+; Read old world saves without adding legacy IDs to the upgrade pool.
+[upgr_o_1_health]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_bleed]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_armor]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_damage]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_durability]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_power]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_chem]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_burn]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_shock]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_psi]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_rad]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_carry]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_arty]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_run]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_1_weight]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_o_2_health]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_bleed]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_armor]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_damage]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_durability]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_power]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_chem]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_burn]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_shock]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_psi]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_rad]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_carry]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_arty]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_run]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_2_weight]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_o_3_health]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_bleed]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_armor]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_damage]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_durability]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_power]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_chem]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_burn]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_shock]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_psi]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_rad]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_carry]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_arty]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_run]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_o_3_weight]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_1_weight]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_muffle]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_grenade_mount]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_reliability]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_speed]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_recoil]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_magazine]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_scope]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_dispersion]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_calibre]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_inertion]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_rpm]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_scope_mount]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_1_firemode]:upgr_kit_1
+kind = i_legacy_upgrade
+
+[upgr_w_2_weight]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_muffle]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_grenade_mount]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_reliability]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_speed]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_recoil]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_magazine]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_scope]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_dispersion]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_calibre]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_inertion]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_rpm]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_scope_mount]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_2_firemode]:upgr_kit_2
+kind = i_legacy_upgrade
+
+[upgr_w_3_weight]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_muffle]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_grenade_mount]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_reliability]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_speed]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_recoil]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_magazine]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_scope]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_dispersion]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_calibre]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_inertion]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_rpm]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_scope_mount]:upgr_kit_3
+kind = i_legacy_upgrade
+
+[upgr_w_3_firemode]:upgr_kit_3
+kind = i_legacy_upgrade

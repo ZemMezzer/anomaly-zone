@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_zone_upgr_kit_1"><text>Basic upgrade kit</text></string>
+    <string id="st_zone_upgr_kit_1_desc"><text>Materials for one tier 1 weapon, suit or helmet upgrade at a workbench.</text></string>
+    <string id="st_zone_upgr_kit_2"><text>Advanced upgrade kit</text></string>
+    <string id="st_zone_upgr_kit_2_desc"><text>Materials for one tier 2 weapon, suit or helmet upgrade at a workbench.</text></string>
+    <string id="st_zone_upgr_kit_3"><text>Professional upgrade kit</text></string>
+    <string id="st_zone_upgr_kit_3_desc"><text>Materials for one tier 3 weapon, suit or helmet upgrade at a workbench.</text></string>
+    <string id="st_zone_kit_category"><text>Weapons, suits and helmets</text></string>
+    <string id="st_zone_workshop"><text>Each upgrade consumes one kit of its tier. Tools must be in your inventory or at the bench. A mechanic can install upgrades for a fee.</text></string>
+    <string id="st_prop_zone_blast"><text>Blast protection</text></string>
+    <string id="st_prop_zone_impact"><text>Impact absorption</text></string>
+    <string id="st_prop_zone_mount"><text>Reduced plate wear</text></string>
+    <string id="st_zone_mount"><text>Reinforced plate mounts</text></string>
+    <string id="st_zone_mount_desc"><text>Flexible inserts spread the load across the mounts. Plates take 15% less wear. Adds 0.3 kg.</text></string>
+    <string id="st_zone_blast"><text>Fragmentation liner</text></string>
+    <string id="st_zone_blast_desc"><text>Dense fabric catches small fragments. Adds 5% blast protection at full suit condition and 0.5 kg.</text></string>
+    <string id="st_zone_impact"><text>Shock pads</text></string>
+    <string id="st_zone_impact_desc"><text>Shoulder and chest pads add 5% impact protection at full suit condition and 0.4 kg.</text></string>
+    <string id="st_zone_lining"><text>Aramid reinforcement</text></string>
+    <string id="st_zone_lining_desc"><text>Aramid fabric protects against claws and bites. Adds 0.6 kg.</text></string>
+    <string id="st_zone_seams"><text>Reinforced seams</text></string>
+    <string id="st_zone_seams_desc"><text>Double stitching reduces suit wear from bullets, explosions and tears.</text></string>
+    <string id="st_zone_light"><text>Lightweight fittings</text></string>
+    <string id="st_zone_light_desc"><text>Lighter fasteners reduce suit weight. Plate weight stays the same.</text></string>
+    <string id="st_zone_med"><text>Automatic life support</text></string>
+    <string id="st_zone_med_desc"><text>Sensors in the integral helmet control drug delivery. Gradually restores health and adds 1 kg to the exoskeleton.</text></string>
+    <string id="st_zone_harness"><text>Adjustable harness</text></string>
+    <string id="st_zone_harness_desc"><text>Adjustable straps distribute the load and reduce stamina use while moving.</text></string>
+    <string id="st_zone_joints"><text>Flexible joints</text></string>
+    <string id="st_zone_joints_desc"><text>Flexible panels reduce movement resistance and improve stamina recovery.</text></string>
+</string_table>

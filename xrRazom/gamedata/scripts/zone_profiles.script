@@ -18,11 +18,33 @@ local function read(id,world)
     return t
 end
 
+-- The extra load and protection rows no longer exist in the upgrade trees.
+local retired_families={exo=true,exolight=true,sunrise=true,ps5=true,skat=true,sts=true}
+local function strip_retired_upgrades(row)
+    for i=#(row.up or {}),1,-1 do
+        local u=row.up[i]
+        local branch,family=u:match("^up_%a+[ace]_(%a+)_(%w+)$")
+        if (branch=="load" or branch=="guard") and retired_families[family] then
+            table.remove(row.up,i)
+        end
+    end
+end
+
 function get(id)
     local p=read(id,false)
     if p and type(p.items)=="table" and type(p.rev)=="number" then
         -- Retired helmets share the replacement helmets' upgrade scheme.
         for _,row in ipairs(p.items) do
+            strip_retired_upgrades(row)
+            local tier=row.sec:match("^upgr_[ow]_([123])_")
+            if tier then row.sec="upgr_kit_"..tier end
+            -- The sealed suits used to share row four with open suits.
+            local roots=row.sec:find("exo_outfit",1,true) and ini_sys:r_string_ex(row.sec,"upgrades")
+            if roots and roots:find("up_gr_fourtab_full_",1,true) then
+                for i,u in ipairs(row.up or {}) do
+                    row.up[i]=u:gsub("^(up_fourt[a-f]_)exolight_", "%1full_")
+                end
+            end
             if row.sec=="helm_metro" then row.sec="helm_tactic"
             elseif row.sec=="helm_spartan" then row.sec="helm_exo" end
         end
@@ -268,6 +290,7 @@ local function snapshot(id)
         -- These live in se_object, which is stripped from the world on export.
         local parts=se_load_var(o:id(),nil,"parts")
         if parts then row.parts=dup_table(parts) end
+        row.repair_carry=se_load_var(o:id(),nil,"zone_repair_carry")
         if IsOutfit(o) then
             local slots=se_load_var(o:id(),nil,"zone_plates")
             if slots then row.plates=dup_table(slots) end
@@ -523,6 +546,7 @@ local function restore(j)
         end
         if row.meta then xrr_item_mdata_apply(id,row.meta) end
         if row.parts then item_parts.set_parts_con(id,dup_table(row.parts)) end
+        if row.repair_carry then se_save_var(id,nil,"zone_repair_carry",row.repair_carry) end
         if IsOutfit(o) then
             -- Item pickup may already have initialized factory plates on the new ID.
             if row.plates then se_save_var(id,nil,"zone_plates",dup_table(row.plates)) end

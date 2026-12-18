@@ -248,7 +248,14 @@ local function hit_plate(h,bone,flags)
         local name = db.actor:bone_name(bone,false)
         if not name or (name~="bip01_pelvis" and not name:find("^bip01_spine")) then return end
     end
-    local changed,broken=wear_plates(slots,h.type,h.power)
+    local power=h.power*zone_traits.armor_wear()
+    obj:iterate_installed_upgrades(function(upgrade)
+        local stats=ini_sys:r_string_ex(upgrade,"section")
+        local scale=stats and ini_sys:r_float_ex(stats,"zone_plate_wear")
+        if scale then power=power*scale end
+        return false
+    end)
+    local changed,broken=wear_plates(slots,h.type,power)
     if not changed then return end
     commit_wear(obj,slots,broken)
 end
@@ -405,6 +412,18 @@ local function improve(part,con,tool,amount)
     return math.min(100,con+amount)
 end
 
+-- Component conditions are integers. Keep hundredths on the item and
+-- only advance them when the repair actually succeeds.
+local function repair_gain(obj,base)
+    local carry=se_load_var(obj:id(),nil,"zone_repair_carry") or 0
+    local total=math.floor(zone_traits.repair_target(obj,0,base)*100+0.5)+carry
+    return math.floor(total/100),total%100
+end
+
+local function save_gain(obj,carry)
+    se_save_var(obj:id(),nil,"zone_repair_carry",carry>0 and carry or nil)
+end
+
 -- false: supported target with no eligible repair. nil: stock logic (knives, masks).
 function field(obj,tool,amount,commit)
     local name=obj:section()
@@ -419,10 +438,8 @@ function field(obj,tool,amount,commit)
     local old=pct(obj)
     local min=math.floor(100*(ini_sys:r_float_ex(tool,"repair_min_condition") or 0)+0.5)
     if not reusable[tool] and tool~="sewing_kit_b" and old<min then return false end
-    if zone_traits and zone_traits.repair_target then
-        amount=zone_traits.repair_target(obj,0,amount)
-    end
-    amount=math.floor(amount+0.5)
+    local carry
+    amount,carry=repair_gain(obj,amount)
     local result,changed
     if isPart then
         result=improve(name,old,tool,amount)
@@ -445,6 +462,7 @@ function field(obj,tool,amount,commit)
             item_parts.set_parts_con(obj:id(),data)
         end
         obj:set_condition(result/100)
+        save_gain(obj,carry)
         if data then refresh_layers(obj,data) end
     end
     return result
@@ -458,16 +476,23 @@ function bench_tool(part)
     return special[part]
 end
 
+function bench_gain(obj,condition)
+    local gain,carry=repair_gain(obj,25)
+    return math.min(100-condition,gain),carry
+end
+
 function bench_repair(obj,part)
     if not owned(obj) or not special[part] then return false end
     local tool=db.actor:object(special[part])
     if not owned(tool) then return false end
     local data,sec=evaluate(obj)
     if not data or not data[part] or data[part]>=100 then return false end
-    data[part]=math.min(100,data[part]+25)
+    local gain,carry=bench_gain(obj,data[part])
+    data[part]=data[part]+gain
     data[sec]=mean(data,sec)
     item_parts.set_parts_con(obj:id(),data)
     obj:set_condition(data[sec]/100)
+    save_gain(obj,carry)
     refresh_layers(obj,data)
     consume(tool)
     return true

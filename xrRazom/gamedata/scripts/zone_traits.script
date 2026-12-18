@@ -78,7 +78,7 @@ local function apply(code)
         c:SetTraitHungerRate(scale.hunger or 1)
         if c.SetTraitVitals then
             c:SetTraitVitals(scale.health or 1,scale.stamina or 1)
-            c:SetTraitWear(scale.armor or scale.generalist or 1,scale.weapon or scale.generalist or 1)
+            c:SetTraitWear(armor_wear(),scale.weapon or scale.generalist or 1)
         end
         native=true
     end
@@ -130,13 +130,18 @@ local function confirm_drop(item)
     requested=nil
 end
 
+function armor_wear()
+    return scale.armor or scale.generalist or 1
+end
+
 function repair_target(item,initial,gain)
+    local section=item:section()
     local bonus=0
     if scale.generalist then
         bonus=0.02
-    elseif IsWeapon(item) then
+    elseif section:find("^prt_w_") or IsWeapon(item) then
         bonus=scale.weapon and 0.05 or 0
-    elseif IsOutfit(item) or IsHeadgear(item) or IsItem("backpack",nil,item) then
+    elseif section:find("^prt_o_") or IsOutfit(item) or IsHeadgear(item) or IsItem("backpack",nil,item) then
         bonus=scale.armor and 0.05 or 0
     end
     return clamp(initial+gain*(1+bonus),0,100)

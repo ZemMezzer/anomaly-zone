@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_zone_upgr_kit_1"><text>Базовый комплект улучшений</text></string>
+    <string id="st_zone_upgr_kit_1_desc"><text>Набор материалов для одной модификации оружия, костюма или шлема на верстаке. Подходит для улучшений 1-го уровня.</text></string>
+    <string id="st_zone_upgr_kit_2"><text>Продвинутый комплект улучшений</text></string>
+    <string id="st_zone_upgr_kit_2_desc"><text>Набор материалов для одной модификации оружия, костюма или шлема на верстаке. Подходит для улучшений 2-го уровня.</text></string>
+    <string id="st_zone_upgr_kit_3"><text>Профессиональный комплект улучшений</text></string>
+    <string id="st_zone_upgr_kit_3_desc"><text>Набор материалов для одной модификации оружия, костюма или шлема на верстаке. Подходит для улучшений 3-го уровня.</text></string>
+    <string id="st_zone_kit_category"><text>Оружие, костюмы и шлемы</text></string>
+    <string id="st_zone_workshop"><text>На каждое улучшение расходуется один комплект его уровня. Инструменты должны быть у вас или на верстаке. Механик может установить улучшение за деньги.</text></string>
+    <string id="st_prop_zone_blast"><text>Защита от взрыва</text></string>
+    <string id="st_prop_zone_impact"><text>Гашение удара</text></string>
+    <string id="st_prop_zone_mount"><text>Снижение износа пластин</text></string>
+    <string id="st_zone_mount"><text>Усиленные крепления пластин</text></string>
+    <string id="st_zone_mount_desc"><text>Упругие вставки распределяют нагрузку между креплениями. Бронепластины изнашиваются на 15% медленнее. Масса увеличивается на 0,3 кг.</text></string>
+    <string id="st_zone_blast"><text>Противоосколочная подкладка</text></string>
+    <string id="st_zone_blast_desc"><text>Плотная подкладка задерживает мелкие осколки. Защита от взрыва повышается на 5% при полной прочности костюма. Масса увеличивается на 0,5 кг.</text></string>
+    <string id="st_zone_impact"><text>Амортизирующие вставки</text></string>
+    <string id="st_zone_impact_desc"><text>Вставки на плечах и груди смягчают удары. Гашение удара повышается на 5% при полной прочности костюма. Масса увеличивается на 0,4 кг.</text></string>
+    <string id="st_zone_lining"><text>Арамидное армирование</text></string>
+    <string id="st_zone_lining_desc"><text>Слой арамидной ткани защищает от когтей и укусов. Масса увеличивается на 0,6 кг.</text></string>
+    <string id="st_zone_seams"><text>Усиленные швы</text></string>
+    <string id="st_zone_seams_desc"><text>Двойная строчка замедляет износ костюма при попаданиях пуль, взрывах и разрывах.</text></string>
+    <string id="st_zone_light"><text>Облегчённая фурнитура</text></string>
+    <string id="st_zone_light_desc"><text>Замена стальных пряжек и креплений снижает массу самого костюма. Вес пластин сохраняется.</text></string>
+    <string id="st_zone_med"><text>Автоматическая система жизнеобеспечения</text></string>
+    <string id="st_zone_med_desc"><text>Датчики встроенного шлема управляют подачей препаратов. Система постепенно восстанавливает здоровье владельца и добавляет 1 кг к массе экзоскелета.</text></string>
+    <string id="st_zone_harness"><text>Регулируемая подвеска</text></string>
+    <string id="st_zone_harness_desc"><text>Подогнанные под рост лямки равномернее распределяют вес и снижают расход выносливости при движении.</text></string>
+    <string id="st_zone_joints"><text>Эластичные сочленения</text></string>
+    <string id="st_zone_joints_desc"><text>Вставки на сгибах уменьшают сопротивление ткани при движении и ускоряют восстановление выносливости.</text></string>
+</string_table>
