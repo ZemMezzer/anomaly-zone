@@ -19,7 +19,7 @@
 		<text>Your mods don't match the host's. Check the log (appdata\logs) for the list of differing files. Both players must run the same modpack.</text>
 	</string>
 	<string id="ui_xrr_version_mismatch">
-		<text>Your xrRazom version doesn't match the host's. Both players must run the same version.</text>
+		<text>Your game version doesn't match the host's. Both players must run the same version.</text>
 	</string>
 	<string id="ui_xrr_world_mismatch">
 		<text>Your game world doesn't match the host's. The two installs were built from different spawn data, so the same object would have different IDs on each machine. Both players must run the same game build.</text>
@@ -122,7 +122,7 @@
 
 	<!-- Peer faction screen -->
 	<string id="ui_xrr_name_options_hint">
-		<text>Change in Settings -> xrRazom Co-op</text>
+		<text>Settings -> Multiplayer</text>
 	</string>
 	<string id="ui_xrr_coop_options">
 		<text>Co-op Options</text>
@@ -130,7 +130,7 @@
 
 	<!-- Settings -> xrRazom Co-op. Caption id is ui_mm_xrrazom_<page>_<option>, hover text the same + _desc. -->
 	<string id="ui_mm_menu_xrrazom">
-		<text>xrRazom Co-op</text>
+		<text>Multiplayer</text>
 	</string>
 	<string id="ui_mm_menu_xrr_player">
 		<text>Player</text>
@@ -401,25 +401,25 @@
 		<text>Connected to server as host</text>
 	</string>
 	<string id="st_xrr_join_world_loading">
-		<text>xrRazom: can't join while your game is still loading\nTry again once it has loaded</text>
+		<text>Can't join while your game is still loading\nTry again once it has loaded</text>
 	</string>
 	<string id="st_xrr_join_trial_connecting">
-		<text>xrRazom: connecting to the host...\nYour game keeps running until the host lets you in</text>
+		<text>Connecting to the host...\nYour game keeps running until the host lets you in</text>
 	</string>
 	<string id="st_xrr_join_trial_failed">
-		<text>xrRazom: could not join - %s\nYour game continues</text>
+		<text>Could not join - %s\nYour game continues</text>
 	</string>
 	<string id="st_xrr_join_trial_confirm">
 		<text>Join this session?\nOnce the host accepts, you leave this world: unsaved progress is lost, and anyone in your session is disconnected.</text>
 	</string>
 	<string id="st_xrr_host_steam_active">
-		<text>xrRazom: Steam co-op hosting active\nFriends can join via the Steam overlay</text>
+		<text>Steam co-op hosting active\nFriends can join via the Steam overlay</text>
 	</string>
 	<string id="st_xrr_host_lan_started">
-		<text>xrRazom: LAN server started on port %s</text>
+		<text>LAN server started on port %s</text>
 	</string>
 	<string id="st_xrr_host_start_failed">
-		<text>xrRazom: failed to start server</text>
+		<text>Failed to start server</text>
 	</string>
 	<string id="ui_xrr_unnamed_peer">
 		<text>peer %s</text>
@@ -450,16 +450,16 @@
 		<text>m</text>
 	</string>
 	<string id="ui_xrr_presence_hosting">
-		<text>Hosting xrRazom co-op</text>
+		<text>Hosting a co-op game</text>
 	</string>
 	<string id="ui_xrr_presence_hosting_lan">
-		<text>Hosting xrRazom (LAN)</text>
+		<text>Hosting a co-op game (LAN)</text>
 	</string>
 	<string id="ui_xrr_presence_joined">
-		<text>In an xrRazom co-op session</text>
+		<text>In a co-op game</text>
 	</string>
 	<string id="ui_xrr_presence_joined_lan">
-		<text>In an xrRazom co-op session (LAN)</text>
+		<text>In a co-op game (LAN)</text>
 	</string>
 	<string id="ui_xrr_join_unknown_player">
 		<text>A player</text>

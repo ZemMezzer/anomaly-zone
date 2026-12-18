@@ -88,4 +88,5 @@
     <string id="ui_zone_death_site"><text>Місце смерті</text></string>
     <string id="ui_zone_death_fee"><text>З рахунку списано %d %s.</text></string>
     <string id="ui_zone_observe"><text>Чекаємо на групу в таборі  |  %s</text></string>
+    <string id="ui_zone_native_hint"><text>Звичайне підключення без перенесення профілю</text></string>
 </string_table>

@@ -19,7 +19,7 @@
 		<text>Ваші моди не збігаються з модами хоста. Список файлів, що відрізняються, — у лозі (appdata\logs). Обидва гравці повинні використовувати однаковий модпак.</text>
 	</string>
 	<string id="ui_xrr_version_mismatch">
-		<text>Версія xrRazom не збігається з версією хоста. Обидва гравці повинні використовувати однакову версію.</text>
+		<text>Версія гри не збігається з версією хоста. Обидва гравці повинні використовувати однакову версію.</text>
 	</string>
 	<string id="ui_xrr_world_mismatch">
 		<text>Ваш ігровий світ не збігається зі світом хоста. Збірки створено з різних spawn-даних, тому той самий об'єкт отримав би різні ID на кожній машині. Обидва гравці мають використовувати однакову збірку гри.</text>
@@ -121,7 +121,7 @@
 
 	<!-- Peer faction screen -->
 	<string id="ui_xrr_name_options_hint">
-		<text>Змінюється в Налаштуваннях -> xrRazom</text>
+		<text>Налаштування -> Мультиплеєр</text>
 	</string>
 	<string id="ui_xrr_coop_options">
 		<text>Налаштування кооперативу</text>
@@ -129,7 +129,7 @@
 
 	<!-- Options -> xrRazom. Caption id is ui_mm_xrrazom_<page>_<option>, hover text the same + _desc. -->
 	<string id="ui_mm_menu_xrrazom">
-		<text>xrRazom Co-op</text>
+		<text>Мультиплеєр</text>
 	</string>
 	<string id="ui_mm_menu_xrr_player">
 		<text>Гравець</text>
@@ -400,25 +400,25 @@
 		<text>Підключено до сервера як хост</text>
 	</string>
 	<string id="st_xrr_join_world_loading">
-		<text>xrRazom: не можна приєднатися, поки гра завантажується\nСпробуйте знову після завантаження</text>
+		<text>Не можна приєднатися, поки гра завантажується\nСпробуйте знову після завантаження</text>
 	</string>
 	<string id="st_xrr_join_trial_connecting">
-		<text>xrRazom: підключення до хоста...\nВаша гра триває, доки хост вас не впустить</text>
+		<text>Підключення до хоста...\nВаша гра триває, доки хост вас не впустить</text>
 	</string>
 	<string id="st_xrr_join_trial_failed">
-		<text>xrRazom: не вдалося приєднатися - %s\nВаша гра триває</text>
+		<text>Не вдалося приєднатися - %s\nВаша гра триває</text>
 	</string>
 	<string id="st_xrr_join_trial_confirm">
 		<text>Приєднатися до цієї сесії?\nКоли хост прийме вас, ви покинете цей світ: незбережений прогрес буде втрачено, а всіх гравців вашої сесії буде відключено.</text>
 	</string>
 	<string id="st_xrr_host_steam_active">
-		<text>xrRazom: кооперативний хостинг через Steam активний\nДрузі можуть приєднатися через оверлей Steam</text>
+		<text>Кооперативний хостинг через Steam активний\nДрузі можуть приєднатися через оверлей Steam</text>
 	</string>
 	<string id="st_xrr_host_lan_started">
-		<text>xrRazom: LAN-сервер запущено на порту %s</text>
+		<text>LAN-сервер запущено на порту %s</text>
 	</string>
 	<string id="st_xrr_host_start_failed">
-		<text>xrRazom: не вдалося запустити сервер</text>
+		<text>Не вдалося запустити сервер</text>
 	</string>
 	<string id="ui_xrr_unnamed_peer">
 		<text>гравець %s</text>
@@ -449,16 +449,16 @@
 		<text>м</text>
 	</string>
 	<string id="ui_xrr_presence_hosting">
-		<text>Хост кооперативної сесії xrRazom</text>
+		<text>Організатор спільної гри</text>
 	</string>
 	<string id="ui_xrr_presence_hosting_lan">
-		<text>Хост кооперативної сесії xrRazom (LAN)</text>
+		<text>Організатор спільної гри (LAN)</text>
 	</string>
 	<string id="ui_xrr_presence_joined">
-		<text>У кооперативній сесії xrRazom</text>
+		<text>У спільній грі</text>
 	</string>
 	<string id="ui_xrr_presence_joined_lan">
-		<text>У кооперативній сесії xrRazom (LAN)</text>
+		<text>У спільній грі (LAN)</text>
 	</string>
 	<string id="ui_xrr_join_unknown_player">
 		<text>Гравець</text>

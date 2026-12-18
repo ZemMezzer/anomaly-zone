@@ -15,7 +15,7 @@
     <string id="ui_zone_peer"><text>Подключиться по IP</text></string>
     <string id="ui_zone_peer_hint"><text>Профиль заменит снаряжение и деньги вашего персонажа у хоста Freeplay. Для обычного входа выберите персонажа хоста.</text></string>
     <string id="ui_zone_native"><text>Персонаж хоста по моему нику</text></string>
-    <string id="ui_zone_native_hint"><text>Обычное подключение xrRazom без переноса профиля</text></string>
+    <string id="ui_zone_native_hint"><text>Обычное подключение без переноса профиля</text></string>
     <string id="ui_zone_unsupported"><text>Хост не поддерживает перенос персонажа. Профиль не изменён.</text></string>
     <string id="ui_zone_create"><text>Новая экспедиция</text></string>
     <string id="ui_zone_worldname"><text>Название экспедиции</text></string>

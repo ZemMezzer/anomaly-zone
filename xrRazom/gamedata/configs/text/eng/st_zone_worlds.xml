@@ -15,7 +15,7 @@
     <string id="ui_zone_peer"><text>Join by IP</text></string>
     <string id="ui_zone_peer_hint"><text>A profile replaces your gear and money on the Freeplay host. Choose the host character for a standard connection.</text></string>
     <string id="ui_zone_native"><text>Use my character on this host</text></string>
-    <string id="ui_zone_native_hint"><text>Standard xrRazom connection without a local profile</text></string>
+    <string id="ui_zone_native_hint"><text>Standard connection without transferring your profile</text></string>
     <string id="ui_zone_unsupported"><text>Host does not support character transfer. Your profile is unchanged.</text></string>
     <string id="ui_zone_create"><text>New Expedition</text></string>
     <string id="ui_zone_worldname"><text>Expedition name</text></string>
