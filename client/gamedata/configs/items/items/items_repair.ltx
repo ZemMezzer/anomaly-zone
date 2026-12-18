@@ -34,24 +34,9 @@ use_condition                            	       = true
 remove_after_use                                   = false
 repair_tool                                        = true
 
-[tch_repair0]:identity_immunities	;;-- (technical) for unusual kits
-GroupControlSection                                = spawn_group
-discovery_dependency                               =
-$spawn                                             = "food and drugs\harmonica_a"
-kind			                                   = i_repair
-class 									           = II_ATTCH
-cform									           = skeleton
-visual					 					       = dynamics\repair\cleaning_kit_u.ogf
-attach_angle_offset                                = 0.000000, -1.204452, -1.262921
-attach_position_offset                             = 0.081856, -0.035081, 0.011694
-attach_bone_name                                   = bip01_l_hand
-auto_attach                                        = false
-
-;;----==============================================< Sharpening stones >=================================================
-
 [sharpening_stones]:tch_repair ;;--x4
 $spawn 				                               = "devices\repair_kit_10"
-description			                               = st_sharpening_stones_descr
+description			                               = st_zone_sharpening_stones_descr
 inv_name			                               = st_sharpening_stones
 inv_name_short			                           = st_sharpening_stones
 cost				                               = 1860
@@ -68,13 +53,11 @@ upgr_icon_y								 	       = 100
 upgr_icon_width						 	 	       = 150
 upgr_icon_height						 	       = 100
 max_uses								           = 4
-repair_min_condition 	                           = 0.10
+repair_min_condition 	                           = 0.00
 repair_max_condition 	                           = 0.99
-repair_add_condition 	                           = 0.21
-repair_part_bonus	 	                           = 0.11
-repair_use_parts	 	                           = true
+repair_add_condition 	                           = 0.25
+repair_use_parts	 	                           = false
 repair_only				                           = knife
-repair_parts_sections                              = steel_wool, powder_poltergeist, gun_oil, kerosene
 repair_use_actor_effects                           = true
 tier                                               = 3
 
@@ -102,10 +85,8 @@ max_uses								           = 3
 repair_min_condition 	                           = 0.85
 repair_max_condition 	                           = 0.99
 repair_add_condition 	                           = 0.05
-repair_part_bonus	 	                           = 0.05
-repair_use_parts	 	                           = true
+repair_use_parts	 	                           = false
 repair_only				                           = pistol, shotgun, rifle_5, rifle_7
-repair_parts_sections                              = duct_tape, prt_o_fabrics_1, prt_o_fabrics_reinforced, steel_wool, csky_patch, dolg_patch, ecolog_patch, freedom_patch, stalker_patch, bandit_patch, monolith_patch, army_patch, killer_patch, renegade_patch, isg_patch, greh_patch, helm_cloth_mask, tarpaulin, underwear, prt_i_paper, meinkampf, journal, grooming, cutlery, swiss_knife, porn, porn2, picture_woman
 repair_use_actor_effects                           = true
 tier                                               = 2
 
@@ -133,10 +114,8 @@ max_uses								           = 5
 repair_min_condition 	                           = 0.65
 repair_max_condition 	                           = 0.99
 repair_add_condition 	                           = 0.08
-repair_part_bonus	 	                           = 0.07
-repair_use_parts	 	                           = true
+repair_use_parts	 	                           = false
 repair_only				                           = pistol, shotgun, rifle_5, rifle_7
-repair_parts_sections                              = duct_tape, prt_o_fabrics_1, prt_o_fabrics_reinforced, grease, steel_wool, gun_oil, kerosene, explo_jerrycan_fuel, flask, mineral_water, water_drink, grooming, cutlery, swiss_knife, vodka, vodka2, vodka_quality, bottle_metal, mutant_part_flesh_meat, mutant_part_boar_chop, mutant_part_dog_meat, mutant_part_psevdodog_meat, mutant_part_krovosos_meat, mutant_part_chimera_meat
 repair_use_actor_effects                           = true
 tier                                               = 3
 
@@ -157,21 +136,17 @@ inv_grid_x			                               = 4
 inv_grid_y			                               = 56
 max_uses								           = 6
 
-repair_min_condition 	                           = 0.40
+repair_min_condition 	                           = 0.00
 repair_max_condition 	                           = 0.99
-repair_add_condition 	                           = 0.1
-repair_part_bonus	 	                           = 0.1
-repair_use_parts	 	                           = true
+repair_add_condition 	                           = 0.25
+repair_use_parts	 	                           = false
 repair_only				                           = rifle_5, pistol, shotgun, rifle_7
-repair_parts_sections	                           = swiss_knife, grease, steel_wool, gun_oil, cleaning_kit_u, ball_hammer, kerosene, explo_jerrycan_fuel, explo_jerrycan_fuel_empty, explo_balon_gas, explo_balon_gas_empty, flask, mineral_water, vodka, vodka2, vodka_quality, bottle_metal, mutant_part_flesh_meat, mutant_part_boar_chop, mutant_part_dog_meat, mutant_part_psevdodog_meat, mutant_part_krovosos_meat, mutant_part_chimera_meat, sp_smooth_barrel, sp_smooth_barrel_worn
 repair_use_actor_effects                           = true
-workshop_tool						 		       = true
-workshop_support                                   = rifle_5, pistol, shotgun, rifle_7
 tier                                               = 5
 
 ;;----===============================================================================================
 
-[armor_repair_fa]:tch_repair ;;-- (First aid armor repair set (Textile residues and duct tape)) ;;--x2
+[armor_repair_fa]:tch_repair ;;-- Quick repairs for glass and insulation ;;--x2
 $spawn 				                               = "devices\repair_kit_10"
 description			                               = st_zone_armor_repair_fa_descr
 inv_name			                               = st_zone_armor_repair_fa
@@ -190,13 +165,11 @@ upgr_icon_y								 	       = 1350
 upgr_icon_width						 	 	       = 150
 upgr_icon_height						 	       = 100
 max_uses								           = 2
-repair_min_condition 	                           = 0.85
+repair_min_condition 	                           = 0.80
 repair_max_condition 	                           = 0.99
 repair_add_condition 	                           = 0.06
-repair_part_bonus	 	                           = 0.06
-repair_use_parts	 	                           = true
+repair_use_parts	 	                           = false
 repair_only				                           = helmet, helmet_light, outfit, outfit_novice, outfit_light, outfit_medium, outfit_heavy, outfit_exo
-repair_parts_sections	                           = prt_i_copper, swiss_knife, sewing_kit_b, duct_tape, prt_o_fabrics_1, prt_o_fabrics_reinforced, survival_kit, csky_patch, dolg_patch, ecolog_patch, freedom_patch, stalker_patch, bandit_patch, monolith_patch, army_patch, killer_patch, renegade_patch, isg_patch, greh_patch, helm_cloth_mask, af_kevlar, af_plates
 repair_use_actor_effects                           = true
 tier                                               = 2
 
@@ -221,13 +194,11 @@ upgr_icon_y								 	       = 1000
 upgr_icon_width						 	 	       = 100
 upgr_icon_height						 	       = 100
 max_uses								           = 8
-repair_min_condition 	                           = 0.11
+repair_min_condition 	                           = 0.10
 repair_max_condition 	                           = 0.99
 repair_add_condition 	                           = 0.25
-repair_part_bonus	 	                           = 0.07
-repair_use_parts	 	                           = true
+repair_use_parts	 	                           = false
 repair_only				                           = helmet, helmet_light, outfit, outfit_novice, outfit_light, outfit_medium, outfit_heavy, outfit_exo, fabrics
-repair_parts_sections	                           = prt_i_copper, af_camelbak, swiss_knife, rope, armor_repair_fa, duct_tape, prt_o_fabrics_1, prt_o_fabrics_reinforced, survival_kit, csky_patch, dolg_patch, ecolog_patch, freedom_patch, stalker_patch, bandit_patch, monolith_patch, army_patch, killer_patch, renegade_patch, isg_patch, greh_patch, helm_cloth_mask, underwear, hide_psy_dog, hide_pseudodog, hide_bloodsucker, hide_boar, hide_flesh, hide_burer, hide_controller, boots, synthrope, mutant_part_snork_mask, af_kevlar, tarpaulin, beadspread, hide_chimera, hide_pseudogiant, ball_hammer
 repair_use_actor_effects                           = true
 tier                                               = 3
 
@@ -251,177 +222,7 @@ max_uses								           = 6
 repair_min_condition 	                           = 0.00
 repair_max_condition 	                           = 0.99
 repair_add_condition 	                           = 0.25
-repair_use_parts	 	                           = true
-repair_only				                           = helmet, helmet_light
-repair_parts_sections	                           = prt_i_copper, af_aam, af_aac, af_iam, af_cooler, af_surge, af_grid, af_frames, swiss_knife, sewing_kit_b, armor_repair_fa, ball_hammer, explo_jerrycan_fuel_empty, explo_balon_gas, explo_balon_gas_empty
-repair_use_actor_effects                           = true
-workshop_tool						 		       = true
-workshop_support                                   = helmet, helmet_light, lens
-tier                                               = 4
-
-;;----===============================================================================================
-
-[medium_repair_kit]:tch_repair ;;--x6
-$spawn 							                   = "devices\repair_kit_10"
-description						                   = st_zone_medium_repair_kit_descr
-inv_name						                   = st_zone_medium_repair_kit
-inv_name_short					                   = st_zone_medium_repair_kit
-cost							                   = 9000
-inv_weight						                   = 6.484
-empty_weight						               = 1.569
-visual							                   = dynamics\repair\armor_repair_pro.ogf
-inv_grid_width					                   = 2
-inv_grid_height					                   = 1
-inv_grid_x         				                   = 4
-inv_grid_y         				                   = 58
-max_uses								           = 6
-
-repair_min_condition 			                   = 0.40
-repair_max_condition 			                   = 0.99
-repair_add_condition 			                   = 0.1
-repair_part_bonus	 			                   = 0.1
-repair_use_parts	 			                   = true
-repair_only				                           = outfit, outfit_medium, outfit_light, outfit_heavy
-repair_parts_sections			                   = prt_i_copper, swiss_knife, boots, rope, synthrope, duct_tape, prt_o_fabrics_1, prt_o_fabrics_reinforced, af_kevlar, af_plates, csky_patch, dolg_patch, ecolog_patch, freedom_patch, stalker_patch, dolg_novice_outfit_worn, bandit_patch, monolith_patch, army_patch, killer_patch, renegade_patch, isg_patch, greh_patch, tarpaulin, beadspread, underwear, ball_hammer, prt_i_scrap
-repair_use_actor_effects 		                   = true
-workshop_tool						 		       = true
-workshop_support                                   = outfit, outfit_novice, outfit_medium, outfit_light, outfit_heavy
-tier                                               = 4
-
-;;----===============================================================================================
-
-[exo_repair_kit]:tch_repair ;;--x6
-$spawn 							                   = "devices\repair_kit_10"
-description						                   = st_zone_exo_repair_kit_descr
-inv_name						                   = st_zone_exo_repair_kit
-inv_name_short					                   = st_zone_exo_repair_kit
-cost							                   = 25360
-inv_weight						                   = 16.484
-empty_weight						               = 4.769
-visual							                   = dynamics\equipments\blue_box.ogf
-inv_grid_width					                   = 2
-inv_grid_height					                   = 2
-inv_grid_x         				                   = 8
-inv_grid_y         				                   = 58
-max_uses								           = 6
-
-repair_min_condition 			                   = 0.00
-repair_max_condition 			                   = 0.99
-repair_add_condition 			                   = 0.25
-repair_use_parts	 			                   = true
-repair_only				                           = outfit_exo
-repair_parts_sections			                   = prt_i_scrap, prt_i_copper, swiss_knife, boots, rope, synthrope, duct_tape, prt_o_fabrics_1, prt_o_fabrics_reinforced, af_kevlar, af_plates, csky_patch, dolg_patch, ecolog_patch, freedom_patch, stalker_patch, bandit_patch, monolith_patch, army_patch, killer_patch, renegade_patch, isg_patch, greh_patch, tarpaulin, beadspread, underwear, ball_hammer
-repair_use_actor_effects 		                   = true
-workshop_tool						 		       = true
-workshop_support                                   = outfit_exo
-tier                                               = 5
-
-
-;;----==================================================================
-;;----=====================| Part repair tools |=====================
-;;----==================================================================
-
-[rasp_tool]:tch_repair0
-visual					                           = dynamics\equipments\trade\parts.ogf
-description				                           = st_rasp_tool_descr
-inv_name				                           = st_rasp_tool
-inv_name_short			                           = st_rasp_tool
-inv_grid_width			                           = 1
-inv_grid_height			                           = 3
-inv_grid_x				                           = 2
-inv_grid_y				                           = 51
-cost					                           = 1800
-inv_weight				                           = 0.35
-attach_angle_offset		                           = -0.287979, 1.560923, 1.544060
-attach_position_offset		                       = 0.096910, -0.013594, 0.107925
-attach_bone_name		                           = bip01_r_hand
-auto_attach				                           = false
-
-repair_min_condition 	                           = 0.10
-repair_max_condition 	                           = 0.99
-repair_add_condition 	                           = 0.25
-repair_part_bonus	 	                           = 0.05
-repair_use_parts	 	                           = true
-repair_only				                           = bolt, bolt_carrier, gas_tube
-repair_parts_sections				               = kerosene, grease, gun_oil
-repair_parts_multi							       = 4
-repair_use_actor_effects                           = true
-tier                                               = 3
-use_condition = false
-repair_tool = true
-script_binding = bind_item.bind
-
-[ramrod_tool]:tch_repair0
-visual					                           = dynamics\repair\ramrod_tool.ogf
-description				                           = st_ramrod_tool_descr
-inv_name				                           = st_ramrod_tool
-inv_name_short			                           = st_ramrod_tool
-inv_grid_width			                           = 1
-inv_grid_height			                           = 2
-inv_grid_x				                           = 3
-inv_grid_y				                           = 52
-cost					                           = 2300
-inv_weight				                           = 0.3
-attach_angle_offset		                           = -0.287979, 1.560923, 1.544060
-attach_position_offset		                       = 0.096910, -0.013594, 0.107925
-attach_bone_name		                           = bip01_r_hand
-auto_attach				                           = false
-
-repair_min_condition 	                           = 0.10
-repair_max_condition 	                           = 0.99
-repair_add_condition 	                           = 0.25
-repair_part_bonus	 	                           = 0.05
-repair_use_parts	 	                           = true
-repair_only				                           = barrel, gas_tube
-repair_parts_sections				               = explo_jerrycan_fuel, kerosene, gun_oil
-repair_parts_multi							       = 4
-repair_use_actor_effects                           = true
-tier                                               = 3
-use_condition = false
-repair_tool = true
-script_binding = bind_item.bind
-
-[leatherman_tool]:identity_immunities
-$spawn 					                           = "devices\roubles"
-$prefetch 				                           = 16
-class					                           = II_ATTCH
-kind			                                   = i_tool
-cform					                           = skeleton
-visual					                           = dynamics\workshop_room\awr_leatherman.ogf
-description				                           = st_leatherman_tool_descr
-inv_name				                           = st_leatherman_tool
-inv_name_short			                           = st_leatherman_tool
-inv_grid_width			                           = 1
-inv_grid_height			                           = 2
-inv_grid_x				                           = 4
-inv_grid_y				                           = 52
-upgr_icon_path								       = ui\actor_items\ui_actor_items_1
-upgr_icon_x								 	       = 600
-upgr_icon_y								 	       = 300
-upgr_icon_width						 	 	       = 150
-upgr_icon_height						 	       = 100
-cost					                           = 4000
-inv_weight				                           = 0.4
-attach_angle_offset		                           = -0.287979, 1.560923, 1.544060
-attach_position_offset		                       = 0.096910, -0.013594, 0.107925
-attach_bone_name		                           = bip01_r_hand
-script_binding                                     = bind_item.bind
-auto_attach				                           = false
-use_condition                                      = false
-allow_repair                                       = true
-
-
-degradation_factor						           = 0.025
-
-repair_tool                                        = true
-repair_type 								       = knife
-repair_min_condition 	                           = 0.10
-repair_max_condition 	                           = 0.99
-repair_add_condition 	                           = 0.25
-repair_part_bonus	 	                           = 0.06
-repair_use_parts	 	                           = true
-repair_only				                           = trigger_components, forearm, ejector
-repair_parts_sections                              = explo_jerrycan_fuel, kerosene, grease, gun_oil
-repair_parts_multi							       = 4
+repair_use_parts	 	                           = false
+repair_only				                           = helmet, helmet_light, outfit_exo
 repair_use_actor_effects                           = true
 tier                                               = 4

@@ -29,7 +29,6 @@
     <string id="zb_detach"><text>Зняти шолом</text></string>
     <string id="zb_attach"><text>Встановити шолом</text></string>
     <string id="zb_shell_descr"><text>Жорстка основа шолома.</text></string>
-    <string id="zb_lenses_descr"><text>Змінний комплект для шоломів і протигазів. Скло можна замінити в польових умовах або усунути дрібні пошкодження набором екстреного ремонту броні.</text></string>
+    <string id="zb_lenses_descr"><text>Змінне скло для шоломів і протигазів. У полі його можна замінити або полагодити набором швидкого ремонту.</text></string>
     <string id="zb_occupied"><text>Спершу зніміть шолом.</text></string>
-    <string id="zb_upgraded"><text>Потрібен екзошолом без поліпшень.</text></string>
 </string_table>

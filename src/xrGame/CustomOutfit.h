@@ -11,6 +11,12 @@ class CCustomOutfit : public CInventoryItemObject
 private:
 	typedef CInventoryItemObject inherited;
     GearInsulation m_insulation;
+    struct HelmetBonus
+    {
+        float burn = 0.f, chemical = 0.f, radiation = 0.f, psi = 0.f;
+        float burnWear = 0.f, chemicalWear = 0.f;
+        float recovery = 0.f, powerLoss = 0.f, weight = 0.f;
+    } m_helmetBonus;
 public:
     void SetInsulation(float chemical, float shock, float radiation)
     {
@@ -40,8 +46,9 @@ public:
 	float GetBoneArmor(s16 element);
 	float EffectiveBoneArmor(s16 element);
 	void SetPlateState(float armor, float weightDelta);
+	void SetHelmetUpgrades(LPCSTR upgrades);
 	void SetLayerProtection(float wound, float explosion);
-	float Weight() const override { return inherited::Weight() + m_plateWeightDelta; }
+	float Weight() const override { return inherited::Weight() + m_plateWeightDelta + m_helmetBonus.weight; }
 
 	float HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type);
 

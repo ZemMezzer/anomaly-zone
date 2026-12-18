@@ -29,7 +29,6 @@
     <string id="zb_detach"><text>Remove helmet</text></string>
     <string id="zb_attach"><text>Install helmet</text></string>
     <string id="zb_shell_descr"><text>Rigid helmet shell.</text></string>
-    <string id="zb_lenses_descr"><text>Replacement lenses for helmets and gas masks. Replace them in the field or fix minor damage with an emergency armor repair kit.</text></string>
+    <string id="zb_lenses_descr"><text>Replacement lenses for helmets and gas masks. Replace them in the field or use a quick repair kit for minor damage.</text></string>
     <string id="zb_occupied"><text>Take off your helmet first.</text></string>
-    <string id="zb_upgraded"><text>An unmodified exo helmet is required.</text></string>
 </string_table>

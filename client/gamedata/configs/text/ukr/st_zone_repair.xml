@@ -1,51 +1,44 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
+    <string id="st_zone_sharpening_stones_descr">
+        <text>Точильні камені відновлюють різальну крайку ножів і сокир навіть за повного зносу.</text>
+    </string>
     <string id="st_zone_gun_oil">
         <text>Збройове мастило</text>
     </string>
     <string id="st_zone_gun_oil_descr">
-        <text>Мастило для догляду за пістолетами, рушницями та гвинтівками після вилазки.</text>
+        <text>Мастило зменшує тертя й усуває незначний знос затвора, затворної рами та ударно-спускового механізму.</text>
     </string>
     <string id="st_zone_cleaning_kit_u">
         <text>Універсальний набір для чищення</text>
     </string>
     <string id="st_zone_cleaning_kit_u_descr">
-        <text>Щітки, йоржики та ганчірки для чищення пістолетів, рушниць і гвинтівок різних калібрів.</text>
+        <text>Видаляє нагар зі ствола й газової трубки та очищає затвор після стрільби.</text>
     </string>
     <string id="st_zone_toolkit_r5">
         <text>Ремкомплект для зброї</text>
     </string>
     <string id="st_zone_toolkit_r5_descr">
-        <text>Польовий ремонт зброї. На верстаті використовується для встановлення поліпшень.</text>
+        <text>Дозволяє відновити навіть повністю зношені деталі вогнепальної зброї. Деталі можна ремонтувати у зброї або окремо.</text>
     </string>
     <string id="st_zone_armor_repair_fa">
-        <text>Набір екстреного ремонту броні</text>
+        <text>Набір швидкого ремонту</text>
     </string>
     <string id="st_zone_armor_repair_fa_descr">
-        <text>Клей, латки й армована стрічка для дрібного ремонту тканин і захисного скла.</text>
+        <text>Усуває дрібні пошкодження захисного скла, хімзахисної тканини, електроізоляції та радіаційного захисту.</text>
     </string>
     <string id="st_zone_sewing_kit_b">
         <text>Швейний набір</text>
     </string>
     <string id="st_zone_sewing_kit_b_descr">
-        <text>Дозволяє зашити тканину зі станом понад 10%.</text>
-    </string>
-    <string id="st_zone_medium_repair_kit">
-        <text>Ремкомплект для броні</text>
-    </string>
-    <string id="st_zone_medium_repair_kit_descr">
-        <text>Ремонт тканин у полі та захисних шарів на верстаті.</text>
+        <text>Дозволяє зашити звичайну й особливу тканину, посилений текстиль і підкладку шолома. Надто зношену тканину доведеться замінити.</text>
     </string>
     <string id="st_zone_helmet_repair_kit">
-        <text>Ремкомплект для шоломів</text>
+        <text>Ремкомплект спорядження</text>
     </string>
     <string id="st_zone_helmet_repair_kit_descr">
-        <text>Для ремонту корпусу шолома та вбудованого екзошолома. Лише на верстаті. Відновлює 25% міцності за одне застосування навіть за повного зносу.</text>
+        <text>Відновлює каркас екзоскелета, корпус шолома й вбудований екзошолом навіть за повного зносу. Для роботи потрібен верстат.</text>
     </string>
-    <string id="st_zone_exo_repair_kit">
-        <text>Ремкомплект для екзоскелетів</text>
-    </string>
-    <string id="st_zone_exo_repair_kit_descr">
-        <text>Для ремонту каркаса екзоскелета. Лише на верстаті. Відновлює 25% міцності за одне застосування навіть за повного зносу.</text>
-    </string>
+    <string id="st_zone_repair_min"><text>мінімальна міцність</text></string>
+    <string id="st_zone_repair_above"><text>потрібна міцність понад</text></string>
 </string_table>

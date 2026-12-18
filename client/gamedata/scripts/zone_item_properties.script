@@ -12,6 +12,23 @@ end
 
 local function compact_footer(obj, sec, str)
     local text = original_footer(obj, sec, str)
+    -- The stock footer rounds floats up, so even 0.80 can be displayed as 81%.
+    if sec and ini_sys:line_exist(sec,"repair_min_condition") then
+        local base=ini_sys:r_float_ex(sec,"repair_add_condition")
+        local _,pos=text:find(game.translate_string("st_itm_desc_repair_base_con")..":",1,true)
+        if base and pos then
+            local gain=math.floor(base*100+0.5)
+            text=text:sub(1,pos)..text:sub(pos+1):gsub("%d+%%",tostring(gain).."%%",1)
+        end
+        local min,exclusive=zone_gear.repair_threshold(sec)
+        local label=game.translate_string("st_itm_desc_repair_min_con")
+        local start,stop=text:find(label..":",1,true)
+        if start then
+            label=game.translate_string(exclusive and "st_zone_repair_above" or "st_zone_repair_min")
+            local tail=text:sub(stop+1):gsub("%d+%%",tostring(min).."%%",1)
+            text=text:sub(1,start-1)..label..":"..tail
+        end
+    end
     local title = game.translate_string("st_itm_desc_properties") .. ":"
     local first, last = text:find(title, 1, true)
     if first then

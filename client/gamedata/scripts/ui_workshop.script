@@ -426,8 +426,8 @@ function UIWorkshopRepair:ListPartScheme()
 end
 
 function UIWorkshopRepair:fits(part,sec)
-	if part.sec=="helm_exo" and part.con<0 then return not self.owner.field and sec==part.sec end
-	if part.con<0 or (self.owner.field and zone_gear.bench_tool(part.sec)) then return false end
+	if part.con<0 then return sec==part.sec and (sec=="helm_exo" or sec:find("^prt_w_")~=nil) end
+	if self.owner.field and zone_gear.bench_tool(part.sec) then return false end
 	if sec==part.sec then return not part.single and zone_gear.can_swap(sec,self.owner.field) end
 	return zone_gear.bench_matches(part.sec,sec)
 end
@@ -480,11 +480,17 @@ function UIWorkshopRepair:ListSpareParts()
 		local item=ci:IsShown() and cc:GetObj(idx)
 		if item then
 			local sec=item:section()
-			local con=math.floor(item:condition()*100+0.5)
-			for _,part in ipairs(self.parts) do
-				if part.sec==sec then
-					ci:Add_CustomText(con.."%",nil,nil,GetARGB(255,math.min(255,5*(100-con)),math.min(255,5*con),50),GetFontSmall())
-					break
+			if IsItem("multiuse",sec) then
+				local uses=utils_item.get_item_remaining_uses(item)
+				ci:Add_CustomText(tostring(uses),nil,nil,GetARGB(255,110,195,220),GetFontSmall())
+			else
+				ci:Add_CustomText(nil)
+				local con=math.floor(item:condition()*100+0.5)
+				for _,part in ipairs(self.parts) do
+					if part.sec==sec then
+						ci:Add_CustomText(con.."%",nil,nil,GetARGB(255,math.min(255,5*(100-con)),math.min(255,5*con),50),GetFontSmall())
+						break
+					end
 				end
 			end
 		end
@@ -493,12 +499,13 @@ function UIWorkshopRepair:ListSpareParts()
 	local msg=""
 	if next(self.new_con) then
 		msg=game.translate_string("zb_return")
-	elseif part and part.sec=="helm_exo" and not self.owner.field and ini_sys:line_exist("az_detachable",obj:section()) then
+	elseif part and part.sec=="helm_exo" and ini_sys:line_exist("az_detachable",obj:section()) then
 		self.btn_swap:TextControl():SetTextST(part.con<0 and "zb_attach" or "zb_detach")
 		self.btn_swap:Enable(part.con>=0)
 	elseif part and self.owner.field and zone_gear.bench_tool(part.sec) then
 		msg=""
 	elseif part and part.con<0 then
+		self.btn_swap:TextControl():SetTextST("zb_apply")
 		msg=game.translate_string("st_gear_weapon_empty")
 	elseif part and part.con>=100 then
 		msg=game.translate_string("zb_full")
@@ -526,10 +533,14 @@ function UIWorkshopRepair:ReplacePart()
 	local part=slot and self.parts[slot]
 	if not part or not self:fits(part,sec) then return end
 	self.highlight_btn=slot
-	if sec=="helm_exo" and part.sec==sec then
+	if part.con<0 and part.sec==sec then
 		if next(self.new_con) then return end
 		self:ListSpareParts()
 		self.attach_id=item:id()
+		if sec:find("^prt_w_") then
+			self.info_text:SetText("")
+			self.itm_con[slot]:SetText(math.floor(item:condition()*100+0.5).."%")
+		end
 		self.CC.parts:On_Select(self.CC.parts:GetCell_ID(self.attach_id,true))
 		self.btn_swap:Enable(true)
 		return
@@ -577,14 +588,21 @@ function UIWorkshopRepair:Repair()
 	local part=self.parts[self.selected_btn]
 	local kit=self.kit and level.object_by_id(self.kit)
 	if not (obj and part and kit) then return end
-	local spent=zone_gear.uses_charge(kit:section()) and utils_item.get_item_remaining_uses(kit)<=1 and self.kit or nil
+	local spent=utils_item.get_item_remaining_uses(kit)<=1 and self.kit or nil
 	if zone_gear.bench_repair(obj,part.key,kit,self.owner.field) then self:RefreshAfterService(spent) end
 end
 
 function UIWorkshopRepair:Swap()
 	local obj=self.CC.inventory:GetCell_Selected(true)
 	local part=self.parts[self.selected_btn]
-	if obj and part and part.sec=="helm_exo" and not self.owner.field and not next(self.new_con) then
+	if obj and part and part.con<0 and self.attach_id and not next(self.new_con) and zone_gear.weapon_list(obj) then
+		local spare=level.object_by_id(self.attach_id)
+		if spare and zone_gear.fit_weapon_part(obj,spare,self.selected_btn) then
+			self:RefreshAfterService(self.attach_id)
+		end
+		return
+	end
+	if obj and part and part.sec=="helm_exo" and not next(self.new_con) then
 		local helmet=self.attach_id and level.object_by_id(self.attach_id)
 		if (part.con<0) ~= (helmet~=nil) then return end
 		local ok,reason,returned_id=zone_gear.toggle_helmet(obj,helmet)
@@ -602,7 +620,7 @@ function UIWorkshopRepair:Swap()
 		local p=self.parts[i]
 		local spare=level.object_by_id(r.id)
 		if not spare or not spare:parent() or spare:parent():id()~=db.actor:id() or spare:section()~=p.sec
-			or not zone_gear.can_swap(p.sec,self.owner.field) or data[p.key]~=p.con or swaps[r.id]
+			or p.con<0 or not zone_gear.can_swap(p.sec,self.owner.field) or data[p.key]~=p.con or swaps[r.id]
 			or math.floor(spare:condition()*100+0.5)~=r.con then return end
 		swaps[r.id]={item=spare,key=p.key,con=r.con}
 	end
@@ -614,7 +632,7 @@ function UIWorkshopRepair:Swap()
 	end
 	local total,count=0,0
 	for k,v in pairs(data) do
-		if k~=sec and not (k=="helm_exo" and v<0) then total,count=total+v,count+1 end
+		if k~=sec and not (k=="helm_exo" and v<0) then total,count=total+math.max(0,v),count+1 end
 	end
 	data[sec]=math.ceil(total/count)
 	item_parts.set_parts_con(obj:id(),data)

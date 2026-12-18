@@ -27,10 +27,8 @@ local function create(menu,weapon)
     local root=xml:InitFrame("panel",menu.trash)
     local width=wide and 375 or 340
     root:SetWndSize(vector2():set(width,768))
-    if weapon then
-        local back=xml:InitStatic("back",root)
-        back:SetWndSize(vector2():set(width-16,748))
-    end
+    local back=xml:InitStatic("back",root)
+    back:SetWndSize(vector2():set(width-16,748))
     local body=xml:InitStatic("body",root)
     local start=(width-320)/2
     body:SetWndPos(vector2():set(start,0))
@@ -41,7 +39,6 @@ local function create(menu,weapon)
     p.status=text("status")
     p.weapon=weapon
     p.top=weapon and 112 or 244
-    if not weapon then text("help"):SetText(tr("help")) end
     local stats={"fire_wound","wound","explosion"}
     for i=1,weapon and 5 or 3 do
         if not weapon then

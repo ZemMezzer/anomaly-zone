@@ -1,51 +1,44 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
+    <string id="st_zone_sharpening_stones_descr">
+        <text>Точильные камни восстанавливают режущую кромку ножей и топоров даже при полном износе.</text>
+    </string>
     <string id="st_zone_gun_oil">
         <text>Оружейная смазка</text>
     </string>
     <string id="st_zone_gun_oil_descr">
-        <text>Масло для ухода за пистолетами, дробовиками и винтовками. Помогает устранить лёгкий износ после вылазки.</text>
+        <text>Смазка уменьшает трение и помогает устранить небольшой износ затвора, затворной рамы и ударно-спускового механизма.</text>
     </string>
     <string id="st_zone_cleaning_kit_u">
         <text>Универсальный чистящий набор</text>
     </string>
     <string id="st_zone_cleaning_kit_u_descr">
-        <text>Набор щёток, ершей и ветоши для чистки оружия разных калибров. Подходит для пистолетов, дробовиков и винтовок.</text>
+        <text>Удаляет нагар из ствола и газовой трубки, очищает затвор. Подходит для обслуживания оружия после стрельбы.</text>
     </string>
     <string id="st_zone_toolkit_r5">
         <text>Оружейный ремкомплект</text>
     </string>
     <string id="st_zone_toolkit_r5_descr">
-        <text>Полевой ремонт оружия. На верстаке используется для установки улучшений.</text>
+        <text>Позволяет восстановить даже полностью изношенные детали огнестрельного оружия. Детали можно чинить прямо в оружии или по отдельности.</text>
     </string>
     <string id="st_zone_armor_repair_fa">
-        <text>Набор экстренного ремонта брони</text>
+        <text>Набор быстрой починки</text>
     </string>
     <string id="st_zone_armor_repair_fa_descr">
-        <text>Клей, заплаты и армированная лента для мелкого ремонта тканей и защитных стёкол.</text>
+        <text>Устраняет мелкие повреждения защитных стёкол, химзащитной ткани, электроизоляции и радиационной защиты.</text>
     </string>
     <string id="st_zone_sewing_kit_b">
         <text>Швейный набор</text>
     </string>
     <string id="st_zone_sewing_kit_b_descr">
-        <text>Подходит для подшивки ткани с состоянием выше 10%.</text>
-    </string>
-    <string id="st_zone_medium_repair_kit">
-        <text>Ремкомплект брони</text>
-    </string>
-    <string id="st_zone_medium_repair_kit_descr">
-        <text>Для ремонта тканей в полевых условиях и защитных слоёв на верстаке.</text>
+        <text>Позволяет зашить обычную и особую ткань, усиленный текстиль и подкладку шлема. Сильно изношенную ткань придётся заменить.</text>
     </string>
     <string id="st_zone_helmet_repair_kit">
-        <text>Ремкомплект шлемов</text>
+        <text>Ремкомплект снаряжения</text>
     </string>
     <string id="st_zone_helmet_repair_kit_descr">
-        <text>Для ремонта корпуса шлема и встроенного экзошлема. Только на верстаке. Восстанавливает 25% прочности за применение даже при полном износе.</text>
+        <text>Восстанавливает каркас экзоскелета, корпус шлема и встроенный экзошлем даже при полном износе. Для работы нужен верстак.</text>
     </string>
-    <string id="st_zone_exo_repair_kit">
-        <text>Ремкомплект экзоскелетов</text>
-    </string>
-    <string id="st_zone_exo_repair_kit_descr">
-        <text>Для ремонта каркаса экзоскелета. Только на верстаке. Восстанавливает 25% прочности за применение даже при полном износе.</text>
-    </string>
+    <string id="st_zone_repair_min"><text>минимальная прочность</text></string>
+    <string id="st_zone_repair_above"><text>требуется прочность выше</text></string>
 </string_table>

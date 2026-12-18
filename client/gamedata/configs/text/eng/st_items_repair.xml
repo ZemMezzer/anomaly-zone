@@ -9,18 +9,6 @@
 	<string id="st_sharpening_stones">
 		<text>Three-piece sharpening stone set</text>
 	</string>
-	<string id="st_sharpening_stones_descr">
-		<text>\n \n
-		%c[ui_gray_2]COMPATIBILITY:\n \n
-		%c[d_orange] • %c[ui_gray_2] suited for knives and blades\n \n
-		%c[ui_gray_1]Blunt knives and tools? It doesn't have to be that way. Super-practical 3 piece grindstone set for everyone, packed in a nice polyester bag. No more loose grindstone, sliding about in drawers, scratching everything - no, everything is now in its place. For perfect sharpening, three important grains for pre-grinding, sharpening and for the subsequent stripping of the blade are integrated in the set, so you can achieve a razor-sharp cutting edge.\n \n
-		%c[ui_gray_3]PROPERTIES:\n
-		%c[d_blue] • %c[ui_gray_2] technological item\n
-		%c[d_blue] • %c[ui_gray_2] toolkit\n
-		%c[d_blue] • %c[ui_gray_2] high quality\n
-		%c[d_orange] • %c[ui_gray_2] usable for repairing equipment\n
-		</text>
-	</string>
 
 
 
@@ -104,38 +92,8 @@
 
 
 
-	<string id="st_leatherman_tool">
-		<text>Multitool</text>
-	</string>
-	<string id="st_leatherman_tool_descr">
-		<text>A multitool for repairing removed weapon parts. Works on strikers, trigger mechanisms, handguards and ejectors.</text>
-	</string>
 
-	<string id="st_rasp_tool">
-		<text>File</text>
-	</string>
-	<string id="st_rasp_tool_descr">
-		<text>A file, used to restore weapon parts such as a worn or rusty barrel or breech head.\n \n
-		%c[ui_gray_3]PROPERTIES:\n
-		%c[d_blue] • %c[ui_gray_2] technological item\n
-		%c[d_blue] • %c[ui_gray_2] toolkit\n
-		%c[d_blue] • %c[ui_gray_2] high quality\n
-		%c[d_orange] • %c[ui_gray_2] usable for weapon parts maintenance\n
-		</text>
-	</string>
 
-	<string id="st_ramrod_tool">
-		<text>Ramrod</text>
-	</string>
-	<string id="st_ramrod_tool_descr">
-		<text>An old ramrod consisting of three composite wooden parts, used to restore parts such as worn or rusty barrels and gas tubes.\n \n
-		%c[ui_gray_3]PROPERTIES:\n
-		%c[d_blue] • %c[ui_gray_2] technological item\n
-		%c[d_blue] • %c[ui_gray_2] toolkit\n
-		%c[d_blue] • %c[ui_gray_2] high quality\n
-		%c[d_orange] • %c[ui_gray_2] usable for weapon parts maintenance\n
-		</text>
-	</string>
 
 
 </string_table>

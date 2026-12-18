@@ -29,4 +29,16 @@
     <string id="st_zone_harness_desc"><text>Підігнані за зростом лямки рівномірно розподіляють вагу та зменшують витрати витривалості під час руху.</text></string>
     <string id="st_zone_joints"><text>Еластичні з’єднання</text></string>
     <string id="st_zone_joints_desc"><text>Вставки на згинах зменшують опір тканини під час руху та пришвидшують відновлення витривалості.</text></string>
+    <string id="st_zone_helm_air_name"><text>Дихальні фільтри</text></string>
+    <string id="st_zone_helm_air_desc"><text>Фільтри полегшують дихання. Витривалість витрачається повільніше й швидше відновлюється.</text></string>
+    <string id="st_zone_helm_rad_name"><text>Радіаційне екранування</text></string>
+    <string id="st_zone_helm_rad_desc"><text>Екранувальний шар зменшує вплив радіації.</text></string>
+    <string id="st_zone_helm_chem_name"><text>Хімічно стійке покриття</text></string>
+    <string id="st_zone_helm_chem_desc"><text>Покриття захищає від хімічних опіків і сповільнює зношування спорядження в агресивному середовищі.</text></string>
+    <string id="st_zone_helm_psi_name"><text>Псі-екранування</text></string>
+    <string id="st_zone_helm_psi_desc"><text>Екранувальні вставки послаблюють псі-вплив.</text></string>
+    <string id="st_zone_helm_lining_name"><text>Термостійка підкладка</text></string>
+    <string id="st_zone_helm_lining_desc"><text>Поліпшує захист від опіків і сповільнює зношування спорядження під час сильного нагрівання.</text></string>
+    <string id="st_zone_helm_face_name"><text>Термостійкий захист обличчя</text></string>
+    <string id="st_zone_helm_face_desc"><text>Поліпшує захист від опіків і сповільнює зношування спорядження під час сильного нагрівання.</text></string>
 </string_table>

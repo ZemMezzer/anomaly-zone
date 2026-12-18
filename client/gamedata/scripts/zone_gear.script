@@ -40,9 +40,22 @@ local function apply(obj, stock, slots)
     local suit = obj:cast_CustomOutfit()
     local sec=obj:section()
     if suit and suit.SetExoHelmetDetached and owned(obj) and ini_sys:line_exist("az_detachable",sec) then
-        local detached=(se_load_var(obj:id(),nil,"parts") or {}).helm_exo==-1
+        local helmet=(se_load_var(obj:id(),nil,"parts") or {}).helm_exo
+        local detached=helmet==-1
         if detached then weight=weight-ini_sys:r_float_ex("helm_exo","inv_weight") end
         suit:SetExoHelmetDetached(detached)
+        if suit.SetHelmetUpgrades then
+            local upgrades=not detached and se_load_var(obj:id(),nil,"zone_helmet_upgrades")
+            if helmet==0 and upgrades then
+                -- Disabled upgrades still contribute mass while fitted.
+                for _,id in ipairs(upgrades) do
+                    local section=ini_sys:r_string_ex(id,"section")
+                    if section then weight=weight+(ini_sys:r_float_ex(section,"inv_weight") or 0) end
+                end
+                upgrades=nil
+            end
+            suit:SetHelmetUpgrades(upgrades and table.concat(upgrades,",") or "")
+        end
         local open=ini_sys:r_string_ex("az_detachable",sec)
         local current=obj:get_visual_name()
         if detached and current~=open then obj:set_visual_name(open,false)
@@ -437,7 +450,27 @@ check_slot=function(obj)
     end)
 end
 
+-- The stock mask effect falls back to the outfit when the head slot is empty.
+-- Filter that fallback only, so the effect also clears its shader and fog state.
+local mask_view={}
+function mask_view:alive() return self.actor:alive() end
+function mask_view:item_in_slot(slot) return self.actor:item_in_slot(slot) end
+function mask_view:get_current_outfit()
+    local obj=self.actor:get_current_outfit()
+    if obj and ini_sys:line_exist("az_detachable",obj:section()) then
+        local parts=se_load_var(obj:id(),nil,"parts")
+        if parts and parts.helm_exo==missing then return nil end
+    end
+    return obj
+end
+
 function on_game_start()
+    local update_mask=actor_effects.Update_Mask
+    function actor_effects.Update_Mask(actor)
+        mask_view.actor=actor
+        update_mask(mask_view)
+        mask_view.actor=nil
+    end
     RegisterScriptCallback("actor_on_weapon_before_fire",prevent_fire)
     RegisterScriptCallback("actor_on_weapon_fired",remember_shot)
     RegisterScriptCallback("actor_on_update",check_burst)
@@ -450,6 +483,11 @@ function on_game_start()
     RegisterScriptCallback("actor_on_before_hit",hit_plate)
     local describe = ui_item.item_description
     function ui_item.item_description(obj,str)
+        -- A repair changes remaining uses without changing the cached item ID.
+        local sec=obj:section()
+        if IsItem("multiuse",sec) and ini_sys:line_exist(sec,"repair_min_condition") then
+            return ui_item.build_desc_footer(obj,sec,ui_item.build_desc_header(obj,sec,str))
+        end
         return describe(obj,str) .. description(obj)
     end
 end
@@ -457,26 +495,34 @@ end
 -- Keep component state on the item, alongside the engine condition snapshot.
 local frame = "prt_o_support_1"
 local special = {
-    prt_o_retardant_2="medium_repair_kit", prt_o_retardant_7="medium_repair_kit",
-    prt_o_retardant_9="medium_repair_kit", [frame]="exo_repair_kit",
+    [frame]="helmet_repair_kit",
     az_helm_shell="helmet_repair_kit", helm_exo="helmet_repair_kit"
 }
-local reusable = {leatherman_tool=true,rasp_tool=true,ramrod_tool=true}
 local compatibility = {
     gun_oil={bolt=true,bolt_carrier=true,trigger_components=true},
     cleaning_kit_u={barrel=true,gas_tube=true,bolt=true},
     toolkit_r5={striker=true,barrel=true,gas_tube=true,bolt=true,bolt_carrier=true,trigger_components=true,forearm=true,ejector=true},
-    rasp_tool={bolt=true,bolt_carrier=true,gas_tube=true},
-    ramrod_tool={barrel=true,gas_tube=true},
-    leatherman_tool={striker=true,trigger_components=true,forearm=true,ejector=true}
 }
-local limits = {barrel=30,bolt=20,bolt_carrier=20}
 local function mean(data,sec)
     local sum,n = 0,0
     for k,v in pairs(data) do
         if k~=sec and not (k=="helm_exo" and v==missing) then sum=sum+math.max(0,v) n=n+1 end
     end
     return n>0 and math.ceil(sum/n) or data[sec]
+end
+
+-- Reapply paid upgrades without charging for them again.
+function restore_upgrades(obj,upgrades)
+    if not upgrades or #upgrades==0 then return end
+    local force=inventory_upgrades.force_upgrade
+    inventory_upgrades.force_upgrade=true
+    local ok,err=pcall(function()
+        for _,u in ipairs(upgrades) do
+            if not obj:has_upgrade(u) then obj:install_upgrade(u) end
+        end
+    end)
+    inventory_upgrades.force_upgrade=force
+    if not ok then error(err) end
 end
 
 function evaluate(obj)
@@ -491,6 +537,7 @@ function evaluate(obj)
         local transfer=se_load_var(obj:id(),nil,"zone_helmet_transfer")
         if transfer then
             se_save_var(obj:id(),nil,"zone_helmet_transfer",nil)
+            restore_upgrades(obj,transfer.upgrades)
             obj:set_condition(transfer.condition/100)
             if transfer.parts then item_parts.set_parts_con(obj:id(),transfer.parts) end
         end
@@ -595,12 +642,12 @@ function toggle_helmet(obj,helmet)
         if not owned(helmet) or helmet:section()~="helm_exo" then return end
         local worn=db.actor:item_in_slot(12)
         if worn and (worn:id()==helmet:id() or (db.actor:item_in_slot(7) and db.actor:item_in_slot(7):id()==obj:id())) then return false,"zb_occupied" end
-        local upgraded=false
-        helmet:iterate_installed_upgrades(function() upgraded=true return false end)
-        if upgraded then return false,"zb_upgraded" end
         local saved=evaluate(helmet)
+        local upgrades={}
+        helmet:iterate_installed_upgrades(function(u) upgrades[#upgrades+1]=u return false end)
         if not saved or not consume_component(helmet) then return end
         se_save_var(obj:id(),nil,"zone_helmet_parts",saved)
+        se_save_var(obj:id(),nil,"zone_helmet_upgrades",#upgrades>0 and upgrades or nil)
         data.helm_exo=saved.helm_exo
     else
         if helmet then return end
@@ -608,7 +655,9 @@ function toggle_helmet(obj,helmet)
         if not se then return end
         returned_id=se.id
         local saved=se_load_var(obj:id(),nil,"zone_helmet_parts")
-        se_save_var(se.id,nil,"zone_helmet_transfer",{condition=data.helm_exo,parts=saved})
+        local upgrades=se_load_var(obj:id(),nil,"zone_helmet_upgrades")
+        se_save_var(se.id,nil,"zone_helmet_transfer",{condition=data.helm_exo,parts=saved,upgrades=upgrades})
+        se_save_var(obj:id(),nil,"zone_helmet_upgrades",nil)
         se_save_var(obj:id(),nil,"zone_helmet_parts",nil)
         data.helm_exo=missing
     end
@@ -687,22 +736,6 @@ function fit_weapon_part(obj,part,index)
     end
 end
 
-local sewing_tools = {sewing_kit_b=true,armor_repair_fa=true,medium_repair_kit=true}
-
-local function improve(part,con,tool,amount)
-    if special[part] or plates[part] then return con end
-    if fabric[part] then
-        if not sewing_tools[tool] then return con end
-        if con<=10 then return con end
-    else
-        local kind=ini_sys:r_string_ex(part,"repair_type")
-        if not (compatibility[tool] and compatibility[tool][kind]) then return con end
-        if con<=(limits[kind] or 10) then return con end
-        if kind=="barrel" and tool=="ramrod_tool" then return math.max(con,math.min(90,con+amount)) end
-    end
-    return math.min(100,con+amount)
-end
-
 -- Component conditions are integers. Keep hundredths on the item and
 -- only advance them when the repair actually succeeds.
 local function repair_gain(obj,base)
@@ -716,7 +749,7 @@ local function save_gain(obj,carry)
 end
 
 function consume(tool)
-    if not reusable[tool:section()] then utils_item.discharge(tool) end
+    utils_item.discharge(tool)
 end
 
 function bench_tool(part)
@@ -733,7 +766,7 @@ end
 function repair_target(obj)
     if not owned(obj) then return false end
     local sec=obj:section()
-    if fabric[sec] or sec=="az_helm_lenses" then return true end
+    if fabric[sec] or insulated[sec] or sec=="az_helm_lenses" then return true end
     if sec:find("^prt_w_") then return ini_sys:r_string_ex(sec,"repair_type")~="spring" end
     if not (IsWeapon(obj) or IsHeadgear(obj) or IsOutfit(obj)) then return false end
     return has_scheme(obj)~=nil or direct[ini_sys:r_string_ex(sec,"repair_type")]~=nil
@@ -752,19 +785,20 @@ function repair_rows(obj)
 end
 
 function can_swap(part,field)
-    return part=="az_helm_lenses" or fabric[part] or (not field and special[part]=="medium_repair_kit")
+    return part:find("^prt_w_")~=nil or part=="az_helm_lenses" or fabric[part] or (not field and insulated[part])
 end
 
 function bench_matches(part,tool)
     if special[part] then return special[part]==tool end
-    if fabric[part] then return sewing_tools[tool] end
+    if fabric[part] then return tool=="sewing_kit_b" end
+    if insulated[part] then return tool=="armor_repair_fa" end
     local kind=ini_sys:r_string_ex(part,"repair_type")
     if part:find("^prt_w_") then return compatibility[tool] and compatibility[tool][kind] end
     return direct[kind]==tool
 end
 
-local tools={"sewing_kit_b","armor_repair_fa","medium_repair_kit","helmet_repair_kit","exo_repair_kit",
-    "gun_oil","cleaning_kit_u","toolkit_r5","rasp_tool","ramrod_tool","leatherman_tool","sharpening_stones"}
+local tools={"sewing_kit_b","armor_repair_fa","helmet_repair_kit",
+    "gun_oil","cleaning_kit_u","toolkit_r5","sharpening_stones"}
 
 function tools_for(part)
     local result={}
@@ -774,18 +808,18 @@ function tools_for(part)
     return result
 end
 
-function uses_charge(sec)
-    return not reusable[sec]
+function repair_threshold(tool)
+    local min=ini_sys:r_float_ex(tool,"repair_min_condition") or 0
+    return math.floor(min*100+0.5),tool=="sewing_kit_b"
 end
 
 function bench_gain(obj,part,con,tool,field)
     if con<0 or (field and special[part]) or con>=100 or not bench_matches(part,tool) then return 0 end
-    local min=ini_sys:r_float_ex(tool,"repair_min_condition") or 0
-    if not reusable[tool] and tool~="sewing_kit_b" and con<math.floor(min*100+0.5) then return 0 end
+    local min,exclusive=repair_threshold(tool)
+    if con<min or (exclusive and con==min) then return 0 end
     local base=ini_sys:r_float_ex(tool,"repair_add_condition") or 0
     local gain,carry=repair_gain(obj,math.floor(base*100+0.5))
-    if special[part] or direct[ini_sys:r_string_ex(part,"repair_type")] then return math.min(100-con,gain),carry end
-    return improve(part,con,tool,gain)-con,carry
+    return math.min(100-con,gain),carry
 end
 
 function bench_repair(obj,key,tool,field)
@@ -810,6 +844,7 @@ function bench_repair(obj,key,tool,field)
     obj:set_condition(data[sec]/100)
     save_gain(obj,carry)
     refresh_layers(obj,data)
+    if key=="helm_exo" then sync(obj) end
     consume(tool)
     return true
 end

@@ -1,51 +1,44 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
+    <string id="st_zone_sharpening_stones_descr">
+        <text>Sharpening stones restore the cutting edge of knives and axes, even when fully worn.</text>
+    </string>
     <string id="st_zone_gun_oil">
         <text>Gun oil</text>
     </string>
     <string id="st_zone_gun_oil_descr">
-        <text>Lubricant for routine maintenance of pistols, shotguns and rifles after a trip into the Zone.</text>
+        <text>Reduces friction and repairs minor wear on the bolt, bolt carrier and trigger assembly.</text>
     </string>
     <string id="st_zone_cleaning_kit_u">
         <text>Universal cleaning kit</text>
     </string>
     <string id="st_zone_cleaning_kit_u_descr">
-        <text>Brushes, bore cleaners and patches for pistols, shotguns and rifles of all calibres.</text>
+        <text>Removes carbon deposits from the barrel and gas tube and cleans the bolt after firing.</text>
     </string>
     <string id="st_zone_toolkit_r5">
         <text>Weapon repair kit</text>
     </string>
     <string id="st_zone_toolkit_r5_descr">
-        <text>Field repairs for firearms. Also used to install upgrades at a workbench.</text>
+        <text>Restores even fully worn firearm components. Repair parts while installed or work on them separately.</text>
     </string>
     <string id="st_zone_armor_repair_fa">
-        <text>Emergency armour patch kit</text>
+        <text>Quick repair kit</text>
     </string>
     <string id="st_zone_armor_repair_fa_descr">
-        <text>Adhesive, patches and reinforced tape for minor repairs to fabrics and protective lenses.</text>
+        <text>Repairs minor damage to protective lenses, chemical-resistant fabric, electrical insulation and radiation shielding.</text>
     </string>
     <string id="st_zone_sewing_kit_b">
         <text>Sewing kit</text>
     </string>
     <string id="st_zone_sewing_kit_b_descr">
-        <text>Repairs fabric above 10% condition.</text>
-    </string>
-    <string id="st_zone_medium_repair_kit">
-        <text>Armour repair kit</text>
-    </string>
-    <string id="st_zone_medium_repair_kit_descr">
-        <text>Repairs fabric in the field and protective layers at a workbench.</text>
+        <text>Mends standard and special fabrics, reinforced textiles and helmet liners. Replace fabric that is too worn to stitch.</text>
     </string>
     <string id="st_zone_helmet_repair_kit">
-        <text>Helmet repair kit</text>
+        <text>Equipment repair kit</text>
     </string>
     <string id="st_zone_helmet_repair_kit_descr">
-        <text>Repairs helmet shells and integrated exo helmets. Workbench only. Restores 25% durability per use, even at zero durability.</text>
+        <text>Restores exoskeleton frames, helmet shells and integrated exo helmets, even when fully worn. Requires a workbench.</text>
     </string>
-    <string id="st_zone_exo_repair_kit">
-        <text>Exoskeleton repair kit</text>
-    </string>
-    <string id="st_zone_exo_repair_kit_descr">
-        <text>Repairs exoskeleton frames. Workbench only. Restores 25% durability per use, even at zero durability.</text>
-    </string>
+    <string id="st_zone_repair_min"><text>minimum condition</text></string>
+    <string id="st_zone_repair_above"><text>requires condition above</text></string>
 </string_table>

@@ -29,4 +29,16 @@
     <string id="st_zone_harness_desc"><text>Adjustable straps distribute the load and reduce stamina use while moving.</text></string>
     <string id="st_zone_joints"><text>Flexible joints</text></string>
     <string id="st_zone_joints_desc"><text>Flexible panels reduce movement resistance and improve stamina recovery.</text></string>
+    <string id="st_zone_helm_air_name"><text>Breathing filters</text></string>
+    <string id="st_zone_helm_air_desc"><text>The filters make breathing easier, reducing stamina drain and speeding up recovery.</text></string>
+    <string id="st_zone_helm_rad_name"><text>Radiation shielding</text></string>
+    <string id="st_zone_helm_rad_desc"><text>A shielding layer reduces radiation exposure.</text></string>
+    <string id="st_zone_helm_chem_name"><text>Chemical-resistant coating</text></string>
+    <string id="st_zone_helm_chem_desc"><text>The coating protects against chemical burns and slows equipment wear from corrosive substances.</text></string>
+    <string id="st_zone_helm_psi_name"><text>Psy shielding</text></string>
+    <string id="st_zone_helm_psi_desc"><text>Shielding inserts reduce the effects of psy attacks.</text></string>
+    <string id="st_zone_helm_lining_name"><text>Heat-resistant lining</text></string>
+    <string id="st_zone_helm_lining_desc"><text>Improves burn protection and slows equipment wear in extreme heat.</text></string>
+    <string id="st_zone_helm_face_name"><text>Heat-resistant face guard</text></string>
+    <string id="st_zone_helm_face_desc"><text>Improves burn protection and slows equipment wear in extreme heat.</text></string>
 </string_table>

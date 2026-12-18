@@ -154,10 +154,48 @@ void CCustomOutfit::Hit(float hit_power, ALife::EHitType hit_type)
 	{
 		if (hit_type == ALife::eHitTypeRadiation)
 			return;
+		const float wear = hit_type == ALife::eHitTypeChemicalBurn ? m_helmetBonus.chemicalWear :
+			(hit_type == ALife::eHitTypeBurn || hit_type == ALife::eHitTypeLightBurn) ? m_helmetBonus.burnWear : 0.f;
+		if (wear != 0.f)
+			immunity = _max(EPS, (immunity > 0.f ? immunity : 0.01f) + wear);
 		immunity = m_insulation.Wear(hit_type, hit_power, immunity, actor->conditions().TraitWear(false));
 	}
 	hit_power *= immunity;
 	ChangeCondition(-hit_power);
+}
+
+// Helmet upgrades are temporary. Never add them to the outfit's upgrade tree.
+void CCustomOutfit::SetHelmetUpgrades(LPCSTR upgrades)
+{
+	HelmetBonus next;
+	for (int i = 0, count = _GetItemCount(upgrades); i < count; ++i)
+	{
+		string256 id;
+		_GetItem(upgrades, i, id, sizeof(id));
+		if (!pSettings->line_exist(id, "section"))
+			continue;
+		LPCSTR section = pSettings->r_string(id, "section");
+		next.burn += READ_IF_EXISTS(pSettings, r_float, section, "burn_protection", 0.f);
+		next.chemical += READ_IF_EXISTS(pSettings, r_float, section, "chemical_burn_protection", 0.f);
+		next.radiation += READ_IF_EXISTS(pSettings, r_float, section, "radiation_protection", 0.f);
+		next.psi += READ_IF_EXISTS(pSettings, r_float, section, "telepatic_protection", 0.f);
+		next.recovery += READ_IF_EXISTS(pSettings, r_float, section, "power_restore_speed", 0.f);
+		next.powerLoss += READ_IF_EXISTS(pSettings, r_float, section, "power_loss", 0.f);
+		next.weight += READ_IF_EXISTS(pSettings, r_float, section, "inv_weight", 0.f);
+		if (pSettings->line_exist(section, "immunities_sect_add"))
+		{
+			LPCSTR wear = pSettings->r_string(section, "immunities_sect_add");
+			next.burnWear += READ_IF_EXISTS(pSettings, r_float, wear, "burn_immunity", 0.f);
+			next.chemicalWear += READ_IF_EXISTS(pSettings, r_float, wear, "chemical_burn_immunity", 0.f);
+		}
+	}
+
+	m_fPowerRestoreSpeed += next.recovery - m_helmetBonus.recovery;
+	m_fPowerLoss += next.powerLoss - m_helmetBonus.powerLoss;
+	const bool changed = next.weight != m_helmetBonus.weight;
+	m_helmetBonus = next;
+	if (changed && m_pInventory)
+		m_pInventory->CalcTotalWeight();
 }
 
 void CCustomOutfit::SetLayerProtection(float wound, float explosion)
@@ -173,7 +211,17 @@ float CCustomOutfit::GetDefHitTypeProtection(ALife::EHitType hit_type)
 		return _max(0.f, m_layerWound + (m_HitTypeProtection[hit_type] - m_stockWound) * GetCondition());
 	if (hit_type == ALife::eHitTypeExplosion && m_layerExplosion >= 0.f)
 		return _max(0.f, m_layerExplosion + (m_HitTypeProtection[hit_type] - m_stockExplosion) * GetCondition());
-	return m_HitTypeProtection[hit_type] * m_insulation.Factor(hit_type, GetCondition());
+	float protection = m_HitTypeProtection[hit_type];
+	switch (hit_type)
+	{
+	case ALife::eHitTypeBurn:
+	case ALife::eHitTypeLightBurn: protection += m_helmetBonus.burn; break;
+	case ALife::eHitTypeChemicalBurn: protection += m_helmetBonus.chemical; break;
+	case ALife::eHitTypeRadiation: protection += m_helmetBonus.radiation; break;
+	case ALife::eHitTypeTelepatic: protection += m_helmetBonus.psi; break;
+	default: break;
+	}
+	return protection * m_insulation.Factor(hit_type, GetCondition());
 }
 
 float CCustomOutfit::GetHitTypeProtection(ALife::EHitType hit_type, s16 element)

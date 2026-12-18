@@ -29,7 +29,6 @@
     <string id="zb_detach"><text>Снять шлем</text></string>
     <string id="zb_attach"><text>Установить шлем</text></string>
     <string id="zb_shell_descr"><text>Жёсткая основа шлема.</text></string>
-    <string id="zb_lenses_descr"><text>Сменный комплект для шлемов и противогазов. Стёкла можно заменить в полевых условиях или устранить мелкие повреждения набором экстренного ремонта брони.</text></string>
+    <string id="zb_lenses_descr"><text>Сменные стёкла для шлемов и противогазов. В поле их можно заменить или отремонтировать набором быстрой починки.</text></string>
     <string id="zb_occupied"><text>Сначала снимите надетый шлем.</text></string>
-    <string id="zb_upgraded"><text>Для установки нужен экзошлем без улучшений.</text></string>
 </string_table>
