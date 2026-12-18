@@ -1,0 +1,6 @@
+[ui_item]
+; Only the outfit faction row uses this yellow bullet in build_desc_footer.
+from_1 = "_str = _str .. clr_y .."
+to_1 = "-- retired outfit faction row"
+from_2 = "local helmet_avaliable = ini_sys:r_bool_ex"
+to_2 = "local helmet_avaliable = obj:cast_CustomOutfit().bIsHelmetAvaliable or ini_sys:r_bool_ex"

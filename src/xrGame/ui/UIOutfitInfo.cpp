@@ -247,7 +247,7 @@ void CUIOutfitInfo::UpdateInfo(CCustomOutfit* cur_outfit, CCustomOutfit* slot_ou
 		VERIFY(ikv);
 		u16 spine_bone = ikv->LL_BoneID("bip01_spine");
 
-		float cur = cur_outfit->GetBoneArmor(spine_bone) * cur_outfit->GetCondition();
+		float cur = cur_outfit->EffectiveBoneArmor(spine_bone);
 		//if(!cur_outfit->bIsHelmetAvaliable)
 		//{
 		//	spine_bone = ikv->LL_BoneID("bip01_head");
@@ -257,7 +257,7 @@ void CUIOutfitInfo::UpdateInfo(CCustomOutfit* cur_outfit, CCustomOutfit* slot_ou
 		if (slot_outfit)
 		{
 			spine_bone = ikv->LL_BoneID("bip01_spine");
-			slot = slot_outfit->GetBoneArmor(spine_bone) * slot_outfit->GetCondition();
+			slot = slot_outfit->EffectiveBoneArmor(spine_bone);
 			//if(!slot_outfit->bIsHelmetAvaliable)
 			//{
 			//	spine_bone = ikv->LL_BoneID("bip01_head");

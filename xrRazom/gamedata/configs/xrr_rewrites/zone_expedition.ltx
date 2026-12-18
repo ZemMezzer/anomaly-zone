@@ -21,7 +21,7 @@ from_1 = "opt_temp["other/localization"]"
 to_1 = "opt_temp["video/hud/localization"]"
 ; Register before init_opt_coder indexes the stock checkboxes.
 from_2 = "local function code_option(gr, id, num)"
-to_2 = "local function code_option(gr, id, num) if id=='video/player' and gr[#gr].id~='visor_damage' then table.insert(gr,{id='visor_damage',type='check',val=1,def=true}) end"
+to_2 = "local function code_option(gr, id, num) if id=='control/general' then for i=#gr,1,-1 do if gr[i].id=='disassembly_warning' then table.remove(gr,i) end end end if id=='video/player' and gr[#gr].id~='visor_damage' then table.insert(gr,{id='visor_damage',type='check',val=1,def=true}) end"
 ; Effects and Helmet share the video/player storage prefix. Reset only visible rows.
 from_3 = "if s_find(id,self.last_path) then"
 to_3 = "if s_find(id,self.last_path) and (self.last_path~='video/player' or self._Cap[s_gsub(id,_opt_,'_')]) then"
@@ -51,10 +51,13 @@ from_9 = "if (math.random() < (prev_health - actor.health)/2.5) then"
 to_9 = "end if zone_traits.roll_drop(impact_loss) then do"
 from_10 = "actor:drop_item(active_item)"
 to_10 = "zone_traits.impact_drop(actor,active_item)"
-
-[item_repair]
-from_1 = "clamp(self.con_val[1] + self.con_val[2] + self.con_val[3], 0, 100)"
-to_1 = "zone_traits.repair_target(obj_1,self.con_val[1],self.con_val[2]+self.con_val[3])"
+; Suspend breathing and visor fog until recovery ends.
+from_11 = "local run_play = 0"
+to_11 = "local run_play = 0 function stop_breathing() if breath_sound ~= 0 then breath_sound:stop() breath_sound = 0 end snd_tg = 0 run_play = 0 actor_speed_time = 0 end"
+from_12 = "if (not opt.enable_breathing_sound) then"
+to_12 = "if zone_freeplay.recovering() or (not opt.enable_breathing_sound) then"
+from_13 = "if (not opt.enable_breathing_fog) then"
+to_13 = "if zone_freeplay.recovering() or (not opt.enable_breathing_fog) then"
 
 ; Apply once to the combined continuous and event drain, including the psi screen.
 [item_device]

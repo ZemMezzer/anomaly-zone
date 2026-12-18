@@ -1,0 +1,9 @@
+[utils_item]
+from_1 = "local tool = upg_prop_tool[prop]"
+to_1 = "local tool = 'upgr_kit_^d'"
+from_2 = "return upg_prop_tool[prop]"
+to_2 = "return 'upgr_kit_^d'"
+
+[ui_item]
+from_1 = "local part_type = upgr_o and str_tbl.upgr_o or str_tbl.upgr_w"
+to_1 = "local part_type = game.translate_string('st_zone_kit_category')"

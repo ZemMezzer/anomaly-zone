@@ -2,6 +2,28 @@
 #include "CustomOutfit.h"
 #include "ActorHelmet.h"
 
+#include "inventory_space.h"
+#include "Inventory.h"
+#include "Actor.h"
+
+// Only the owner changes the integrated helmet. Remote avatars follow PLAYER_EQUIPPED.
+static bool SetExoHelmetDetached(CCustomOutfit* outfit, bool detached)
+{
+    if (!pSettings->line_exist("az_detachable", outfit->cNameSect().c_str()))
+        return false;
+    CActor* actor = smart_cast<CActor*>(outfit->H_Parent());
+    const bool worn = actor && actor->GetOutfit() == outfit;
+    if (!detached && worn && actor->inventory().ItemFromSlot(HELMET_SLOT))
+        return false;
+    if (outfit->bIsHelmetAvaliable != detached)
+    {
+        outfit->bIsHelmetAvaliable = detached;
+        if (worn && !detached)
+            outfit->ApplySkinModel(actor, true, false);
+    }
+    return true;
+}
+
 using namespace luabind;
 
 float GetDefHitTypeProtection_CurrentOutfit(CCustomOutfit* outfit, int hit_type)
@@ -45,8 +67,15 @@ void CCustomOutfit::script_register(lua_State *L)
 			.def("get_HitFracActor", &CCustomOutfit::get_HitFracActor)
 			.def("get_artefact_count", &CCustomOutfit::get_artefact_count)
 			.def("GetDefHitTypeProtection", &GetDefHitTypeProtection_CurrentOutfit)
+			.def("SetInsulation", &CCustomOutfit::SetInsulation)
+			.def("InsulationChanged", &CCustomOutfit::InsulationChanged)
+			.def("InsulationLeft", &CCustomOutfit::InsulationLeft)
 			.def("GetHitTypeProtection", &GetHitTypeProtection_CurrentOutfit)
 			.def("GetBoneArmor", &CCustomOutfit::GetBoneArmor)
+			.def("SetExoHelmetDetached", &SetExoHelmetDetached)
+			.def("SetHelmetUpgrades", &CCustomOutfit::SetHelmetUpgrades)
+			.def("SetPlateState", &CCustomOutfit::SetPlateState)
+			.def("SetLayerProtection", &CCustomOutfit::SetLayerProtection)
 		];
 }
 
@@ -64,6 +93,9 @@ void CHelmet::script_register(lua_State *L)
 			.def_readwrite("m_fBleedingRestoreSpeed", &CHelmet::m_fBleedingRestoreSpeed)
 			.def("get_HitFracActor", &CHelmet::get_HitFracActor)
 			.def("GetDefHitTypeProtection", &GetDefHitTypeProtection_CurrentHelmet)
+			.def("SetInsulation", &CHelmet::SetInsulation)
+			.def("InsulationChanged", &CHelmet::InsulationChanged)
+			.def("InsulationLeft", &CHelmet::InsulationLeft)
 			.def("GetHitTypeProtection", &GetHitTypeProtection_CurrentHelmet)
 			.def("GetBoneArmor", &CHelmet::GetBoneArmor)
 		];

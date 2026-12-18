@@ -42,11 +42,10 @@ function on_game_start()
     if _applied then return end
     _applied = true
 
-    gate_button(ui_workshop.UIWorkshopCraft,   "button_craft",   "Craft")
     gate_button(ui_workshop.UIWorkshopRepair,  "button_repair",  "Repair")
+    gate_button(ui_workshop.UIWorkshopRepair,  "button_swap",  "Swap")
     gate_button(ui_workshop.UIWorkshopUpgrade, "button_upgrade", "Upgrade")
     gate_button(item_cooking.UICook,           "btn_cook",       "OnCook")
-    gate_button(item_repair.UIRepair,          "btn_repair",     "OnRepair")
 
     if grok_artefacts_melter and grok_artefacts_melter.UIRepair then
         gate_button(grok_artefacts_melter.UIRepair, "btn_repair", "OnRepair")

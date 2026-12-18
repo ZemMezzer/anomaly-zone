@@ -1,0 +1,125 @@
+<w>
+<background x="0" y="0" width="1024" height="768">
+		<auto_static x="0" y="0" width="1024" height="768" stretch="1">
+			<texture x="0" y="0" width="1280" height="768">ui\ui_actor_main_menu_one</texture>
+		</auto_static>
+    </background>
+    <tab_size x="0" y="68" width="956" height="636" stretch="1"/>
+  <workshop>
+    <frame x="34" y="32" width="956" height="704" stretch="1"/>
+    <back x="0" y="0" width="956" height="704" stretch="1"><texture>ui\zone_workbench</texture>
+        <auto_static x="0" y="0" width="9" height="12" stretch="1"><texture x="0" y="0" width="12" height="12">ui\ui_actor_hint_wnd</texture></auto_static>
+        <auto_static x="9" y="0" width="938" height="3" stretch="1"><texture x="12" y="0" width="240" height="3">ui\ui_actor_hint_wnd</texture></auto_static>
+        <auto_static x="947" y="0" width="9" height="12" stretch="1"><texture x="252" y="0" width="12" height="12">ui\ui_actor_hint_wnd</texture></auto_static>
+        <auto_static x="0" y="12" width="2" height="680" stretch="1"><texture x="0" y="12" width="3" height="379">ui\ui_actor_hint_wnd</texture></auto_static>
+        <auto_static x="954" y="12" width="2" height="680" stretch="1"><texture x="258" y="12" width="6" height="379">ui\ui_actor_hint_wnd</texture></auto_static>
+        <auto_static x="0" y="692" width="9" height="12" stretch="1"><texture x="0" y="391" width="12" height="12">ui\ui_actor_hint_wnd</texture></auto_static>
+        <auto_static x="9" y="701" width="938" height="3" stretch="1"><texture x="12" y="400" width="240" height="3">ui\ui_actor_hint_wnd</texture></auto_static>
+        <auto_static x="947" y="692" width="9" height="12" stretch="1"><texture x="252" y="391" width="12" height="12">ui\ui_actor_hint_wnd</texture></auto_static>
+    </back>
+    <title x="28" y="19" width="230" height="42" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica18">zb_title</text></title>
+    <mode_track x="317" y="20" width="322" height="42" stretch="1"><texture>ui_inGame2_workshop_big_item_menu</texture></mode_track>
+    <btn_repair x="326" y="25" width="152" height="32" stretch="1"><text r="205" g="206" b="200" font="letterica16" align="c" vert_align="c">zb_repair</text><texture>ui_button_inv</texture></btn_repair>
+    <btn_upgrade x="478" y="25" width="152" height="32" stretch="1"><text r="205" g="206" b="200" font="letterica16" align="c" vert_align="c">zb_upgrade</text><texture>ui_button_inv</texture></btn_upgrade>
+    <btn_close x="798" y="25" width="128" height="32" stretch="1"><text font="letterica16" align="c">zb_close</text><texture>ui_button_ordinary</texture></btn_close>
+    <active_repair x="326" y="25" width="152" height="32" stretch="1"><text r="246" g="237" b="213" font="letterica16" align="c" vert_align="c">zb_repair</text><texture>ui_button_ordinary_h</texture></active_repair>
+    <active_upgrade x="478" y="25" width="152" height="32" stretch="1"><text r="246" g="237" b="213" font="letterica16" align="c" vert_align="c">zb_upgrade</text><texture>ui_button_ordinary_h</texture></active_upgrade>
+    <text_info x="26" y="544" width="530" height="68" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_info>
+  <repair>
+    <inventory x="14" y="0" width="278" height="536" stretch="1"><texture>ui_item_picker_frame</texture></inventory>
+    <cap_inv x="34" y="17" width="238" height="28" stretch="1"><text complex_mode="1" r="113" g="183" b="212" align="l" vert_align="c" font="letterica18">zb_gear</text></cap_inv>
+    <cont_inv x="34" y="54" width="242" height="461" stretch="1"/>
+    <item x="302" y="0" width="640" height="100" stretch="1"><texture>ui_item_picker_frame</texture></item>
+    <pic_item_r x="322" y="14" width="108" height="72" stretch="1"/>
+    <name x="444" y="10" width="396" height="78" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica18"></text></name>
+    <text_item_r_con x="836" y="24" width="80" height="50" stretch="1"><text complex_mode="1" r="113" g="183" b="212" align="r" vert_align="c" font="letterica18"></text></text_item_r_con>
+    <btn_swap x="574" y="560" width="172" height="32" stretch="1"><text font="letterica16" align="c">zb_swap</text><texture>ui_button_ordinary</texture></btn_swap>
+    <btn_repair x="756" y="560" width="172" height="32" stretch="1"><text font="letterica16" align="c">zb_fix</text><texture>ui_button_ordinary</texture></btn_repair>
+    <cap_parts x="314" y="105" width="600" height="28" stretch="1"><text complex_mode="1" r="113" g="183" b="212" align="l" vert_align="c" font="letterica16">zb_parts</text></cap_parts>
+    <pic_item_1_b x="302" y="139" width="316" height="76" stretch="1"><texture>ui_inGame2_workshop_big_item_menu</texture></pic_item_1_b>
+    <pic_item_selected_1 x="309" y="143" width="302" height="68" stretch="1"/>
+    <pic_item_1 x="311" y="148" width="50" height="58" stretch="1"/>
+    <text_item_1_name x="371" y="143" width="235" height="43" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_1_name>
+    <text_item_1_con x="371" y="185" width="230" height="24" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_1_con>
+    <inv_btn_part_1 x="309" y="143" width="302" height="68" stretch="1"><texture>ui_button_inv</texture></inv_btn_part_1>
+    <pic_item_2_b x="626" y="139" width="316" height="76" stretch="1"><texture>ui_inGame2_workshop_big_item_menu</texture></pic_item_2_b>
+    <pic_item_selected_2 x="633" y="143" width="302" height="68" stretch="1"/>
+    <pic_item_2 x="635" y="148" width="50" height="58" stretch="1"/>
+    <text_item_2_name x="695" y="143" width="235" height="43" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_2_name>
+    <text_item_2_con x="695" y="185" width="230" height="24" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_2_con>
+    <inv_btn_part_2 x="633" y="143" width="302" height="68" stretch="1"><texture>ui_button_inv</texture></inv_btn_part_2>
+    <pic_item_3_b x="302" y="219" width="316" height="76" stretch="1"><texture>ui_inGame2_workshop_big_item_menu</texture></pic_item_3_b>
+    <pic_item_selected_3 x="309" y="223" width="302" height="68" stretch="1"/>
+    <pic_item_3 x="311" y="228" width="50" height="58" stretch="1"/>
+    <text_item_3_name x="371" y="223" width="235" height="43" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_3_name>
+    <text_item_3_con x="371" y="265" width="230" height="24" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_3_con>
+    <inv_btn_part_3 x="309" y="223" width="302" height="68" stretch="1"><texture>ui_button_inv</texture></inv_btn_part_3>
+    <pic_item_4_b x="626" y="219" width="316" height="76" stretch="1"><texture>ui_inGame2_workshop_big_item_menu</texture></pic_item_4_b>
+    <pic_item_selected_4 x="633" y="223" width="302" height="68" stretch="1"/>
+    <pic_item_4 x="635" y="228" width="50" height="58" stretch="1"/>
+    <text_item_4_name x="695" y="223" width="235" height="43" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_4_name>
+    <text_item_4_con x="695" y="265" width="230" height="24" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_4_con>
+    <inv_btn_part_4 x="633" y="223" width="302" height="68" stretch="1"><texture>ui_button_inv</texture></inv_btn_part_4>
+    <pic_item_5_b x="302" y="299" width="316" height="76" stretch="1"><texture>ui_inGame2_workshop_big_item_menu</texture></pic_item_5_b>
+    <pic_item_selected_5 x="309" y="303" width="302" height="68" stretch="1"/>
+    <pic_item_5 x="311" y="308" width="50" height="58" stretch="1"/>
+    <text_item_5_name x="371" y="303" width="235" height="43" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_5_name>
+    <text_item_5_con x="371" y="345" width="230" height="24" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_5_con>
+    <inv_btn_part_5 x="309" y="303" width="302" height="68" stretch="1"><texture>ui_button_inv</texture></inv_btn_part_5>
+    <pic_item_6_b x="626" y="299" width="316" height="76" stretch="1"><texture>ui_inGame2_workshop_big_item_menu</texture></pic_item_6_b>
+    <pic_item_selected_6 x="633" y="303" width="302" height="68" stretch="1"/>
+    <pic_item_6 x="635" y="308" width="50" height="58" stretch="1"/>
+    <text_item_6_name x="695" y="303" width="235" height="43" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_6_name>
+    <text_item_6_con x="695" y="345" width="230" height="24" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica16"></text></text_item_6_con>
+    <inv_btn_part_6 x="633" y="303" width="302" height="68" stretch="1"><texture>ui_button_inv</texture></inv_btn_part_6>
+    <spare x="302" y="388" width="640" height="148" stretch="1"><texture>ui_item_picker_frame</texture></spare>
+    <cap_spare x="322" y="405" width="606" height="28" stretch="1"><text complex_mode="1" r="113" g="183" b="212" align="l" vert_align="c" font="letterica16">zb_spare</text></cap_spare>
+    <cont_part x="322" y="438" width="600" height="80" stretch="1"/>
+  </repair>
+  <upgrade>
+    <inventory x="14" y="0" width="278" height="536" stretch="1"><texture>ui_item_picker_frame</texture></inventory>
+    <cap_inv x="34" y="17" width="238" height="28" stretch="1"><text complex_mode="1" r="113" g="183" b="212" align="l" vert_align="c" font="letterica18">zb_gear</text></cap_inv>
+    <cont_inv x="34" y="54" width="242" height="356" stretch="1"/>
+    <item x="302" y="0" width="640" height="100" stretch="1"><texture>ui_item_picker_frame</texture></item>
+    <pic_item_r x="322" y="14" width="108" height="72" stretch="1"/>
+    <name x="444" y="10" width="396" height="78" stretch="1"><text complex_mode="1" r="222" g="219" b="203" align="l" vert_align="c" font="letterica18"></text></name>
+    <text_item_r_con x="836" y="24" width="80" height="50" stretch="1"><text complex_mode="1" r="113" g="183" b="212" align="r" vert_align="c" font="letterica18"></text></text_item_r_con>
+    <btn_upgrade x="756" y="560" width="172" height="32" stretch="1"><text font="letterica16" align="c">zb_apply</text><texture>ui_button_ordinary</texture></btn_upgrade>
+    <cap_tools x="30" y="421" width="240" height="24" stretch="1"><text complex_mode="1" r="113" g="183" b="212" align="l" vert_align="c" font="letterica16">zb_tools</text></cap_tools>
+    <tool_1 x="34" y="451" width="66" height="70" stretch="1"/>
+    <tool_2 x="116" y="451" width="66" height="70" stretch="1"/>
+    <tool_3 x="198" y="451" width="66" height="70" stretch="1"/>
+    <tree x="302" y="110" width="640" height="426" stretch="1"><texture>ui_item_picker_frame</texture></tree>
+<text_upgr_idx x="0" y="0" width="39" height="120">
+				<text complex_mode="1" r="200" g="200" b="200" align="c" vert_align="c" font="letterica18"/>
+			</text_upgr_idx>
+			<upgr_1 x="40" y="26" width="152" height="44" stretch="1"/>
+			<upgr_2 x="40" y="76" width="152" height="44" stretch="1"/>
+			<upgr_3 x="220" y="26" width="152" height="44" stretch="1"/>
+			<upgr_4 x="220" y="76" width="152" height="44" stretch="1"/>
+			<upgr_5 x="400" y="26" width="152" height="44" stretch="1"/>
+			<upgr_6 x="400" y="76" width="152" height="44" stretch="1"/>
+
+			<!-- Upgrade tamplate -->
+			<upgr>
+				<btn x="0" y="0" width="91" height="44">
+					<texture>ui_button_upgr</texture>
+				</btn>
+				<pic x="0" y="0" width="91" height="44"/>
+				<mask x="0" y="0" width="91" height="44"/>
+				<txt x="107" y="26" width="34" height="16">
+					<text complex_mode="1" r="150" g="150" b="150" align="r" vert_align="c" font="letterica16"/>
+				</txt>
+				<ico x="90" y="4" width="58" height="36"/>
+				<back x="81" y="0" width="71" height="44">
+					<texture>ui_inGame2_workshop_item_window_clean_s</texture>
+				</back>
+			</upgr>
+
+			<pic_upgr_form x="0" y="0" width="568" height="120" stretch="1"/>
+<scrollbar_upgr x="328" y="130" width="588" height="383" right_ident="0" left_ident="0" top_indent="0" bottom_indent="0" vert_interval="0" always_show_scroll="0"/>
+    <tool_tip x="20" y="358" width="266" height="62"><texture>ui_item_picker_frame</texture></tool_tip>
+    <tool_name x="12" y="8" width="242" height="46"><text complex_mode="1" r="222" g="219" b="203" align="c" vert_align="c" font="letterica16"/></tool_name>
+  </upgrade>
+  </workshop>
+</w>

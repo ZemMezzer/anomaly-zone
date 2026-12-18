@@ -10,6 +10,7 @@
 #include "inventory_space.h"
 #include "Inventory.h"
 #include "Actor.h"
+#include "ActorCondition.h"
 #include "game_cl_base.h"
 #include "Level.h"
 #include "BoneProtections.h"
@@ -81,6 +82,8 @@ void CCustomOutfit::Load(LPCSTR section)
 	m_HitTypeProtection[ALife::eHitTypeTelepatic] = pSettings->r_float(section, "telepatic_protection");
 	m_HitTypeProtection[ALife::eHitTypeChemicalBurn] = pSettings->r_float(section, "chemical_burn_protection");
 	m_HitTypeProtection[ALife::eHitTypeExplosion] = pSettings->r_float(section, "explosion_protection");
+	m_stockWound = m_HitTypeProtection[ALife::eHitTypeWound];
+	m_stockExplosion = m_HitTypeProtection[ALife::eHitTypeExplosion];
 	m_HitTypeProtection[ALife::eHitTypeFireWound] = 0.f; //pSettings->r_float(section,"fire_wound_protection");
 	//	m_HitTypeProtection[ALife::eHitTypePhysicStrike]= pSettings->r_float(section,"physic_strike_protection");
 	m_HitTypeProtection[ALife::eHitTypeLightBurn] = m_HitTypeProtection[ALife::eHitTypeBurn];
@@ -133,29 +136,127 @@ void CCustomOutfit::ReloadBonesProtection()
 		parent = smart_cast<CObject*>(Level().CurrentViewEntity());
 
 	if (parent && parent->Visual() && m_BonesProtectionSect.size())
-		m_boneProtection->reload(m_BonesProtectionSect, smart_cast<IKinematics*>(parent->Visual()));
+	{
+		auto* skeleton = smart_cast<IKinematics*>(parent->Visual());
+		if (!skeleton) return;
+		m_boneProtection->reload(m_BonesProtectionSect, skeleton);
+		m_plateBones[0] = skeleton->LL_BoneID("bip01_pelvis");
+		m_plateBones[1] = skeleton->LL_BoneID("bip01_spine");
+		m_plateBones[2] = skeleton->LL_BoneID("bip01_spine1");
+		m_plateBones[3] = skeleton->LL_BoneID("bip01_spine2");
+	}
 }
 
 void CCustomOutfit::Hit(float hit_power, ALife::EHitType hit_type)
 {
-	hit_power *= GetHitImmunity(hit_type);
+	float immunity = GetHitImmunity(hit_type);
+	if (auto* actor = smart_cast<CActor*>(H_Parent()))
+	{
+		if (hit_type == ALife::eHitTypeRadiation)
+			return;
+		const float wear = hit_type == ALife::eHitTypeChemicalBurn ? m_helmetBonus.chemicalWear :
+			(hit_type == ALife::eHitTypeBurn || hit_type == ALife::eHitTypeLightBurn) ? m_helmetBonus.burnWear : 0.f;
+		if (wear != 0.f)
+			immunity = _max(EPS, (immunity > 0.f ? immunity : 0.01f) + wear);
+		immunity = m_insulation.Wear(hit_type, hit_power, immunity, actor->conditions().TraitWear(false));
+	}
+	hit_power *= immunity;
 	ChangeCondition(-hit_power);
+}
+
+// Helmet upgrades are temporary. Never add them to the outfit's upgrade tree.
+void CCustomOutfit::SetHelmetUpgrades(LPCSTR upgrades)
+{
+	HelmetBonus next;
+	for (int i = 0, count = _GetItemCount(upgrades); i < count; ++i)
+	{
+		string256 id;
+		_GetItem(upgrades, i, id, sizeof(id));
+		if (!pSettings->line_exist(id, "section"))
+			continue;
+		LPCSTR section = pSettings->r_string(id, "section");
+		next.burn += READ_IF_EXISTS(pSettings, r_float, section, "burn_protection", 0.f);
+		next.chemical += READ_IF_EXISTS(pSettings, r_float, section, "chemical_burn_protection", 0.f);
+		next.radiation += READ_IF_EXISTS(pSettings, r_float, section, "radiation_protection", 0.f);
+		next.psi += READ_IF_EXISTS(pSettings, r_float, section, "telepatic_protection", 0.f);
+		next.recovery += READ_IF_EXISTS(pSettings, r_float, section, "power_restore_speed", 0.f);
+		next.powerLoss += READ_IF_EXISTS(pSettings, r_float, section, "power_loss", 0.f);
+		next.weight += READ_IF_EXISTS(pSettings, r_float, section, "inv_weight", 0.f);
+		if (pSettings->line_exist(section, "immunities_sect_add"))
+		{
+			LPCSTR wear = pSettings->r_string(section, "immunities_sect_add");
+			next.burnWear += READ_IF_EXISTS(pSettings, r_float, wear, "burn_immunity", 0.f);
+			next.chemicalWear += READ_IF_EXISTS(pSettings, r_float, wear, "chemical_burn_immunity", 0.f);
+		}
+	}
+
+	m_fPowerRestoreSpeed += next.recovery - m_helmetBonus.recovery;
+	m_fPowerLoss += next.powerLoss - m_helmetBonus.powerLoss;
+	const bool changed = next.weight != m_helmetBonus.weight;
+	m_helmetBonus = next;
+	if (changed && m_pInventory)
+		m_pInventory->CalcTotalWeight();
+}
+
+void CCustomOutfit::SetLayerProtection(float wound, float explosion)
+{
+	m_layerWound = wound;
+	m_layerExplosion = explosion;
 }
 
 float CCustomOutfit::GetDefHitTypeProtection(ALife::EHitType hit_type)
 {
-	return m_HitTypeProtection[hit_type] * GetCondition();
+	// Layers already account for wear. Only the upgrade delta scales with suit condition.
+	if (hit_type == ALife::eHitTypeWound && m_layerWound >= 0.f)
+		return _max(0.f, m_layerWound + (m_HitTypeProtection[hit_type] - m_stockWound) * GetCondition());
+	if (hit_type == ALife::eHitTypeExplosion && m_layerExplosion >= 0.f)
+		return _max(0.f, m_layerExplosion + (m_HitTypeProtection[hit_type] - m_stockExplosion) * GetCondition());
+	float protection = m_HitTypeProtection[hit_type];
+	switch (hit_type)
+	{
+	case ALife::eHitTypeBurn:
+	case ALife::eHitTypeLightBurn: protection += m_helmetBonus.burn; break;
+	case ALife::eHitTypeChemicalBurn: protection += m_helmetBonus.chemical; break;
+	case ALife::eHitTypeRadiation: protection += m_helmetBonus.radiation; break;
+	case ALife::eHitTypeTelepatic: protection += m_helmetBonus.psi; break;
+	default: break;
+	}
+	return protection * m_insulation.Factor(hit_type, GetCondition());
 }
 
 float CCustomOutfit::GetHitTypeProtection(ALife::EHitType hit_type, s16 element)
 {
-	float fBase = m_HitTypeProtection[hit_type] * GetCondition();
+	float fBase = GetDefHitTypeProtection(hit_type);
 	float bone = m_boneProtection->getBoneProtection(element);
 	return fBase * bone;
 }
 
+void CCustomOutfit::SetPlateState(float armor, float weightDelta)
+{
+	clamp(armor, 0.f, 0.72f);
+	m_plateArmor = armor;
+	if (m_plateWeightDelta != weightDelta)
+	{
+		m_plateWeightDelta = _max(weightDelta, -inherited::Weight());
+		if (m_pInventory) m_pInventory->CalcTotalWeight();
+	}
+}
+
+float CCustomOutfit::EffectiveBoneArmor(s16 element)
+{
+	if (m_plateArmor < 0.f)
+		return m_boneProtection->getBoneArmor(element) * GetCondition();
+	// Only the jacket layer scales with suit wear. Plate wear is already included.
+	for (u16 bone : m_plateBones)
+		if (element >= 0 && bone == u16(element))
+			return 0.011f * GetCondition() + m_plateArmor;
+	return 0.f;
+}
+
 float CCustomOutfit::GetBoneArmor(s16 element)
 {
+	if (m_plateArmor >= 0.f)
+		return EffectiveBoneArmor(element);
 	return m_boneProtection->getBoneArmor(element);
 }
 #pragma optimize( "", off )
@@ -168,29 +269,29 @@ float CCustomOutfit::HitThroughArmor(float hit_power, s16 element, float ap, boo
 	if (hit_type == ALife::eHitTypeFireWound)
 	{
 		// demonized: Alternative formula by Jurko, to be revised later
-		if (m_fireWoundParam1.has_value() && m_fireWoundParam2.has_value())
+		if (m_plateArmor < 0.f && m_fireWoundParam1.has_value() && m_fireWoundParam2.has_value())
 		{
-			float ba = GetBoneArmor(element);
+			float ba = EffectiveBoneArmor(element);
 			if (ba <= 0.0f)
 				return NewHitPower;
 
-			float BoneArmor = ba * GetCondition();
+			float BoneArmor = ba;
 			float var1 = m_fireWoundParam1.value();
 			float var2 = m_fireWoundParam2.value();
 			if (ap <= BoneArmor / var2)
 			{
-				float d_hit_power = m_boneProtection->m_fHitFracActor;
+				float d_hit_power = get_HitFracActor();
 
 				if (ap <= BoneArmor * var2)
 				{
-					d_hit_power = m_boneProtection->m_fHitFracActor * var1;
+					d_hit_power = get_HitFracActor() * var1;
 				}
 
 				NewHitPower *= d_hit_power;
 
 				if (Core.ParamsData.test(ECoreParams::dbgbullet))
 					Msg("CHelmet::HitThroughArmor AP(%f) <= bone_armor(%f) [HitFracActor=%f] modified hit_power=%f", ap,
-						BoneArmor, m_boneProtection->m_fHitFracActor, NewHitPower);
+						BoneArmor, get_HitFracActor(), NewHitPower);
 			}
 			else
 			{
@@ -200,42 +301,42 @@ float CCustomOutfit::HitThroughArmor(float hit_power, s16 element, float ap, boo
 					d_hit_power = d_hit_power / var1;
 				}
 
-				clamp(d_hit_power, m_boneProtection->m_fHitFracActor, 1.0f);
+				clamp(d_hit_power, get_HitFracActor(), 1.0f);
 
 				NewHitPower *= d_hit_power;
 
 				if (Core.ParamsData.test(ECoreParams::dbgbullet))
 					Msg("CHelmet::HitThroughArmor AP(%f) > bone_armor(%f) [HitFracActor=%f] modified hit_power=%f", ap,
-						BoneArmor, m_boneProtection->m_fHitFracActor, NewHitPower);
+						BoneArmor, get_HitFracActor(), NewHitPower);
 			}
 		}
 		else
 		{
-			float ba = GetBoneArmor(element);
+			float ba = EffectiveBoneArmor(element);
 			if (ba <= 0.0f)
 				return NewHitPower;
 
-			float BoneArmor = ba * GetCondition();
+			float BoneArmor = ba;
 			if (ap <= BoneArmor)
 			{
 				//пуля НЕ пробила бронь
-				NewHitPower *= m_boneProtection->m_fHitFracActor;
+				NewHitPower *= get_HitFracActor();
 				//add_wound = false; 	//раны нет
 
 				if (Core.ParamsData.test(ECoreParams::dbgbullet))
 					Msg("CCustomOutfit::HitThroughArmor AP(%f) <= bone_armor(%f) [HitFracActor=%f] modified hit_power=%f",
-						ap, BoneArmor, m_boneProtection->m_fHitFracActor, NewHitPower);
+						ap, BoneArmor, get_HitFracActor(), NewHitPower);
 			}
 			else
 			{
-				float d_hit_power = (ap - BoneArmor) / (ap * m_boneProtection->APScale);
-				clamp(d_hit_power, m_boneProtection->m_fHitFracActor, 1.0f);
+				float d_hit_power = (ap - BoneArmor) / (ap * (m_plateArmor >= 0.f ? 0.9f - 0.4f * m_plateArmor : m_boneProtection->APScale));
+				clamp(d_hit_power, get_HitFracActor(), 1.0f);
 
 				NewHitPower *= d_hit_power;
 
 				if (Core.ParamsData.test(ECoreParams::dbgbullet))
 					Msg("CCustomOutfit::HitThroughArmor AP(%f) > bone_armor(%f) [HitFracActor=%f] modified hit_power=%f",
-						ap, BoneArmor, m_boneProtection->m_fHitFracActor, NewHitPower);
+						ap, BoneArmor, get_HitFracActor(), NewHitPower);
 			}
 		}
 	}
@@ -456,5 +557,5 @@ void CCustomOutfit::AddBonesProtection(LPCSTR bones_section)
 
 float CCustomOutfit::get_HitFracActor() const
 {
-	return m_boneProtection->m_fHitFracActor;
+	return m_plateArmor >= 0.f ? _max(0.1f, 0.9f - 1.5f * m_plateArmor) : m_boneProtection->m_fHitFracActor;
 }

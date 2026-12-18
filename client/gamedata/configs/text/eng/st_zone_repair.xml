@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_zone_sharpening_stones_descr">
+        <text>Sharpening stones restore the cutting edge of knives and axes, even when fully worn.</text>
+    </string>
+    <string id="st_zone_gun_oil">
+        <text>Gun oil</text>
+    </string>
+    <string id="st_zone_gun_oil_descr">
+        <text>Reduces friction and repairs minor wear on the bolt, bolt carrier and trigger assembly.</text>
+    </string>
+    <string id="st_zone_cleaning_kit_u">
+        <text>Universal cleaning kit</text>
+    </string>
+    <string id="st_zone_cleaning_kit_u_descr">
+        <text>Removes carbon deposits from the barrel and gas tube and cleans the bolt after firing.</text>
+    </string>
+    <string id="st_zone_toolkit_r5">
+        <text>Weapon repair kit</text>
+    </string>
+    <string id="st_zone_toolkit_r5_descr">
+        <text>Restores even fully worn firearm components. Repair parts while installed or work on them separately.</text>
+    </string>
+    <string id="st_zone_armor_repair_fa">
+        <text>Quick repair kit</text>
+    </string>
+    <string id="st_zone_armor_repair_fa_descr">
+        <text>Repairs minor damage to protective lenses, chemical-resistant fabric, electrical insulation and radiation shielding.</text>
+    </string>
+    <string id="st_zone_sewing_kit_b">
+        <text>Sewing kit</text>
+    </string>
+    <string id="st_zone_sewing_kit_b_descr">
+        <text>Mends standard and special fabrics, reinforced textiles and helmet liners. Replace fabric that is too worn to stitch.</text>
+    </string>
+    <string id="st_zone_helmet_repair_kit">
+        <text>Equipment repair kit</text>
+    </string>
+    <string id="st_zone_helmet_repair_kit_descr">
+        <text>Restores exoskeleton frames, helmet shells and integrated exo helmets, even when fully worn. Requires a workbench.</text>
+    </string>
+    <string id="st_zone_repair_min"><text>minimum condition</text></string>
+    <string id="st_zone_repair_above"><text>requires condition above</text></string>
+</string_table>

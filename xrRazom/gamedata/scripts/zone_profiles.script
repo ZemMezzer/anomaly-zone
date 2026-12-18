@@ -18,11 +18,71 @@ local function read(id,world)
     return t
 end
 
+-- The extra load and protection rows no longer exist in the upgrade trees.
+local retired_families={exo=true,exolight=true,sunrise=true,ps5=true,skat=true,sts=true}
+local function strip_retired_upgrades(row)
+    for i=#(row.up or {}),1,-1 do
+        local u=row.up[i]
+        local branch,family=u:match("^up_%a+[ace]_(%a+)_(%w+)$")
+        if (branch=="load" or branch=="guard") and retired_families[family] then
+            table.remove(row.up,i)
+        end
+    end
+end
+
+-- Preserve the number of carried items when reading pre-removal profiles.
+local retired_recipes={
+    recipe_basic_1=true,
+    recipe_basic_2=true,
+    recipe_basic_3=true,
+    recipe_basic_4=true,
+    recipe_advanced_1=true,
+    recipe_advanced_2=true,
+    recipe_advanced_3=true,
+    recipe_advanced_4=true,
+    recipe_expert_1=true,
+    recipe_expert_2=true,
+    recipe_expert_3=true,
+    recipe_expert_4=true,
+    recipe_drug_1=true,
+    recipe_drug_2=true,
+    recipe_drug_3=true,
+    recipe_drug_4=true,
+    recipe_ammo_1=true,
+    recipe_ammo_2=true,
+    recipe_ammo_3=true,
+    recipe_ammo_4=true,
+}
+local retired_materials={
+    rasp_tool=true, ramrod_tool=true, leatherman_tool=true,
+    prt_i_ammo=true,
+    prt_i_capacitors=true,
+    prt_i_resistors=true,
+    prt_i_wood=true,
+    prt_i_fasteners=true,
+    prt_i_plastic=true,
+    prt_i_textolite=true, prt_i_ceramic=true, prt_i_glass=true,
+    prt_i_rubber=true, prt_i_leather=true
+}
+
 function get(id)
     local p=read(id,false)
     if p and type(p.items)=="table" and type(p.rev)=="number" then
         -- Retired helmets share the replacement helmets' upgrade scheme.
         for _,row in ipairs(p.items) do
+            if retired_recipes[row.sec] then row.sec="prt_i_paper" end
+            if row.sec=="exo_repair_kit" or row.sec=="medium_repair_kit" then row.sec="helmet_repair_kit" end
+            if retired_materials[row.sec] then row.sec="prt_i_scrap" end
+            strip_retired_upgrades(row)
+            local tier=row.sec:match("^upgr_[ow]_([123])_")
+            if tier then row.sec="upgr_kit_"..tier end
+            -- The sealed suits used to share row four with open suits.
+            local roots=row.sec:find("exo_outfit",1,true) and ini_sys:r_string_ex(row.sec,"upgrades")
+            if roots and roots:find("up_gr_fourtab_full_",1,true) then
+                for i,u in ipairs(row.up or {}) do
+                    row.up[i]=u:gsub("^(up_fourt[a-f]_)exolight_", "%1full_")
+                end
+            end
             if row.sec=="helm_metro" then row.sec="helm_tactic"
             elseif row.sec=="helm_spartan" then row.sec="helm_exo" end
         end
@@ -251,6 +311,7 @@ local function snapshot(id)
     a:iterate_inventory(function(_,o)
         if not portable(o) then return end
         ids[#ids+1]=o:id()
+        if IsOutfit(o) or IsHeadgear(o) then zone_gear.evaluate(o) end
         local row={sec=o:section(),cond=o:condition(),slot=slots[o:id()],belt=a:is_on_belt(o),up={}}
         if IsItem("multiuse",row.sec) then row.uses=o:get_remaining_uses() end
         if o:is_ammo() then row.ammo=o:ammo_get_count() end
@@ -265,6 +326,17 @@ local function snapshot(id)
         end
         o:iterate_installed_upgrades(function(u) row.up[#row.up+1]=u return false end)
         row.meta=xrr_item_mdata_capture(o:id(),true)
+        -- These live in se_object, which is stripped from the world on export.
+        local parts=se_load_var(o:id(),nil,"parts")
+        if parts then row.parts=dup_table(parts) end
+        row.insulation=se_load_var(o:id(),nil,"zone_insulation")
+        row.repair_carry=se_load_var(o:id(),nil,"zone_repair_carry")
+        row.helmet_parts=se_load_var(o:id(),nil,"zone_helmet_parts")
+        row.helmet_upgrades=se_load_var(o:id(),nil,"zone_helmet_upgrades")
+        if IsOutfit(o) then
+            local slots=se_load_var(o:id(),nil,"zone_plates")
+            if slots then row.plates=dup_table(slots) end
+        end
         p.items[#p.items+1]=row
     end,nil)
     if zos_storage then
@@ -494,15 +566,7 @@ local function restore(j)
         local row=p.items[i]
         if not o or o:section()~=row.sec then error("Missing "..row.sec) end
         if row.mag then o:set_ammo_elapsed(0) end
-        local force=inventory_upgrades.force_upgrade
-        inventory_upgrades.force_upgrade=true
-        local ok,err=pcall(function()
-            for _,u in ipairs(row.up) do
-                if not o:has_upgrade(u) then o:install_upgrade(u) end
-            end
-        end)
-        inventory_upgrades.force_upgrade=force
-        if not ok then error(err) end
+        zone_gear.restore_upgrades(o,row.up)
         if row.ammo then o:ammo_set_count(row.ammo) end
         o:set_condition(row.cond)
         if row.uses then o:set_remaining_uses(row.uses) end
@@ -515,6 +579,16 @@ local function restore(j)
             end
         end
         if row.meta then xrr_item_mdata_apply(id,row.meta) end
+        if row.parts then item_parts.set_parts_con(id,dup_table(row.parts)) end
+        if row.insulation then se_save_var(id,nil,"zone_insulation",row.insulation) end
+        if row.repair_carry then se_save_var(id,nil,"zone_repair_carry",row.repair_carry) end
+        if row.helmet_parts then se_save_var(id,nil,"zone_helmet_parts",row.helmet_parts) end
+        if row.helmet_upgrades then se_save_var(id,nil,"zone_helmet_upgrades",row.helmet_upgrades) end
+        if IsOutfit(o) then
+            -- Item pickup may already have initialized factory plates on the new ID.
+            if row.plates then se_save_var(id,nil,"zone_plates",dup_table(row.plates)) end
+        end
+        if IsOutfit(o) or IsHeadgear(o) then zone_gear.sync_outfit(o) end
     end
     j.committing=true
     for _,id in ipairs(j.old) do

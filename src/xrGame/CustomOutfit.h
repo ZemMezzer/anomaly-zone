@@ -2,6 +2,7 @@
 
 #include "inventory_item_object.h"
 #include <optional>
+#include "GearInsulation.h"
 
 struct SBoneProtections;
 
@@ -9,7 +10,26 @@ class CCustomOutfit : public CInventoryItemObject
 {
 private:
 	typedef CInventoryItemObject inherited;
+    GearInsulation m_insulation;
+    struct HelmetBonus
+    {
+        float burn = 0.f, chemical = 0.f, radiation = 0.f, psi = 0.f;
+        float burnWear = 0.f, chemicalWear = 0.f;
+        float recovery = 0.f, powerLoss = 0.f, weight = 0.f;
+    } m_helmetBonus;
 public:
+    void SetInsulation(float chemical, float shock, float radiation)
+    {
+        m_insulation.remaining[0] = chemical;
+        m_insulation.remaining[1] = shock;
+        m_insulation.remaining[2] = radiation;
+        m_insulation.dirty = false;
+    }
+    bool InsulationChanged() const { return m_insulation.dirty; }
+    float InsulationLeft(int index) const
+    {
+        return index >= 0 && index < 3 ? m_insulation.remaining[index] : -1.f;
+    }
 	CCustomOutfit();
 	virtual ~CCustomOutfit();
 
@@ -24,6 +44,11 @@ public:
 	float GetHitTypeProtection(ALife::EHitType hit_type, s16 element);
 	float GetDefHitTypeProtection(ALife::EHitType hit_type);
 	float GetBoneArmor(s16 element);
+	float EffectiveBoneArmor(s16 element);
+	void SetPlateState(float armor, float weightDelta);
+	void SetHelmetUpgrades(LPCSTR upgrades);
+	void SetLayerProtection(float wound, float explosion);
+	float Weight() const override { return inherited::Weight() + m_plateWeightDelta + m_helmetBonus.weight; }
 
 	float HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type);
 
@@ -40,6 +65,12 @@ protected:
 	shared_str m_ActorVisual;
 	shared_str m_full_icon_name;
 	SBoneProtections* m_boneProtection;
+	// Negative until the script supplies a loadout. Non-modular outfits keep stock values.
+	float m_plateArmor = -1.f;
+	float m_layerWound = -1.f, m_layerExplosion = -1.f;
+	float m_stockWound = 0.f, m_stockExplosion = 0.f;
+	float m_plateWeightDelta = 0.f;
+	u16 m_plateBones[4] = { 0xffff, 0xffff, 0xffff, 0xffff };
 
 	std::optional<float> m_fireWoundParam1 = std::nullopt;
 	std::optional<float> m_fireWoundParam2 = std::nullopt;

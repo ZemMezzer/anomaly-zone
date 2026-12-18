@@ -6,6 +6,7 @@
 #include "stdafx.h"
 #include "ActorHelmet.h"
 #include "Actor.h"
+#include "ActorCondition.h"
 #include "Inventory.h"
 #include "Torch.h"
 #include "BoneProtections.h"
@@ -136,18 +137,25 @@ void CHelmet::OnMoveToRuck(const SInvItemPlace& previous_place)
 void CHelmet::Hit(float hit_power, ALife::EHitType hit_type)
 {
 	if (IsUsingCondition() == false) return;
-	hit_power *= GetHitImmunity(hit_type);
+	float immunity = GetHitImmunity(hit_type);
+	if (auto* actor = smart_cast<CActor*>(H_Parent()))
+	{
+		if (hit_type == ALife::eHitTypeRadiation)
+			return;
+		immunity = m_insulation.Wear(hit_type, hit_power, immunity, actor->conditions().TraitWear(false));
+	}
+	hit_power *= immunity;
 	ChangeCondition(-hit_power);
 }
 
 float CHelmet::GetDefHitTypeProtection(ALife::EHitType hit_type)
 {
-	return m_HitTypeProtection[hit_type] * GetCondition();
+	return m_HitTypeProtection[hit_type] * m_insulation.Factor(hit_type, GetCondition());
 }
 
 float CHelmet::GetHitTypeProtection(ALife::EHitType hit_type, s16 element)
 {
-	float fBase = m_HitTypeProtection[hit_type] * GetCondition();
+	float fBase = GetDefHitTypeProtection(hit_type);
 	float bone = m_boneProtection->getBoneProtection(element);
 	return fBase * bone;
 }

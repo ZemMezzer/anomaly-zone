@@ -2,6 +2,7 @@
 
 #include "inventory_item_object.h"
 #include <optional>
+#include "GearInsulation.h"
 
 struct SBoneProtections;
 
@@ -9,7 +10,20 @@ class CHelmet : public CInventoryItemObject
 {
 private:
 	typedef CInventoryItemObject inherited;
+    GearInsulation m_insulation;
 public:
+    void SetInsulation(float chemical, float shock, float radiation)
+    {
+        m_insulation.remaining[0] = chemical;
+        m_insulation.remaining[1] = shock;
+        m_insulation.remaining[2] = radiation;
+        m_insulation.dirty = false;
+    }
+    bool InsulationChanged() const { return m_insulation.dirty; }
+    float InsulationLeft(int index) const
+    {
+        return index >= 0 && index < 3 ? m_insulation.remaining[index] : -1.f;
+    }
 	CHelmet();
 	virtual ~CHelmet();
 

@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="windows-1251"?>
+
+<!--
+	Advanced Weapon Repair Mod 0.3 by Faustle (2017)
+-->
+
+<string_table>
+
+<!--
+ITEMS
+-->
+
+
+	<string id="st_prt_i_paper">
+		<text>Paper sheets</text>
+	</string>
+	<string id="st_prt_i_paper_descr">
+		<text>
+		Torn sheets of silk coated paper. Even in a place like the Zone, it can be used for all kind of things. The cheapest way for packaging food or cleaning dirt.\n \n
+		</text>
+	</string>
+
+
+	<string id="st_textile_patch_b">
+		<text>Cloth sheet</text>
+	</string>
+	<string id="st_textile_patch_b_descr">
+		<text>
+		Simple cloth sheet, commonly used both to patch clothing and spread oils and cleaning solvents onto firearm mechanisms. Can be applied by any needle or glue.\n \n
+		</text>
+	</string>
+
+	<string id="st_textile_patch_m">
+		<text>Textile sheet</text>
+	</string>
+	<string id="st_textile_patch_m_descr">
+		<text>
+		Sheet of military-grade textile that can be used for field repairs of clothing and light armor. Valued for its relatively low price and high versatility, this material is commonly used by the Zoners. Medium-grade sewing equipment and advanced glue required for use. It can also be used to improve spread of liquids during weapon maintenance.\n \n
+		</text>
+	</string>
+
+	<string id="st_textile_patch_e">
+		<text>Reinforced textile sheet</text>
+	</string>
+	<string id="st_textile_patch_e_descr">
+		<text>
+		Thick textile patch reinforced with kevlar padding. Can be used to repair medium and heavy armors. Large enough to cover multiple damaged areas. High quality sewing kits and adhesives are required to make use of it. Its alternative usage is weapon lubrication and cleaning - due to increased hardness it's able reach even less accessible areas of firearm parts.\n \n
+		</text>
+	</string>
+
+
+	<string id="st_prt_i_transistors">
+		<text>A box of transistors</text>
+	</string>
+	<string id="st_prt_i_transistors_descr">
+		<text>
+		A box of high-quality BJT transistors. A transistor consists of three Semiconductor parts (base, emitter, collector) that serve together to generate, convert and amplify electrical oscillations. The ultimate dream of electronics engineers, if such a miracle will bring to the Area.\n \n
+		</text>
+	</string>
+
+
+	<string id="st_prt_i_copper">
+		<text>Copper wire</text>
+	</string>
+	<string id="st_prt_i_copper_descr">
+		<text>
+		Electrotechnical copper wire is used practically in all devices, devices, apparatuses, installations, machines where the production, transmission or use of electric energy occurs. In its pure form it is rare, but if necessary it can be easily extracted from common old radios, walkie-talkies and other electronics.\n \n
+		</text>
+	</string>
+
+
+	<string id="st_prt_i_scrap">
+		<text>Metallic scrap</text>
+	</string>
+	<string id="st_prt_i_scrap_descr">
+		<text>
+		Handful of metal bits and pieces of equipment. A variety of many different types and grades of steel and aluminum alloys. Could be used to aid in repairing gear in the field, or perhaps even in crafting.\n \n
+		</text>
+	</string>
+
+
+
+
+
+
+
+
+
+	<string id="st_prt_i_triggermechanism">
+		<text>Trigger mechanism</text>
+	</string>
+	<string id="st_prt_i_triggermechanism_descr">
+		<text>The trigger mechanism and assembly from an unknown firearm. Most triggers are very similar, and there's no reasno this one couldn't be shaved down to fit almost any weapon.\n \n
+		%c[ui_gray_2]PROPERTIES:\n
+		%c[d_cyan] • %c[ui_gray_2] basic material\n
+		</text>
+	</string>
+
+	<string id="st_prt_i_spring">
+		<text>Spring</text>
+	</string>
+	<string id="st_prt_i_spring_descr">
+		<text>A small spring from either the trigger assembly or inner workings of an unknown firearm. Could probably be adapted to replace most any small spring.\n \n%c[ui_gray_2]PROPERTIES:\n
+		%c[d_cyan] • %c[ui_gray_2] basic material\n
+		</text>
+	</string>
+
+	<string id="st_prt_i_pistolgrip">
+		<text>Pistol grip</text>
+	</string>
+	<string id="st_prt_i_pistolgrip_descr">
+		<text>Pistol grips from some unknown weapon. This rubberized handle could probably be shaped or molded to fit almost any firearm.\n \n%c[ui_gray_2]PROPERTIES:\n
+		%c[d_cyan] • %c[ui_gray_2] basic material\n
+		</text>
+	</string>
+
+
+
+<!--
+WEAPONS (rifles)
+-->
+
+<!-- Barrels-->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Trigger mechanisms -->
+
+
+
+
+
+
+
+<!-- Breech blocks -->
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Breech heads -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Gas tubes, etc -->
+
+
+
+
+
+
+
+
+
+
+
+
+<!--
+WEAPONS (pistols)
+-->
+
+<!-- barrels -->
+
+
+
+
+
+
+
+<!-- trigger mechanism -->
+
+
+
+
+
+<!-- recoil spring assembly -->
+
+
+
+
+
+
+
+<!--
+OUTFITS
+-->
+
+<!-- Fabrics and hardware -->
+
+
+
+
+<!-- Retardants / Protective textiles -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Ballistic inserts -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Supportive installations -->
+	<string id="st_prt_o_support_1">
+		<text>Exoskeleton frame</text>
+	</string>
+	<string id="st_prt_o_support_1_descr">
+		<text>Mechanical frame powered by a system of electric motors, pneumatics, levers and hydraulics that give the wearer both superior protection as well as greatly increased physical strength.</text>
+	</string>
+
+
+</string_table>

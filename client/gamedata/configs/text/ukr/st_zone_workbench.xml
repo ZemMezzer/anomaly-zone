@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="zb_title"><text>Верстак</text></string>
+    <string id="zb_repair"><text>Ремонт</text></string>
+    <string id="zb_upgrade"><text>Модифікація</text></string>
+    <string id="zb_close"><text>Закрити</text></string>
+    <string id="zb_gear"><text>Спорядження</text></string>
+    <string id="zb_pick"><text>Виберіть спорядження ліворуч</text></string>
+    <string id="zb_parts"><text>Деталі</text></string>
+    <string id="zb_spare"><text>Сумісні деталі й ремкомплекти</text></string>
+    <string id="zb_apply"><text>Встановити</text></string>
+    <string id="zb_fix"><text>Полагодити</text></string>
+    <string id="zb_tools"><text>Доступні інструменти</text></string>
+    <string id="zb_missing"><text>Потрібно </text></string>
+    <string id="zb_full"><text>Деталь справна</text></string>
+    <string id="zb_ready"><text>Перевірте зміни й підтвердьте ремонт.</text></string>
+    <string id="zb_swap"><text>Замінити</text></string>
+    <string id="zb_return"><text>Зняті деталі повернуться до рюкзака.</text></string>
+    <string id="zb_action"><text>ремонт</text></string>
+    <string id="zb_weapon_parts"><text>Деталі зброї</text></string>
+    <string id="zb_armor_parts"><text>Деталі костюма</text></string>
+    <string id="zb_helmet_parts"><text>Деталі шолома</text></string>
+    <string id="zb_bench_only"><text>Ремонт можливий лише на верстаті</text></string>
+    <string id="zb_compatible"><text>Сумісні інструменти</text></string>
+    <string id="zb_replace_only"><text>Лише заміна</text></string>
+    <string id="zb_shell"><text>Корпус шолома</text></string>
+    <string id="zb_lenses"><text>Захисне скло</text></string>
+    <string id="zb_lining"><text>Підкладка</text></string>
+    <string id="zb_detach"><text>Зняти шолом</text></string>
+    <string id="zb_attach"><text>Встановити шолом</text></string>
+    <string id="zb_shell_descr"><text>Жорстка основа шолома.</text></string>
+    <string id="zb_lenses_descr"><text>Змінне скло для шоломів і протигазів. У полі його можна замінити або полагодити набором швидкого ремонту.</text></string>
+    <string id="zb_occupied"><text>Спершу зніміть шолом.</text></string>
+</string_table>

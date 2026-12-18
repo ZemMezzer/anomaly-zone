@@ -1,0 +1,54 @@
+local original_footer
+
+-- The inventory renderer needs a space to preserve an empty line.
+local function separate_list(before, rest, newline)
+    before = before:gsub("%s+$", "")
+    while before:sub(-2) == "\\n" do
+        before = before:sub(1, -3):gsub("%s+$", "")
+    end
+    if before == "" then return rest end
+    return before .. newline .. " " .. newline .. rest
+end
+
+local function compact_footer(obj, sec, str)
+    local text = original_footer(obj, sec, str)
+    -- The stock footer rounds floats up, so even 0.80 can be displayed as 81%.
+    if sec and ini_sys:line_exist(sec,"repair_min_condition") then
+        local base=ini_sys:r_float_ex(sec,"repair_add_condition")
+        local _,pos=text:find(game.translate_string("st_itm_desc_repair_base_con")..":",1,true)
+        if base and pos then
+            local gain=math.floor(base*100+0.5)
+            text=text:sub(1,pos)..text:sub(pos+1):gsub("%d+%%",tostring(gain).."%%",1)
+        end
+        local min,exclusive=zone_gear.repair_threshold(sec)
+        local label=game.translate_string("st_itm_desc_repair_min_con")
+        local start,stop=text:find(label..":",1,true)
+        if start then
+            label=game.translate_string(exclusive and "st_zone_repair_above" or "st_zone_repair_min")
+            local tail=text:sub(stop+1):gsub("%d+%%",tostring(min).."%%",1)
+            text=text:sub(1,start-1)..label..":"..tail
+        end
+    end
+    local title = game.translate_string("st_itm_desc_properties") .. ":"
+    local first, last = text:find(title, 1, true)
+    if first then
+        local rest = text:sub(last + 1):gsub("^[ \t]+", "")
+        local newline = rest:match("^\\n") or rest:match("^\r?\n")
+        if not newline then return text end
+
+        local before = text:sub(1, first - 1):gsub("%%c%[[^%]]+%][ \t]*$", "")
+        return separate_list(before, rest:sub(#newline + 1), newline)
+    end
+
+    -- Repair stats are appended directly, without a properties heading.
+    if str and text:sub(#str + 1, #str + 3) == "%c[" and ini_sys:r_bool_ex(sec, "repair_tool") then
+        return separate_list(str, text:sub(#str + 1), "\\n")
+    end
+    return text
+end
+
+function on_game_start()
+    if original_footer then return end
+    original_footer = ui_item.build_desc_footer
+    ui_item.build_desc_footer = compact_footer
+end

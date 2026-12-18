@@ -23,11 +23,7 @@ local XRR_SLEEPBAG_STUB_ID = 65535
 
 -- Captured in apply(), after every mod's file-scope replacement of them.
 local _old_item_parts_evaluate
-local _old_item_parts_func_disassembly
 local _old_utils_item_detach_addon
-
--- Mirror of item_parts' file-local d_flag (the Alt-hold disassembly safety).
-local xrr_dis_key_flag = false
 
 local _mutant_orig_start = nil
 local _mutant_remote_id  = nil   -- local corpse id while a host-mediated loot UI is up
@@ -168,7 +164,6 @@ end
 
 function apply()
     _old_item_parts_evaluate         = item_parts.evaluate_parts
-    _old_item_parts_func_disassembly = item_parts.func_disassembly
     _old_utils_item_detach_addon     = utils_item.detach_addon
 
     -- Vanilla's queue keys on a raw id, so a recycled id releases someone else's
@@ -351,43 +346,6 @@ function apply()
         end
         return _old_utils_item_detach_addon(wpn, addon, typ, ignore)
     end
-
-    -- Forwarded like detach: parts spawn into the item's PARENT container. Tool
-    -- wear is local and optimistic; a refused forward costs one use.
-    item_parts.func_disassembly = function(obj, obj_d)
-        local parent = obj and obj:parent()
-        if parent and parent:id() ~= AC_ID then
-            obj_d = obj_d or item_parts.get_suitable_dtool(obj)
-            if not item_parts.is_suitable_dtool(obj, obj_d) then
-                if IsWeapon(obj) then
-                    actor_menu.set_item_news('fail', 'weapon', "st_dis_text_3", " ")
-                else
-                    news_manager.send_tip(db.actor,
-                        game.translate_string("st_news_dis_items"), nil, "swiss_knife", 6000)
-                end
-                return
-            end
-            local chk = ui_options.get("control/general/disassembly_warning")
-            if chk and (not xrr_dis_key_flag) then
-                actor_menu.set_item_news("success", "detail", "st_awr_ctrl")
-                return
-            end
-            local diss_tools = GetItemList("disassemble")
-            utils_item.degrade(obj_d, diss_tools[obj_d:section()])
-            game_statistics.increment_statistic("items_disassembled")
-            actor_effects.play_item_fx("disassemble_metal_fast")
-            XrrWorld():SendContainerDisassemble(parent:id(), obj:id(), obj_d:section())
-            return
-        end
-        return _old_item_parts_func_disassembly(obj, obj_d)
-    end
-
-    RegisterScriptCallback("on_key_press", function(key)
-        if key == DIK_keys["DIK_LMENU"] then xrr_dis_key_flag = true end
-    end)
-    RegisterScriptCallback("on_key_release", function(key)
-        if key == DIK_keys["DIK_LMENU"] then xrr_dis_key_flag = false end
-    end)
 
     for _, slot in ipairs(constant_slots()) do
         slot[1][slot[2]] = slot[3]
