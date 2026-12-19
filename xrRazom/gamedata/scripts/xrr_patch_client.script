@@ -822,6 +822,11 @@ function on_mutant_loot_state(local_id, verdict, tbl)
     _mutant_ea_roll = nil    -- an EA abort leaves the previous grant's; only this one counts
     if not obj then return end
 
+    if verdict == 0 and tbl and tbl.hunt_mass then
+        save_var(obj, "hunt_mass", tbl.hunt_mass)
+        tbl = tbl.remainder
+        if not tbl then verdict = 4 end
+    end
     if verdict == 0 or verdict == 4 then
         if verdict == 0 then
             -- Stored remainder: FillList reads this cache instead of rolling.

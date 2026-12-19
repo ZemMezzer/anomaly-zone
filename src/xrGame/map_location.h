@@ -198,7 +198,7 @@ class CPointMapLocation : public CMapLocation
 protected:
 	virtual bool RouteTarget(GameGraph::_GRAPH_ID& out);
 public:
-	enum EPointKind : u8 { eMark, ePing, eFocus };
+	enum EPointKind : u8 { eMark, ePing, eFocus, eHunt };
 
 	CPointMapLocation(LPCSTR type, u8 kind, u64 id, const shared_str& level_name, const Fvector& pos);
 	virtual bool Update();

@@ -1,0 +1,235 @@
+local kit=zone_kitchen
+local tr=kit.tr
+local function fire(id)
+    local pos=db.actor:position()
+    for k,b in pairs(bind_campfire.campfires_all) do
+        if (not id or k==id) and b.campfire and b.campfire:is_on() and pos:distance_to_sqr(b.object:position())<=2.25 then
+            return k,b.campfire
+        end
+    end
+end
+
+function start(obj,sec,id)
+    sec=sec or obj:section()
+    if sec~="camp" and sec~="army_bowler" and sec~="fieldcooker" then return end
+    if sec~="fieldcooker" then
+        id=fire(id)
+        if not id then actor_menu.set_msg(1,tr("need"),3) return end
+    end
+    if GUI and GUI:IsShown() then return end
+    hide_hud_inventory()
+    GUI=GUI or UICook()
+    GUI.source,GUI.tool,GUI.fire=sec,obj and obj:id(),id
+    GUI.selected,GUI.busy=1,false
+    GUI:Paint()
+    GUI:ShowDialog(true)
+    Register_UI("UICook","item_cooking")
+end
+function on_game_start()
+    RegisterScriptCallback("actor_on_item_use",function(obj)
+        local s=obj:section()
+        if s=="army_bowler" or s=="fieldcooker" then start(obj,s) end
+    end)
+end
+
+local function scan()
+    local stock={}
+    db.actor:iterate_inventory(function(_,o)
+        local key=o:section()
+        local row=stock[key] or {count=0}
+        local n=utils_item.get_item_remaining_uses(o)
+        row.count=row.count+n
+        row[#row+1]={obj=o,n=n}
+        stock[key]=row
+    end)
+    return stock
+end
+local function needs(r,source,stock)
+    local rows,ok={},true
+    local function add(k,n)
+        local have=stock[k] and stock[k].count or 0
+        if have<n then ok=false end
+        rows[#rows+1]={id=k,n=n,have=have}
+    end
+    for _,v in ipairs(r.parts) do add(v[1],v[2]) end
+    if source=="fieldcooker" then add("kerosene",1) end
+    return ok,rows
+end
+
+class "UICook" (CUIScriptWnd)
+local function place(w,x,y,width,height)
+    local sx=0.69*4/3*device().height/device().width
+    w:SetWndPos(vector2():set(512+(x-640)*sx,384+(y-336)*0.69))
+    w:SetWndSize(vector2():set(width*sx,height*0.69))
+end
+local blue,green,red=GetARGB(255,116,191,214),GetARGB(255,169,204,148),GetARGB(255,223,111,90)
+local white,gray=GetARGB(255,225,221,205),GetARGB(255,144,144,136)
+function UICook:__init() super()
+    self:SetWndRect(Frect():set(0,0,1024,768))
+    self:SetAutoDelete(true)
+    local xml=CScriptXmlInit()
+    self.xml=xml
+    xml:ParseFile("ui_items_cook.xml")
+    local function tile(tex,x,y,w,h)
+        local pic=xml:InitStatic("tile",self)
+        pic:InitTexture(tex)
+        pic:SetStretchTexture(true)
+        place(pic,x,y,w,h)
+        return pic
+    end
+    tile([[ui\zk_panel]],0,0,1280,672)
+    self.mark=tile([[ui\zk_select]],49,139,458,51)
+    self.icons,self.names,self.rows,self.labels={},{},{},{}
+    local function text(k,x,y,w,h,kind)
+        local t=xml:InitTextWnd(kind or "label",self)
+        place(t,x,y,w,h)
+        t:SetEllipsis(true)
+        self.labels[k]=t
+    end
+    for i=1,8 do
+        local y=139+(i-1)*53
+        self.icons[i]=tile([[ui\zk_food]],60,y+3,46,46)
+        text(i,122,y,381,52)
+        local btn=xml:Init3tButton("hit",self)
+        place(btn,48,y,460,52)
+        self:Register(btn,"dish"..i)
+        self.rows[i]=btn
+    end
+    self.icon=tile([[ui\zk_food]],583,104,86,86)
+    text("src",42,17,860,54,"heading")
+    text("list",59,85,330,50,"heading")
+    text("page",414,85,98,50)
+    text("dish",687,104,540,55,"heading")
+    text("food",687,157,546,38)
+    text("buff",587,194,653,50)
+    text("one",588,257,382,51,"heading")
+    text("have",1018,257,219,51)
+    for i=1,6 do
+        local y=321+(i-1)*42
+        text("item"..i,589,y,429,40)
+        text("count"..i,1054,y,182,40)
+    end
+    self.buttons={}
+    -- Keep the XML size: SetWndSize resizes the label and hit area but not the 3-state background.
+    local sx=0.69*4/3*device().height/device().width
+    local style=1188*sx<4*112+3*8 and "button_narrow" or "button"
+    local function button(id,right,index,y)
+        local btn=xml:Init3tButton(style,self)
+        local width=btn:GetWidth()
+        local offset=index*(width+8)
+        local x=right and (512+592*sx-width-offset) or (512-596*sx+offset)
+        btn:SetWndPos(vector2():set(x,384+(y-336)*0.69))
+        btn:TextControl():SetText(tr(id))
+        self:Register(btn,"btn_"..id)
+        self.buttons[id]=btn
+    end
+    button("close",true,0,21)
+    button("prev",false,0,604)
+    button("next",false,1,604)
+    button("putout",true,1,604)
+    button("cook",true,0,604)
+    self:InitCallBacks()
+end
+function UICook:__finalize() end
+function UICook:InitCallBacks()
+    local function click(id,fn) self:AddCallback(id,ui_events.BUTTON_CLICKED,fn,self) end
+    click("btn_cook",self.OnCook)
+    click("btn_close",self.Close)
+    click("btn_putout",function()
+        local _,cf=fire(self.fire)
+        if cf and self.source=="camp" then bind_campfire.campfire_go_off(cf) end
+        self:Close()
+    end)
+    click("btn_prev",function() self:Select(self.offset-7) end)
+    click("btn_next",function() self:Select(self.offset+9) end)
+    for i=1,8 do
+        local ix=i
+        click("dish"..ix,function() self:Select(self.offset+ix) end)
+    end
+end
+function UICook:Select(n)
+    if n>=1 and n<=self.limit then self.selected=n self:Paint() end
+end
+local function icon(pic,n)
+    local x,y=(n-1)%5*50,math.floor((n-1)/5)*50
+    pic:SetTextureRect(Frect():set(x,y,x+50,y+50))
+end
+function UICook:Paint()
+    local function label(key,t,c)
+        local l=self.labels[key]
+        l:SetText(t)
+        l:SetTextColor(c or white)
+    end
+    local stock=scan()
+    self.limit=self.source=="camp" and kit.simple or #kit.recipes
+    self.offset=math.floor((self.selected-1)/8)*8
+    label("src",tr(self.source))
+    label("list",tr("dishes"),blue)
+    label("page",(self.offset/8+1).." / "..math.ceil(self.limit/8))
+    for i=1,8 do
+        local n=self.offset+i
+        self.rows[i]:Show(n<=self.limit)
+        self.icons[i]:Show(n<=self.limit)
+        if n<=self.limit then
+            local r=kit.recipes[n]
+            icon(self.icons[i],n)
+            label(i,tr(r.id),n==self.selected and GetARGB(255,247,227,167) or needs(r,self.source,stock) and white or gray)
+        else label(i,"") end
+    end
+    place(self.mark,49,139+53*(self.selected-self.offset-1),458,51)
+    local r=kit.recipes[self.selected]
+    icon(self.icon,self.selected)
+    label("dish",tr(r.id))
+    label("food",kit.nutrition(r),blue)
+    label("buff",kit.effect(r),green)
+    label("one",tr("one"),blue)
+    label("have",tr("have"),blue)
+    local ok,items=needs(r,self.source,stock)
+    for i=1,6 do
+        local v=items[i]
+        label("item"..i,v and ui_item.get_sec_name(v.id) or "")
+        label("count"..i,v and (v.have.." / "..v.n) or "",v and v.have>=v.n and green or red)
+    end
+    self.buttons.prev:Show(self.offset>0)
+    self.buttons.next:Show(self.offset+8<self.limit)
+    self.buttons.putout:Show(self.source=="camp")
+    self.buttons.cook:Enable(ok and not self.busy)
+end
+function UICook:OnCook()
+    if self.busy or not self:IsShown() then return end
+    if self.source~="fieldcooker" and not fire(self.fire) then
+        actor_menu.set_msg(1,tr("need"),3)
+        self:Close()
+        return
+    end
+    local stock=scan()
+    if self.tool then
+        local found=false
+        for _,v in ipairs(stock[self.source] or {}) do if v.obj:id()==self.tool then found=true end end
+        if not found then self:Close() return end
+    end
+    local r=kit.recipes[self.selected]
+    if not r or self.selected>self.limit then return end
+    local ok,items=needs(r,self.source,stock)
+    if not ok then self:Paint() return end
+    self.busy=true
+    if not alife_create_item(r.id,db.actor) then self.busy=false return end
+    for _,v in ipairs(items) do
+        local left=v.n
+        for _,unit in ipairs(stock[v.id]) do
+            local n=math.min(unit.n,left)
+            if n>0 then utils_item.discharge(unit.obj,n) end
+            left=left-n
+            if left==0 then break end
+        end
+    end
+    self:Close()
+end
+function UICook:Close()
+    self:HideDialog()
+    Unregister_UI("UICook")
+end
+function UICook:OnKeyboard(dik,action)
+    if action==ui_events.WINDOW_KEY_PRESSED and dik==DIK_keys.DIK_ESCAPE then self:Close() return true end
+    return CUIScriptWnd.OnKeyboard(self,dik,action)
+end

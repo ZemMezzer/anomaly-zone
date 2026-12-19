@@ -220,6 +220,8 @@ function generic_object_binder:death_callback(victim, who)
 	victim:set_callback(callback.hit,nil)
 	victim:set_callback(callback.sound,nil)
 	if (victim:clsid() == clsid.poltergeist_s) then
+		-- This branch releases the victim without monster_on_death_callback.
+		zone_hunt_log.killed(victim, who)
 	
 		-- Tronex: death sounds
 		if not (snd_polter_death[1] and snd_polter_death[2]) then

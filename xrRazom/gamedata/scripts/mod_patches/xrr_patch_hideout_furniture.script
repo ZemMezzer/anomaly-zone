@@ -58,7 +58,7 @@ local function peer_toggle_light(obj_id)
 end
 
 local function peer_refuel(dlg)
-    local fuel_type = ini_sys:r_string_ex(dlg.section, "fuel_section") or "charcoal"
+    local fuel_type = ini_sys:r_string_ex(dlg.section, "fuel_section") or "kerosene"
     if db.actor:object(fuel_type) then
         itms_manager.relocate_item_from_actor(db.actor, nil, fuel_type, 1)
         xrr_use_intent.request{ verb = "hf:lamp_refuel", obj_id = dlg.light_id, state = true }

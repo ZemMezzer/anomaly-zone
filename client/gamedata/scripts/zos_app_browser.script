@@ -169,7 +169,7 @@ local function landing(ui)
     end
 end
 local function packages(ui,page)
-    local apps=zos.packages()
+    local apps=zos.packages(true)
     ui:Text(tr("downloads"),22,163,272,52,"heading",ink)
     ui:Pager(page.offset,6,#apps,170,"web_prev","web_next")
     ui:Text(tr("manage"),584,171,161,36,"center",blue)
@@ -216,6 +216,8 @@ local function draw(ctx)
     else
         if page.url:match("^zone%.ua/") or page.url=="zone.ua" then site_header(ui,page.url) end
         if page.url=="zone.ua" then landing(ui)
+        elseif page.url=="zonekitchen.ua" then zos_kitchen.draw(ui,page)
+        elseif page.url=="zonehunt.ua" then zos_app_hunt.site(ui)
         elseif page.url==downloads then packages(ui,page)
         else article(ui,web.get(page.url)) end
     end
@@ -245,7 +247,7 @@ local function action(ctx,key,arg)
     elseif key=="web_prev" or key=="web_next" then
         local count=page.url==home and 8 or page.query and 4 or 6
         page.offset=math.max(0,page.offset+(key=="web_prev" and -count or count))
-    elseif key=="web_get" and page.url==downloads then
+    elseif key=="web_get" and ((page.url==downloads and arg~="hunt") or (page.url=="zonehunt.ua" and arg=="hunt")) then
         for _,app in ipairs(zos.packages()) do
             if app.id==arg and not zos.is_installed(arg) then
                 ui:MessageBox("downloads","install_question",zos.title(arg).."  /  "..app.file,app.icon,function()
@@ -261,6 +263,14 @@ app={
     id="browser",name="st_zdesk_browser",icon="zweb_globe",
     onCreate=function(ctx)
         if type(ctx.data.bookmarks)~="table" then ctx.data.bookmarks={"zone.ua"} end
+        if not ctx.data.kitchen_link_added then
+            if not bookmark(ctx,"zonekitchen.ua") then table.insert(ctx.data.bookmarks,"zonekitchen.ua") end
+            ctx.data.kitchen_link_added=true
+        end
+        if not ctx.data.hunt_link_added then
+            if not bookmark(ctx,"zonehunt.ua") then table.insert(ctx.data.bookmarks,"zonehunt.ua") end
+            ctx.data.hunt_link_added=true
+        end
         ctx.state.history,ctx.state.index={},0
         visit(ctx,home)
     end,

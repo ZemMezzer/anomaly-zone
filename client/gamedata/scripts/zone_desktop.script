@@ -515,6 +515,13 @@ function on_game_start()
     RegisterScriptCallback("actor_on_info_callback",info)
     RegisterScriptCallback("actor_on_update",update)
     RegisterScriptCallback("on_key_release",map_key)
+    RegisterScriptCallback("on_mouse_wheel",function(dir,flags)
+        if hidden_strip and not current_app and window and window.page=="hunt" and
+            not window.dialog and window:IsShown() then
+            flags.ret_value=false
+            window:Go("hunt_scroll",dir==1 and -1 or 1)
+        end
+    end)
     RegisterScriptCallback("save_state",zos_storage.save_state)
     RegisterScriptCallback("load_state",load)
 end

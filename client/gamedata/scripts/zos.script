@@ -5,7 +5,7 @@ local internal={groups=true,web_search=true,manage=true,uninstall=true,home=true
     back=true,prev=true,next=true,track=true,sort=true,view=true,choose=true,theme=true,
     badge=true,large=true,hide_location=true,hide_mail=true,pane=true}
 
-local packages_by_id={map="maps",tasks="journal",book="encyclopedia",rank="ranking",radio="radio",news="news"}
+local packages_by_id={map="maps",tasks="journal",book="encyclopedia",rank="ranking",radio="radio",news="news",hunt="hunt"}
 revision=0
 local function insert(app)
     catalog[app.id]=app
@@ -16,7 +16,7 @@ local function init()
     if ready then return end
     local tabs=zos_native.applications()
     for _,app in ipairs({tabs.map,zos_app_tasks.app,zos_app_mail.app,tabs.contacts,
-        tabs.news,tabs.rank,tabs.book,tabs.radio,zos_app_browser.app,zos_app_settings.app}) do
+        tabs.news,tabs.rank,tabs.book,tabs.radio,zos_app_hunt.app,zos_app_browser.app,zos_app_settings.app}) do
         if packages_by_id[app.id] then app.file=packages_by_id[app.id]..".exe" end
         insert(app)
     end
@@ -85,11 +85,11 @@ function shortcuts()
     return result
 end
 
-function packages()
+function packages(storefront)
     init()
     local result={}
     for _,app in ipairs(ordered) do
-        if app.file then result[#result+1]=app end
+        if app.file and not (storefront and app.id=="hunt") then result[#result+1]=app end
     end
     return result
 end

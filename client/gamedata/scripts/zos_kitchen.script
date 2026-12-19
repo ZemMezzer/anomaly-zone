@@ -1,0 +1,81 @@
+-- Browser page, with navigation kept in the current history entry.
+local kit=zone_kitchen
+local tr=kit.tr
+local function rgb(r,g,b) return GetARGB(255,r,g,b) end
+local ink,pine,gold,cream=rgb(49,48,40),rgb(45,54,48),rgb(255,203,134),rgb(247,243,232)
+local rust,line,green=rgb(152,69,25),rgb(207,202,183),rgb(53,82,46)
+local function wrap(ui,s,x,y,w,n,c)
+    local lines=zos_controls.lines(ui.measure.label,s,w-4)
+    for i=1,math.min(n,#lines) do ui:Text(lines[i],x,y+24*(i-1),w,24,"label",c or ink) end
+end
+
+function draw(ui,p)
+    local function button(x,y,w,h,s,action,arg,fg,bg)
+        if bg then ui:Box(x,y,w,h,bg) end
+        ui:Text(s,x,y,w,h,"center",fg)
+        ui:Button(x,y,w,h,function() action(arg) end)
+    end
+    ui:Box(0,92,764,560,cream)
+    ui:Box(0,92,764,80,pine)
+    ui:Box(0,169,764,3,rust)
+    ui:Icon([[ui\zk_flame]],16,104,53)
+    ui:Text(tr("site"),66,95,190,70,"heading",cream)
+    ui:Text(tr("sub"),263,95,282,70,"label",cream)
+    button(580,109,169,42,tr(p.help and "back" or "help"),function() p.help=not p.help end,nil,gold,rgb(63,71,60))
+    if p.help then
+        for i,v in ipairs({{"camp","matches"},{"army_bowler","potinfo"},{"fieldcooker","stoveinfo"}}) do
+            local y=191+(i-1)*144
+            ui:Text(tr(v[1]),35,y,686,44,"heading",rust)
+            wrap(ui,tr(v[2]),35,y+51,686,3)
+            ui:Box(35,y+130,685,1,line)
+        end
+        return
+    end
+    local list={}
+    for i,r in ipairs(kit.recipes) do
+        if not p.filter or p.filter==1 or (i<=kit.simple)==(p.filter==2) then list[#list+1]=i end
+    end
+    ui:Box(0,172,273,480,rgb(234,229,214))
+    local function filter(i) p.filter,p.offset,p.recipe=i,0,nil end
+    for i,t in ipairs({{7,59,"all"},{68,77,"camp"},{147,119,"tools"}}) do
+        local sel=(p.filter or 1)==i
+        button(t[1],185,t[2],37,tr(t[3]),filter,i,sel and cream or ink,sel and pine)
+    end
+    local off=p.offset or 0
+    local selected=p.recipe or list[off+1]
+    for j=1,math.min(8,#list-off) do
+        local idx=list[off+j]
+        local r=kit.recipes[idx]
+        local y=234+(j-1)*46
+        local sel=selected==idx
+        if sel then ui:Box(0,y,273,46,cream) ui:Box(0,y,4,46,rust) end
+        ui:Box(0,y,273,1,line)
+        ui:Text(tr(r.id),12,y,192,46,"label",sel and rust or ink)
+        ui:Text("+"..r.food.."%",205,y,62,46,"center",rust)
+        ui:Button(0,y,273,46,function() p.recipe=idx end)
+    end
+    local function page(n) p.offset,p.recipe=n,nil end
+    if off>0 then button(8,607,83,38,tr("prev"),page,off-8,ink) end
+    if off+8<#list then button(178,607,87,38,tr("next"),page,off+8,ink) end
+    ui:Text((off/8+1).." / "..math.ceil(#list/8),97,607,78,38,"center",ink)
+    local r=kit.recipes[selected]
+    ui:Text(tr(selected<=kit.simple and "simple" or "advanced"),295,185,327,31,"label",rust)
+    ui:Text(tr(r.id),295,217,340,48,"heading",pine)
+    local pic=ui:Icon([[ui\zk_food]],649,187,92)
+    local x,y=(selected-1)%5*50,math.floor((selected-1)/5)*50
+    pic:SetTextureRect(Frect():set(x,y,x+50,y+50))
+    wrap(ui,tr(selected<=kit.simple and "basic" or "method"),295,273,446,2)
+    ui:Box(295,329,444,1,line)
+    ui:Text(tr("one"),295,333,438,43,"heading",ink)
+    for i,v in ipairs(r.parts) do
+        local x,y=295+(i-1)%2*226,378+math.floor((i-1)/2)*33
+        ui:Text(ui_item.get_sec_name(v[1]),x,y,178,32,"label",ink)
+        ui:Text("x"..v[2],x+180,y,31,32,"center",rust)
+        ui:Box(x,y+32,212,1,line)
+    end
+    ui:Box(294,493,447,91,rgb(228,232,216))
+    ui:Box(294,493,3,91,green)
+    ui:Text(kit.nutrition(r),305,496,431,32,"label",green)
+    wrap(ui,kit.effect(r),305,530,426,2,green)
+    wrap(ui,tr("note"),295,595,450,2,ink)
+end

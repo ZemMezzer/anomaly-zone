@@ -31,7 +31,7 @@ local function searchable(page)
     if page.keywords then parts[#parts+1]=tr(page.keywords) end
     for _,key in ipairs(page.paragraphs or {}) do parts[#parts+1]=tr(key) end
     if page.url=="zone.ua/downloads" then
-        for _,app in ipairs(zos.packages()) do
+        for _,app in ipairs(zos.packages(true)) do
             parts[#parts+1]=app.file.." "..zos.title(app.id)
         end
     end
@@ -78,6 +78,10 @@ function search(input)
     return results
 end
 
+register{url="zonekitchen.ua",title="st_zk_site",summary="st_zk_intro",
+    icon=[[ui\zk_flame]],keywords="st_zk_tags"}
+register{url="zonehunt.ua",title="st_zh_site",summary="st_zh_intro",
+    icon=[[ui\zonehunt]],keywords="st_zh_tags"}
 register{url="zone.ua",title="st_zdesk_zone_title",summary="st_zdesk_zone_intro",
     icon="zweb_zone",keywords="st_zdesk_zone_tags"}
 register{url="zone.ua/downloads",title="st_zdesk_downloads",summary="st_zdesk_download_desc",

@@ -1130,8 +1130,9 @@ function sim_squad_scripted:can_switch_online()
 		return false
 	end
 	
-	if (self.forced_online_status == false) then 
-		return false
+	if (self.forced_online_status == false) then
+		-- Accepted hunts bypass the time-of-day and close-spawn exclusions.
+		return zone_hunt.allow_online(self)
 	end
 	
     return true

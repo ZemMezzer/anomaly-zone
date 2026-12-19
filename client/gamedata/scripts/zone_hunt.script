@@ -1,0 +1,452 @@
+-- Shared hunting contracts. Only the world owner scans A-Life and settles jobs.
+local hunters = {"hunter_gar_trader","jup_b220_trapper","zat_b106_stalker_gonta"}
+local ranges = {
+    " l01_escape k00_marsh l02_garbage l03_agroprom l04_darkvalley k01_darkscape k02_trucks_cemetery ",
+    " jupiter l10_red_forest l10_radar l08_yantar l09_deadcity l07_military l06_rostok ",
+    " zaton jupiter pripyat l11_pripyat l10_red_forest l10_radar "
+}
+local rates = {
+    {tushkano=200,dog=500,flesh=450,boar=700,cat=600,pseudodog=950,zombie=500},
+    {pseudodog=950,snork=1200,fracture=1250,bloodsucker=2600,lurker=1500,psy_dog=2400,karlik=2300,burer=3400},
+    {bloodsucker=2600,psysucker=3600,psy_dog=2400,burer=3400,controller=5500,chimera=8500,gigant=12000}
+}
+local state, view, marks, next_tick, next_sync = {serial=0,jobs={}}, {}, {}, 0, 0
+local function host()
+    if rawget(_G,"XrrOwnsWorld")~=nil then return XrrOwnsWorld end
+    return XrrIsHost()
+end
+local function tr(k) return game.translate_string("st_hunt_"..k) end
+local function notify(k) actor_menu.set_msg(1,tr(k),5) end
+local function day()
+    -- Shift the date boundary to 06:00, including month/year transitions.
+    local y,m,d,h=game.get_game_time():get()
+    if h<6 then
+        d=d-1
+        if d==0 then
+            m=m-1
+            if m==0 then m=12;y=y-1 end
+            local leap=y%4==0 and (y%100~=0 or y%400==0)
+            d=({31,leap and 29 or 28,31,30,31,30,31,31,30,31,30,31})[m]
+        end
+    end
+    return y*10000+m*100+d
+end
+local function mapof(obj)
+    return alife():level_name(game_graph():vertex(obj.m_game_vertex_id):level_id())
+end
+local function member(id,section)
+    local obj=alife_object(id)
+    return obj and obj:section_name()==section and obj:alive()
+end
+local function live(job)
+    local count=0
+    for id,sec in pairs(job.members) do
+        if member(tonumber(id),sec) then count=count+1 end
+    end
+    return count
+end
+
+local function candidate(squad,who)
+    if not squad or not squad:section_name():match("^simulation_") or squad:get_script_target() then return end
+    local area=squad.smart_id and SIMBOARD.smarts[squad.smart_id]
+    local smart=area and area.smrt
+    if not smart or not game_graph():valid_vertex_id(squad.m_game_vertex_id) or not game_graph():valid_vertex_id(smart.m_game_vertex_id) then return end
+    local map=mapof(squad)
+    if not ranges[who]:find(" "..map.." ",1,true) or mapof(smart)~=map then return end
+    local list,kind,count={},nil,0
+    for entry in squad:squad_members() do
+        local obj=entry.object or alife_object(entry.id)
+        if obj and obj:alive() then
+            local sec=obj:section_name()
+            local name=sec:gsub("^m_","")
+            local current
+            for k in pairs(rates[who]) do
+                if name==k or name:sub(1,#k+1)==k.."_" then current=k;break end
+            end
+            -- Avoid scripted/mixed groups where the label would not describe the target.
+            if not current or (kind and kind~=current) then return end
+            kind=current
+            list[tostring(obj.id)]=sec
+            count=count+1
+        end
+    end
+    if not kind then return end
+    return {who=who,kind=kind,map=map,area=smart:name(),members=list,count=count,
+        squad=squad.id,price=rates[who][kind]*count,status="offer"}
+end
+
+local function refresh()
+    local taken={}
+    for key,j in pairs(state.jobs) do
+        if j.status=="offer" then state.jobs[key]=nil else taken[j.squad]=true end
+    end
+    state.day=day()
+    for who=1,3 do
+        local pool={}
+        for id in pairs(SIMBOARD.squads) do
+            if not taken[id] then
+                local j=candidate(alife_object(id),who)
+                if j then pool[#pool+1]=j end
+            end
+        end
+        for i=1,math.min(5,#pool) do
+            local job=table.remove(pool,math.random(#pool))
+            taken[job.squad]=true
+            state.serial=state.serial+1
+            state.jobs[tostring(state.serial)]=job
+        end
+    end
+end
+
+local function describe(j)
+    return string.format("%s (%d) - %s - %d %s",tr(j.kind),j.count,game.translate_string(j.map),j.price,tr("rub"))
+end
+local next_search=0
+
+-- Follow one surviving member at a time; a scattered pack's average can be empty ground.
+local function locate(j)
+    local target
+    for id,sec in pairs(j.members) do
+        local obj=alife_object(tonumber(id))
+        if obj and obj:section_name()==sec and obj:alive()
+            and game_graph():valid_vertex_id(obj.m_game_vertex_id)
+            and (not target or obj.id<target.id) then target=obj end
+    end
+    if not target then return false end
+    local map=mapof(target)
+    local online=map==level.name() and level.object_by_id(target.id)
+    local pos=online and online:position() or target.position
+    if not pos then return false end
+
+    -- Keep stationary prey hidden: repeated samples must not triangulate its exact position.
+    if j.map==map and j.x and (pos.x-j.x)^2+(pos.z-j.z)^2<=70^2 then return false end
+    local angle=math.random()*2*math.pi
+    local offset=25+math.random()*35
+    j.x=math.floor(pos.x+offset*math.cos(angle)+0.5)
+    j.z=math.floor(pos.z+offset*math.sin(angle)+0.5)
+    j.map=map
+    local closest
+    for name,smart in pairs(SIMBOARD.smarts_by_names) do
+        if smart.position and game_graph():valid_vertex_id(smart.m_game_vertex_id) and mapof(smart)==map then
+            local d=(smart.position.x-j.x)^2+(smart.position.z-j.z)^2
+            if not closest or d<closest then j.area=name;closest=d end
+        end
+    end
+    return true
+end
+
+local function markers()
+    local wanted={}
+    for key,j in pairs(view) do
+        if j.status=="active" then
+            if level.map_set_hunt_area and j.x then
+                local id=tonumber(key)
+                wanted[id]=true
+                level.map_set_hunt_area(id,j.map,vector():set(j.x,0,j.z),describe(j))
+            elseif not level.map_set_hunt_area and SIMBOARD then
+                -- Older executables can only attach spots to a smart terrain.
+                local smart=SIMBOARD.smarts_by_names[j.area]
+                if smart then
+                    local id=smart.id
+                    if marks[id] or level.map_has_object_spot(id,"red_location")==0 then
+                        wanted[id]=true
+                        if not marks[id] then level.map_add_object_spot(id,"red_location",describe(j)) end
+                    end
+                end
+            end
+        end
+    end
+    for id in pairs(marks) do
+        if not wanted[id] then
+            if level.map_remove_hunt_area then level.map_remove_hunt_area(id)
+            else level.map_remove_object_spot(id,"red_location") end
+        end
+    end
+    marks=wanted
+end
+-- Index accepted contracts only. Never change force_online: the engine still
+-- applies the normal streaming radius around the host and connected players.
+local hunted={}
+local function index_targets()
+    hunted={}
+    for _,j in pairs(state.jobs) do
+        if j.status=="active" then hunted[j.squad]=j end
+    end
+end
+
+function allow_online(squad)
+    local j=hunted[squad.id]
+    if not j or not db.actor or not host() or db.actor:has_info("enforce_online_exclusion") then return false end
+    if get_object_story_id(squad.id) or squad.scripted_target then return false end
+    -- A released squad ID may already belong to a different group.
+    for entry in squad:squad_members() do
+        local sec=j.members[tostring(entry.id)]
+        if sec and member(entry.id,sec) then return true end
+    end
+    return false
+end
+
+local function distribute(target)
+    view=state.jobs
+    index_targets()
+    markers()
+    if XrrPlayers():GetPeerCount()==0 then return end
+    local rows={"v2"}
+    for key,j in pairs(view) do
+        rows[#rows+1]=table.concat({key,j.who,j.status,j.kind,j.count,j.map,j.price,j.area},",")
+        if j.status=="active" and j.x then
+            rows[#rows+1]="zone:"..key..":"..j.x..":"..j.z
+        end
+    end
+    xrr_script_event.send("hunt_board",target,table.concat(rows,";"))
+end
+local function receive(msg,sender)
+    if host() or sender~="host" or not db.actor then return end
+    local jobs={}
+    for key,who,status,kind,n,map,price,area in msg:gmatch(";(%d+),(%d),(%w+),([%w_]+),(%d+),([%w_]+),(%d+),([^;]+)") do
+        jobs[key]={who=tonumber(who),status=status,kind=kind,count=tonumber(n),map=map,price=tonumber(price),area=area}
+    end
+    for key,x,z in msg:gmatch(";zone:(%d+):(%-?%d+):(%-?%d+)") do
+        local j=jobs[key]
+        if j then j.x=tonumber(x);j.z=tonumber(z) end
+    end
+    for key,j in pairs(view) do
+        if j.status=="offer" and jobs[key] and jobs[key].status=="active" then notify("accepted")
+        elseif j.status=="active" and not jobs[key] then notify("gone")
+        elseif j.status=="active" and jobs[key].status=="ready" then notify("done") end
+    end
+    view=jobs
+    markers()
+end
+
+local function check()
+    local changed=false
+    local now=time_global()
+    local sample=now>=next_search
+    if sample then next_search=now+30000 end
+    for key,j in pairs(state.jobs) do
+        if j.status~="ready" then
+            local n=live(j)
+            if n==0 then
+                if j.status=="active" and j.hit then
+                    j.status="ready"
+                    notify("done")
+                else
+                    if j.status=="active" then notify("gone") end
+                    state.jobs[key]=nil
+                end
+                changed=true
+            elseif j.status=="active" and (sample or not j.x) then
+                if locate(j) then changed=true end
+            elseif j.status=="offer" and n~=j.count then
+                j.count=n
+                j.price=rates[j.who][j.kind]*n
+                changed=true
+            end
+        end
+    end
+    if state.day~=day() then refresh();changed=true end
+    if changed then distribute() elseif sample then markers() end
+end
+
+local function peer(who)
+    local r=XrrPlayers()
+    for i=1,r:GetPeerCount() do
+        if tostring(r:GetPeerNetidAt(i))==who then return level.object_by_id(r:GetPeerLocalIdAt(i)) end
+    end
+end
+local function credit(obj,amount,dir,who)
+    if not host() or not db.actor or not who or not amount or amount<=0 then return end
+    local id=tostring(obj:id())
+    for _,j in pairs(state.jobs) do
+        if j.status=="active" and not j.hit and j.members[id]==obj:section() then
+            if who:id()==db.actor:id() then j.hit=true;return end
+            local r=XrrPlayers()
+            for i=1,r:GetPeerCount() do
+                if who:id()==r:GetPeerLocalIdAt(i) then j.hit=true;return end
+            end
+        end
+    end
+end
+
+local function pay(amount)
+    db.actor:give_money(amount)
+    if db.actor:is_talking() then news_manager.relocate_money(db.actor, "in", amount) end
+end
+local function active_count()
+    local n=0
+    for _,j in pairs(view) do if j.status~="offer" then n=n+1 end end
+    return n
+end
+local function command(msg,sender)
+    if not host() or not db.actor or not SIMBOARD or not state.day or type(msg)~="string" then return end
+    if msg=="sync" then distribute(sender);return end
+    local action,key=msg:match("^(%w+):(%d+)$")
+    local j=state.jobs[key]
+    if not j then distribute(sender);return end
+    local actor=db.actor
+    if sender then actor=peer(sender) end
+    local npc=get_story_object(hunters[j.who])
+    if not actor or not npc or not npc:alive() or not actor:alive() or npc:position():distance_to_sqr(actor:position())>25 then return end
+    check()
+    if state.jobs[key]~=j then return end
+    if action=="take" and j.status=="offer" and active_count()<3 then
+        j.status="active"
+        locate(j)
+        notify("accepted")
+    elseif action=="cancel" and j.status=="active" then
+        state.jobs[key]=nil
+    elseif action=="claim" and j.status=="ready" then
+        state.jobs[key]=nil
+        pay(j.price)
+        xrr_script_event.send("hunt_pay",nil,tostring(j.price))
+    else return end
+    distribute()
+end
+
+-- Freeze the visible offer IDs until the next conversation. An expired offer
+-- must never turn into a different contract while the player is reading it.
+local slots={}
+-- Dialogue preconditions can run in either order. Keep their choices independent.
+local function prepare_list(a,b,manage)
+    local npc=dialogs.who_is_npc(a,b)
+    if not npc then return false end
+    if host() and SIMBOARD and next(SIMBOARD.squads) then check() end
+    local who
+    for i,name in ipairs(hunters) do if name==npc:section() then who=i end end
+    if not who then return false end
+    local first,last=manage and 6 or 1,manage and 8 or 5
+    for i=first,last do slots[i]=nil end
+    if not manage and active_count()>=3 then return true end
+    local keys={}
+    for key,j in pairs(view) do
+        if j.who==who and (j.status~="offer")==manage then keys[#keys+1]=key end
+    end
+    table.sort(keys,function(a,b)
+        if view[a].status~=view[b].status then return view[a].status=="ready" end
+        return tonumber(a)<tonumber(b)
+    end)
+    for i,key in ipairs(keys) do
+        local j=view[key]
+        local action=j.status=="ready" and "claim" or (j.status=="active" and "cancel" or "take")
+        slots[first+i-1]={key=key,action=action,label=describe(j),area=j.area}
+    end
+    return not manage or #keys>0
+end
+function prepare(a,b) return prepare_list(a,b,false) end
+function prepare_orders(a,b) return prepare_list(a,b,true) end
+function greeting()
+    return tr(active_count()>=3 and "limit" or (slots[1] and "choose" or "empty"))
+end
+local function details(i)
+    local slot=slots[i]
+    if not slot then return tr("gone") end
+    local label=slot.label
+    local smart=SIMBOARD and SIMBOARD.smarts_by_names[slot.area]
+    if smart and slot.action=="take" then
+        local point=dynamic_news_helper.GetPointDescription(smart)
+        if point then label=label..". "..point end
+    end
+    return label..". "..tr(slot.action.."_ask")
+end
+local function submit(i)
+    local slot=slots[i]
+    if not slot then return end
+    local msg=slot.action..":"..slot.key
+    if host() then command(msg) else xrr_script_event.send("hunt_request","host",msg) end
+end
+local function label(i)
+    local slot=slots[i]
+    if not slot then return tr("gone") end
+    if slot.action=="take" then return slot.label end
+    return tr(slot.action.."_title").." "..slot.label
+end
+local function confirm(i)
+    return slots[i] and tr(slots[i].action) or tr("gone")
+end
+local function tick()
+    local now=time_global()
+    if now<next_tick then return end
+    next_tick=now+2500
+    if not db.actor or (host() and not SIMBOARD) then return end
+    if host() then
+        if next(SIMBOARD.squads) then check() end
+    elseif now>=next_sync then
+        xrr_script_event.send("hunt_request","host","sync")
+        next_sync=now+(next(view) and 30000 or 5000)
+    end
+end
+function on_game_start()
+    RegisterScriptCallback("monster_on_hit_callback",credit)
+    RegisterScriptCallback("monster_on_death_callback",function(obj,who) credit(obj,1,nil,who) end)
+    RegisterScriptCallback("actor_on_update",tick)
+    RegisterScriptCallback("save_state",function(data) if host() then data.zone_hunts=state end end)
+    RegisterScriptCallback("load_state",function(data)
+        state=(data and data.zone_hunts) or {serial=0,jobs={}}
+        view=host() and state.jobs or {}
+        index_targets()
+        marks,slots,next_tick,next_sync,next_search={},{},0,0,0
+    end)
+    xrr_script_event.register("hunt_request",command)
+    xrr_script_event.register("hunt_board",receive)
+    xrr_script_event.register("hunt_pay",function(msg,sender)
+        if not host() and sender=="host" and db.actor and tonumber(msg) then pay(tonumber(msg)) end
+    end)
+end
+
+function visible_1() return slots[1]~=nil end
+function label_1() return label(1) end
+function details_1() return details(1) end
+function confirm_1() return confirm(1) end
+function submit_1() return submit(1) end
+
+function visible_2() return slots[2]~=nil end
+function label_2() return label(2) end
+function details_2() return details(2) end
+function confirm_2() return confirm(2) end
+function submit_2() return submit(2) end
+
+function visible_3() return slots[3]~=nil end
+function label_3() return label(3) end
+function details_3() return details(3) end
+function confirm_3() return confirm(3) end
+function submit_3() return submit(3) end
+
+function visible_4() return slots[4]~=nil end
+function label_4() return label(4) end
+function details_4() return details(4) end
+function confirm_4() return confirm(4) end
+function submit_4() return submit(4) end
+
+function visible_5() return slots[5]~=nil end
+function label_5() return label(5) end
+function details_5() return details(5) end
+function confirm_5() return confirm(5) end
+function submit_5() return submit(5) end
+
+function visible_6() return slots[6]~=nil end
+function label_6() return label(6) end
+function details_6() return details(6) end
+function confirm_6() return confirm(6) end
+function can_claim_6() return slots[6]~=nil and slots[6].action=="claim" end
+function can_cancel_6() return slots[6]~=nil and slots[6].action=="cancel" end
+function claim_6() if can_claim_6() then submit(6) end end
+function submit_6() if can_cancel_6() then submit(6) end end
+
+function visible_7() return slots[7]~=nil end
+function label_7() return label(7) end
+function details_7() return details(7) end
+function confirm_7() return confirm(7) end
+function can_claim_7() return slots[7]~=nil and slots[7].action=="claim" end
+function can_cancel_7() return slots[7]~=nil and slots[7].action=="cancel" end
+function claim_7() if can_claim_7() then submit(7) end end
+function submit_7() if can_cancel_7() then submit(7) end end
+
+function visible_8() return slots[8]~=nil end
+function label_8() return label(8) end
+function details_8() return details(8) end
+function confirm_8() return confirm(8) end
+function can_claim_8() return slots[8]~=nil and slots[8].action=="claim" end
+function can_cancel_8() return slots[8]~=nil and slots[8].action=="cancel" end
+function claim_8() if can_claim_8() then submit(8) end end
+function submit_8() if can_cancel_8() then submit(8) end end
