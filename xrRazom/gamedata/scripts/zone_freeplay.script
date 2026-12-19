@@ -181,7 +181,7 @@ end
 
 local CAMERA_BODY="zone_camera_body"
 local function release_camera()
-    if active.camera then level.remove_cam_custom_position_direction() active.camera=nil end
+    if active.camera then level.remove_cam_custom_position_direction() active.camera=nil active.drop=nil end
     if active.body then
         local se=alife():object(active.body)
         if se and se:section_name()==CAMERA_BODY then
@@ -191,19 +191,36 @@ local function release_camera()
     active.body=nil
 end
 
-local function follow_head()
+-- Start moving immediately, even if ALife hasn't brought the camera body online.
+local function start_fall_camera(now)
+    local cam=device()
+    local pos=vector():set(cam.cam_pos)
+    active.drop={start=now,pos=pos,h=cam.cam_dir:getH(),p=cam.cam_dir:getP(),
+        height=math.max(0,pos.y-db.actor:position().y-0.3)}
+    active.camera=true
+    level.set_cam_custom_position_direction(pos,vector():set(active.drop.h,active.drop.p,0),1,false,false)
+end
+
+local function follow_head(now)
     local body=active.body and level.object_by_id(active.body)
+    local drop=active.drop
+    if drop then
+        local t=math.min(1,(now-drop.start)/650)
+        local pos=vector():set(drop.pos)
+        pos.y=pos.y-drop.height*t*t
+        level.set_cam_custom_position_direction(pos,vector():set(drop.h,drop.p*(1-t),t*1.15),1,false,false)
+    end
     if not body or body:section()~=CAMERA_BODY then return end
     if body:alive() then
         if not active.triggered then active.triggered=true body:kill(body) end
         return
     end
-    if not active.camera then
+    if drop then
         local shell=body:get_physics_shell()
         if not shell then return end
         local heading=db.actor:direction()
         shell:set_linear_vel(vector():set(heading):mul(-1.4))
-        active.camera=true
+        active.drop=nil
     end
     local eye=body:bone_position("eye_right")
     local h=body:bone_direction("bip01_head")
@@ -255,6 +272,22 @@ local function begin_recovery(start,settled)
     active={start=start,settled=settled,restore_hud=_G._HUD_STATE}
     actor_effects.stop_breathing()
     show_indicators(false)
+    if not settled then
+        -- The actor stays alive. Release held actions before input is locked.
+        local item=db.actor:active_item()
+        if item and IsWeapon(item) then
+            local fire=bind_to_dik(key_bindings.kWPN_FIRE)
+            if fire and fire>0 then level.release_action(fire) end
+            local aim=bind_to_dik(key_bindings.kWPN_ZOOM)
+            if aim and aim>0 and axr_main.weapon_is_zoomed then
+                if get_console():get_bool("wpn_aim_toggle") then level.press_action(aim) end
+                level.release_action(aim)
+            end
+            db.actor:hide_weapon()
+            active.holstered=true
+        end
+        start_fall_camera(start)
+    end
     level.disable_input()
     level.add_pp_effector("black_infinite.ppe",BLACK,true)
 end
@@ -263,6 +296,7 @@ local function cleanup()
     if active then
         release_camera()
         level.remove_pp_effector(BLACK)
+        if active.holstered and db.actor then db.actor:restore_weapon() end
         level.enable_input()
         if active.restore_hud then show_indicators(true) end
         active=nil
@@ -285,8 +319,8 @@ local function before_death(who,flags)
     end
     flags.ret_value=false
     log_weapons("Before recovery")
-    begin_recovery(now,false)
     db.actor:set_health_ex(1)
+    begin_recovery(now,false)
     gamemode_azazel.heal_everything()
     game_statistics.increment_statistic("deaths")
     zone_recovery.fall()
@@ -513,7 +547,8 @@ local function tick()
         end
     end
     if not active then return end
-    if active.fall then active.fall=nil fall() active.start=now elseif active.body then follow_head() end
+    if active.fall then active.fall=nil fall() end
+    if active.body or active.drop then follow_head(now) end
     local moving_items=zone_death.transferring(now)
     local dt=now-active.start
     if dt<2500 then
