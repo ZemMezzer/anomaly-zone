@@ -50,7 +50,7 @@ public:
 	void SetLayerProtection(float wound, float explosion);
 	float Weight() const override { return inherited::Weight() + m_plateWeightDelta + m_helmetBonus.weight; }
 
-	float HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type);
+	float HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type, bool applyWear);
 
 	virtual void OnMoveToSlot(const SInvItemPlace& prev);
 	virtual void OnMoveToRuck(const SInvItemPlace& previous_place);

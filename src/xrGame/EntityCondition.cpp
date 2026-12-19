@@ -363,12 +363,17 @@ float CEntityCondition::HitOutfitEffect(float hit_power, ALife::EHitType hit_typ
 	if (!pOutfit && !pHelmet)
 		return hit_power;
 
+	// Ambient fields and triggered anomalies can share a damage type.
+	// Keep protection active for both, but only charge wear outside fields.
+	constexpr char fieldPrefix[] = "zone_field_";
+	const char* source = m_pWho ? m_pWho->cNameSect().c_str() : nullptr;
+	const bool applyWear = !source || strncmp(source, fieldPrefix, sizeof(fieldPrefix) - 1) != 0;
 	float new_hit_power = hit_power;
 	if (pOutfit)
-		new_hit_power = pOutfit->HitThroughArmor(hit_power, element, ap, add_wound, hit_type);
+		new_hit_power = pOutfit->HitThroughArmor(hit_power, element, ap, add_wound, hit_type, applyWear);
 
 	if (pHelmet)
-		new_hit_power = pHelmet->HitThroughArmor(new_hit_power, element, ap, add_wound, hit_type);
+		new_hit_power = pHelmet->HitThroughArmor(new_hit_power, element, ap, add_wound, hit_type, applyWear);
 
 	if (bDebug)
 		Msg("new_hit_power = %.3f  hit_type = %s  ap = %.3f", new_hit_power, ALife::g_cafHitType2String(hit_type), ap);

@@ -45,7 +45,7 @@ public:
 	float GetHitTypeProtection(ALife::EHitType hit_type, s16 element);
 	float GetBoneArmor(s16 element);
 
-	float HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type);
+	float HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type, bool applyWear);
 
 protected:
 	HitImmunity::HitTypeSVec m_HitTypeProtection;

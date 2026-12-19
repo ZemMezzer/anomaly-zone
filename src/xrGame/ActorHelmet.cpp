@@ -239,7 +239,7 @@ float CHelmet::get_HitFracActor() const
 	return m_boneProtection->m_fHitFracActor;
 }
 
-float CHelmet::HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type)
+float CHelmet::HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type, bool applyWear)
 {
 	if (Core.ParamsData.test(ECoreParams::dbgbullet))
 		Msg("CHelmet::HitThroughArmor hit_type=%d | unmodified hit_power=%f", (u32)hit_type, hit_power);
@@ -344,7 +344,8 @@ float CHelmet::HitThroughArmor(float hit_power, s16 element, float ap, bool& add
 		Msg("CHelmet::HitThroughArmor hit_type=%d | After HitFractionActor hit_power=%f", (u32)hit_type, NewHitPower);
 
 	//увеличить изношенность шлема
-	Hit(hit_power, hit_type);
+	if (applyWear)
+		Hit(hit_power, hit_type);
 
 	if (Core.ParamsData.test(ECoreParams::dbgbullet))
 		Msg("CCustomOutfit::HitThroughArmor hit_type=%d | After immunities hit_power=%f", (u32)hit_type, NewHitPower);

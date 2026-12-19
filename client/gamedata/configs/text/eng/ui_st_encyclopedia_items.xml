@@ -86,29 +86,14 @@
 		<text>Drug-making kit</text>
 	</string>
 	<string id="encyclopedia_items_itm_drugkit_text">
-		<text>
-		The %c[pda_white]Drug-making kit%c[ui_gray_1] can be used for crafting various types of drugs and medicines.
-		
-		\n \n%c[pda_green]Information%c[ui_gray_1]
-		\nSmall cases and various metal objects constitute a kit for managing and producing drugs. Contains some plastic packages, tablets and ampoules.
-		\n \nFew people with enough knowledge on drugs can make use out of these kits. Keep an eye on those who possess informative %c[pda_white]recipes%c[ui_gray_1].
-		\nA good idea is to keep basic materials around. After all, you can't craft things out of thin air.
-		</text>
+		<text>A small case of medical instruments with separate compartments for ampoules, tablets and powder sachets.</text>
 	</string>
 	
 	<string id="encyclopedia_items_itm_ammokit">
 		<text>Ammunition kit</text>
 	</string>
 	<string id="encyclopedia_items_itm_ammokit_text">
-		<text>
-		%c[pda_white]Gunsmithing tools%c[ui_gray_1] can be used for recycling damaged ammunition and creation of better variants.
-		
-		\n \n%c[pda_green]Information%c[ui_gray_1]
-		\nA decent set of old gunsmithing tools and accessories.
-		\nContains a pin punch set, wheeler hammer, press tool and a black powder measure kit.
-		\n \n%c[pda_white]Safety guides to ammunition%c[ui_gray_1] provides informations about various types of ammunition, plus an in-depth view about the basic components of cartridges. With enough knowledge, a thrifty stalker can make a great use out of this kit.
-		\nA good idea is to keep damaged ammunition around. After all, you can't craft things out of thin air.
-		</text>
+		<text>A gunsmith’s tools in a sturdy box. Inside are a hammer, a set of pin punches, a hand press and a powder measure.</text>
 	</string>
 	
 	<string id="encyclopedia_items_kit_hunt">

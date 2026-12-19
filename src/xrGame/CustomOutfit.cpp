@@ -260,7 +260,7 @@ float CCustomOutfit::GetBoneArmor(s16 element)
 	return m_boneProtection->getBoneArmor(element);
 }
 #pragma optimize( "", off )
-float CCustomOutfit::HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type)
+float CCustomOutfit::HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type, bool applyWear)
 {
 	if (Core.ParamsData.test(ECoreParams::dbgbullet))
 		Msg("CCustomOutfit::HitThroughArmor hit_type=%d | unmodified hit_power=%f", (u32)hit_type, hit_power);
@@ -361,7 +361,8 @@ float CCustomOutfit::HitThroughArmor(float hit_power, s16 element, float ap, boo
 			    protect * one, NewHitPower);
 	}
 	//увеличить изношенность костюма
-	Hit(hit_power, hit_type);
+	if (applyWear)
+		Hit(hit_power, hit_type);
 
 	if (Core.ParamsData.test(ECoreParams::dbgbullet))
 		Msg("CCustomOutfit::HitThroughArmor hit_type=%d | After Immunities hit_power=%f", (u32)hit_type, NewHitPower);

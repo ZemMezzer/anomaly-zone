@@ -58,26 +58,14 @@
 		<text>Drug-making kit</text>
 	</string>
 	<string id="st_itm_drugkit_descr">
-		<text>Small cases and various metal objects constitute a kit for managing and producing drugs. Contains some plastic packages, tablets and ampoules.\n \n
-		%c[ui_gray_3]NOTES:\n
-		%c[0,250,250,0] • %c[ui_gray_2] A medic could use these in making drugs and medicine.\n \n
-		%c[ui_gray_3]PROPERTIES:\n
-		%c[d_purple] • %c[ui_gray_2] usable on mechanic's workshop for crafting\n
-		%c[d_blue] • %c[ui_gray_2] high quality\n
-		%c[d_blue] • %c[ui_gray_2] valuable\n
-		%c[d_red] • %c[ui_gray_2] requires suitable materials\n</text>
+		<text>A small case of medical instruments with separate compartments for ampoules, tablets and powder sachets.</text>
 	</string>
 
 	<string id="st_itm_ammokit">
 		<text>Gunsmithing tools</text>
 	</string>
 	<string id="st_itm_ammokit_descr">
-		<text>A decent set of old gunsmithing tools and accessories. Contains a pin punch set, wheeler hammer, press tool and a black powder measure kit. With enough knowledge and experience, this kit can be used for recycling damaged ammunition and the creation of better variants.\n \n
-		%c[ui_gray_3]PROPERTIES:\n
-		%c[d_purple] • %c[ui_gray_2] usable on mechanic's workshop for crafting\n
-		%c[d_blue] • %c[ui_gray_2] high quality\n
-		%c[d_blue] • %c[ui_gray_2] valuable\n
-		%c[d_red] • %c[ui_gray_2] requires suitable materials\n</text>
+		<text>A gunsmith’s tools in a sturdy box. Inside are a hammer, a set of pin punches, a hand press and a powder measure.</text>
 	</string>
 
 	<string id="st_binocular_name">
