@@ -1,0 +1,70 @@
+#include "tm_*.ltx"
+
+[hide_from_surge]
+icon = ui_inGame2_Vibros
+prior = 200
+title_functor = surge_task_title
+descr_functor = surge_task_descr
+target_functor = surge_task_target
+;dont_send_update_news = true
+condlist_0 = {=surge_complete()} complete
+condlist_1 = {!actor_alive()} fail
+
+; Hide from psi storm task-
+[hide_from_psi_storm]
+icon = ui_inGame2_psi_storm
+prior = 199
+title_functor = psi_storm_task_title
+descr_functor = psi_storm_task_descr
+target_functor = psi_storm_task_target
+;dont_send_update_news = true
+condlist_0 = {=psi_storm_complete()} complete
+condlist_1 = {!actor_alive()} fail
+
+
+
+;-----------------------------------------------------
+;-- DEFENSE - BARRIER
+;-----------------------------------------------------
+;todo
+;find icons
+[barrier_defense_monolith]
+icon = ui_inGame2_Vibros
+prior = 200
+title = barrier_defense_monolith_title
+descr = barrier_defense_monolith_descr
+
+; target functor aims to closest enemy squad and this would cause news spam because every time target changes there's a quest update news
+dont_send_update_news = true
+
+target_functor = barrier_defense_target_functor
+
+; enable end quest dialog at lukash when all attackers dead
+condlist_0 = {-barrier_defense_monolith_finished +barrier_defense_monolith_first_spawn =all_attackers_dead(barrier_defense_monolith)} nil %+barrier_defense_monolith_finished =barrier_defense_news(end:monolith)%
+
+; fail quest if you get too far from barrier while attack is underway
+condlist_1 = {-barrier_defense_monolith_finished +barrier_defense_monolith_first_spawn =distance_to_barrier(ge:90)} fail %=barrier_defense_news(escape:monolith) =barrier_defense_clean_flags(monolith)%
+
+; start spawns when close to barrier
+condlist_2 = {-barrier_defense_monolith_first_spawn =distance_to_barrier(le:40)} nil %+barrier_defense_monolith_first_spawn =barrier_defense_first_spawn(monolith) =barrier_defense_news(start:monolith)%
+
+;\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+[barrier_defense_zombie]
+icon = ui_inGame2_Vibros
+prior = 200
+title = barrier_defense_zombie_title
+descr = barrier_defense_zombie_descr
+
+; target functor aims to closest enemy squad and this would cause news spam because every time target changes there's a quest update news
+dont_send_update_news = true
+
+target_functor = barrier_defense_target_functor
+
+; enable end quest dialog at lukash when all attackers dead
+condlist_0 = {-barrier_defense_zombie_finished +barrier_defense_zombie_first_spawn =all_attackers_dead(barrier_defense_zombie)} nil %+barrier_defense_zombie_finished =barrier_defense_news(end:zombie)%
+
+; fail quest if you get too far from barrier while attack is underway
+condlist_1 = {-barrier_defense_zombie_finished +barrier_defense_zombie_first_spawn =distance_to_barrier(ge:90)} fail %=barrier_defense_news(escape:zombie) =barrier_defense_clean_flags(zombie)%
+
+; start spawns when close to barrier
+condlist_2 = {-barrier_defense_zombie_first_spawn =distance_to_barrier(le:80)} nil %+barrier_defense_zombie_first_spawn =barrier_defense_first_spawn(zombie) =barrier_defense_news(start:zombie)%

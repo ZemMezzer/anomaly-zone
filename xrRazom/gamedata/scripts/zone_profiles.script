@@ -84,7 +84,7 @@ function get(id)
             local tier=row.sec:match("^upgr_[ow]_([123])_")
             if tier then row.sec="upgr_kit_"..tier end
             -- The sealed suits used to share row four with open suits.
-            local roots=row.sec:find("exo_outfit",1,true) and ini_sys:r_string_ex(row.sec,"upgrades")
+            local roots=row.sec:find("exo_outfit",1,true) and ini_sys:section_exist(row.sec) and ini_sys:r_string_ex(row.sec,"upgrades")
             if roots and roots:find("up_gr_fourtab_full_",1,true) then
                 for i,u in ipairs(row.up or {}) do
                     row.up[i]=u:gsub("^(up_fourt[a-f]_)exolight_", "%1full_")
@@ -118,10 +118,10 @@ function face_icon(index)
     return portraits[index] or "ui_inGame2_no_data"
 end
 
-local function portrait_for(id)
-    if not valid(id) then return face_icon(nil) end
+function face_index(id)
+    if not valid(id) then return nil end
     local index=id:match("^0([1-9])%d")
-    if index then return face_icon(tonumber(index)) end
+    if index then return tonumber(index) end
     -- Old characters predate face selection. Match the engine's unsigned CRC32.
     local crc=-1
     for i=1,#id do
@@ -130,7 +130,11 @@ local function portrait_for(id)
             crc=bit.bxor(bit.rshift(crc,1),bit.band(crc,1)==1 and 0xedb88320 or 0)
         end
     end
-    return face_icon((bit.bnot(crc)%4294967296)%3+1)
+    return (bit.bnot(crc)%4294967296)%3+1
+end
+
+local function portrait_for(id)
+    return face_icon(face_index(id))
 end
 
 function portrait(p)
@@ -294,7 +298,7 @@ local function portable(o)
     local s=o:section()
     -- The wallet is marked quest_item to prevent trading, but follows the owner.
     if s=="cash" then return true end
-    return not (IsItem("quest",s) or s=="bolt" or s=="device_torch" or s=="device_pda" or s=="hand_radio"
+    return not (IsItem("quest",s) or s=="bolt" or s=="bolt_bullet" or s=="device_torch" or s=="device_pda" or s=="hand_radio"
         or s:match("^anim_") or s:match("^fake_") or s:match("^item_hand_"))
 end
 
@@ -541,27 +545,42 @@ local function init()
     return title~=nil
 end
 
+local function available_parts(parts)
+    for i=#parts,1,-1 do
+        if not system_ini():section_exist(parts[i]) then table.remove(parts,i) end
+    end
+    return parts
+end
+
 local function stage(j)
     local a=db.actor
-    local p=j.p
+    local rows={}
+    local failed=0
     j.old={}
     j.new={}
-    for _,row in ipairs(p.items) do
-        for _,sec in ipairs(row.addons or {}) do
-            if not system_ini():section_exist(sec) then error("Addon unavailable "..sec) end
-        end
-        for _,u in ipairs(row.up) do
-            if not system_ini():section_exist(u) then error("Upgrade unavailable "..u) end
-        end
-        if not system_ini():section_exist(row.sec) then error("Section unavailable "..row.sec) end
-    end
     a:iterate_inventory(function(_,o) if portable(o) then j.old[#j.old+1]=o:id() end end,nil)
-    for i,row in ipairs(p.items) do
-        local o=alife_create_item(row.sec,a,{cond=row.cond,uses=row.uses,ammo=row.ammo})
-        if type(o)=="table" and row.ammo and row.ammo>0 then o=o and o[1] end
-        if not o then error("Failed to stage "..row.sec) end
-        j.new[i]=o.id
+    for _,row in ipairs(j.p.items) do
+        -- Throwables in slot 6 have their own lifecycle outside ALife.
+        local sec=row.sec
+        if sec~="bolt" and sec~="bolt_bullet" and system_ini():section_exist(sec) then
+            row.addons=available_parts(row.addons or {})
+            row.up=available_parts(row.up or {})
+            local ok,o=pcall(alife_create_item,sec,a,{cond=row.cond,uses=row.uses,ammo=row.ammo})
+            if ok and type(o)=="table" and row.ammo and row.ammo>0 and not o.id then o=o[1] end
+            if ok and o and o.id then
+                -- Keep metadata and IDs aligned even when an intermediate item fails.
+                rows[#rows+1]=row
+                j.new[#j.new+1]=o.id
+            else
+                failed=failed+1
+                printf("[ZoneProfile] Skipping failed item %s: %s",sec,tostring(o))
+            end
+        else
+            printf("[ZoneProfile] Skipping obsolete item %s",tostring(sec))
+        end
     end
+    if failed>0 and #rows==0 then error("No inventory items could be created") end
+    j.p.items=rows
     j.deadline=time_global()+30000
 end
 
@@ -581,8 +600,13 @@ local function restore(j)
             o:set_ammo_type(row.ammo_type)
             o:set_ammo_elapsed(row.mag)
             for _,sec in ipairs(row.addons) do
-                local se=alife_create_item(sec,a,{})
-                if se then j.attach=j.attach or {} j.attach[se.id]=id end
+                local ok,se=pcall(alife_create_item,sec,a,{})
+                if ok and se and se.id then
+                    j.attach=j.attach or {}
+                    j.attach[se.id]=id
+                else
+                    printf("[ZoneProfile] Skipping failed addon %s",sec)
+                end
             end
         end
         if row.meta then xrr_item_mdata_apply(id,row.meta) end
@@ -671,6 +695,7 @@ local function finish(j)
         w.character=p.id
     end
     if guest then
+        game.zone_session(p.id,"guest")
         next_write=time_global()+5000
         zone_freeplay.arrive_guest()
     else
@@ -687,7 +712,7 @@ function busy() return pending_entry~=nil or waiting~=nil or job~=nil end
 local function abort(j,err)
     printf("[ZoneProfile] Import failed: %s",tostring(err))
     level.enable_input()
-    if j.committing or j.initial_map then
+    if guest or j.committing or j.initial_map then
         j.at=math.huge
         exec_console_cmd("disconnect")
         return
@@ -746,7 +771,6 @@ local function tick()
         guest=true
         guest_name=waiting.name
         job={p=waiting,at=now+2000}
-        game.zone_session(waiting.id,"guest")
         waiting=nil
         level.disable_input()
     end

@@ -226,6 +226,24 @@ local function spawn_body(actor)
     return se.id
 end
 
+-- Object IDs can change on level transfer. Include sections on both sides.
+local function log_weapons(phase)
+    local weapons={}
+    db.actor:iterate_inventory(function(_,item)
+        if IsWeapon(item) then
+            weapons[#weapons+1]=item:section().."#"..item:id()
+        end
+    end,nil)
+    printf("[ZoneCoop] %s weapons: %s",phase,table.concat(weapons,", "))
+end
+
+local function weapon_left_inventory(item)
+    if item and IsWeapon(item) and (active or zone_traits.steadfast()) then
+        printf("[ZoneCoop] Weapon left inventory: %s#%s recovering=%s steadfast=%s",
+            item:section(),tostring(item:id()),tostring(active~=nil),tostring(zone_traits.steadfast()))
+    end
+end
+
 local function fall()
     active.penalty,active.fee=zone_profiles.apply_death_penalty()
     zone_recovery.set_fee(active.fee)
@@ -266,6 +284,7 @@ local function before_death(who,flags)
         return
     end
     flags.ret_value=false
+    log_weapons("Before recovery")
     begin_recovery(now,false)
     db.actor:set_health_ex(1)
     gamemode_azazel.heal_everything()
@@ -536,6 +555,7 @@ local function tick()
             end
             if XrrHosting or XrrIsConnected() then XrrNet():AfterFreeplayRespawn() end
             checkpoint_due=now+2500
+            log_weapons("After recovery")
             printf("[ZoneCoop] Respawn complete")
         elseif elapsed>=700 then
             level.set_pp_effector_factor(BLACK,(1700-elapsed)/1000)
@@ -549,10 +569,17 @@ function on_game_start()
         dynamic_news_manager.update_settings()
     end
     zone_profiles.start()
+    RegisterScriptCallback("actor_on_item_drop",weapon_left_inventory)
     zone_recovery.start(function() checkpoint_due=time_global()+2500 end)
     zone_death.start(function() checkpoint_due=time_global()+2500 end)
     watch_save()
     RegisterScriptCallback("actor_on_first_update",function()
+        if not XrrIsConnected() then
+            if not has_alife_info("story_mode_disabled") then give_info("story_mode_disabled") end
+            -- Older worlds already contain the radiation zone omitted by spawn overlays.
+            local zone = get_story_se_object("sar_zone_monolith")
+            if zone and zone:section_name() == "zone_monolith" then alife_release(zone) end
+        end
         ready=true
         protection=0
         checkpoint_due=time_global()+180000

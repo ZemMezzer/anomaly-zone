@@ -829,6 +829,8 @@ function apply()
     end
 
     function task_manager.CRandomTask:give_task(task_id, task_giver_id)
+        -- Never broadcast a task missing from the active freeplay configuration.
+        if not task_manager.task_ini:section_exist(task_id) then return end
         if self.task_info[task_id] then
             printf("[xrRazom][quest] give_task SKIP duplicate id=%s", task_id)
             return

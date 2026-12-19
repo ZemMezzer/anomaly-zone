@@ -9,7 +9,7 @@ local EDGE_GAP_PX = 10  -- panel right margin, physical pixels
 local GAP_PX      = 8   -- panel to companion column, slimmed slot to its talker icon
 local VOICE_SCALE = 1.5 -- talker icon size, in role markers
 
--- Fallback when the peer's outfit has no character_portrait.
+-- Fallback until the host resolves a player's profile.
 local FACTION_ICON = {
     stalker  = "ui_inGame2_neutral_0",
     bandit   = "ui_inGame2_bandit_a",
@@ -30,6 +30,53 @@ local DEFAULT_ICON = "ui_inGame2_neutral_0"
 HUD = nil
 local armed = false
 
+-- Only the host can resolve the character selected by each connection.
+-- Send face indices, never profile IDs or paths supplied by a remote player.
+local face_event = "zone_party_faces"
+local faces, published, retry = {}, nil, 0
+
+local function receive_faces(data, sender)
+    if not XrrIsConnected() then
+        if sender ~= "host" and data == "?" then published = nil end
+        return
+    end
+    if sender ~= "host" then return end
+    local host = data:match("^(%d)")
+    if not host then return end
+    faces = {host = tonumber(host)}
+    for net, face in data:gmatch(",(%d+)=(%d)") do
+        faces[net] = tonumber(face)
+    end
+end
+
+local function sync_faces()
+    if XrrIsConnected() then
+        local now = time_global()
+        if not faces.host and now >= retry then
+            retry = now + 3000
+            xrr_script_event.send(face_event, "host", "?")
+        end
+        return
+    end
+
+    local players = XrrPlayers()
+    local host = zone_profiles.face_index(game.zone_session()) or 0
+    local rows = {tostring(host)}
+    faces = {host = host}
+    for i = 1, players:GetPeerCount() do
+        local net = players:GetPeerNetidAt(i)
+        local index = zone_profiles.face_index(game.zone_peer_character(net)) or 0
+        faces[net] = index
+        rows[#rows+1] = net .. "=" .. index
+    end
+    local data = table.concat(rows, ",")
+    if data ~= published and xrr_script_event.send(face_event, nil, data) then
+        published = data
+    end
+end
+
+
+
 -- The panel is in the render list only while there is a party to draw. A peer
 -- always has the host's slot; the host has one once a peer's avatar spawns.
 function refresh_party()
@@ -40,6 +87,7 @@ function refresh_party()
             get_hud():AddDialogToRender(HUD.wnd)
         end
     elseif HUD ~= nil then
+        faces, published, retry = {}, nil, 0
         HUD:PlaceCompanionList(false)
         get_hud():RemoveDialogToRender(HUD.wnd)
         HUD = nil
@@ -48,10 +96,14 @@ end
 
 -- XrrTickWnd's tick, every REFRESH_MS from C++.
 function repaint()
-    if HUD then HUD:Repaint() end
+    if HUD then
+        sync_faces()
+        HUD:Repaint()
+    end
 end
 
 function activate_hud()
+    if not armed then xrr_script_event.register(face_event, receive_faces) end
     armed = true
     RegisterScriptCallback("actor_on_net_destroy", deactivate_hud)
     RegisterScriptCallback("on_console_execute",   on_console_execute)
@@ -59,6 +111,7 @@ function activate_hud()
 end
 
 function deactivate_hud()
+    faces, published, retry = {}, nil, 0
     if HUD ~= nil then
         get_hud():RemoveDialogToRender(HUD.wnd)
         HUD = nil
@@ -147,7 +200,6 @@ function UIPeerList:__init()
         wounded = GetARGB(255, 255,  90,  90),
         ok      = GetARGB(255, 230, 230, 230),
     }
-    self.portraits = {}
     self:InitControls()
 end
 
@@ -237,19 +289,12 @@ function UIPeerList:ResolveFaction(peer_index)
     return (string.gsub(fac, "^actor_", ""))
 end
 
--- Mirrors vanilla's outfit_portrait mechanism: outfit → faction → neutral.
 function UIPeerList:ResolvePortrait(peer_index, faction)
-    local outfit = XrrPlayers():GetPeerOutfitAt(peer_index)
-    local icon = self.portraits[outfit]
-    if icon == nil then
-        icon = false
-        if outfit ~= "" and ini_sys:section_exist(outfit) then
-            local portrait = ini_sys:r_string_ex(outfit, "character_portrait")
-            if portrait and portrait ~= "" then icon = portrait end
-        end
-        self.portraits[outfit] = icon
-    end
-    return icon or FACTION_ICON[faction] or DEFAULT_ICON
+    local players = XrrPlayers()
+    local key = players:IsPeerHostAt(peer_index) and "host" or players:GetPeerNetidAt(peer_index)
+    local index = faces[key]
+    if index and index > 0 then return zone_profiles.face_icon(index) end
+    return FACTION_ICON[faction] or DEFAULT_ICON
 end
 
 function UIPeerList:PlaceCompanionList(in_session)

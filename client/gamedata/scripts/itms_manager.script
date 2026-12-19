@@ -141,26 +141,16 @@ function actor_on_first_update()
 	
 	-- Spawn bolts
 	local m_data = alife_storage_manager.get_state()
-	local bolt_first = m_data.bolt_first
-	if bolt_first then
-		alife_create_item(bolt_first, db.actor)
-		m_data.bolt_first = nil
-	end
-	
-	local bolt_slot = m_data.bolt_slot
-	if bolt_slot then
-		alife_create_item(bolt_slot, db.actor)
-	end
-	
-	local bolts = m_data.bolts
-	if bolts then
-		for sec,cnt in pairs(bolts) do
-			for i=1,cnt do
-				alife_create_item(sec, db.actor)
-			end
-		end
-	end
-	
+    -- The equipped bolt is already included in inventory_for_each.
+    local stock = m_data.bolts or {}
+    local count = (stock.bolt or 0) + (stock.bolt_bullet or 0)
+    if m_data.bolt_first or m_data.bolt_slot then count = math.max(1,count) end
+    if not game_difficulties.get_eco_factor("limited_bolts") then
+        count = db.actor:item_in_slot(6) and 0 or 1
+    end
+    m_data.bolt_first, m_data.bolt_slot, m_data.bolts = nil, nil, nil
+    for i=1,count do alife_create_item("bolt",db.actor) end
+
 	-- Damage equipment
 	if (not has_alife_info("start_equippment_handled")) and (not IsTestMode()) then
 		CreateTimeEvent(0,"delay_new_game_autosave",4,new_game_equippment)
@@ -213,15 +203,7 @@ function actor_on_item_use(obj)
 	-- Bolts pack
 	elseif (sec == "bolts_pack") then
 		local bolts = {}
-		local n = math.random(20,30)
-		for i=1,n do
-			local actor = db.actor
-			if math.random(1,100) > 50 then
-				bolts[#bolts + 1] = "bolt"
-			else
-				bolts[#bolts + 1] = "bolt_bullet"
-			end
-		end
+		for i=1,math.random(20,30) do bolts[i]="bolt" end
 		utils_item.delay_event(bolts, nil, "bolts_pack", false, 5)
 		return
 		
@@ -429,7 +411,7 @@ function save_state(m_data) --// NOTE: bolts aren't saved in alife, so this is a
 	local bolts = {}
 	local function itr(obj)
 		local sec = obj:section()
-		if (sec == "bolt") or (sec == "bolt_bullet") then
+		if sec == "bolt" then
 			if (not bolts[sec]) then
 				bolts[sec] = 0
 			end
@@ -671,7 +653,7 @@ function bolt_manager() -- limit bolt count in actor inventory
 	
 	local function itr(temp, obj)
 		sec = obj:section()
-		if (sec == "bolt") or (sec == "bolt_bullet") then
+		if sec == "bolt" then
 			cnt = cnt + 1
 			if (cnt > bolt_max_num) then
 				local se_obj = alife_object(obj:id())
@@ -1172,7 +1154,28 @@ function ItemProcessor:update()
 	end
 end
 
+function skip_bolt_loot(section)
+    return (section=="bolt" or section=="bolts_pack") and not game_difficulties.get_eco_factor("limited_bolts")
+end
+
+-- The engine reads trader supplies directly, bypassing ItemProcessor.
+function bolt_supplies(config, section)
+    if game_difficulties.get_eco_factor("limited_bolts")
+        or not (config:line_exist(section,"bolts_pack") or config:line_exist(section,"bolt")) then
+        return config
+    end
+    local lines={"["..section.."]"}
+    for i=0,config:line_count(section)-1 do
+        local ok,key,value=config:r_line_ex(section,i,"","")
+        if ok and value and not skip_bolt_loot(key) then
+            lines[#lines+1]=key.." = "..value
+        end
+    end
+    return create_ini_file(table.concat(lines,"\n").."\n")
+end
+
 function ItemProcessor:Create_Item(section, owner, t)
+    if owner~=db.actor and skip_bolt_loot(section) then return end
 
 	t = t or {} 
 	

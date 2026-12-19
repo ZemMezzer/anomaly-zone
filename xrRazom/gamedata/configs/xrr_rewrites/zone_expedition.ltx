@@ -68,3 +68,8 @@ to_1 = "loss = zone_traits.battery_drain(loss) / amper_factor"
 [xr_effects]
 from_1 = "db.actor:drop_item(active_item)"
 to_1 = "if not zone_traits.steadfast() then db.actor:drop_item(active_item) end"
+
+; NPC melee can disarm the actor before the normal damage callback.
+[xrs_facer]
+from_1 = "target:drop_item(item)"
+to_1 = "if not zone_traits.steadfast() then target:drop_item(item) end"

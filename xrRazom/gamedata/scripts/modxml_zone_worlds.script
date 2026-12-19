@@ -639,7 +639,7 @@ end
 local function apply_settings(e,s)
     e.selected_difficulty=e.table_difficulty[s.difficulty or 1]
     e.selected_economy=e.table_economy[s.economy or 1]
-    e.ck_story:SetCheck(s.story==true)
+    e.ck_story:SetCheck(false)
     e.zone_settings=s
     e.ck_routes:SetCheck(s.routes~=false)
 end

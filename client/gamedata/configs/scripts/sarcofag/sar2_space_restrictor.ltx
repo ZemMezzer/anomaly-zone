@@ -1,0 +1,16 @@
+[logic]
+active = sr_idle
+
+[sr_idle]
+on_info = sr_idle@nil %=turn_off(lights_gi_r2_0000) =turn_off(lights_gi_r2_0029)%
+
+[sr_idle@call]
+on_info = sr_idle@nil
+
+[sr_idle@dying]
+on_info = sr_idle@nil
+
+[sr_idle@destroy]
+on_info = sr_idle@nil
+
+[sr_idle@nil]
