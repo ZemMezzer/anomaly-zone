@@ -2,6 +2,7 @@
 -- or outcomes. The same request/reply path is used offline, without networking.
 local R=durak_rules
 local BJ=blackjack_rules
+local C=chess_rules
 local request_name,reply_name="durak:input","durak:state"
 local rooms,owner={},{}
 local choices={ [0]=true,[100]=true,[500]=true,[1000]=true,[5000]=true }
@@ -129,7 +130,9 @@ end
 local function snapshot(r,n)
     local t={"state",r.sid,r.seq,r.id,r.bet,cash(n)}
     if not r.game then
-        t[7]=r.bj and "bj_lobby" or "lobby"
+        t[7]=r.chess and "chess_lobby" or r.bj and "bj_lobby" or "lobby"
+    elseif r.chess then
+        t[7],t[8]="chess",C.encode(r.game)
     elseif r.bj then
         t[7]="bj"
         t[8],t[9],t[10],t[11]=BJ.encode(r.game)
@@ -146,6 +149,7 @@ local function unpack_view(t)
     local v={mode=t[7],bet=tonumber(t[5]),money=tonumber(t[6]),hand={},legal={},board={},
         other=tonumber(t[8]),deck=tonumber(t[9]),bottom=tonumber(t[10]),
         out=tonumber(t[11]),limit=tonumber(t[12]),round=tonumber(t[13])}
+    if t[7]=="chess" or t[7]=="chess_lobby" then return C.decode(t,v) end
     if t[7]=="bj" or t[7]=="bj_lobby" then return BJ.decode(t,v) end
     for i=14,#t do
         local tag,c,b=t[i]:match("^(%a)(%d+),?(%d*)$")
@@ -167,7 +171,7 @@ local function settle(r,n,result)
         n:give_money(-amount)
         if r.who==local_seat then db.actor:give_money(amount) end
     end
-    if r.bj then
+    if r.bj or r.chess then
         -- Keep the seat reserved briefly for another round. Acknowledging
         -- the result or leaving the table cannot pay the same hand twice.
         r.finished=now()
@@ -200,7 +204,7 @@ process=function(msg,who)
             return
         end
         if cmd=="peek" then emit(who,"offer|"..sid.."|"..id); return end
-        r={sid=sid,who=who,id=id,bj=t[5]=="bj",spot=vector():set(n:position()),seq=1,bet=0,last=now(),opened=now()}
+        r={sid=sid,who=who,id=id,bj=t[5]=="bj",chess=t[5]=="chess",spot=vector():set(n:position()),seq=1,bet=0,last=now(),opened=now()}
         n:set_movement_hold(true)
         rooms[who],owner[id]=r,r
         if not emit(who,snapshot(r,n)) then release(r,n) end
@@ -212,7 +216,10 @@ process=function(msg,who)
     if cmd=="ping" then r.last=now();emit(who,"pong|"..sid);return end
     if cmd=="leave" then
         if r.game and not r.finished then
-            if r.bj then
+            if r.chess then
+                r.game.result,r.game.reason=2,"resign"
+                r.seq=r.seq+1
+            elseif r.bj then
                 if tonumber(t[3])~=r.seq then return end
                 BJ.advance(r.game,"fold")
                 r.seq=r.seq+1
@@ -224,7 +231,7 @@ process=function(msg,who)
     if tonumber(t[3])~=r.seq then return end
     if r.finished then
         if cmd~="again" then return end
-        r.game,r.finished,r.bet,r.opened=nil,nil,0,now()
+        r.game,r.finished,r.bet,r.opened,r.thinkAt=nil,nil,0,now(),nil
     elseif cmd=="start" and not r.game then
         local bet=tonumber(t[4])
         local money=who==local_seat and cash(db.actor) or tonumber(t[5])
@@ -235,11 +242,14 @@ process=function(msg,who)
             emit(who,"poor|"..sid.."|"..cash(n));return
         end
         r.bet=bet
-        if r.bj then r.game=BJ.new_game(math.random)
+        if r.chess then r.game=C.new_game(r.id)
+        elseif r.bj then r.game=BJ.new_game(math.random)
         else
             r.game=R.new_game(math.random)
             R.advance(r.game)
         end
+    elseif cmd=="move" and r.game and r.chess then
+        if not C.advance(r.game,t[4]) then return end
     elseif cmd=="move" and r.game and r.bj then
         if t[4]=="double" then
             local money=who==local_seat and cash(db.actor) or tonumber(t[5])
@@ -254,6 +264,7 @@ process=function(msg,who)
     else return end
     r.seq=r.seq+1
     r.last=now()
+    if r.chess and r.game and r.game.turn~=r.game.human then r.thinkAt=r.last+550 end
     if r.game and r.game.result then return settle(r,n,r.game.result) end
     if not emit(who,snapshot(r,n)) then release(r,n) end
 end
@@ -293,6 +304,14 @@ receive=function(msg,sender)
         if s.id~=tonumber(t[4]) or seq<=(s.seq or 0) then return end
         local v=unpack_view(t)
         if (v.bj or false)~=(s.bj or false) then return end
+        if (v.chess or false)~=(s.chess or false) then return end
+        v.id=s.id
+        if v.chess then
+            if v.mode~="lobby" and v.bet~=s.expected then return end
+            if v.mode=="end" and not host() and v.result~=0 and v.bet>0 then
+                db.actor:give_money(v.result==1 and v.bet or -v.bet)
+            end
+        end
         if v.bj and v.mode~="lobby" then
             if v.bet~=s.expected then return end
             if v.mode=="end" and not host() and v.delta~=0 then db.actor:give_money(v.delta) end
@@ -306,7 +325,7 @@ receive=function(msg,sender)
         if not choices[bet] or bet~=s.view.bet then return end
         session,pending=nil,nil
         if not host() and result~=0 and bet>0 then db.actor:give_money(result==1 and bet or -bet) end
-        durak_table.draw({mode="end",result=result,bet=bet,money=tonumber(t[5])},s.name)
+        durak_table.draw({mode="end",id=s.id,result=result,bet=bet,money=tonumber(t[5])},s.name)
     end
 end
 
@@ -315,11 +334,13 @@ function input(cmd,value)
     if not s then clear_ui();return end
     if s.wait then return end
     if cmd=="start" then
+        if not db.actor:object(s.chess and "zone_chess" or "cards") then return input("leave") end
         if not choices[value] or math.min(cash(db.actor),s.view.money)<value
             or (s.bj and not BJ.can_bet(value,cash(db.actor),s.view.money)) then
             durak_table.draw(s.view,s.name,true);return
         end
     end
+    if s.chess and cmd=="start" then s.expected=value end
     if s.bj then
         local double=cmd=="move" and value=="double"
         if double and not BJ.can_double(s.view.bet,cash(db.actor),s.view.money) then
@@ -327,7 +348,7 @@ function input(cmd,value)
         end
         s.expected=cmd=="start" and value or double and s.view.bet*2 or s.view.bet
     end
-    if cmd=="leave" and not (s.bj and s.view.mode=="play") then s.leaving=true end
+    if cmd=="leave" and not ((s.bj or s.chess) and s.view.mode=="play") then s.leaving=true end
     s.wait=now()
     send(table.concat({cmd,s.sid,s.seq,value or 0,cash(db.actor)},"|"))
 end
@@ -341,22 +362,30 @@ local function token()
     serial=(serial+1)%10000
     return tostring(now())..string.format("%04d",serial)
 end
+function has_cards()
+    return db.actor~=nil and db.actor:object("cards")~=nil
+end
+function has_chess()
+    return db.actor~=nil and db.actor:object("zone_chess")~=nil
+end
 function can_invite(a,b)
     if session or pending or chosen or not a or not b then return false end
-    if not db.actor or not db.actor:object("cards") then return false end
+    if not has_cards() and not has_chess() then return false end
     local n=dialogs.who_is_npc(a,b)
     if not available(n,db.actor) or owner[n:id()] then return false end
     if host() then return at_table(n,false) and true or false end
     return (offer and offer.id==n:id() and now()-offer.at<2500) or standing(n) or false
 end
 
-local function choose(a,b,bj)
+local function choose(a,b,bj,chess)
+    if (chess and not has_chess()) or (not chess and not has_cards()) then return end
     if not can_invite(a,b) then notify("busy");return end
     local n=dialogs.who_is_npc(a,b)
-    chosen={bj=bj,id=n:id(),section=n:section(),name=n:character_name(),at=now()}
+    chosen={bj=bj,chess=chess,id=n:id(),section=n:section(),name=n:character_name(),at=now()}
     dialogs.break_dialog(a,b)
 end
 
+function choose_chess(a,b) choose(a,b,false,true) end
 function choose_durak(a,b) choose(a,b,false) end
 function choose_blackjack(a,b) choose(a,b,true) end
 
@@ -371,11 +400,25 @@ local function after_dialog(tm)
     if db.actor:is_talking() or n:is_talking() or not actor_menu.is_hud_free() then return end
     pending,chosen=s,nil
     s.sid,s.last=token(),tm
-    send(table.concat({"open",s.sid,s.id,s.section,s.bj and "bj" or "durak"},"|"))
+    send(table.concat({"open",s.sid,s.id,s.section,s.chess and "chess" or s.bj and "bj" or "durak"},"|"))
 end
 
 local function tick()
     local tm=now()
+    -- Resume one small search slice per frame, separate from the 180 ms watchdog.
+    for who,r in pairs(rooms) do
+        if r.thinkAt and tm>=r.thinkAt and not r.finished and r.game then
+            local n=level.object_by_id(r.id)
+            if not nearby(n,player(who)) or n:get_enemy() or n:critically_wounded() or IsWounded(n) then
+                cancel(r,n)
+            elseif C.think(r.game) then
+                r.thinkAt=nil
+                r.seq=r.seq+1
+                if r.game.result then settle(r,n,r.game.result)
+                elseif not emit(who,snapshot(r,n)) then release(r,n) end
+            end
+        end
+    end
     if tm<check_at then return end
     check_at=tm+180
     for who,r in pairs(rooms) do

@@ -1,0 +1,124 @@
+local T=table_game_ui
+local tr,sprite,text,button=T.tr,T.sprite,T.text,T.button
+local function xy(ui,i)
+    local col,row=i%10-1,9-math.floor(i/10)
+    if ui.view.human<0 then col,row=7-col,7-row end
+    return ui.left+col*ui.dx,ui.top+row*ui.dy
+end
+local function square(ui)
+    local pos=GetCursorPosition()
+    local x=math.floor((pos.x-ui.left)/ui.dx)
+    local y=math.floor((pos.y-ui.top)/ui.dy)
+    if x<0 or x>7 or y<0 or y>7 then return end
+    return ui.view.human==1 and (9-y)*10+1+x or (2+y)*10+8-x
+end
+local function piece(ui,i)
+    local p=ui.view.board[i]
+    local x,y=xy(ui,i)
+    local j=math.abs(p)-1+(p<0 and 6 or 0)
+    return sprite(ui,x,y,ui.dx,ui.dy,j*128,864,128,128)
+end
+local function mark(ui,i,style)
+    local x,y=xy(ui,i)
+    sprite(ui,x,y,ui.dx,ui.dy,style*96,752,96,96)
+end
+local function board(ui)
+    local v=ui.view
+    local x,y,w,h=ui.left,ui.top,ui.dx*8,ui.dy*8
+    local rim=ui.dy/6
+    sprite(ui,x-ui.dx/6,y-rim,w+ui.dx/3,h+2*rim,1024,0,800,800)
+    for i=0,7 do
+        local col=v.human==1 and i or 7-i
+        ui:Text(string.char(97+col),x+(i+0.5)*ui.dx,y+h+15,32)
+        ui:Text(tostring(8-col),x-27*ui.scale,y+(i+0.5)*ui.dy-16,24)
+    end
+    if v.from then mark(ui,v.from,0);mark(ui,v.to,0) end
+    if v.checked then mark(ui,v.checked,1) end
+    if ui.selected then
+        mark(ui,ui.selected,2)
+        for i in pairs(v.legal[ui.selected]) do mark(ui,i,v.board[i]==0 and 3 or 4) end
+    end
+    for row=2,9 do
+        for col=1,8 do
+            local i=row*10+col
+            if v.board[i]~=0 and i~=ui.drag then piece(ui,i) end
+        end
+    end
+    ui.floating=ui.drag and piece(ui,ui.drag) or nil
+end
+function update(ui)
+    if ui.floating then
+        local pos=GetCursorPosition()
+        ui.floating:SetWndPos(vector2():set(pos.x-ui.dx/2,pos.y-ui.dy/2))
+    end
+end
+
+local function history(ui,v,x,w)
+    text(ui,"history",tr("history"),x,368,w)
+    sprite(ui,x,410,w,180,1830,250,210,240)
+    local skip=math.max(0,math.ceil(#v.history/2)-6)
+    for j=1+skip*2,#v.history,2 do
+        local line=(j-1)/2-skip
+        local y=413+line*28
+        ui:Text((v.first+skip+line)..".",x+w*0.12,y,44)
+        ui:Text(v.history[j],x+w*0.4,y,w*0.35)
+        ui:Text(v.history[j+1] or "",x+w*0.77,y,w*0.35)
+    end
+end
+function paint(ui)
+    local v,x,w,k=ui.view,ui.side,ui.sideWidth,ui.scale
+    local c=x+w/2
+    ui.dx,ui.dy,ui.top,ui.left=71*k,71,106,ui.center-284*k
+    board(ui)
+    local state=ui.promote and "promote" or v.turn~=v.human and "wait" or v.checked and "check" or "turn"
+    local detail=v.reason and v.reason~="-" and tr(v.reason) or tr(v.human==1 and "white" or "black")
+    T.status(ui,tr(state),detail)
+    if v.mode~="lobby" and not ui.promote then history(ui,v,x,w) end
+    if T.actions(ui) then return end
+    if ui.promote then
+        for j,key in ipairs({"q","r","b","n"}) do
+            button(ui,tr(key),c,359+j*54,w,"promote",key)
+        end
+        button(ui,tr("back"),c,664,w,"back")
+    else
+        button(ui,tr("draw"),c,608,w,v.turn==v.human and v.reason~="declined" and "move","draw")
+        button(ui,tr("resign"),c,664,w,"fold")
+    end
+end
+function reset(ui)
+    ui.drag,ui.floating,ui.selected,ui.promote=nil,nil,nil,nil
+end
+local function submit(ui,action)
+    reset(ui)
+    ui:Paint()
+    durak_session.input("move",action)
+end
+function click(ui,k)
+    if k.cmd=="promote" then submit(ui,ui.promote..k.arg)
+    elseif k.cmd=="fold" or k.cmd=="back" then
+        reset(ui)
+        ui.confirm=k.cmd=="fold"
+        ui:Paint()
+    else durak_session.input(k.cmd,k.arg) end
+end
+function mouse(ui,action)
+    local v=ui.view
+    if ui.confirm or ui.promote or v.mode~="play" or v.turn~=v.human then return end
+    local i=square(ui)
+    if action==ui_events.WINDOW_KEY_PRESSED then
+        if i and v.legal[i] then
+            ui.drag,ui.selected=i,i
+            ui:Paint()
+            return
+        end
+        ui.drag=nil
+    elseif action==ui_events.WINDOW_KEY_RELEASED and ui.drag then
+        ui.drag=nil
+        if i==ui.selected or not i then ui:Paint();return end
+    else return end
+    local cmd=ui.selected and v.legal[ui.selected][i]
+    ui.selected=nil
+    if cmd and #cmd==5 then ui.promote=cmd:sub(1,4)
+    elseif cmd then submit(ui,cmd);return end
+    ui:Paint()
+end

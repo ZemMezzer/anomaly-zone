@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_zch_title"><text>Chess</text></string>
+    <string id="st_zch_desc"><text>A folding wooden board with a set of pieces. The pawns rattle softly inside.\n \nCarry the set to challenge an idle stalker at a table. Play for money or just for fun.</text></string>
+    <string id="st_zch_choose"><text>New game</text></string>
+    <string id="st_zch_stake"><text>Choose a stake</text></string>
+    <string id="st_zch_bet"><text>Stake</text></string>
+    <string id="st_zch_balance"><text>Balance</text></string>
+    <string id="st_zch_free"><text>No bet</text></string>
+    <string id="st_zch_poor"><text>Insufficient funds</text></string>
+    <string id="st_zch_white"><text>You play White</text></string>
+    <string id="st_zch_black"><text>You play Black</text></string>
+    <string id="st_zch_history"><text>Move history</text></string>
+    <string id="st_zch_turn"><text>Your move</text></string>
+    <string id="st_zch_wait"><text>Opponent's move</text></string>
+    <string id="st_zch_check"><text>Check</text></string>
+    <string id="st_zch_win"><text>You won</text></string>
+    <string id="st_zch_loss"><text>You lost</text></string>
+    <string id="st_zch_tie"><text>Draw</text></string>
+    <string id="st_zch_draw"><text>Offer draw</text></string>
+    <string id="st_zch_declined"><text>Offer declined</text></string>
+    <string id="st_zch_agreed"><text>By agreement</text></string>
+    <string id="st_zch_mate"><text>Checkmate</text></string>
+    <string id="st_zch_stalemate"><text>Stalemate</text></string>
+    <string id="st_zch_repeat"><text>Threefold repetition</text></string>
+    <string id="st_zch_fifty"><text>Fifty-move rule</text></string>
+    <string id="st_zch_material"><text>Insufficient material</text></string>
+    <string id="st_zch_resign"><text>Resign</text></string>
+    <string id="st_zch_resign_q"><text>Resign?</text></string>
+    <string id="st_zch_back"><text>Cancel</text></string>
+    <string id="st_zch_again"><text>Play again</text></string>
+    <string id="st_zch_close"><text>Close</text></string>
+    <string id="st_zch_promote"><text>Promote pawn</text></string>
+    <string id="st_zch_q"><text>Queen</text></string>
+    <string id="st_zch_r"><text>Rook</text></string>
+    <string id="st_zch_b"><text>Bishop</text></string>
+    <string id="st_zch_n"><text>Knight</text></string>
+</string_table>

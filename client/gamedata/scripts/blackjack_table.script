@@ -1,25 +1,12 @@
--- Blackjack uses the shared card atlas, audio timeline and window controls.
 local B=blackjack_rules
-local function money(n) return tostring(n).." "..xrr_currency.suffix() end
+local T=table_game_ui
+local word=T.word
 local function slot(id,i,count,dealer,ratio)
-    local gap=math.min(162*ratio+10,(dealer and 450 or 330)/math.max(1,count-1))
-    return {id=id,x=512+(i-(count+1)/2)*gap,y=dealer and 148 or 434,h=162}
-end
-local function result_text(v)
-    local p,d=B.score(v.hand),B.score(v.dealer)
-    local text
-    if v.folded then text="Вы сдались"
-    elseif v.result==0 then text=B.natural(v.hand) and "Два блэкджека. Ничья" or "Ничья"
-    elseif B.natural(v.hand) then text="Блэкджек! Вы выиграли"
-    elseif B.natural(v.dealer) then text="У дилера блэкджек. Вы проиграли"
-    elseif p>21 then text="Перебор. Вы проиграли"
-    elseif d>21 then text="У дилера перебор. Вы выиграли"
-    else text=v.result==1 and "Вы выиграли" or "Вы проиграли" end
-    if v.delta~=0 then text=text.."    "..(v.delta>0 and "+" or "")..money(v.delta) end
-    return text
+    local gap=math.min(162*ratio+10,(dealer and 264 or 435)/math.max(1,count-1))
+    return {id=id,x=512+(i-(count+1)/2)*gap,y=dealer and 178 or 454,h=162}
 end
 local function score_text(hand)
-    if B.natural(hand) then return "Блэкджек" end
+    if B.natural(hand) then return word("natural") end
     local n,soft=B.score(hand)
     if soft and n<21 then return (n-10).." / "..n end
     return tostring(n)
@@ -29,7 +16,7 @@ function plan(old,v,ratio)
     if not old or not old.bj or v.mode=="lobby" or old==v then return end
     local initial=old.mode=="lobby"
     local t={bj=true,tracks={},sounds={},events={},length=0,opening=initial}
-    local deck={id=37,x=851,y=167,h=126}
+    local deck={id=37,x=754,y=154,h=115}
     local function fly(src,dst,ms,duration,new,flip)
         local finish=ms+duration
         local track={src=src,dst=dst,start=ms,finish=finish,appear=new,lift=new and 28 or 0}
@@ -73,51 +60,48 @@ function plan(old,v,ratio)
     row(v.hand,old.hand,false)
     row(v.dealer,old.dealer,true)
     t.length=t.length+100
-    t.caption=initial and "Раздача" or "Ещё карта"
+    t.caption=initial and word("deal") or word("hit")
     return t
 end
 
 function draw(ui,v)
-    ui:Card(37,845,162,126)
-    ui:Card(37,851,167,126)
-    ui:Text("Дилер",168,192,150)
-    ui:Text("Вы",168,478,150)
-    ui:Text("Дилер останавливается",842,455,206)
-    ui:Text("на 17 очках",842,481,206)
-    ui:Text("Выигрыш за блэкджек —",842,528,206)
-    ui:Text("1,5 ставки",842,554,206)
+    local x,w=ui.side,ui.sideWidth
+    local c=x+w/2
+    ui:Card(37,748,149,115)
+    ui:Card(37,754,154,115)
+    ui:Text(word("dealer"),ui.center,132,220)
+    ui:Text(word("you"),ui.center,631,220)
+    T.text(ui,"history",word("points"),x,368,w)
+    T.box(ui,410,103)
     if ui.motion then return end
-    ui:Text("В колоде   "..(52-#v.hand-#v.dealer),849,294,154)
-    ui:Text(score_text(v.dealer),168,225,170,true)
-    ui:Text(score_text(v.hand),168,511,170,true)
+    ui:Text(word("dealer").."   "..score_text(v.dealer),c,425,w)
+    ui:Text(word("you").."   "..score_text(v.hand),c,465,w)
     local function row(cards,dealer)
         for i,id in ipairs(cards) do
-            local c=slot(id,i,#cards,dealer,ui.ratio)
-            ui:Card(id,c.x,c.y,c.h)
+            local p=slot(id,i,#cards,dealer,ui.ratio)
+            ui:Card(id,p.x,p.y,p.h)
         end
     end
     row(v.hand,false)
     row(v.dealer,true)
+    local hint=ui.poor and T.tr("poor") or word("deck").."   "..(52-#v.hand-#v.dealer)
     if v.result then
-        ui:Text(result_text(v),512,338,690,true)
-        local payout=v.delta>0 and ("Выплата "..money(v.bet+v.delta).."     ") or ""
-        ui:Text(payout.."У вас   "..money(math.floor(db.actor:money())),512,376,690)
-        ui:Button("Завершить игру",354,651,210,"leave")
-        ui:Button("Сыграть ещё",670,651,210,"again",nil,true)
-    elseif ui.confirm then
-        ui:Text(v.bet>0 and "Сдаться и потерять "..money(v.bet).."?" or "Сдаться?",512,351,690,true)
-        ui:Button("Продолжить",354,651,190,"back",nil,true)
-        ui:Button("Сдаться",670,651,190,"leave")
+        hint=T.tr("balance").."   "..T.money(db.actor:money())
+        local result=v.folded and "folded" or B.natural(v.hand) and "natural"
+            or B.natural(v.dealer) and "dealer21" or B.score(v.hand)>21 and "bust"
+            or B.score(v.dealer)>21 and "dealer_bust"
+        if result then ui:Text(word(result),ui.center,364,540*ui.scale,true) end
+        if v.delta>0 then ui:Text(word("payout").."   "..T.money(v.bet+v.delta),c,535,w) end
     else
-        local double=#v.hand==2 and B.can_double(v.bet,db.actor:money(),v.money)
-        ui:Text(ui.poor and "Недостаточно денег для удвоения" or "Ваш ход",512,338,675,true)
-        ui:Text(double and "При удвоении вы получите ровно одну карту." or
-            "Наберите 21 очко или окажитесь ближе к 21, чем дилер.",512,374,690)
-        ui:Button("Сдаться",174,651,144,"fold")
-        ui:Button("Ещё карту",388,651,172,"move","hit",true)
-        ui:Button("Хватит",581,651,170,"move","stand",true)
-        if #v.hand==2 and v.bet>0 then
-            ui:Button("Удвоить до "..money(2*v.bet),804,651,238,double and "move","double")
-        end
+        ui:Text(word("bj_rule"),ui.center,364,565*ui.scale)
     end
+    T.status(ui,T.tr("turn"),hint)
+    if T.actions(ui) then return end
+    if #v.hand==2 and v.bet>0 then
+        local ok=B.can_double(v.bet,db.actor:money(),v.money)
+        T.button(ui,word("double").."  "..T.money(2*v.bet),c,526,w,ok and "move","double",38)
+    end
+    T.button(ui,word("hit"),c,574,w,"move","hit",40)
+    T.button(ui,word("stand"),c,622,w,"move","stand",40)
+    T.button(ui,T.tr("resign"),c,670,w,"fold",40)
 end

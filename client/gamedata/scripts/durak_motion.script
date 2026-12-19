@@ -3,7 +3,7 @@
 local back=37
 local function card(id,x,y,h) return {id=id,x=x,y=y,h=h} end
 local function opponent(i,count)
-    return card(back,512+(i-(count+1)/2)*32,114,91)
+    return card(back,512+(i-(count+1)/2)*30,135,100)
 end
 function layout(v,page,ratio)
     local t={hand={},board={},backs={},by_id={}}
@@ -12,18 +12,18 @@ function layout(v,page,ratio)
     for i,pair in ipairs(v.board) do
         local x=512+(i-(#v.board+1)/2)*96
         for k,id in ipairs(pair) do
-            local c=card(id,x+(k==1 and -10 or 10),k==1 and 251 or 285,123)
+            local c=card(id,x+(k==1 and -10 or 10),k==1 and 299 or 335,111)
             t.board[#t.board+1]=c
             t.by_id[id]=c
         end
     end
     local skip=(page-1)*10
     local total=math.min(10,#v.hand-skip)
-    local height=math.min(144,79/ratio)
+    local height=math.min(150,(565/math.max(total,1)-6)/ratio)
     for i=1,total do
         local id=v.hand[i+skip]
-        local x=512+(i-(total+1)/2)*(height*ratio+7)
-        local c=card(id,x,626-height,height)
+        local x=512+(i-(total+1)/2)*(height*ratio+6)
+        local c=card(id,x,638-height,height)
         t.hand[i]=c
         t.by_id[id]=c
     end
@@ -61,10 +61,10 @@ function plan(old,old_page,v,page,ratio,folded)
         t.length=math.max(t.length,finish)
     end
     local function stay(c) move(c,c,0,1,0) end
-    local pile=card(back,179,177,114)
-    local trash=card(back,862,177,114)
-    local top=card(back,512,114,91)
-    local low=card(back,512,488,138)
+    local pile=card(back,300,135,100)
+    local trash=card(back,754,135,100)
+    local top=card(back,512,135,100)
+    local low=card(back,512,496,142)
     if not fresh then
         -- A player play and the reply are separate flights. Throw-ins after
         -- a take may include several new attacks in one host snapshot.
@@ -82,7 +82,7 @@ function plan(old,old_page,v,page,ratio,folded)
         for _,c in ipairs(b.board) do
             local src=a.by_id[c.id]
             if contains(old.hand,c.id) then
-                played={src=src or card(c.id,512,488,138),dst=c}
+                played={src=src or card(c.id,512,496,142),dst=c}
             elseif src then move(src,c,0,200,0)
             else replies[#replies+1]=c end
         end
@@ -94,7 +94,7 @@ function plan(old,old_page,v,page,ratio,folded)
             count(delay+(i-1)*215,"other",-1)
         end
         if #replies==0 then t.length=math.max(t.length,player_card and 445 or 220) end
-        t.caption=player_card and "Ваш ход" or "Ход соперника"
+        t.caption=player_card and table_game_ui.tr("turn") or table_game_ui.tr("wait")
         if player_card and #replies>0 then t.reply=380 end
         return t
     end
@@ -106,7 +106,7 @@ function plan(old,old_page,v,page,ratio,folded)
     local n=not ending and math.min(10,v.other+extra) or #a.backs
     local next_deal=opening and 45 or 410+math.max(0,#a.board-1)*25
     if not opening then
-        t.caption=take_me and "Вы забираете карты" or take_bot and "Соперник забирает карты" or "Бито"
+        t.caption=take_me and table_game_ui.word("collect") or take_bot and table_game_ui.word("throw") or table_game_ui.word("clear")
     end
     local human,bot={},{}
     if ending then
@@ -145,12 +145,12 @@ function plan(old,old_page,v,page,ratio,folded)
     if #draws>0 then t.deal=next_deal end
     for i,c in ipairs(draws) do
         local last=not opening and i==old.deck
-        local src=last and card(old.bottom,144,177,114) or pile
+        local src=last and card(old.bottom,264,135,100) or pile
         local begin=next_deal+(i-1)*(opening and 115 or 98)
         if last then t.lastTrump=begin end
         if not opening and i==old.deck-1 then t.lastBack=begin end
         count(begin,"deck",-1)
-        if c.y==114 then count(begin+304,"other",1) end
+        if c.y==135 then count(begin+304,"other",1) end
         move(src,c,begin,305,36,true,nil,"deal")
     end
     if starts_bot then
@@ -160,7 +160,7 @@ function plan(old,old_page,v,page,ratio,folded)
         -- Remove the sixth back just as it becomes the opening attack.
         for i=#t.tracks-1,1,-1 do
             local tr=t.tracks[i]
-            if tr.dst.y==114 and tr.dst.x==opponent(n,n).x and v.other<10 then
+            if tr.dst.y==135 and tr.dst.x==opponent(n,n).x and v.other<10 then
                 tr.hide_at=t.reply+105
                 break
             end
