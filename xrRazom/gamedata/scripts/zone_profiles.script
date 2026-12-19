@@ -317,13 +317,17 @@ local function snapshot(id)
         money=a:money()}
     personal(p,a)
     if guest then p.name=guest_name elseif profile_name then p.name=profile_name end
-    local slots={}
+    local slots,belt={},{}
+    for i=1,a:belt_count() do
+        local o=a:item_on_belt(i-1)
+        if o then belt[o:id()]=i end
+    end
     for i=1,13 do local o=a:item_in_slot(i) if o then slots[o:id()]=i end end
     a:iterate_inventory(function(_,o)
         if not portable(o) then return end
         ids[#ids+1]=o:id()
         if IsOutfit(o) or IsHeadgear(o) then zone_gear.evaluate(o) end
-        local row={sec=o:section(),cond=o:condition(),slot=slots[o:id()],belt=a:is_on_belt(o),up={}}
+        local row={sec=o:section(),cond=o:condition(),slot=slots[o:id()],belt=a:is_on_belt(o),belt_index=belt[o:id()],up={}}
         if IsItem("multiuse",row.sec) then row.uses=o:get_remaining_uses() end
         if o:is_ammo() then row.ammo=o:ammo_get_count() end
         if o:is_weapon_magazined() then
@@ -686,11 +690,41 @@ local function equip(j)
         if o and row.ammo then o:ammo_set_count(row.ammo) end
         if o and row.slot then a:move_to_slot(o,row.slot,true) end
     end
-    for i,id in ipairs(j.new) do
-        local o=level.object_by_id(id)
-        if o and p.items[i].belt then a:move_to_belt(o) end
-    end
     j.equipped=true
+end
+
+-- Slot moves are queued events. CanPutInBelt sees zero slots until the
+-- outfit event has actually run. Confirm belt events before allowing saves.
+local function restore_belt(j,a)
+    local now=time_global()
+    if not j.belt then
+        j.belt={}
+        for i,row in ipairs(j.p.items) do
+            if row.belt then j.belt[#j.belt+1]=i end
+        end
+        if #j.belt==0 then return true end
+        table.sort(j.belt,function(x,y)
+            return (j.p.items[x].belt_index or x)<(j.p.items[y].belt_index or y)
+        end)
+        j.belt_until=now+1500
+        j.deadline=j.belt_until+10000
+    end
+    local pending=0
+    for _,i in ipairs(j.belt) do
+        local o=level.object_by_id(j.new[i])
+        if o and o:section()==j.p.items[i].sec and o:parent() and o:parent():id()==a:id() and not a:is_on_belt(o) then
+            pending=pending+1
+            if now<j.belt_until and now>=(j.belt_retry or 0) then a:move_to_belt(o) end
+        end
+    end
+    if pending==0 then return true end
+    if now>=j.belt_until then
+        -- A changed outfit may have fewer slots. Never abort the whole import.
+        printf("[ZoneProfile] Belt: %s item(s) left in backpack",pending)
+        return true
+    end
+    if now>=(j.belt_retry or 0) then j.belt_retry=now+250 end
+    return false
 end
 
 local function finish(j)
@@ -790,7 +824,7 @@ local function advance(j)
             if not worn or worn:id()~=j.new[i] then return end
         end
     end
-    finish(j)
+    if restore_belt(j,a) then finish(j) end
 end
 
 local function tick()
