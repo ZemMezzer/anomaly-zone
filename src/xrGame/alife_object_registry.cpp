@@ -122,7 +122,6 @@ CSE_ALifeDynamicObject* CALifeObjectRegistry::get_object(IReader& file_stream)
 	CSE_Abstract* tpSE_Abstract = F_entity_Create(s_name);
 	if (!tpSE_Abstract)
 	{
-		Msg("! Can't create entity '%s'", s_name);
 		tNetPacket.B.count = file_stream.r_u16();
 		file_stream.advance(tNetPacket.B.count);
 		return nullptr;
@@ -148,15 +147,32 @@ void CALifeObjectRegistry::load(IReader& file_stream)
 
 	m_objects.clear();
 
+	u32 missing = 0, orphaned = 0;
 	u32 count = file_stream.r_u32();
 	for (u32 I = 0; I < count; ++I)
 	{
 		CSE_ALifeDynamicObject* tpSE_Abstract = get_object(file_stream);
 		if (!tpSE_Abstract)
+		{
+			++missing;
 			continue;
+		}
+
+		// save() writes each owner before its children. Skipping a missing
+		// owner here also prunes its entire subtree before ALife registration.
+		const u16 parent = tpSE_Abstract->ID_Parent;
+		if (parent != 0xffff && m_objects.find(parent) == m_objects.end())
+		{
+			CSE_Abstract* orphan = tpSE_Abstract;
+			F_entity_Destroy(orphan);
+			++orphaned;
+			continue;
+		}
 
 		add(tpSE_Abstract);
 	}
 
+	if (missing || orphaned)
+		Msg("* ALife skipped %u unavailable objects and %u children without owners", missing, orphaned);
 	Msg("* %d objects are successfully loaded", m_objects.size());
 }

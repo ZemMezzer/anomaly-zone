@@ -31,7 +31,7 @@ local function tokens()
     locale,index=language(),{}
     for key,value in pairs(game.zone_mail_strings()) do
         local v=clean(value)
-        if #v>=2 and not v:find("$",1,true) and key:match("^[%w_]+$") then
+        if #v>=2 and not v:find("$",1,true) and key:match("^[%w_%.%(%)%-]+$") then
             local first=v:sub(1,2)
             local list=index[first] or {}
             index[first]=list
@@ -76,7 +76,7 @@ end
 local function fragments(value)
     local raw=tostring(value or "")
     if raw=="" then return "" end
-    if raw:match("^[%w_]+$") and game.translate_string(raw)~=raw then return token(raw) end
+    if raw:match("^[%w_%.%(%)%-]+$") and game.translate_string(raw)~=raw then return token(raw) end
     local k=game.zone_mail_key(raw)
     if k~=raw then return token(k) end
     local text=clean(raw)
@@ -87,7 +87,7 @@ function name_key(value)
     local key=game.zone_mail_name(value)
     local first,last=key:match("^([%w_]+):([%w_]+)$")
     if first and last then return token(first).." "..token(last) end
-    if key~=value and key:match("^[%w_]+$") then return token(key) end
+    if key~=value and key:match("^[%w_%.%(%)%-]+$") then return token(key) end
     return fragments(value)
 end
 function speaker(value)
@@ -118,7 +118,7 @@ function remember(format,args,result)
     if #order>128 then templates[table.remove(order,1)]=nil end
 end
 local function expand(text)
-    return (text:gsub("{#([%w_]+)}",function(k) return game.translate_string(k) end))
+    return (text:gsub("{#([%w_%.%(%)%-]+)}",function(k) return game.translate_string(k) end))
 end
 function guide(text)
     local fmt=game.translate_string("st_jg_14")
@@ -159,7 +159,7 @@ local function pack(raw)
     if saved then return prefix..(lead or "")..saved end
     local key=game.zone_mail_key(body)
     if body==game.translate_string("st_tip") then key="st_tip" end
-    if key~=body and key:match("^[%w_]+$") then return prefix..(lead or "")..token(key) end
+    if key~=body and key:match("^[%w_%.%(%)%-]+$") then return prefix..(lead or "")..token(key) end
     return raw
 end
 

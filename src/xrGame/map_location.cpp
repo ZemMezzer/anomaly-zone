@@ -1011,6 +1011,18 @@ void CPointMapLocation::UpdateMiniMap(CUICustomMap* map)
 void CPointMapLocation::UpdateLevelMap(CUICustomMap* map)
 {
 	Restyle();
+	if (m_point_kind == eHunt && m_level_spot && map->MapName() == GetLevelName())
+	{
+		// Use the map projection instead of the fixed icon zoom limits.
+		const Fvector2 center = GetPosition();
+		const Fvector2 edge = Fvector2().set(center.x + 100.f, center.y + 100.f);
+		const Fvector2 a = map->ConvertRealToLocal(center, true);
+		const Fvector2 b = map->ConvertRealToLocal(edge, true);
+		m_level_spot->m_bScale = false;
+		m_level_spot->m_scale_bounds.x = -1.f;
+		m_level_spot->SetStretchTexture(true);
+		m_level_spot->SetWndSize(Fvector2().set(2.f * _abs(b.x - a.x), 2.f * _abs(b.y - a.y)));
+	}
 	inherited::UpdateLevelMap(map);
 }
 

@@ -463,6 +463,23 @@ Fvector vertex_position(u32 level_vertex_id)
 	return (ai().level_graph().vertex_position(level_vertex_id));
 }
 
+// Hunt areas are local, transient points. The host shares only the search centre.
+void map_set_hunt_area(u32 id, LPCSTR map, const Fvector& pos, LPCSTR hint)
+{
+	auto& manager = Level().MapManager();
+	auto* area = manager.GetPointLocation(CPointMapLocation::eHunt, id);
+	if (!area)
+		area = manager.AddPointLocation("circle_small_red", CPointMapLocation::eHunt, id, map, pos);
+	else
+		area->SetPoint(map, pos);
+	area->SetText(hint);
+}
+
+void map_remove_hunt_area(u32 id)
+{
+	Level().MapManager().RemovePointLocation(CPointMapLocation::eHunt, id);
+}
+
 void map_add_object_spot(u16 id, LPCSTR spot_type, LPCSTR text)
 {
 	CMapLocation* ml = Level().MapManager().AddMapLocation(spot_type, id);
@@ -3265,6 +3282,8 @@ void CLevel::script_register(lua_State* L)
 
 			def("map_add_object_spot_ser", map_add_object_spot_ser),
 			def("map_add_object_spot", map_add_object_spot),
+			def("map_set_hunt_area", map_set_hunt_area),
+			def("map_remove_hunt_area", map_remove_hunt_area),
 			def("map_remove_object_spot", map_remove_object_spot),
 			def("map_has_object_spot", map_has_object_spot),
 			def("map_change_spot_hint", map_change_spot_hint),

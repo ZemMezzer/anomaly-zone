@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_zone_hunt_psy_dog"><text>Мозг пси-собаки</text></string>
+    <string id="st_zone_hunt_psy_dog_desc"><text>Мозг пси-собаки. Образец нервной ткани представляет интерес для учёных, изучающих пси-активность мутантов.</text></string>
+    <string id="st_zone_hunt_karlik"><text>Мозг карлика</text></string>
+    <string id="st_zone_hunt_karlik_desc"><text>Мозг карлика. Образец нервной ткани представляет интерес для учёных, изучающих пси-активность мутантов.</text></string>
+    <string id="st_zone_hunt_kit_desc"><text>Охотничий набор с инструментами для разделки туш. Вдвое снижает износ ножа при разделке.</text></string>
+    <string id="st_hunt_intro"><text>Есть заказы на охоту?</text></string>
+    <string id="st_hunt_orders"><text>По поводу наших заказов на охоту.</text></string>
+    <string id="st_hunt_orders_choose"><text>О каком заказе хочешь поговорить?</text></string>
+    <string id="st_hunt_empty"><text>Сейчас ничего нет. Новые заказы бывают с шести утра.</text></string>
+    <string id="st_hunt_choose"><text>Вот что есть. Какая цель тебя интересует?</text></string>
+    <string id="st_hunt_limit"><text>У вашей группы уже три заказа. Сначала разберитесь с ними.</text></string>
+    <string id="st_hunt_take_ask"><text>Зачистите район от этой стаи и возвращайтесь за наградой. Добыча ваша.</text></string>
+    <string id="st_hunt_cancel_ask"><text>Хочешь отказаться от заказа? Штрафа не будет.</text></string>
+    <string id="st_hunt_claim_ask"><text>Знаю, что с ними покончено. Вот ваша награда.</text></string>
+    <string id="st_hunt_take"><text>Берусь.</text></string>
+    <string id="st_hunt_cancel"><text>Да, отказываюсь.</text></string>
+    <string id="st_hunt_claim_title"><text>Забрать награду —</text></string>
+    <string id="st_hunt_cancel_title"><text>Отказаться от заказа —</text></string>
+    <string id="st_hunt_again"><text>Покажи остальные заказы.</text></string>
+    <string id="st_hunt_leave"><text>Я ещё подумаю.</text></string>
+    <string id="st_hunt_accepted"><text>Заказ принят. Район охоты отмечен в КПК.</text></string>
+    <string id="st_hunt_done"><text>Охота завершена. Вернитесь к заказчику.</text></string>
+    <string id="st_hunt_gone"><text>Цели больше нет. Заказ отменён без штрафа.</text></string>
+    <string id="st_hunt_rub"><text>руб.</text></string>
+    <string id="st_hunt_tushkano"><text>Тушканы</text></string>
+    <string id="st_hunt_dog"><text>Слепые псы</text></string>
+    <string id="st_hunt_boar"><text>Кабаны</text></string>
+    <string id="st_hunt_flesh"><text>Плоти</text></string>
+    <string id="st_hunt_cat"><text>Коты</text></string>
+    <string id="st_hunt_pseudodog"><text>Псевдособаки</text></string>
+    <string id="st_hunt_zombie"><text>Зомби</text></string>
+    <string id="st_hunt_snork"><text>Снорки</text></string>
+    <string id="st_hunt_fracture"><text>Изломы</text></string>
+    <string id="st_hunt_lurker"><text>Луркеры</text></string>
+    <string id="st_hunt_bloodsucker"><text>Кровососы</text></string>
+    <string id="st_hunt_psy_dog"><text>Пси-собаки</text></string>
+    <string id="st_hunt_karlik"><text>Карлики</text></string>
+    <string id="st_hunt_burer"><text>Бюреры</text></string>
+    <string id="st_hunt_psysucker"><text>Пси-кровососы</text></string>
+    <string id="st_hunt_controller"><text>Контролёры</text></string>
+    <string id="st_hunt_chimera"><text>Химеры</text></string>
+    <string id="st_hunt_gigant"><text>Псевдогиганты</text></string>
+</string_table>

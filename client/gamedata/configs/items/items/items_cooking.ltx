@@ -1,0 +1,79 @@
+[army_bowler]:booster
+$spawn 				                                   = "devices\repair_kit_10"
+kind			                                   = i_kit
+visual					                               = dynamics\cooking\wood_stove.ogf
+cost					                               = 6160
+inv_name = st_zk_army_bowler
+inv_name_short = st_zk_army_bowler
+description = st_zk_potinfo
+inv_weight = 1.19
+inv_grid_width			                               = 2
+inv_grid_height			                               = 1
+inv_grid_x			                                   = 5
+inv_grid_y			                                   = 32
+upgr_icon_path								 = ui\actor_items\ui_actor_items_1
+upgr_icon_x								 	 = 600
+upgr_icon_y								 	 = 100
+upgr_icon_width						 	 	 = 150
+upgr_icon_height						 	 = 100
+remove_after_use                         		       = false
+cooking_tool							               = true
+cooking_campfire						               = true
+tier = 2
+
+[fieldcooker]:booster
+$spawn 				                                   = "devices\repair_kit_10"
+;$spawn 									           = "devices\roubles"
+;$prefetch 								               = 16
+kind			                                   = i_kit
+;class 									               = II_ATTCH
+;cform									               = skeleton
+visual					                               = dynamics\cooking\multi_fuel_stove.ogf
+cost					                               = 10155
+inv_name = st_zk_fieldcooker
+inv_name_short = st_zk_fieldcooker
+description = st_zk_stoveinfo
+inv_weight				                               = 0.93
+inv_grid_width			                               = 2
+inv_grid_height			                               = 1
+inv_grid_x				                               = 1
+inv_grid_y				                               = 32
+upgr_icon_path								 = ui\actor_items\ui_actor_items_1
+upgr_icon_x								 	 = 600
+upgr_icon_y								 	 = 0
+upgr_icon_width						 	 	 = 150
+upgr_icon_height						 	 = 100
+cooking_ui								               = ui_itm_cook
+remove_after_use                         		       = false
+cooking_tool							               = true
+cooking_campfire						               = false
+;use_sound			                                   = interface\inv_cooking
+tier = 4
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;; Cooking fuels ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+cooking_fuel = kerosene
+
+[kerosene]:booster_multi
+$spawn 				                               = "devices\pda"
+visual                                             = dynamics\drink\drink_match0.ogf
+kind			                               = i_tool
+description = st_zk_fuelinfo
+inv_name			                               = st_kerosene
+inv_name_short		                               = st_kerosene
+inv_grid_width	                                   = 1
+inv_grid_height		                               = 2
+inv_grid_x			                               = 1
+inv_grid_y			                               = 30
+cost = 1250
+inv_weight			                               = 4.47
+empty_weight							           = 0.27
+can_trade			                               = true
+quest_item      	                               = false
+use_condition                                      = true
+script_binding                                     = bind_item.bind
+max_uses								           = 5
+;use_sound			                               = interface\inv_matches
+remove_after_use                                   = false
+tier = 2

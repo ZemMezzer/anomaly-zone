@@ -1050,9 +1050,6 @@ float CActorCondition::HitSlowmo(SHit* pHDS)
 
 bool CActorCondition::ApplyInfluence(const SMedicineInfluenceValues& V, const shared_str& sect)
 {
-	if (m_curr_medicine_influence.InProcess())
-		return false;
-
 	if (m_object->Local() && m_object == Level().CurrentViewEntity())
 	{
 		if (pSettings->line_exist(sect, "use_sound"))
@@ -1094,10 +1091,6 @@ bool CActorCondition::ApplyBooster(const SBooster& B, const shared_str& sect)
 		BOOSTER_MAP::iterator it = m_booster_influences.find(B.m_type);
 		if (it != m_booster_influences.end())
 		{
-			if (B.fBoostValue * B.fBoostTime < (*it).second.fBoostValue * (*it).second.fBoostTime)
-			{
-				return true;
-			}
 			DisableBoostParameters((*it).second);
 		}
 

@@ -235,6 +235,11 @@ local MUTANT_LOOT_DECAY = ini_mutant_loot:r_float_ex("mutant_loot_mod", "decay_t
 --   4 = ok, nothing stored: the peer rolls its own table (vanilla FillList)
 local function serve_stored_loot(obj)
     local loot = load_var(obj, "loot", nil)
+    local mass = zone_hunt_log.mass(obj)
+    if mass then
+        -- Verdict 0 carries a table. Keep metadata out of the stored inventory.
+        return 0, {hunt_mass=mass, remainder=loot}
+    end
     if loot then return 0, loot end
     return 4
 end

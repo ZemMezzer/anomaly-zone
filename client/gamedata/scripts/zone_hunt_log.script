@@ -1,0 +1,88 @@
+-- Only the simulation owner rolls mass and attributes a kill. Contract assists
+-- belong to zone_hunt and must not affect the personal journal.
+local function owner()
+    if rawget(_G,"XrrOwnsWorld")~=nil then return XrrOwnsWorld end
+    return XrrIsHost()
+end
+
+-- Tenths of a kilogram. Mass affects meat yield, never physics.
+local ranges={
+    boar={850,2150}, flesh={550,1650}, dog={130,430}, pseudodog={320,720},
+    psy_dog={300,650}, cat={75,220}, tushkano={25,95}, rat={3,20},
+    chimera={1450,3600}, gigant={6500,12500}, lurker={500,1050},
+    snork={480,920}, bloodsucker={720,1380}, psysucker={680,1250},
+    burer={500,910}, karlik={230,450}, fracture={700,1200},
+    zombie={450,920}, controller={650,1050}, poltergeist={0,0}
+}
+local yields={flesh={2,5},boar={2,5},chimera={3,6},tushkano={1,1}}
+function meat_count(key,obj)
+    local limits=yields[key]
+    if not limits then return 1 end
+    local range=ranges[key]
+    local n=obj and mass(obj) or range[1]
+    local fraction=math.max(0,math.min(1,(n-range[1])/(range[2]-range[1])))
+    return limits[1]+math.floor(fraction*(limits[2]-limits[1])+0.5)
+end
+
+function mass(obj)
+    local value=load_var(obj,"hunt_mass",nil)
+    if value or not owner() then return value end
+    local range=ranges[ui_mutant_loot.hunt_species(obj)]
+    if range and range[1]>0 then
+        value=math.random(range[1],range[2])
+        save_var(obj,"hunt_mass",value)
+        return value
+    end
+end
+
+function kg(n)
+    return (string.format("%.1f",n/10):gsub("[.,]",game.translate_string("st_zh_decimal"))).." "..game.translate_string("st_zh_kg")
+end
+
+local function record(key,n,map,date)
+    local range=ranges[key]
+    if not range or not n or n<range[1] or n>range[2] then return end
+    local journal=zos_storage.for_app("hunt")
+    local row=journal[key] or {count=0}
+    journal[key]=row
+    row.count=row.count+1
+    if n>(row.best or 0) then
+        row.previous,row.best,row.map,row.date=row.best,n,map,date
+    end
+    zos.emit("hunt_updated")
+end
+
+function killed(obj,who)
+    if not owner() or not obj or not who or not db.actor then return end
+    local key=ui_mutant_loot.hunt_species(obj)
+    if not ranges[key] or load_var(obj,"hunt_counted",false) then return end
+    local target
+    if who:id()~=db.actor:id() then
+        local peers=XrrPlayers()
+        for i=1,peers:GetPeerCount() do
+            if who:id()==peers:GetPeerLocalIdAt(i) then
+                target=tostring(peers:GetPeerNetidAt(i))
+                break
+            end
+        end
+        if not target then return end
+    end
+    save_var(obj,"hunt_counted",true)
+    local y,m,d=game.get_game_time():get()
+    local date=string.format("%02d.%02d.%04d",d,m,y)
+    local n=mass(obj) or 0
+    if target then
+        xrr_script_event.send("hunt_personal",target,table.concat({key,n,level.name(),date},"|"))
+    else
+        record(key,n,level.name(),date)
+    end
+end
+
+function on_game_start()
+    RegisterScriptCallback("monster_on_death_callback",killed)
+    xrr_script_event.register("hunt_personal",function(msg,sender)
+        if owner() or sender~="host" or not db.actor then return end
+        local key,n,map,date=msg:match("^([%w_]+)|(%d+)|([%w_]+)|([%d.]+)$")
+        record(key,tonumber(n),map,date)
+    end)
+end

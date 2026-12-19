@@ -1,0 +1,105 @@
+-- Recipes and effects are shared by the stove, campfire and PDA.
+simple=5
+recipes={
+    {id="meat_tushkano",food=15,rad=1,parts={{"mutant_part_tushkano_meat",1}}},
+    {id="meat_flesh",food=35,rad=3,parts={{"mutant_part_flesh_meat",1}}},
+    {id="meat_boar",food=45,rad=4,parts={{"mutant_part_boar_chop",1}}},
+    {id="meat_chimera",food=60,rad=6,parts={{"mutant_part_chimera_meat",1}}},
+    {id="zk_baked",food=20,rad=0,parts={{"zk_potato",2}}},
+    {id="zk_porridge",food=35,rad=0,parts={{"zk_grain",1},{"flask",1}}},
+    {id="zk_tush",food=45,rad=0,parts={{"mutant_part_tushkano_meat",1},{"zk_potato",1},{"flask",1},{"zk_salt",1}},buff="thirst",rate=15,time=1800},
+    {id="zk_kasha",food=65,rad=0,parts={{"mutant_part_flesh_meat",1},{"zk_grain",1},{"flask",1},{"zk_salt",1}},buff="hunger",rate=20,time=1800},
+    {id="zk_roast",food=70,rad=0,parts={{"mutant_part_boar_chop",1},{"zk_potato",1},{"zk_onion",1},{"zk_salt",1}},buff="regen",rate=10,time=1800},
+    {id="zk_hunter",food=90,rad=0,parts={{"mutant_part_boar_chop",1},{"mutant_part_flesh_meat",1},{"zk_potato",1},{"zk_onion",1},{"flask",1}},buff="cost",rate=15,time=1800},
+    {id="zk_soup",food=60,rad=0,parts={{"mutant_part_flesh_meat",1},{"zk_potato",1},{"zk_onion",1},{"flask",1}},buff="thirst",rate=25,time=1800},
+    {id="zk_chimera",food=85,rad=0,parts={{"mutant_part_chimera_meat",1},{"zk_potato",1},{"zk_onion",1},{"zk_salt",1}},buff="regen",rate=20,time=2700},
+    {id="zk_stew",food=100,rad=0,parts={{"mutant_part_chimera_meat",1},{"mutant_part_boar_chop",1},{"zk_potato",1},{"zk_onion",1},{"flask",1}},buff="cost",rate=20,time=2700},
+    {id="zk_ranger",food=90,rad=0,parts={{"mutant_part_chimera_meat",1},{"zk_grain",1},{"flask",1},{"zk_salt",1}},buff="hunger",rate=35,time=2700},
+    {id="zk_broth",food=50,rad=0,parts={{"mutant_part_tushkano_meat",1},{"mutant_part_flesh_meat",1},{"flask",1},{"zk_salt",1}},buff="heal",rate=35,time=60},
+    {id="zk_thick",food=40,rad=0,parts={{"mutant_part_tushkano_meat",1},{"zk_grain",1},{"flask",1}},buff="wound",rate=100,time=20},
+    {id="zk_psi",food=60,rad=0,parts={{"mutant_part_boar_chop",1},{"zk_grain",1},{"zk_onion",1},{"flask",1},{"zk_salt",1}},buff="psi",rate=20,time=1800},
+    {id="zk_rad",food=65,rad=0,parts={{"mutant_part_flesh_meat",1},{"mutant_part_boar_chop",1},{"flask",1},{"zk_salt",1}},buff="rad",rate=20,time=1800},
+    {id="zk_fire",food=80,rad=0,parts={{"mutant_part_chimera_meat",1},{"mutant_part_flesh_meat",1},{"zk_potato",1},{"zk_onion",1}},buff="fire",rate=20,time=1800},
+}
+local effects={}
+for _,r in ipairs(recipes) do effects[r.id]=r end
+function tr(k) return game.translate_string("st_zk_"..k) end
+function nutrition(r)
+    return tr("full").." +"..r.food.."%    "..(r.rad>0 and tr("radio").." +"..r.rad.."%" or tr("safe"))
+end
+function effect(r)
+    if not r.buff then return tr("none") end
+    if r.time<100 then return tr(r.buff) end
+    return tr(r.buff)..r.rate.."%  /  "..(r.time/60).." "..tr("min")
+end
+
+-- The character snapshot already persists this private data on both peers.
+local function state() return zos_storage.for_app("zone_meals") end
+local function active()
+    local s=state()
+    if (s.left or 0)>0 then return effects[s.id] end
+end
+function factor(k)
+    local r=active()
+    return r and r.buff==k and 1-r.rate/100 or 1
+end
+local function refresh()
+    if rawget(_G,"zone_traits") and zone_traits.meal_rates then zone_traits.meal_rates() end
+end
+local stamp,power,clock
+local function reset()
+    stamp,power,clock=nil,nil,nil
+    local s=state()
+    s.id,s.left=nil,nil
+    refresh()
+end
+local function eat(obj)
+    local r=effects[obj:section()]
+    if not r or not r.buff then return end
+    local s=state()
+    s.id,s.left=r.id,r.time*1000
+    stamp,power,clock=time_global(),nil,nil
+    refresh()
+end
+local function update()
+    local a=db.actor
+    if not GameLoaded or not a or not a:alive() then stamp=nil return end
+    local r=active()
+    if not r then stamp=nil return end
+    if not stamp then refresh() end
+    local s,now=state(),time_global()
+    local elapsed=math.min(s.left,math.max(0,now-(stamp or now)))
+    stamp=now
+    local c=a:cast_Actor():conditions()
+    local p=c:GetPower()
+    local dt=elapsed/1000
+    if r.buff=="heal" then
+        if a.health<1 then a:change_health(dt*r.rate/100/r.time) end
+    elseif r.buff=="wound" then
+        if elapsed>0 and c:BleedingSpeed()>0 then c:ChangeBleeding(elapsed==s.left and 1 or dt*0.005) end
+    elseif r.buff=="regen" and power and p>power then
+        c:SetPower(math.min(c:GetMaxPower(),p+(p-power)*r.rate/100))
+    elseif r.buff=="cost" and power and p<power and not (rawget(_G,"zone_traits") and zone_traits.meal_rates and c.SetTraitVitals) then
+        c:SetPower(p+(power-p)*r.rate/100)
+    elseif r.buff=="hunger" and not (rawget(_G,"zone_traits") and zone_traits.meal_rates and c.SetTraitHungerRate) then
+        local t=game.get_game_time()
+        if clock and c:GetSatiety()>0 then a:change_satiety(math.max(0,t:diffSec(clock))*c:V_Satiety()*r.rate/100) end
+        clock=t
+    end
+    power=c:GetPower()
+    s.left=s.left-elapsed
+    if s.left<=0 then reset() end
+end
+function on_game_start()
+    local kind={[hit.telepatic]="psi",[hit.burn]="fire",[hit.light_burn]="fire",[hit.radiation]="rad"}
+    RegisterScriptCallback("on_before_hit_after_calcs",function(h,target)
+        local k=kind[h.type]
+        if k and target and db.actor and target:id()==db.actor:id() and h.power>0 then
+            h.power=h.power*factor(k)
+        end
+    end)
+    RegisterScriptCallback("actor_on_item_use",eat)
+    RegisterScriptCallback("actor_on_update",update)
+    RegisterScriptCallback("actor_on_before_death",reset)
+    RegisterScriptCallback("load_state",function() stamp,power,clock=nil,nil,nil end)
+end
