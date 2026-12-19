@@ -343,6 +343,7 @@ local function token()
 end
 function can_invite(a,b)
     if session or pending or chosen or not a or not b then return false end
+    if not db.actor or not db.actor:object("cards") then return false end
     local n=dialogs.who_is_npc(a,b)
     if not available(n,db.actor) or owner[n:id()] then return false end
     if host() then return at_table(n,false) and true or false end
