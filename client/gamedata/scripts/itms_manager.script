@@ -1175,7 +1175,6 @@ function bolt_supplies(config, section)
 end
 
 function ItemProcessor:Create_Item(section, owner, t)
-    if owner~=db.actor and skip_bolt_loot(section) then return end
 
 	t = t or {} 
 	
@@ -1206,6 +1205,8 @@ function ItemProcessor:Create_Item(section, owner, t)
 					spawn_typ = "on server object"
 				end
 				
+				if pid ~= AC_ID and skip_bolt_loot(section) then return end
+
 				-- Validate
 				if not (pos and lvi and gvi) then
 					callstack()
