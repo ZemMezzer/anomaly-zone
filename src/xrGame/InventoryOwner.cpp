@@ -386,7 +386,11 @@ void CInventoryOwner::spawn_supplies()
 
 	// xrRazom: on a peer every stalker is the host's, and its bolt arrives with its
 	// inventory; minting one here would double it.
-	if (use_bolts() && !xrr_is_peer_session())
+	// This non-ALife item bypasses death_manager and stays on the corpse.
+	// Use the same economy rule as scripted loot, leaving player bolts alone.
+	::luabind::functor<bool> skip_bolt;
+	if (use_bolts() && !xrr_is_peer_session() &&
+	    (!ai().script_engine().functor("itms_manager.skip_bolt_loot", skip_bolt) || !skip_bolt("bolt")))
 		Level().spawn_item("bolt", game_object->Position(), game_object->ai_location().level_vertex_id(),
 		                   game_object->ID());
 

@@ -1,10 +1,14 @@
 [gamemode_azazel]
-from_1 = "random_choice("bolt","bolt_bullet")"
-to_1 = "'bolt'"
+from_1 = "local bolt_first = random_choice("bolt","bolt_bullet")"
+to_1 = "local bolt_first = 'bolt'"
+from_2 = "alife_storage_manager.get_state().bolt_first = random_choice("bolt","bolt_bullet")"
+to_2 = "alife_storage_manager.get_state().bolt_first = 'bolt'"
 
 [warfare_faction_control]
-from_1 = "random_choice("bolt","bolt_bullet")"
-to_1 = "'bolt'"
+from_1 = "local bolt_first = random_choice("bolt","bolt_bullet")"
+to_1 = "local bolt_first = 'bolt'"
+from_2 = "alife_storage_manager.get_state().bolt_first = random_choice("bolt","bolt_bullet")"
+to_2 = "alife_storage_manager.get_state().bolt_first = 'bolt'"
 
 [death_manager]
 from_1 = "function create_item(npc, section, number, rnd, to_save)"

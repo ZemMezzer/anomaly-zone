@@ -270,12 +270,13 @@ function ZoneBrowser:Update()
     end
     if self.mode~="traits" then return end
     local id=self:hovered_trait()
+    local now=device():time_continual() -- Game time can be paused in the main menu.
     if self.hover_trait~=id then
         self.hover_trait=id
-        self.hover_due=time_global()+220
+        self.hover_due=now+220
         self.trait_hint:Show(false)
     end
-    if not id or time_global()<self.hover_due then return end
+    if not id or now<self.hover_due then return end
     local tip=self.trait_hint
     if not tip:IsShown() then
         self.hint_title:SetText(tr("name_"..id))
