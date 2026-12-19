@@ -329,6 +329,7 @@ local function snapshot(id)
         if o:is_weapon_magazined() then
             row.mag=o:get_ammo_in_magazine()
             row.ammo_type=o:get_ammo_type()
+            row.ammo_sec=utils_item.get_ammo(row.sec,o:id())[row.ammo_type+1]
             row.addons={}
             for _,fn in ipairs({utils_item.get_attached_scope,utils_item.get_attached_silencer,utils_item.get_attached_gl}) do
                 local sec=fn(o)
@@ -576,12 +577,47 @@ local function stage(j)
                 printf("[ZoneProfile] Skipping failed item %s: %s",sec,tostring(o))
             end
         else
+            if sec and (sec:match("^ammo_.+_bad$") or sec:match("^ammo_.+_verybad$")) then
+                j.legacy_ammo=true
+            end
             printf("[ZoneProfile] Skipping obsolete item %s",tostring(sec))
         end
     end
     if failed>0 and #rows==0 then error("No inventory items could be created") end
     j.p.items=rows
     j.deadline=time_global()+30000
+end
+
+-- Prefer a stable section name. Old profiles only stored the zero-based
+-- position in ammo_class, which changed when damaged ammunition was removed.
+local function restore_magazine(o,row,legacy)
+    local list=utils_item.get_ammo(row.sec,o:id())
+    local index
+    if row.ammo_sec then
+        for i,sec in ipairs(list) do
+            if sec==row.ammo_sec then index=i-1 break end
+        end
+    else
+        local old=row.ammo_type
+        if type(old)=="number" and old>=0 and old<255 and old%1==0 then
+            -- Legacy lists used triples (regular, bad, verybad). Shotgun
+            -- index 3 is in range even now, but used to mean a slug.
+            if legacy or old>=#list or list[old+1]=="ammo_12x70_buck_self" then
+                if old%3==0 then index=old/3 end
+            else
+                index=old
+            end
+        end
+    end
+    local sec=index and list[index+1]
+    if not sec or not system_ini():section_exist(sec) then
+        printf("[ZoneProfile] Leaving %s empty: unavailable ammo %s",row.sec,tostring(row.ammo_sec or row.ammo_type))
+        return
+    end
+    o:set_ammo_type(index)
+    local capacity=o:cast_Weapon():GetAmmoMagSize()
+    local count=math.min(tonumber(row.mag) or 0,capacity)
+    if count>0 then o:set_ammo_elapsed(math.floor(count)) end
 end
 
 local function restore(j)
@@ -597,8 +633,7 @@ local function restore(j)
         o:set_condition(row.cond)
         if row.uses then o:set_remaining_uses(row.uses) end
         if row.mag then
-            o:set_ammo_type(row.ammo_type)
-            o:set_ammo_elapsed(row.mag)
+            restore_magazine(o,row,j.legacy_ammo)
             for _,sec in ipairs(row.addons) do
                 local ok,se=pcall(alife_create_item,sec,a,{})
                 if ok and se and se.id then

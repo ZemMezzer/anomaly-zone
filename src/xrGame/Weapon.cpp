@@ -3335,6 +3335,13 @@ void CWeapon::AddHUDShootingEffect()
 
 void CWeapon::SetAmmoElapsed(int ammo_count)
 {
+	// Never dereference a stale ammo index after a load or a calibre upgrade.
+	if (ammo_count > 0 && m_ammoType >= m_ammoTypes.size())
+	{
+		Msg("! Cannot fill %s with invalid ammo index %u", cNameSect().c_str(), unsigned(m_ammoType));
+		m_ammoType = 0;
+		ammo_count = 0;
+	}
 	iAmmoElapsed = ammo_count > 0 ? ammo_count : 0;
 
 	u32 uAmmo = u32(iAmmoElapsed);

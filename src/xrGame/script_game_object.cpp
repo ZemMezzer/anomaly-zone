@@ -913,6 +913,12 @@ void CScriptGameObject::SetAmmoType(u8 type)
 	CWeapon* weapon = smart_cast<CWeapon*>(&object());
 	if (!weapon) return;
 
+	// A profile written before an ammo list change can carry a stale index.
+	if (type >= weapon->m_ammoTypes.size())
+	{
+		Msg("! Ignoring invalid ammo index %u for %s", unsigned(type), weapon->cNameSect().c_str());
+		return;
+	}
 	weapon->SetAmmoType(type);
 }
 
