@@ -619,7 +619,11 @@ function new_game_equippment()
 			itm:set_condition(math.random(75,85)/100)
 		end
 	end
-	db.actor:iterate_inventory(damage_items,db.actor)
+	-- A new expedition can already contain restored character equipment.
+	local character = game.zone_session and game.zone_session()
+	if not character or character == "" then
+		db.actor:iterate_inventory(damage_items,db.actor)
+	end
 	
 	give_info("start_equippment_handled")
 	
