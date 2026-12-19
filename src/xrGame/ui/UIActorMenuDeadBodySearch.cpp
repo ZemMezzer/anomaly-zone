@@ -16,6 +16,7 @@
 #include "../Inventory_item.h"
 #include "../InventoryBox.h"
 #include "../string_table.h"
+#include "../xr_level_controller.h"
 #include "../ai/monsters/BaseMonster/base_monster.h"
 #include "../xrRazom/bridge/xrr_bridge_items.h"  // xrRazom
 
@@ -110,6 +111,8 @@ void CUIActorMenu::InitDeadBodySearchMode()
 	m_LeftBackground->Show(true);
 	m_PartnerBottomInfo->Show(true);
 	m_PartnerWeight->Show(true);
+	m_takeall_button->TextItemControl()->SetText(take_all_caption());
+	m_takeall_button->m_hint_text = "kb_take_all";
 	m_takeall_button->Show(true);
 	m_putall_button->Show(true);
 

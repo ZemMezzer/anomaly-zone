@@ -24,6 +24,7 @@ void key_binding_registrator::script_register(lua_State* L)
 		def("dik_to_keyname", &dik_to_keyname),
 		def("dik_to_bind", &dik_to_bind),
 		def("bind_to_dik", &get_action_dik),
+		def("take_all_caption", &take_all_caption),
 		def("key_state", &key_state),
 
 		class_<enum_exporter<EGameActions>>("key_bindings")
@@ -34,6 +35,7 @@ void key_binding_registrator::script_register(lua_State* L)
 			value("kUP", int(kUP)),
 			value("kDOWN", int(kDOWN)),
 			value("kJUMP", int(kJUMP)),
+			value("kTAKE_ALL", int(kTAKE_ALL)),
 			value("kCROUCH", int(kCROUCH)),
 			value("kACCEL", int(kACCEL)),
 			value("kSPRINT_TOGGLE", int(kSPRINT_TOGGLE)),

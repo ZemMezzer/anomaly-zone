@@ -1181,7 +1181,7 @@ function ItemProcessor:Create_Item(section, owner, t)
 	if section then
 		local uses
 		section, uses = self:Extract_Uses(section)
-		
+
 		if (ini_sys:section_exist(section)) then 
 		
 			-- Spawn object
@@ -1221,16 +1221,6 @@ function ItemProcessor:Create_Item(section, owner, t)
 				
 				-- Ammo need unique process to spawn multi-objects, return result from here
 				if t.ammo and t.ammo > 0 and IsItem("ammo",section) then
-					
-					-- Replace damaged items with old if _NO_DAMAGED_AMMO allows it
-					if _NO_DAMAGED_AMMO and string_find(section,"verybad") then
-						local new_section = string_gsub(section,"verybad","bad")
-						if ini_sys:section_exist(new_section) then
-							section = new_section
-						end
-					end
-						
-					
 					local num_in_box = ini_sys:r_u32(section, "box_size")
 					local num = t.ammo
 					local se_tbl = {}

@@ -418,6 +418,13 @@ bool CUIActorMenu::OnMouseAction(float x, float y, EUIMessages mouse_action)
 bool CUIActorMenu::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {
 	InfoCurItem(NULL);
+	if (m_currMenuMode == mmDeadBodySearch && is_binded(kTAKE_ALL, dik))
+	{
+		if (keyboard_action == WINDOW_KEY_PRESSED && m_takeall_button->IsEnabled())
+			TakeAllFromPartner(this, 0);
+		return true;
+	}
+
 	if (is_binded(kDROP, dik))
 	{
 		if (WINDOW_KEY_PRESSED == keyboard_action && CurrentIItem() && !CurrentIItem()->IsQuestItem()
@@ -475,9 +482,7 @@ void CUIActorMenu::OnPressUserKey()
 	case mmUpgrade:
 		TrySetCurUpgrade();
 		break;
-	case mmDeadBodySearch:
-		TakeAllFromPartner(this, 0);
-		break;
+	case mmDeadBodySearch: break;
 	default:
 		R_ASSERT(0);
 		break;

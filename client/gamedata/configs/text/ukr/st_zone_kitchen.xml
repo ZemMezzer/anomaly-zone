@@ -39,7 +39,10 @@
     <string id="st_zk_zk_onion"><text>Цибуля</text></string>
     <string id="st_zk_zk_grain"><text>Гречка</text></string>
     <string id="st_zk_zk_salt"><text>Сіль</text></string>
-    <string id="st_zk_ingredient"><text>Інгредієнт для приготування їжі. Рецепти на zonekitchen.ua.</text></string>
+    <string id="st_zk_zk_potato_desc"><text>Бульба картоплі з тонкою шкіркою. У гарячому попелі шкірка підрум’янюється, а м’якуш стає розсипчастим.</text></string>
+    <string id="st_zk_zk_onion_desc"><text>Ріпчаста цибуля в сухому золотистому лушпинні. Сирою щипає очі, а юшці додає легкої солодкості.</text></string>
+    <string id="st_zk_zk_grain_desc"><text>Обсмажена гречана крупа з легким горіховим ароматом. Під час варіння зерна вбирають бульйон і набухають.</text></string>
+    <string id="st_zk_zk_salt_desc"><text>Звичайна кухонна сіль. У поході її бережуть від вологи, інакше вона швидко збивається в грудки.</text></string>
     <string id="st_zk_cook"><text>Приготувати</text></string>
     <string id="st_zk_putout"><text>Загасити</text></string>
     <string id="st_zk_use"><text>Готувати або загасити багаття</text></string>

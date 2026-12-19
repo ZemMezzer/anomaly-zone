@@ -574,92 +574,6 @@ ammo_og-7b
 ammo_gauss
 ammo_gauss_cardan
 
-[ammo_bad]
-ammo_gauss_bad
-ammo_9x18_fmj_bad                           
-ammo_9x18_pmm_bad                           
-ammo_9x18_ap_bad 
-ammo_9x19_pbp_bad
-ammo_9x19_fmj_bad                           
-ammo_9x19_ap_bad
-ammo_11.43x23_hydro_bad                    
-ammo_11.43x23_fmj_bad                      
-ammo_12x70_buck_bad                        
-ammo_12x76_zhekan_bad                       
-ammo_12x76_dart_bad                        
-ammo_5.45x39_ap_bad                         
-ammo_5.45x39_fmj_bad 
-ammo_5.45x39_ep_bad                       
-ammo_9x39_ap_bad                            
-ammo_9x39_pab9_bad  
-ammo_5.56x45_fmj_bad                        
-ammo_5.56x45_ss190_bad                      
-ammo_5.56x45_ap_bad                                              
-ammo_og-7b_bad                              
-ammo_vog-25_bad
-ammo_m209_bad
-ammo_pkm_100_bad
-ammo_357_hp_mag_bad
-ammo_5.7x28_ss190_bad
-ammo_5.7x28_ss195_bad
-ammo_7.62x51_fmj_bad
-ammo_7.62x51_ap_bad
-ammo_7.62x25_p_bad
-ammo_7.62x25_ps_bad
-ammo_7.62x39_ap_bad
-ammo_7.62x39_fmj_bad
-ammo_7.62x54_7h1_bad
-ammo_7.62x54_7h14_bad
-ammo_7.62x54_ap_bad 
-ammo_7.92x33_fmj_bad
-ammo_7.92x33_ap_bad 
-ammo_magnum_300_bad
-ammo_12.7x55_fmj_bad
-ammo_12.7x55_ap_bad
-
-[ammo_damaged]
-ammo_gauss_verybad
-ammo_9x18_fmj_verybad 
-ammo_9x18_pmm_verybad 
-ammo_9x18_ap_verybad 
-ammo_9x19_pbp_verybad 
-ammo_9x19_fmj_verybad  
-ammo_9x19_ap_verybad
-ammo_11.43x23_hydro_verybad
-ammo_11.43x23_fmj_verybad
-ammo_12x70_buck_verybad
-ammo_12x76_zhekan_verybad
-ammo_12x76_dart_verybad
-ammo_5.45x39_ap_verybad
-ammo_5.45x39_fmj_verybad
-ammo_5.45x39_ep_verybad
-ammo_9x39_ap_verybad
-ammo_9x39_pab9_verybad
-ammo_5.56x45_fmj_verybad
-ammo_5.56x45_ss190_verybad
-ammo_5.56x45_ap_verybad
-ammo_og-7b_verybad
-ammo_vog-25_verybad
-ammo_m209_verybad
-ammo_pkm_100_verybad
-ammo_357_hp_mag_verybad
-ammo_5.7x28_ss190_verybad
-ammo_5.7x28_ss195_verybad
-ammo_7.62x25_p_verybad
-ammo_7.62x25_ps_verybad
-ammo_7.62x39_ap_verybad
-ammo_7.62x39_fmj_verybad
-ammo_7.62x51_fmj_verybad
-ammo_7.62x51_ap_verybad
-ammo_7.62x54_7h1_verybad
-ammo_7.62x54_7h14_verybad
-ammo_7.62x54_ap_verybad
-ammo_7.92x33_fmj_verybad
-ammo_7.92x33_ap_verybad
-ammo_magnum_300_verybad
-ammo_12.7x55_fmj_verybad
-ammo_12.7x55_ap_verybad
-
 [w_addons]
 wpn_addon_scope
 wpn_addon_scope_po4x34
@@ -1668,7 +1582,7 @@ af_death_lamp               = 1.15, 1.15
 ;------------------------------------------------
 [common_stock] ;-- items all traders will sell
 
-[weapons]:pistols,rifles,ammo,ammo_bad,ammo_damaged,w_addons,explosives,melee
+[weapons]:pistols,rifles,ammo,w_addons,explosives,melee
 
 [outfits_all]:headgear,outfits,outfits_ecolog,backpacks
 
@@ -1681,9 +1595,9 @@ af_death_lamp               = 1.15, 1.15
 ;;-- Profiles, inherited sections will be excluded from trading
 [none]:unused,money,parts,weapons,outfits_all,consumables,artefacts,cooking_stuff,misc,devices,mutant_parts,trash,tools,repair_kits,upgrade_items
 
-[supplier]:unused,money,parts,ammo_bad,ammo_damaged,trash
+[supplier]:unused,money,parts,trash
 
-[merchant]:unused,money,parts,ammo_damaged,trash
+[merchant]:unused,money,parts,trash
 
 [trasher]:unused,money,parts
 

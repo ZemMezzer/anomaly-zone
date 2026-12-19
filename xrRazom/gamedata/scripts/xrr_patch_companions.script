@@ -72,7 +72,7 @@ end
 
 -- Rebuilt at most once a second: it runs inside a per-tick scheme update. The
 -- section check catches an avatar id re-minted inside that second.
-local function leader_object(nick)
+local function refresh_avatars()
     local now = time_global()
     if now >= next_refresh then
         next_refresh = now + REFRESH_MS
@@ -85,9 +85,39 @@ local function leader_object(nick)
             if obj then avatar_by_nick[string.lower(nk)] = { id = aid, section = obj:section() } end
         end
     end
-    local entry = avatar_by_nick[nick]
-    local obj   = entry and level.object_by_id(entry.id)
+end
+
+local function live_avatar(entry)
+    -- Recovery restores HP before the player leaves spectator mode.
+    if not entry or zone_recovery.peer_down(entry.id) then return nil end
+    local obj = level.object_by_id(entry.id)
     return obj and obj:alive() and obj:section() == entry.section and obj or nil
+end
+
+local function follow_avatar(npc)
+    local id = npc:id()
+    local nick = leaders[id]
+    local down = zone_freeplay.recovering() or zone_recovery.waiting()
+    if not nick and not down then return nil end
+    if not npc:has_info("npcx_is_companion") then return nil end
+
+    -- Keep scripted objectives intact. Measurements read data from the real actor.
+    local storage = db.storage[id]
+    local section = storage and storage.active_section
+    if section == "beh@hostage_1" or (section and section:find("^beh@task_target_")) then return nil end
+
+    refresh_avatars()
+    local ordered = live_avatar(avatar_by_nick[nick])
+    if ordered or not down then return ordered end
+
+    -- Choose the same live peer for the whole squad without saving a new order.
+    local fallback
+    for _, entry in pairs(avatar_by_nick) do
+        if not fallback or entry.id < fallback:id() then
+            fallback = live_avatar(entry) or fallback
+        end
+    end
+    return fallback
 end
 
 ---------------------------------------------------------------------------
@@ -140,8 +170,7 @@ local function install_leader_swap()
     end
     local orig_execute = cls.execute
     cls.execute = function(self)
-        local nick   = leaders[self.object:id()]
-        local avatar = nick and leader_object(nick)
+        local avatar = follow_avatar(self.object)
         if not avatar then return orig_execute(self) end
 
         local story = story_objects.object_id_by_story_id

@@ -1,0 +1,8 @@
+-- Keep Hermann's scenario greetings and farewells independent of his generic voice.
+function on_xml_read()
+    RegisterScriptCallback("on_specific_character_init", function(id, data)
+        if id == "jup_b6_scientist_nuclear_physicist" then
+            data.snd_config = "characters_voice\\human\\ecolog_1\\"
+        end
+    end)
+end

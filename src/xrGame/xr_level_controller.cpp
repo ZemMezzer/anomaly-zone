@@ -120,6 +120,7 @@ _action actions[] = {
 	{"editor", kEDITOR, _both},
 	{"xrr_tag", kXRR_TAG, _sp},		// xrRazom co-op ping tag
 	{"xrr_voice_ptt", kXRR_VOICE_PTT, _sp},	// xrRazom co-op voice talk / mute key
+	{"take_all", kTAKE_ALL, _loot},
 	{NULL, kLASTACTION, _both}
 };
 
@@ -426,11 +427,13 @@ _keyboard* keyname_to_ptr(LPCSTR _name)
 
 bool is_group_not_conflicted(_key_group g1, _key_group g2)
 {
+	if (g1 == _loot || g2 == _loot) return g1 != g2;
 	return ((g1 == _sp && g2 == _mp) || (g1 == _mp && g2 == _sp));
 }
 
 bool is_group_matching(_key_group g1, _key_group g2)
 {
+	if (g1 == _loot || g2 == _loot) return g1 == g2;
 	return ((g1 == g2) || (g1 == _both) || (g2 == _both));
 }
 
@@ -510,6 +513,21 @@ void GetActionAllBinding(LPCSTR _action, char* dst_buff, int dst_buff_sz)
 	else
 		xr_sprintf(dst_buff, dst_buff_sz, "%s%s%s", prim[0] ? prim : "", (sec[0] && prim[0]) ? " , " : "",
 		           sec[0] ? sec : "");
+}
+
+LPCSTR take_all_caption()
+{
+	static string512 caption;
+	const shared_str title = CStringTable().translate("kb_take_all");
+	if (!get_action_dik(kTAKE_ALL))
+		xr_strcpy(caption, title.c_str());
+	else
+	{
+		string256 keys;
+		GetActionAllBinding("take_all", keys, sizeof(keys));
+		xr_sprintf(caption, "%s (%s)", title.c_str(), keys);
+	}
+	return caption;
 }
 
 ConsoleBindCmds bindConsoleCmds;
@@ -594,6 +612,8 @@ public:
 				            pbinding->m_action->action_name,
 				            pbinding->m_keyboard[m_work_idx]->key_name);
 			}
+			else if (idx == kTAKE_ALL && m_work_idx == 0)
+				F->w_printf("unbind take_all\r\n");
 		}
 	}
 };
@@ -671,6 +691,7 @@ public:
 		string_path cmd;
 		FS.update_path(_cfg, "$game_config$", "default_controls.ltx");
 		strconcat(sizeof(cmd), cmd, "cfg_load", " ", _cfg);
+		Console->Execute("bind take_all kSPACE");
 		Console->Execute("bind editor kF11"); //Lucy : ImGui default key
 		Console->Execute(cmd);
 	}

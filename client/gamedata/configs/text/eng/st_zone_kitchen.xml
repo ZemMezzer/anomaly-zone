@@ -39,7 +39,10 @@
     <string id="st_zk_zk_onion"><text>Onion</text></string>
     <string id="st_zk_zk_grain"><text>Buckwheat</text></string>
     <string id="st_zk_zk_salt"><text>Salt</text></string>
-    <string id="st_zk_ingredient"><text>Cooking ingredient. Recipes at zonekitchen.ua.</text></string>
+    <string id="st_zk_zk_potato_desc"><text>A thin-skinned potato. Baked in hot ashes, the skin browns and the flesh turns fluffy.</text></string>
+    <string id="st_zk_zk_onion_desc"><text>An onion with dry, golden skin. It makes your eyes water when cut and adds a hint of sweetness to stew.</text></string>
+    <string id="st_zk_zk_grain_desc"><text>Toasted buckwheat groats with a mild, nutty aroma. The grains soak up broth and swell as they cook.</text></string>
+    <string id="st_zk_zk_salt_desc"><text>Ordinary table salt. Stalkers keep it dry on the trail to stop it from clumping.</text></string>
     <string id="st_zk_cook"><text>Cook</text></string>
     <string id="st_zk_putout"><text>Extinguish</text></string>
     <string id="st_zk_use"><text>Cook or put out fire</text></string>

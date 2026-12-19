@@ -115,6 +115,7 @@ enum EGameActions
 	kXRR_TAG,		// xrRazom: place/remove co-op ping tag at crosshair
 	kXRR_VOICE_PTT,	// xrRazom: co-op voice chat; hold to talk, or toggle the mic mute in open mic
 
+	kTAKE_ALL,
 	kLASTACTION,
 	kNOTBINDED,
 	kFORCEDWORD = u32(-1)
@@ -132,6 +133,7 @@ enum _key_group
 	_both = (1 << 0),
 	_sp = _both | (1 << 1),
 	_mp = _both | (1 << 2),
+	_loot = (1 << 3), // Menu-only, independent of gameplay bindings.
 };
 
 extern _key_group g_current_keygroup;
@@ -191,6 +193,7 @@ public:
 	void save(IWriter* F);
 };
 
+LPCSTR take_all_caption();
 void GetActionAllBinding(LPCSTR action, char* dst_buff, int dst_buff_sz);
 
 extern ConsoleBindCmds bindConsoleCmds;

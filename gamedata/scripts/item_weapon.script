@@ -245,7 +245,6 @@ end
 -------------------------------
 -- AMMO
 -------------------------------
-_G._NO_DAMAGED_AMMO	= true	-- if you want to get verybad ammo, set this to false
 local ui_delay       = 0 -- small hack to prevent instant keybind action (between switching to next ammo type, and start the wheel again)
 local ui_delay_const = 200 -- [ms]
 
@@ -356,20 +355,6 @@ function ammo_aggregation_full(npc_id)
 					-- If object is not online - try next frame
 					needsRestart = true
 				else
-					-- Replace damaged ammo with old, and wait until its online
-					if _NO_DAMAGED_AMMO and string.find(obj:section(), "verybad") then
-						local new_section = string.gsub(obj:section(), "verybad", "bad")
-						if ini_sys:section_exist(new_section) then
-							alife_release(obj)
-							table.remove(ammoObjectIds, i)
-							local new_obj = alife_create_item(new_section, npc, {ammo = obj:ammo_get_count()})
-							if new_obj then
-								table.insert(ammoObjectIds, new_obj.id)
-								needsRestart = true
-							end
-						end
-					end
-					
 					-- Replace home-made buck ammo with regular type, and wait until its online
 					if obj:section() == "ammo_12x70_buck_self" then
 						local new_section = "ammo_12x70_buck"
@@ -621,7 +606,6 @@ function UIWheelAmmo:__init() super()
 	self.ammo_list = {}
 	
 	self.ammo_max = 12
-	self.show_verybad = (not _NO_DAMAGED_AMMO) 
 	self.ammo_inv = {}
 	self.avail     = {}
 	self.key = {}
@@ -651,7 +635,7 @@ function UIWheelAmmo:InitControls()
 	self.background = xml:InitStatic("wheel:background", self.dialog)
 	self.extended = xml:InitStatic("wheel:extended", self.dialog)
 	
-	local box_type = self.show_verybad and ":all" or ":alt"
+	local box_type = ":alt"
 	self.box_r = xml:InitStatic("wheel:result", self.dialog)
 	self.box_icon_tmp_r = xml:InitStatic("ammo:icon", self.box_r)
 	
@@ -758,8 +742,7 @@ function UIWheelAmmo:Reset(obj)
 	empty_table(self.key)
 	for i=1,self.ammo_max do
 		local section = self.ammo_list[i]
-		local found_verybad = section and string.find(section,"verybad") and true or false
-		if section and (section ~= "ammo_12x70_buck_self") and ( self.show_verybad or ( (not self.show_verybad) and (not found_verybad) ) ) then
+		if section and section ~= "ammo_12x70_buck_self" then
 			
 			-- Show box and highlighted ammo
 			local is_curr_ammo = (self.ammo_type == (i - 1))

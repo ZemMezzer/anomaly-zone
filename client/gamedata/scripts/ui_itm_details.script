@@ -158,10 +158,9 @@ function UIItemSheet:Reset(obj)
 		if is_not_empty(ammo_list) then
 			local t = {}
 			for i=1,#ammo_list do
-				if (not _NO_DAMAGED_AMMO) or (_NO_DAMAGED_AMMO and (not string.find(ammo_list[i],"verybad"))) then
-					if ammo_list[i] ~= "ammo_12x70_buck_self" then
-						t[#t+1] = ammo_list[i]
-					end
+				local ammo = ammo_list[i]
+				if ammo ~= "ammo_12x70_buck_self" then
+					t[#t+1] = ammo
 				end
 			end
 			self:AddText(xml, "text_b_l", 0, game.translate_string("ui_ammo_types")) 

@@ -39,7 +39,10 @@
     <string id="st_zk_zk_onion"><text>Лук</text></string>
     <string id="st_zk_zk_grain"><text>Гречка</text></string>
     <string id="st_zk_zk_salt"><text>Соль</text></string>
-    <string id="st_zk_ingredient"><text>Ингредиент для готовки. Рецепты доступны на zonekitchen.ua.</text></string>
+    <string id="st_zk_zk_potato_desc"><text>Клубень картофеля в тонкой кожуре. В горячей золе кожура подрумянивается, а мякоть становится рассыпчатой.</text></string>
+    <string id="st_zk_zk_onion_desc"><text>Репчатый лук с сухой золотистой шелухой. В сыром виде щиплет глаза, а в похлёбке даёт лёгкую сладость.</text></string>
+    <string id="st_zk_zk_grain_desc"><text>Обжаренная гречневая крупа с лёгким ореховым ароматом. При варке зёрна впитывают бульон и разбухают.</text></string>
+    <string id="st_zk_zk_salt_desc"><text>Обычная поваренная соль. В походе её держат подальше от сырости, иначе она быстро сбивается в комки.</text></string>
     <string id="st_zk_cook"><text>Приготовить</text></string>
     <string id="st_zk_putout"><text>Потушить</text></string>
     <string id="st_zk_use"><text>Готовить или потушить костёр</text></string>
