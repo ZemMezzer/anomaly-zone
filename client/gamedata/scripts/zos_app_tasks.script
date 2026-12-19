@@ -32,8 +32,9 @@ local function dialogues()
         line.body=clean(game.translate_string(line.body))
         if id then
             line.partner=zos_notifications.speaker(name)
-            local obj=level.object_by_id(tonumber(id))
-            if obj and obj.character_name and obj~=db.actor then line.partner=clean(obj:character_name()) end
+            local partner_id=tonumber(id)
+            local obj=partner_id~=db.actor:id() and level.object_by_id(partner_id)
+            if obj and obj.character_name then line.partner=clean(obj:character_name()) end
             if not line.mine then line.author=line.partner end
             line.key="npc:"..id
             local known=ids[line.partner]

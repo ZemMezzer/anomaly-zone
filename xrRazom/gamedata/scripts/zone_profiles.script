@@ -296,8 +296,6 @@ local played_since
 -- Quest and engine-owned objects belong to the world.
 local function portable(o)
     local s=o:section()
-    -- The wallet is marked quest_item to prevent trading, but follows the owner.
-    if s=="cash" then return true end
     return not (IsItem("quest",s) or s=="bolt" or s=="bolt_bullet" or s=="device_torch" or s=="device_pda" or s=="hand_radio"
         or s:match("^anim_") or s:match("^fake_") or s:match("^item_hand_"))
 end

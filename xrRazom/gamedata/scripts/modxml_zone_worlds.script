@@ -647,7 +647,7 @@ end
 
 -- Kits are consumed only by create_character, never on expedition entry.
 local common={"helm_resp","novice_outfit","wpn_knife","wpn_pm","ammo_9x18_fmj",
-    "device_flashlight","device_pda_1","box_matches","cash","bread","flask","bandage","bandage","medkit"}
+    "device_flashlight","device_pda_1","box_matches","bread","flask","bandage","bandage","medkit"}
 local kits={
     {"stalker","itm_backpack","detector_simple","bread","energy_drink","antirad"},
     {"research","itm_backpack","detector_geiger","detector_simple","lead_box","antirad"},

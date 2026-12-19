@@ -61,7 +61,7 @@ local function install_tips()
     local original=news_manager.send_tip
     if original then
         news_manager.send_tip=function(actor,text,timeout,sender,duration,story)
-            if actor==db.actor and actor and text then
+            if text and db.actor and type(actor)=="userdata" and type(actor.id)=="function" and actor:id()==db.actor:id() then
                 local obj=tip(sender,story)
                 local name,icon
                 if obj and obj.character_name and obj.character_icon then
