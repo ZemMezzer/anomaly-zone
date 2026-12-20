@@ -26,7 +26,9 @@ static int ghost(lua_State* L)
     if (!object || !smart_cast<CActor*>(object)) return 0;
     if (lua_toboolean(L,2)) ghosts.insert(object);
     else ghosts.erase(object);
-    object->setVisible(!ghosts.count(object));
+    const bool present = ghosts.count(object) == 0;
+    object->setVisible(present);
+    object->setEnabled(present);
     return 0;
 }
 static int watch(lua_State* L)
