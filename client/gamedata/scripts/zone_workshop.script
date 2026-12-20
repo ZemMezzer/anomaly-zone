@@ -8,7 +8,12 @@ local next_scan = 0
 
 local function freeze_fixture(obj)
     local name = obj:name()
-    if name:match("_awr_tiski_%d+$") or name:match("_awr_stol_%d+$") then
+    if name:find("noontide_awr_tiski",1,true) then
+        obj:set_tip_text("st_tiski")
+        obj:set_nonscript_usable(true)
+    end
+    if name:find("noontide_prop_",1,true) or name:find("noontide_counter",1,true) or name:find("noontide_bar_",1,true) or name:find("noontide_awr_tiski",1,true)
+        or name:match("_awr_tiski_%d+$") or name:match("_awr_stol_%d+$") then
         local id = obj:id()
         if frozen[id] ~= name then
             local shell = obj:get_physics_shell()

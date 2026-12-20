@@ -1,0 +1,93 @@
+-- Use separate story squads so existing expeditions also get the foyer staff.
+local staff = {"trader", "mechanic", "barman"}
+local furniture = {
+    -- Ticket office. Leave the opening at x=104 clear.
+    stock={"prop_box_wood_01",108.1,0.71,350.2,0.1},
+    ammo={"prop_box_1a",108.1,1.516,350.2,1.52},
+    ammo2={"prop_box_1a",108.1,1.756,350.2,1.67},
+    case={"prop_box_metall_01",107.3,0.71,350.1,0.3},
+    sale={"prop_box_wood_01",105.25,0.71,351.45,0.1},
+    lamp={"prop_table_lamp_01",105.05,1.516,351.35,-0.75},
+    -- Workshop
+    bench={"counter",88.5,0.06,349.75},
+    vice={"awr_tiski",88.45,0.96,349.46,3.14},
+    wrench={"prop_keyga",89,0.97,349.64,0.45},
+    tools={"prop_box_metall_01",87.97,0.96,349.86,-0.1},
+    fuel={"prop_kanistra_02",87.26,0.06,349.62,0.25},
+    seat={"prop_taburet_village",88.92,0.06,348.65,0.32},
+    -- Canteen
+    bar={"prop_awr_stol_9a",96.35,0.71,385,1.57},
+    extension={"prop_awr_stol_9a",96.35,0.71,387.05,1.57},
+    bottle={"bar_bottle",96.4,1.562,385.48},
+    bottle2={"bar_bottle",96.23,1.562,385.64},
+    cup={"bar_glass",96.56,1.562,384.88},
+    cup2={"bar_glass",96.44,1.562,384.63},
+    pot={"prop_kitchen_kastrula",96.33,1.562,387.55},
+    tea={"prop_teapot_1",96.28,1.562,386.83,0.7},
+    crate={"prop_box_bottle_1",95.34,0.71,387.42,0.22},
+    stool={"prop_taburet_village",97.2,0.71,386.5,0.2},
+    stool2={"prop_taburet_village",97.35,0.71,387.52,-0.5},
+    side={"prop_stol_4",94.5,0.71,381.45},
+    drinks={"prop_box_bottle_1",94.15,1.61,381.5,0.12},
+}
+local installed = {}
+
+-- Local lights also illuminate the replicated counters on clients.
+local lights = {}
+local function light_foyer()
+    for _,light in ipairs(lights) do light.enabled = false end
+    lights = {}
+    if level.name() ~= "pripyat" then return end
+    for _,p in ipairs({{105.35,2.37,351.6,1,0.78,0.52},{90.1,2.58,348.3,0.88,0.94,1},{96.7,2.95,385.6,1,0.69,0.38}}) do
+        local light = script_light()
+        light.range = 5.8
+        light.color = fcolor():set(p[4],p[5],p[6],1)
+        light:set_position(vector():set(p[1],p[2],p[3]))
+        light.shadow = false
+        light.enabled = true
+        light:update()
+        lights[#lights+1] = light
+    end
+end
+
+local function furnish()
+    if XrrIsConnected() or level.name() ~= "pripyat" then return end
+    local smart = SIMBOARD:get_smart_by_name("pri_sim_1")
+    if not smart then return end
+    for _,role in ipairs(staff) do
+        local section = "pri_noontide_"..role.."_squad"
+        if not installed[role] and not get_story_se_object(section) then
+            if SIMBOARD:create_squad(smart,section) then installed[role] = true end
+        end
+    end
+    -- Retire only our original lobby fixtures in existing expeditions.
+    if not installed.rooms then
+        for _,key in ipairs({"desk","bench","vice","bar","cup","cup2","bottle","bottle2"}) do
+            local old = installed[key] and alife_object(installed[key])
+            if old and old:section_name():find("^noontide_") and math.abs(old.position.x-104.5)<1 then
+                alife_release(old)
+            end
+            installed[key] = nil
+        end
+        installed.rooms = true
+    end
+    for key,item in pairs(furniture) do
+        local section = "noontide_"..item[1]
+        local old = installed[key] and alife_object(installed[key])
+        if not old or old:section_name() ~= section then
+            local pos = vector():set(item[2],item[3],item[4])
+            local se = alife_create(section,pos,level.vertex_id(pos),smart.m_game_vertex_id)
+            if se then
+                se.angle = vector():set(0,item[5] or 0,0)
+                installed[key] = se.id
+            end
+        end
+    end
+end
+
+function on_game_start()
+    RegisterScriptCallback("save_state",function(data) data.noontide_foyer = installed end)
+    RegisterScriptCallback("load_state",function(data) installed = data.noontide_foyer or {} end)
+    RegisterScriptCallback("actor_on_first_update",light_foyer)
+    RegisterScriptCallback("actor_on_first_update",furnish)
+end

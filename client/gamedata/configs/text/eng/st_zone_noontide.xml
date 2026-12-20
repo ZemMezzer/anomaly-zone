@@ -26,4 +26,7 @@
     <string id="st_noon_refuse"><text>What if they won’t go with you?</text></string>
     <string id="st_noon_leave"><text>We leave some food. Tell them where to find us if they change their minds. The Prometheus cinema in Pripyat. If they raise their rifles, we back off. That’s my brother in my sights.</text></string>
     <string id="st_noon_bye"><text>Good luck with the search.</text></string>
+    <string id="st_noontide_trader"><text>Beacon</text></string>
+    <string id="st_noontide_mechanic"><text>Shunt</text></string>
+    <string id="st_noontide_barman"><text>Malt</text></string>
 </string_table>

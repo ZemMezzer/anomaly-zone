@@ -26,4 +26,7 @@
     <string id="st_noon_refuse"><text>А якщо з вами не підуть?</text></string>
     <string id="st_noon_leave"><text>Залишимо їжі. Скажемо, де нас знайти, якщо передумають. У Прип’яті, в кінотеатрі «Прометей». А якщо ствол піднімуть, відійдемо. У мене брат по той бік мушки.</text></string>
     <string id="st_noon_bye"><text>Щасти в пошуках.</text></string>
+    <string id="st_noontide_trader"><text>Маяк</text></string>
+    <string id="st_noontide_mechanic"><text>Шунт</text></string>
+    <string id="st_noontide_barman"><text>Солод</text></string>
 </string_table>

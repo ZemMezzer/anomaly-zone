@@ -5,4 +5,13 @@
     <character id="noontide_guard">
         <class>noontide_guard</class>
     </character>
+    <character id="noontide_trader">
+        <specific_character>noontide_trader</specific_character>
+    </character>
+    <character id="noontide_mechanic">
+        <specific_character>noontide_mechanic</specific_character>
+    </character>
+    <character id="noontide_barman">
+        <specific_character>noontide_barman</specific_character>
+    </character>
 </xml>
