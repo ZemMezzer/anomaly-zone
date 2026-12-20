@@ -18,7 +18,7 @@ local REASON_FAST_TRAVEL = 1  -- must match XRR_TIME_ADV_FAST_TRAVEL engine-side
 
 function veto_travel()
     return xrr_group_action.party_fast_travel()
-       and xrr_group_action.veto_if_ungathered()
+       and xrr_group_action.veto_if_ungathered(nil, nil, true)
 end
 
 -- The origin rides the wire so gathered teammates self-gate; recipients dedup,

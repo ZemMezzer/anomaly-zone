@@ -18,10 +18,28 @@ end
 
 -- True = blocked (tip shown). Runs on both roles, against every avatar proxy present;
 -- sleep passes its own tighter radius and tip.
-function veto_if_ungathered(radius, msg_key)
+local function living_peer_beyond(radius)
+    local players = XrrPlayers()
+    local origin = db.actor:position()
+    for i=1,players:GetPeerCount() do
+        local id = players:GetPeerLocalIdAt(i)
+        local peer = id and id > 0 and id < 65535 and level.object_by_id(id)
+        if peer and not zone_recovery.peer_down(id) and peer:alive()
+            and origin:distance_to_sqr(peer:position()) > radius * radius then
+            return true
+        end
+    end
+    return false
+end
+
+function veto_if_ungathered(radius, msg_key, living_only)
     if not XrrSessionActive then return false end
     local effective_radius = radius or gather_radius()
-    if not XrrPlayers():AnyPeerBeyond(effective_radius) then return false end
+    if living_only and db.actor then
+        if not living_peer_beyond(effective_radius) then return false end
+    elseif not XrrPlayers():AnyPeerBeyond(effective_radius) then
+        return false
+    end
     if db.actor then
         news_manager.send_tip(db.actor,
             string.format(game.translate_string(msg_key or "st_xrr_travel_peers_far"),
