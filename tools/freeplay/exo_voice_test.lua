@@ -19,6 +19,10 @@ ini_sys = {r_string_ex=function(_, section, key)
     if section == "exo_fw_psi" or section == "exo_fw_vivian_en" then
         return ({voice_bank="vivian_en",hud_dose="on",hud_psi=section=="exo_fw_psi" and "Psy_" or "RF_"})[key]
     end
+    if key=="repair_type" then
+        if section=="exo_outfit" or section=="stalker_proto_exo_outfit" then return "outfit_exo" end
+        return "outfit_light"
+    end
     assert(key=="exo_firmware")
     if section=="psi_outfit" then return "psi" end
     if section=="exo_outfit" then return "vivian_en" end
@@ -32,8 +36,20 @@ function RegisterScriptCallback(name, fn) cb[name]=fn end
 zone_profiles = {busy=function() return busy end}
 zone_freeplay = {relocating=function() return travel end}
 surge_manager = {CSurgeManager={}, is_started=function() return surge end}
+local running, starts, motor = false, 0, nil
+function IsMoveState(state) assert(state=="mcSprint") return running end
 local played, chimeActive, chimeStarted
 sound_object = setmetatable({s2d=5}, {__call=function(_,path)
+    if path=="interface\\exo\\servo" then
+        return {
+            play=function(self,target,delay,mode)
+                assert(target==actor and delay==0 and mode==sound_object.s2d)
+                starts, motor, self.volume = starts+1, self, 1
+            end,
+            playing=function(self) return motor==self end,
+            stop=function() motor=nil end,
+        }
+    end
     if path=="interface\\exo\\chime" then
         return {
             length=function() return 340 end,
@@ -249,4 +265,25 @@ cb.actor_on_net_destroy()
 equip(92,"plain")
 storm:displayIndicators(1)
 assert(surgePower==1 and dose_indicator()==0)
+ambient={}
+tick()
+running=true tick()
+assert(starts==0)
+equip(93,"stalker_proto_exo_outfit") tick()
+assert(starts==0 and dose_indicator()==0)
+running=false tick()
+running=true tick(nil,400)
+tick() tick()
+assert(starts==1 and motor)
+running=false tick()
+running=true tick()
+assert(starts==1)
+running=false tick()
+equip(94) tick("systems_online")
+running=true tick()
+assert(starts==2 and motor and active and chimeActive)
+cb.actor_on_net_destroy()
+assert(not motor)
+tick()
+assert(starts==2)
 print("exo_voice OK")

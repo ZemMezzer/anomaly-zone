@@ -68,8 +68,38 @@ local function silence()
     voice, current, quiet_until = nil, nil, nil
 end
 
+local function play_local(sound, delay)
+    sound:play(db.actor, delay, sound_object.s2d)
+    if sound:playing() then sound.volume = sound.volume * SUIT_GAIN end
+end
+
+-- The drive is independent of helmet firmware. Ignore brief sprint interruptions.
+local drive, sprinting, stopped_at, servo
+local function update_drive(outfit, changed)
+    if changed then
+        if servo then servo:stop() end
+        drive = outfit and ini_sys:r_string_ex(outfit:section(), "repair_type") == "outfit_exo"
+        sprinting = drive and IsMoveState("mcSprint")
+        stopped_at = nil
+        return
+    end
+    if not drive then return end
+    local moving = IsMoveState("mcSprint")
+    if moving == sprinting then return end
+    sprinting = moving
+    local now = time_global()
+    if not moving then
+        stopped_at = now
+    elseif not stopped_at or now - stopped_at >= 300 then
+        servo = servo or sound_object("interface\\exo\\servo")
+        play_local(servo, 0)
+    end
+end
+
 local function reset()
     silence()
+    if servo then servo:stop() end
+    drive, sprinting, stopped_at, servo = nil, nil, nil, nil
     initialized, equipped, bank, next_sample = false, nil, nil, nil
     chime, firmware, profile = nil, nil, nil
     surge_announced, blood_announced, tracking = false, false, false
@@ -78,11 +108,6 @@ local function reset()
         field.contact_until = nil
         field.outside_since, field.announced = nil, false
     end
-end
-
-local function play_local(sound, delay)
-    sound:play(db.actor, delay, sound_object.s2d)
-    if sound:playing() then sound.volume = sound.volume * SUIT_GAIN end
 end
 
 local function clip(cue)
@@ -139,6 +164,7 @@ local function update()
     local outfit = actor:item_in_slot(7)
     local id = outfit and outfit:id()
     local changed = initialized and equipped ~= id
+    update_drive(outfit, not initialized or changed)
     if not initialized or changed then
         silence()
         initialized, equipped = true, id
