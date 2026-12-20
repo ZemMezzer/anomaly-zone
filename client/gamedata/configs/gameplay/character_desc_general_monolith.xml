@@ -494,7 +494,7 @@
     <icon>ui_inGame2_monolit_4</icon>
 	<terrain_sect>stalker_terrain</terrain_sect>
     <snd_config>characters_voice\human\monolith_3\</snd_config><!-- 1 --><!--2-->
-    <visual>actors\stalker_monolith\stalker_monolith_6</visual>
+    <visual>actors\stalker_monolith\stalker_monolith_4</visual>
 </specific_character>
 
 <specific_character id="sim_default_monolith_4_default_12" team_default = "1">

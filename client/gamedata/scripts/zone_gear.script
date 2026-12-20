@@ -464,7 +464,28 @@ function mask_view:get_current_outfit()
     return obj
 end
 
+-- Saved stalkers retain the visual assigned when they spawned.
+local retired_visual = {
+    ["actors\\stalker_dolg\\stalker_dolg4nosorog"] = "actors\\stalker_dolg\\stalker_dolg_4",
+    ["actors\\stalker_dolg\\stalker_dolg_9b"] = "actors\\stalker_dolg\\stalker_dolg_4",
+    ["actors\\stalker_dolg\\stalker_dolg_9c"] = "actors\\stalker_dolg\\stalker_dolg_4",
+    ["actors\\stalker_freedom\\stalker_freedom4nosorog"] = "actors\\stalker_freedom\\stalker_freedom_4",
+    ["actors\\stalker_freedom\\stalker_freedom_10"] = "actors\\stalker_freedom\\stalker_freedom_4",
+    ["actors\\stalker_merc\\stalker_merc4nosorog"] = "actors\\stalker_merc\\stalker_merc_4",
+    ["actors\\stalker_monolith\\stalker_monolith4nosorog"] = "actors\\stalker_monolith\\stalker_monolith_4",
+    ["actors\\stalker_monolith\\stalker_monolith_6"] = "actors\\stalker_monolith\\stalker_monolith_4",
+    ["actors\\stalker_soldier\\stalker_soldier4nosorog"] = "actors\\stalker_soldier\\stalker_military_exo",
+    ["actors\\stalker_isg\\stalker_isg_nosorog"] = "actors\\stalker_isg\\stalker_isg_exoskeleton",
+}
+
+local function restore_stalker_visual(se, kind)
+    if kind ~= "se_stalker" then return end
+    local replacement = retired_visual[se:visual_name()]
+    if replacement then se:set_visual_name(replacement) end
+end
+
 function on_game_start()
+    RegisterScriptCallback("server_entity_on_register",restore_stalker_visual)
     local update_mask=actor_effects.Update_Mask
     function actor_effects.Update_Mask(actor)
         mask_view.actor=actor
