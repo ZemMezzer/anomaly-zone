@@ -23,6 +23,7 @@
         <start_dialog>hello_dialog</start_dialog>
         <actor_dialog>noontide_strider_search</actor_dialog>
         <actor_dialog>dm_init_stalker_trade</actor_dialog>
+        <actor_dialog>actor_break_dialog</actor_dialog>
     </specific_character>
     <specific_character id="noontide_guard_1" team_default="1">
         <name>GENERATE_NAME_stalker</name>
@@ -46,6 +47,7 @@
         <start_dialog>hello_dialog</start_dialog>
         <actor_dialog>noontide_search</actor_dialog>
         <actor_dialog>dm_init_stalker_trade</actor_dialog>
+        <actor_dialog>actor_break_dialog</actor_dialog>
     </specific_character>
     <specific_character id="noontide_guard_2" team_default="1">
         <name>GENERATE_NAME_stalker</name>
@@ -69,6 +71,7 @@
         <start_dialog>hello_dialog</start_dialog>
         <actor_dialog>noontide_search</actor_dialog>
         <actor_dialog>dm_init_stalker_trade</actor_dialog>
+        <actor_dialog>actor_break_dialog</actor_dialog>
     </specific_character>
     <specific_character id="noontide_guard_3" team_default="1">
         <name>GENERATE_NAME_stalker</name>
@@ -92,6 +95,7 @@
         <start_dialog>hello_dialog</start_dialog>
         <actor_dialog>noontide_search</actor_dialog>
         <actor_dialog>dm_init_stalker_trade</actor_dialog>
+        <actor_dialog>actor_break_dialog</actor_dialog>
     </specific_character>
     <specific_character id="noontide_trader" team_default="1">
         <name>st_noontide_trader</name>
@@ -113,7 +117,7 @@
 #include "gameplay\character_criticals.xml"
         <start_dialog>hello_dialog</start_dialog>
         <actor_dialog>dm_init_trader</actor_dialog>
-        <actor_dialog>noontide_search</actor_dialog>
+        <actor_dialog>actor_break_dialog</actor_dialog>
     </specific_character>
     <specific_character id="noontide_mechanic" team_default="1">
         <name>st_noontide_mechanic</name>
@@ -137,7 +141,7 @@
         <actor_dialog>dm_init_trader</actor_dialog>
         <actor_dialog>dm_init_mechanic</actor_dialog>
         <actor_dialog>dm_tech_repair</actor_dialog>
-        <actor_dialog>noontide_search</actor_dialog>
+        <actor_dialog>actor_break_dialog</actor_dialog>
     </specific_character>
     <specific_character id="noontide_barman" team_default="1">
         <name>st_noontide_barman</name>
@@ -159,6 +163,6 @@
 #include "gameplay\character_criticals.xml"
         <start_dialog>hello_dialog</start_dialog>
         <actor_dialog>dm_init_trader</actor_dialog>
-        <actor_dialog>noontide_search</actor_dialog>
+        <actor_dialog>actor_break_dialog</actor_dialog>
     </specific_character>
 </xml>

@@ -1,0 +1,5 @@
+; The actor may already be unbound when a talking NPC goes offline.
+; Still end the NPC side of the conversation and finish normal binder teardown.
+[xr_motivator]
+from_1 = "db.actor:stop_talk()"
+to_1 = "if db.actor then db.actor:stop_talk() end"

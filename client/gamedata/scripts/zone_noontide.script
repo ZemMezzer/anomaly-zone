@@ -12,6 +12,17 @@ function silent_channel(comm)
     return comm == "monolith" or comm == "noontide"
 end
 
+function on_search_patrol(first, second)
+    local map = level.name()
+    if map == "pripyat" or map == "l11_pripyat" then return false end
+    local npc = dialogs.who_is_npc(first, second)
+    if not npc or npc:section() ~= "noontide_guard" then return false end
+    -- Clients only see NPC mirrors. The cinema garrison stays in Pripyat.
+    if XrrIsConnected() then return true end
+    local squad = get_object_squad(npc)
+    return squad ~= nil and squad:section_name() == "noontide_sim_squad_search"
+end
+
 function on_game_start()
     RegisterScriptCallback("server_entity_on_register",restore_strider)
     squad_community_by_behaviour.noontide = "noontide"
