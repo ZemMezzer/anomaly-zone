@@ -17,6 +17,7 @@ public:
 	virtual void SetInitiator(u16 id);
 	virtual u16 Initiator();
 
+	static bool CanRecoverNetworkThrow();
 	virtual void Throw();
 	virtual bool Action(u16 cmd, u32 flags);
 	virtual bool Useful() const;
