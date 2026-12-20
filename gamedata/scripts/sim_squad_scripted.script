@@ -339,6 +339,18 @@ function sim_squad_scripted:generic_update() -- This update is called for all sq
 	
 	local forced_id = get_help_target_id(self)
 	self.assigned_target_id = forced_id or self.assigned_target_id or self.current_target_id
+	-- Ordinary Monolith patrols settle at their spawn before choosing a route.
+	if self.player_id == "monolith" and not forced_id and self.smart_id
+		and (not self.assigned_target_id or self.assigned_target_id == self.smart_id)
+		and not self.stay_time and not self.prayer_home and self:section_name():find("^monolith_sim_squad_") then
+		local home = alife_object(self.smart_id)
+		if home and home:clsid() == clsid.smart_terrain and not home.respawn_only_smart and home:am_i_reached(self) then
+			self.prayer_home = home.id
+			home:on_reach_target(self)
+			self.assigned_target_id = home.id
+			self.current_action = 0
+		end
+	end
 	
 	if (self.current_action) then
 		
@@ -349,7 +361,9 @@ function sim_squad_scripted:generic_update() -- This update is called for all sq
 		
 		local se_target = self.assigned_target_id == self.id and self or simulation_objects.get_server_entity(self.assigned_target_id)
 		-- Evaluate current assigned target; make sure it is still valid
-		if (se_target and se_target:target_precondition(self,true)) then
+		-- Some native Monolith camps are classified as mutant lairs, so
+		-- they cannot be selected as ordinary travel destinations.
+		if se_target and (self.prayer_home == se_target.id or se_target:target_precondition(self,true)) then
 			-- If current action is not finished, then return
 			
 			if (self.smart_id ~= self.assigned_target_id and se_target:clsid() == clsid.smart_terrain) then
@@ -368,7 +382,11 @@ function sim_squad_scripted:generic_update() -- This update is called for all sq
 				if (forced_id) then
 					return -- infinite stay time
 				end
-				if (se_target.locked == true) or (self.stay_time and game.get_game_time():diffSec(self.stay_time) < self.idle_time) then 
+				local dwell = self.idle_time
+				if self.player_id == "monolith" and se_target:clsid() == clsid.smart_terrain then
+					dwell = math.max(dwell, 12*60*60)
+				end
+				if se_target.locked == true or (self.stay_time and game.get_game_time():diffSec(self.stay_time) < dwell) then
 					return
 				end
 			end
@@ -376,6 +394,7 @@ function sim_squad_scripted:generic_update() -- This update is called for all sq
 	end
 	
 	-- Find a new target
+	self.prayer_home = nil
 	local target = SIMBOARD:get_squad_target(self) or SIMBOARD:get_squad_target(self,false,true)
 	if not (target) then
 		--printf("squad %s has no target",self:name())

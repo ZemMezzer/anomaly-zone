@@ -1,0 +1,132 @@
+-- Use ordinary campfire jobs so danger, combat, wounds and conversations
+-- retain their normal planner preconditions. Never change shared job tables.
+-- The vanilla generator allows three seats per squad, even for larger groups.
+-- Keep its original job names and restrict the extra seats to Monolith.
+function camp_jobs(generate, smart, jobs, name, ltx)
+    local first = #jobs
+    local count = smart.max_population
+    local ordinary = count > 0 and count*3 or 1
+    local capacity = count > 0 and math.max(3, math.ceil(count*4/3)) or count
+    generate({max_population=capacity, def_restr=smart.def_restr, ignore_zone=smart.ignore_zone}, jobs, name, ltx)
+    for i=first+ordinary+1,#jobs do jobs[i].prayer_only = true end
+end
+
+local function camp_priority(job)
+    if job.job_type_id == 1 and not job.exclusive then return 50 end
+    return gulag_general.get_job_prior(job)
+end
+
+function priority(smart, info)
+    local se = info.se_obj
+    if info.stype == 0 and se:community() == "monolith"
+        and not info.job.exclusive then
+        local fires = db.campfire_table_by_smart_names[smart:name()]
+        if fires and next(fires) then return camp_priority end
+    end
+    return gulag_general.get_job_prior
+end
+
+local theme = "zone_monolith_prayer"
+local next_voice = {}
+
+-- The stock AI also uses these multipliers for co-op actors.
+local function attention(action, praying)
+    if action.prayer_focus == praying then return end
+    action.object:set_view_distance_factor(praying and 0.25 or 1)
+    action.object:set_vision_speed(praying and 0.30 or 1)
+    action.prayer_focus = praying
+end
+
+-- Try two staggered rings. Reject occupied nodes, walls and adjacent floors.
+local function seat(npc, pos, used)
+    for ring=1,2 do
+        local radius = ring == 1 and 2.3 or 3.7
+        for i=0,11 do
+            local angle = (i + npc:id()%12 + (ring-1)*0.5)*math.pi/6
+            local point = vector():set(pos.x+radius*math.sin(angle),pos.y,pos.z+radius*math.cos(angle))
+            local vid = level.vertex_id(point)
+            if vid < 4294967295 and not used[vid] and npc:accessible(vid) then
+                local actual = level.vertex_position(vid)
+                if actual:distance_to_sqr(point) < 0.64 and actual:distance_to_sqr(pos) > 2.25 then
+                    return vid
+                end
+            end
+        end
+    end
+end
+
+function begin(action, used)
+    local st = action.st
+    if action.prayer_focus then attention(action,false) end
+    st.prayer_ready = nil
+    if not st.smart or character_community(action.object) ~= "monolith" then return end
+    local fires = db.campfire_table_by_smart_names[st.smart]
+    if not (fires and next(fires)) then return end
+    for _,fire in pairs(fires) do
+        if fire.object then
+            local pos = fire.object:position()
+            local vid = seat(action.object,pos,used)
+            if vid then
+                st.prayer_ready = 0
+                st.use_camp = false
+                return vid,pos
+            end
+        end
+    end
+end
+
+function finish(action)
+    if action.prayer_focus then attention(action,false) end
+    local st = action.st
+    if not st.prayer_ready then return end
+    st.prayer_ready = 0
+    local id = action.object:id()
+    local playing = xr_sound.sound_table[id]
+    if playing and playing.section == theme then
+        playing:reset(id)
+        xr_sound.sound_table[id] = nil
+    end
+end
+
+function arrived(action)
+    local vid = action.st.vid
+    if action.object:level_vertex_id() == vid then return true end
+    -- The kneeling animation can shift the actor across a vertex boundary.
+    if action.prayer_focus then
+        if action.object:position():distance_to_sqr(level.vertex_position(vid)) < 1.44 then return true end
+        finish(action)
+    end
+    return false
+end
+
+function pray(action, state)
+    local st, npc = action.st, action.object
+    if not st.prayer_ready or not st.look_position then return false end
+    local now = time_global()
+    if st.prayer_ready == 0 or state ~= "trans_0" then
+        local close = false
+        for _,fire in pairs(db.campfire_table_by_smart_names[st.smart] or {}) do
+            if fire.object and fire.object:position():distance_to_sqr(npc:position()) <= 20 then
+                st.look_position = fire.object:position()
+                close = true
+                break
+            end
+        end
+        if not close then finish(action) st.prayer_ready = nil return false end
+        st.prayer_ready = now + math.random(4500,9500)
+    end
+    state_mgr.set_state(npc,"trans_0",nil,nil,{look_position=st.look_position})
+    if state == "trans_0" and not action.prayer_focus then attention(action,true) end
+    if now >= st.prayer_ready and now >= (next_voice[st.smart] or 0) then
+        st.prayer_ready = now + math.random(24000,42000)
+        local id = npc:id()
+        if not xr_sound.sound_table[id] and npc:active_sound_count() == 0
+            and not npc:best_enemy() and not npc:best_danger() and not npc:is_talking() then
+            xr_sound.set_sound_play(id,theme)
+            if xr_sound.sound_table[id] then
+                next_voice[st.smart] = now + math.random(9000,16000)
+            end
+        end
+    end
+    return true
+end

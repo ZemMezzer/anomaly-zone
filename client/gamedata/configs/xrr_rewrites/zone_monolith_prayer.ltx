@@ -1,0 +1,22 @@
+[smart_terrain]
+from_1 = "local get_job_prior = gulag_general.get_job_prior"
+to_1 = "local get_job_prior = zone_monolith_prayer.priority(self,npc_info)"
+
+from_2 = "local function job_avail_to_npc(npc_info, job, smart)"
+to_2 = "local function job_avail_to_npc(npc_info, job, smart) if job.prayer_only and (npc_info.stype ~= 0 or npc_info.se_obj:community() ~= 'monolith' or not next(db.campfire_table_by_smart_names[smart:name()] or {})) then return false end"
+
+[gulag_general]
+from_1 = "init_campfire_point_jobs(smart,stalker_jobs,gname,str_builder)"
+to_1 = "zone_monolith_prayer.camp_jobs(init_campfire_point_jobs,smart,stalker_jobs,gname,str_builder)"
+
+[xr_campfire_point]
+from_1 = "local vid,look"
+to_1 = "local vid,look = zone_monolith_prayer.begin(self,used_vids)"
+from_2 = "if (self.st.smart) then"
+to_2 = "if not vid and self.st.smart then"
+from_3 = "local state = state_mgr.get_state(self.object)"
+to_3 = "local state = state_mgr.get_state(self.object) if self.st.prayer_ready and zone_monolith_prayer.pray(self,state) then return end"
+from_4 = "function action_point_campfire:finalize()"
+to_4 = "function action_point_campfire:finalize() zone_monolith_prayer.finish(self)"
+from_5 = "if not (npc:level_vertex_id() == self.st.vid) then"
+to_5 = "if not zone_monolith_prayer.arrived(self) then"
