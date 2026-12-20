@@ -46,6 +46,7 @@ public:
 	float GetBoneArmor(s16 element);
 	float EffectiveBoneArmor(s16 element);
 	void SetPlateState(float armor, float weightDelta);
+	void SetExoHelmetCondition(float condition);
 	void SetHelmetUpgrades(LPCSTR upgrades);
 	void SetLayerProtection(float wound, float explosion);
 	float Weight() const override { return inherited::Weight() + m_plateWeightDelta + m_helmetBonus.weight; }
@@ -65,6 +66,9 @@ protected:
 	shared_str m_ActorVisual;
 	shared_str m_full_icon_name;
 	SBoneProtections* m_boneProtection;
+	struct ExoHelmet;
+	ExoHelmet* m_exoHelmet = nullptr;
+	float HelmetArmor(s16 element) const;
 	// Negative until the script supplies a loadout. Non-modular outfits keep stock values.
 	float m_plateArmor = -1.f;
 	float m_layerWound = -1.f, m_layerExplosion = -1.f;
