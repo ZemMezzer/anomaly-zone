@@ -122,6 +122,35 @@ function world_value(path)
     if path == "gameplay/backpack_travel/state" then return travel_mode > 0 end
 end
 
+-- Enemy evaluation also remembers discarded targets. Recheck them only on
+-- travel requests, without changing the combat table used by other systems.
+local CLOSE_COMBAT_SQR = 30 * 30
+function in_travel_combat()
+    local actor = db.actor
+    if not actor then return false end
+    for id, fighting in pairs(xr_combat_ignore.fighting_with_actor_npcs) do
+        local npc = fighting and level.object_by_id(id)
+        if npc and (IsStalker(npc) or IsMonster(npc)) and npc:alive() then
+            local enemy = npc:best_enemy()
+            if enemy and enemy:id() == actor:id() then
+                local dist = npc:position():distance_to_sqr(actor:position())
+                if dist <= CLOSE_COMBAT_SQR or npc:see(actor) then
+                    printf("[ZoneCoop] Travel blocked by %s #%s at %.1f m", npc:name(), id, math.sqrt(dist))
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+function show_travel_storm()
+    local key = xr_conditions.surge_started() and "st_zone_travel_emission" or "st_zone_travel_psi"
+    printf("[ZoneCoop] Travel blocked by %s", key)
+    actor_menu.set_msg(1, game.translate_string(key), 4)
+    hide_hud_pda()
+end
+
 function can_travel(mode, id, target, allowed)
     if not target or mode == 0 or target:clsid() ~= clsid.smart_terrain then return false end
     if not allowed or not allowed[target:name()] then return false end
