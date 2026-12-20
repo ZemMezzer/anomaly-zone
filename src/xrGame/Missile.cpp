@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "missile.h"
+#include "bolt.h"
 //.#include "WeaponHUD.h"
 #include "../xrphysics/PhysicsShell.h"
 #include "actor.h"
@@ -833,6 +834,10 @@ void CMissile::activate_physic_shell()
 // xrRazom: launches a relayed grenade on a peer, outside the throw state machine.
 void CMissile::peer_activate_throw(const Fvector& pos, const Fvector& vel, u16 initiator_id)
 {
+	// Host and peers spawn fresh projectiles here, bypassing CBolt::Throw.
+	if (cast_bolt() && !CBolt::CanRecoverNetworkThrow())
+		SetCanTake(FALSE);
+
 	// The camera-derived origin sits inside the thrower's capsule; as in activate_physic_shell,
 	// ExitContactCallback exempts the thrower, or ODE deflects the grenade off its arc.
 	CPhysicsShellHolder* thrower =

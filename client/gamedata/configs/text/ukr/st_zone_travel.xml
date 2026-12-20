@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="st_zone_travel_emission"><text>Під час викиду переміщатися не можна.</text></string>
+    <string id="st_zone_travel_psi"><text>Під час пси-шторму переміщатися не можна.</text></string>
+</string_table>

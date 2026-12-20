@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "../xrEngine/xr_ioconsole.h"
 #include "customzone.h"
+
+extern bool zone_observing(const CObject*);
 #include "hit.h"
 #include "PHDestroyable.h"
 #include "actor.h"
@@ -566,7 +568,10 @@ void CCustomZone::UpdateWorkload(u32 dt)
 
 		if (m_actor_effector)
 		{
-			m_actor_effector->Update(m_fDistanceToCurEntity, radius, m_eHitTypeBlowout);
+			if (zone_observing(Level().CurrentControlEntity()))
+				m_actor_effector->Stop();
+			else
+				m_actor_effector->Update(m_fDistanceToCurEntity, radius, m_eHitTypeBlowout);
 		}
 	}
 
@@ -765,6 +770,8 @@ void CCustomZone::feel_touch_delete(CObject* O)
 
 bool CCustomZone::feel_touch_contact(CObject* O)
 {
+	// An observer still owns the inventory and camera, but has no body in the zone.
+	if (zone_observing(O) || xr_strcmp(O->cNameSect(), "zone_death_bag") == 0) return FALSE;
 	if (smart_cast<CCustomZone*>(O)) return FALSE;
 	if (smart_cast<CBreakableObject*>(O)) return FALSE;
 	if (0 == smart_cast<IKinematics*>(O->Visual())) return FALSE;
@@ -1201,7 +1208,7 @@ void CCustomZone::AffectObjects()
 	OBJECT_INFO_VEC_IT it;
 	for (it = m_ObjectInfoMap.begin(); m_ObjectInfoMap.end() != it; ++it)
 	{
-		if (!(*it).object->getDestroy())
+		if (!(*it).object->getDestroy() && !zone_observing((*it).object))
 			Affect(&(*it));
 	}
 }

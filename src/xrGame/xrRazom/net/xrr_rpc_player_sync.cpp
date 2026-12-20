@@ -39,6 +39,7 @@
 #include "Inventory.h"
 #include "Weapon.h"
 #include "WeaponKnife.h"
+#include "Bolt.h"
 #include "ai_space.h"
 #include "script_engine.h"
 #include "alife_simulator.h"
@@ -696,6 +697,11 @@ void xrr_handle_player_item_pickup(XrrUp& up)
     }
     CSE_ALifeDynamicObject* best = smart_cast<CSE_ALifeDynamicObject*>(se);
     if (!best) return;
+
+    // A peer can request the ground item before its missile is activated.
+    // Enforce the host's economy even if the peer still exposed a pickup.
+    if (xr_strcmp(sec_buf, "bolt") == 0 && !CBolt::CanRecoverNetworkThrow())
+        return;
 
     // Id, class and section can agree by accident: a peer's bootstrap loadout
     // sits on ids the host gave unrelated entities. A genuine pickup is colocated.

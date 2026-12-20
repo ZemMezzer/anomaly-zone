@@ -44,6 +44,9 @@ local function apply(obj, stock, slots)
         local detached=helmet==-1
         if detached then weight=weight-ini_sys:r_float_ex("helm_exo","inv_weight") end
         suit:SetExoHelmetDetached(detached)
+        if suit.SetExoHelmetCondition then
+            suit:SetExoHelmetCondition(detached and 0 or (helmet or pct(obj))/100)
+        end
         if suit.SetHelmetUpgrades then
             local upgrades=not detached and se_load_var(obj:id(),nil,"zone_helmet_upgrades")
             if helmet==0 and upgrades then
@@ -464,7 +467,36 @@ function mask_view:get_current_outfit()
     return obj
 end
 
+-- Saved stalkers retain the visual assigned when they spawned.
+local retired_visual = {
+    ["actors\\stalker_dolg\\stalker_dolg4nosorog"] = "actors\\stalker_dolg\\stalker_dolg_4",
+    ["actors\\stalker_dolg\\stalker_dolg_9b"] = "actors\\stalker_dolg\\stalker_dolg_4",
+    ["actors\\stalker_dolg\\stalker_dolg_9c"] = "actors\\stalker_dolg\\stalker_dolg_4",
+    ["actors\\stalker_freedom\\stalker_freedom4nosorog"] = "actors\\stalker_freedom\\stalker_freedom_4",
+    ["actors\\stalker_freedom\\stalker_freedom_10"] = "actors\\stalker_freedom\\stalker_freedom_4",
+    ["actors\\stalker_merc\\stalker_merc4nosorog"] = "actors\\stalker_merc\\stalker_merc_4",
+    ["actors\\stalker_monolith\\stalker_monolith4nosorog"] = "actors\\stalker_monolith\\stalker_monolith_4",
+    ["actors\\stalker_monolith\\stalker_monolith_6"] = "actors\\stalker_monolith\\stalker_monolith_4",
+    ["actors\\stalker_soldier\\stalker_soldier4nosorog"] = "actors\\stalker_soldier\\stalker_military_exo",
+    ["actors\\stalker_isg\\stalker_isg_nosorog"] = "actors\\stalker_isg\\stalker_isg_exoskeleton",
+}
+
+local function restore_stalker_visual(se, kind)
+    if kind ~= "se_stalker" then return end
+    local replacement = retired_visual[se:visual_name()]
+    if replacement then se:set_visual_name(replacement) end
+end
+
+-- The inventory rounds prices down. Even a broken spring should sell for one.
+local function scrap_price(kind,obj,profile,cost,ret)
+    if kind=="condition_based" and profile.mode==1 and cost>0 and cost<1 and is_spare_part(obj:section()) then
+        ret.new_cost=ret.new_cost or 1
+    end
+end
+
 function on_game_start()
+    RegisterScriptCallback("on_get_item_cost",scrap_price)
+    RegisterScriptCallback("server_entity_on_register",restore_stalker_visual)
     local update_mask=actor_effects.Update_Mask
     function actor_effects.Update_Mask(actor)
         mask_view.actor=actor
@@ -786,6 +818,10 @@ end
 
 function can_swap(part,field)
     return part:find("^prt_w_")~=nil or part=="az_helm_lenses" or fabric[part] or (not field and insulated[part])
+end
+
+function is_spare_part(sec)
+    return is_plate(sec) or can_swap(sec,false)
 end
 
 function bench_matches(part,tool)

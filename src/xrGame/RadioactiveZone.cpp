@@ -92,8 +92,11 @@ void CRadioactiveZone::feel_touch_new(CObject* O)
 
 #include "actor.h"
 
+extern bool zone_observing(const CObject*);
+
 bool CRadioactiveZone::feel_touch_contact(CObject* O)
 {
+	if (zone_observing(O)) return false;
 	CActor* A = smart_cast<CActor*>(O);
 	if (A)
 	{
@@ -113,7 +116,7 @@ void CRadioactiveZone::UpdateWorkload(u32 dt)
 		XFORM().transform_tiny(pos, CFORM()->getSphere().P);
 		for (it = m_ObjectInfoMap.begin(); m_ObjectInfoMap.end() != it; ++it)
 		{
-			if (!(*it).object->getDestroy() && smart_cast<CActor*>((*it).object))
+			if (!(*it).object->getDestroy() && !zone_observing((*it).object) && smart_cast<CActor*>((*it).object))
 			{
 				//=====================================
 				NET_Packet l_P;

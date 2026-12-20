@@ -410,8 +410,9 @@ void CActor::net_Import_Base_proceed()
 {
 	if (g_Alive())
 	{
-		setVisible(!zone_observing(this));
-		setEnabled(TRUE);
+		const bool present = !zone_observing(this);
+		setVisible(present);
+		setEnabled(present);
 	};
 	//---------------------------------------------
 

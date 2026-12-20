@@ -45,6 +45,8 @@ public:
 	float GetHitTypeProtection(ALife::EHitType hit_type, s16 element);
 	float GetBoneArmor(s16 element);
 
+	static float BulletPower(float hit_power, float armor, float ap, const SBoneProtections& protection,
+		std::optional<float> param1, std::optional<float> param2);
 	float HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type, bool applyWear);
 
 protected:

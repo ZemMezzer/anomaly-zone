@@ -179,19 +179,11 @@ function destination(origin, first_tier, join_kind)
     return choose(origin,list,blocked,nearby)
 end
 
-local CAMERA_BODY="zone_camera_body"
 local function release_camera()
     if active.camera then level.remove_cam_custom_position_direction() active.camera=nil active.drop=nil end
-    if active.body then
-        local se=alife():object(active.body)
-        if se and se:section_name()==CAMERA_BODY then
-            if XrrIsConnected() then xrr_release_direct(se.id) else alife():release(se,true) end
-        end
-    end
-    active.body=nil
 end
 
--- Start moving immediately, even if ALife hasn't brought the camera body online.
+-- Animate the view without spawning a physical NPC in the anomaly.
 local function start_fall_camera(now)
     local cam=device()
     local pos=vector():set(cam.cam_pos)
@@ -201,46 +193,13 @@ local function start_fall_camera(now)
     level.set_cam_custom_position_direction(pos,vector():set(active.drop.h,active.drop.p,0),1,false,false)
 end
 
-local function follow_head(now)
-    local body=active.body and level.object_by_id(active.body)
+local function update_fall_camera(now)
     local drop=active.drop
-    if drop then
-        local t=math.min(1,(now-drop.start)/650)
-        local pos=vector():set(drop.pos)
-        pos.y=pos.y-drop.height*t*t
-        level.set_cam_custom_position_direction(pos,vector():set(drop.h,drop.p*(1-t),t*1.15),1,false,false)
-    end
-    if not body or body:section()~=CAMERA_BODY then return end
-    if body:alive() then
-        if not active.triggered then active.triggered=true body:kill(body) end
-        return
-    end
-    if drop then
-        local shell=body:get_physics_shell()
-        if not shell then return end
-        local heading=db.actor:direction()
-        shell:set_linear_vel(vector():set(heading):mul(-1.4))
-        active.drop=nil
-    end
-    local eye=body:bone_position("eye_right")
-    local h=body:bone_direction("bip01_head")
-    local dir=vector():set(h.x+math.rad(8),h.y-math.rad(20),h.z+math.pi/2)
-    level.set_cam_custom_position_direction(eye,dir,3,false,false)
-end
-
-local function spawn_body(actor)
-    local pos=actor:position()
-    pos:mad(actor:direction(),-0.45)
-    local lv,gv=actor:level_vertex_id(),actor:game_vertex_id()
-    local ok,se=pcall(function() return alife():xrr_create_direct(CAMERA_BODY,pos,lv,gv) end)
-    if not ok then printf("[ZoneCoop] Failed to create camera body") return end
-    if not se then return end
-    se:set_character_name(actor:character_name())
-    se.angle=vector():set(0,actor:direction():getH(),0)
-    -- Set the model before net_spawn. Swapping a live rig from xr_motivator
-    -- during spawn can interrupt the physics-driven death camera.
-    se:set_visual_name(actor:get_visual_name())
-    return se.id
+    local t=math.min(1,(now-drop.start)/650)
+    local pos=vector():set(drop.pos)
+    pos.y=pos.y-drop.height*t*t
+    level.set_cam_custom_position_direction(pos,vector():set(drop.h,drop.p*(1-t),t*1.15),1,false,false)
+    if t>=1 then active.drop=nil end
 end
 
 -- Object IDs can change on level transfer. Include sections on both sides.
@@ -264,12 +223,12 @@ end
 local function fall()
     active.penalty,active.fee=zone_profiles.apply_death_penalty()
     zone_recovery.set_fee(active.fee)
-    active.body=spawn_body(db.actor)
 end
 
 local function begin_recovery(start,settled)
     hide_hud_all()
     active={start=start,settled=settled,restore_hud=_G._HUD_STATE}
+    game.zone_ghost(db.actor:id(),true)
     actor_effects.stop_breathing()
     show_indicators(false)
     if not settled then
@@ -543,12 +502,11 @@ local function tick()
         zone_recovery.update(now)
         if not active and zone_recovery.waiting() then
             begin_recovery(now-3000,true)
-            game.zone_ghost(db.actor:id(),true)
         end
     end
     if not active then return end
     if active.fall then active.fall=nil fall() end
-    if active.body or active.drop then follow_head(now) end
+    if active.drop then update_fall_camera(now) end
     local moving_items=zone_death.transferring(now)
     local dt=now-active.start
     if dt<2500 then
@@ -560,7 +518,6 @@ local function tick()
         if not active.settled then
             release_camera()
             active.settled=true
-            game.zone_ghost(db.actor:id(),true)
             zone_profiles.capture()
             zone_recovery.transferred()
         end

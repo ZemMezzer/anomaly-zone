@@ -150,8 +150,9 @@ void CActorMP::process_packet(net_update&N)
 
 	if (g_Alive())
 	{
-		setVisible(!zone_observing(this));
-		setEnabled(TRUE);
+		const bool present = !zone_observing(this);
+		setVisible(present);
+		setEnabled(present);
 	};
 
 	if (!NET.empty() && (N.dwTimeStamp == NET.back().dwTimeStamp))

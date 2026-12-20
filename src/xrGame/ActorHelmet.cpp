@@ -239,6 +239,39 @@ float CHelmet::get_HitFracActor() const
 	return m_boneProtection->m_fHitFracActor;
 }
 
+float CHelmet::BulletPower(float hit_power, float armor, float ap, const SBoneProtections& protection,
+		std::optional<float> param1, std::optional<float> param2)
+{
+	if (armor <= 0.f)
+		return hit_power;
+
+	float fraction = protection.m_fHitFracActor;
+	if (param1 && param2)
+	{
+		const float v1 = *param1, v2 = *param2;
+		if (ap <= armor / v2)
+		{
+			if (ap <= armor * v2)
+				fraction *= v1;
+		}
+		else
+		{
+			fraction = (ap - armor * v2) / (ap * (1.1f - armor * v1));
+			if (ap / 2 > armor / v2)
+				fraction /= v1;
+			clamp(fraction, protection.m_fHitFracActor, 1.f);
+		}
+	}
+	else if (ap > armor)
+	{
+		fraction = (ap - armor) / (ap * protection.APScale);
+		clamp(fraction, protection.m_fHitFracActor, 1.f);
+	}
+	if (Core.ParamsData.test(ECoreParams::dbgbullet))
+		Msg("Helmet AP=%f armor=%f damage fraction=%f", ap, armor, fraction);
+	return hit_power * fraction;
+}
+
 float CHelmet::HitThroughArmor(float hit_power, s16 element, float ap, bool& add_wound, ALife::EHitType hit_type, bool applyWear)
 {
 	if (Core.ParamsData.test(ECoreParams::dbgbullet))
@@ -247,77 +280,10 @@ float CHelmet::HitThroughArmor(float hit_power, s16 element, float ap, bool& add
 	float NewHitPower = hit_power;
 	if (hit_type == ALife::eHitTypeFireWound)
 	{
-		// demonized: Alternative formula by Jurko, to be revised later
-		if (m_fireWoundParam1.has_value() && m_fireWoundParam2.has_value())
-		{
-			float ba = GetBoneArmor(element);
-			if (ba <= 0.0f)
-				return NewHitPower;
-
-			float BoneArmor = ba * GetCondition();
-			float var1 = m_fireWoundParam1.value();
-			float var2 = m_fireWoundParam2.value();
-			if (ap <= BoneArmor / var2)
-			{
-				float d_hit_power = m_boneProtection->m_fHitFracActor;
-
-				if (ap <= BoneArmor * var2)
-				{
-					d_hit_power = m_boneProtection->m_fHitFracActor * var1;
-				}
-
-				NewHitPower *= d_hit_power;
-
-				if (Core.ParamsData.test(ECoreParams::dbgbullet))
-					Msg("CHelmet::HitThroughArmor AP(%f) <= bone_armor(%f) [HitFracActor=%f] modified hit_power=%f", ap,
-						BoneArmor, m_boneProtection->m_fHitFracActor, NewHitPower);
-			}
-			else
-			{
-				float d_hit_power = (ap - BoneArmor * var2) / (ap * (1.1f - BoneArmor * var1));
-				if (ap / 2 > BoneArmor / var2)
-				{
-					d_hit_power = d_hit_power / var1;
-				}
-
-				clamp(d_hit_power, m_boneProtection->m_fHitFracActor, 1.0f);
-
-				NewHitPower *= d_hit_power;
-
-				if (Core.ParamsData.test(ECoreParams::dbgbullet))
-					Msg("CHelmet::HitThroughArmor AP(%f) > bone_armor(%f) [HitFracActor=%f] modified hit_power=%f", ap,
-						BoneArmor, m_boneProtection->m_fHitFracActor, NewHitPower);
-			}
-		}
-		else
-		{
-			float ba = GetBoneArmor(element);
-			if (ba <= 0.0f)
-				return NewHitPower;
-
-			float BoneArmor = ba * GetCondition();
-			if (ap <= BoneArmor)
-			{
-				//пуля НЕ пробила бронь
-				NewHitPower *= m_boneProtection->m_fHitFracActor;
-				//add_wound = false; 	//раны нет
-
-				if (Core.ParamsData.test(ECoreParams::dbgbullet))
-					Msg("CCustomOutfit::HitThroughArmor AP(%f) <= bone_armor(%f) [HitFracActor=%f] modified hit_power=%f",
-						ap, BoneArmor, m_boneProtection->m_fHitFracActor, NewHitPower);
-			}
-			else
-			{
-				float d_hit_power = (ap - BoneArmor) / (ap * m_boneProtection->APScale);
-				clamp(d_hit_power, m_boneProtection->m_fHitFracActor, 1.0f);
-
-				NewHitPower *= d_hit_power;
-
-				if (Core.ParamsData.test(ECoreParams::dbgbullet))
-					Msg("CCustomOutfit::HitThroughArmor AP(%f) > bone_armor(%f) [HitFracActor=%f] modified hit_power=%f",
-						ap, BoneArmor, m_boneProtection->m_fHitFracActor, NewHitPower);
-			}
-		}
+		const float armor = GetBoneArmor(element) * GetCondition();
+		if (armor <= 0.f)
+			return hit_power;
+		NewHitPower = BulletPower(hit_power, armor, ap, *m_boneProtection, m_fireWoundParam1, m_fireWoundParam2);
 	}
 	else
 	{

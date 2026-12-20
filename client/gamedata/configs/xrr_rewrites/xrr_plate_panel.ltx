@@ -50,4 +50,4 @@ to_1 = "if stat=='fire_wound_protection' or stat=='wound_protection' then gr.mag
 from_1 = "return bone_value * obj:condition()"
 to_1 = "return outfit and zone_gear.has_slots(sec) and bone_value or bone_value * obj:condition()"
 from_2 = "if profile.cond_factor and cond < profile.cond_factor"
-to_2 = "if not (profile.mode==1 and zone_gear.is_plate(sec)) and profile.cond_factor and cond < profile.cond_factor"
+to_2 = "if not (profile.mode==1 and zone_gear.is_spare_part(sec)) and profile.cond_factor and cond < profile.cond_factor"

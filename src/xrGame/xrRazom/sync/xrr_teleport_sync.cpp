@@ -47,6 +47,8 @@ bool XrrTeleportWire::read(XrrReader& rd)
     return rd.good();
 }
 
+extern bool zone_observing(const CObject*);
+
 void xrr_teleport_apply_filtered(const XrrTeleportWire& tp)
 {
     const Fvector& dest   = tp.dest;
@@ -54,7 +56,7 @@ void xrr_teleport_apply_filtered(const XrrTeleportWire& tp)
     const u16      gvid   = tp.gvid;
     const float    radius = tp.radius;
     CActor* actor = Actor();
-    if (!actor) return;
+    if (!actor || zone_observing(actor)) return;
 
     const GameGraph::_GRAPH_ID vertex_count        = ai().game_graph().header().vertex_count();
     const u16                  my_gvid  = actor->ai_location().game_vertex_id();

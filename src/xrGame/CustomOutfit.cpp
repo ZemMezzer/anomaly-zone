@@ -21,6 +21,21 @@
 #include "xrRazom/bridge/xrr_bridge_player.h"  // xrRazom
 
 
+struct CCustomOutfit::ExoHelmet
+{
+	SBoneProtections bones;
+	float condition = 0.f;
+	std::optional<float> param1, param2;
+
+	ExoHelmet()
+	{
+		LPCSTR sec = "helm_exo";
+		bones.m_fHitFracActor = pSettings->r_float(sec, "hit_fraction_actor");
+		if (pSettings->line_exist(sec, "fire_wound_param_1")) param1 = pSettings->r_float(sec, "fire_wound_param_1");
+		if (pSettings->line_exist(sec, "fire_wound_param_2")) param2 = pSettings->r_float(sec, "fire_wound_param_2");
+	}
+};
+
 CCustomOutfit::CCustomOutfit()
 {
 	m_flags.set(FUsingCondition, TRUE);
@@ -37,6 +52,7 @@ CCustomOutfit::CCustomOutfit()
 CCustomOutfit::~CCustomOutfit()
 {
 	xr_delete(m_boneProtection);
+	xr_delete(m_exoHelmet);
 }
 
 BOOL CCustomOutfit::net_Spawn(CSE_Abstract* DC)
@@ -121,6 +137,8 @@ void CCustomOutfit::Load(LPCSTR section)
 	//clamp(m_artefact_count, (u32)0, (u32)5);
 	m_artefact_count = _max(m_artefact_count, (u32)0);
 
+	if (!m_exoHelmet && pSettings->section_exist("az_detachable") && pSettings->line_exist("az_detachable", section))
+		m_exoHelmet = xr_new<ExoHelmet>();
 	m_BonesProtectionSect = READ_IF_EXISTS(pSettings, r_string, section, "bones_koeff_protection", "");
 	bIsHelmetAvaliable = !!READ_IF_EXISTS(pSettings, r_bool, section, "helmet_avaliable", true);
 	bIsBackpackAvaliable = !!READ_IF_EXISTS(pSettings, r_bool, section, "backpack_avaliable", true);
@@ -140,6 +158,8 @@ void CCustomOutfit::ReloadBonesProtection()
 		auto* skeleton = smart_cast<IKinematics*>(parent->Visual());
 		if (!skeleton) return;
 		m_boneProtection->reload(m_BonesProtectionSect, skeleton);
+		if (m_exoHelmet)
+			m_exoHelmet->bones.reload(pSettings->r_string("helm_exo", "bones_koeff_protection"), skeleton);
 		m_plateBones[0] = skeleton->LL_BoneID("bip01_pelvis");
 		m_plateBones[1] = skeleton->LL_BoneID("bip01_spine");
 		m_plateBones[2] = skeleton->LL_BoneID("bip01_spine1");
@@ -242,6 +262,20 @@ void CCustomOutfit::SetPlateState(float armor, float weightDelta)
 	}
 }
 
+void CCustomOutfit::SetExoHelmetCondition(float condition)
+{
+	if (!m_exoHelmet) return;
+	clamp(condition, 0.f, 1.f);
+	m_exoHelmet->condition = condition;
+}
+
+float CCustomOutfit::HelmetArmor(s16 element) const
+{
+	if (!m_exoHelmet || bIsHelmetAvaliable || element < 0)
+		return 0.f;
+	return m_exoHelmet->bones.getBoneArmor(element) * m_exoHelmet->condition;
+}
+
 float CCustomOutfit::EffectiveBoneArmor(s16 element)
 {
 	if (m_plateArmor < 0.f)
@@ -250,7 +284,7 @@ float CCustomOutfit::EffectiveBoneArmor(s16 element)
 	for (u16 bone : m_plateBones)
 		if (element >= 0 && bone == u16(element))
 			return 0.011f * GetCondition() + m_plateArmor;
-	return 0.f;
+	return HelmetArmor(element);
 }
 
 float CCustomOutfit::GetBoneArmor(s16 element)
@@ -268,8 +302,14 @@ float CCustomOutfit::HitThroughArmor(float hit_power, s16 element, float ap, boo
 	float NewHitPower = hit_power;
 	if (hit_type == ALife::eHitTypeFireWound)
 	{
-		// demonized: Alternative formula by Jurko, to be revised later
-		if (m_plateArmor < 0.f && m_fireWoundParam1.has_value() && m_fireWoundParam2.has_value())
+		// Head hits must not use the torso plates' penetration or damage floor.
+		const float helmetArmor = HelmetArmor(element);
+		if (helmetArmor > 0.f)
+		{
+			NewHitPower = CHelmet::BulletPower(hit_power, helmetArmor, ap, m_exoHelmet->bones,
+				m_exoHelmet->param1, m_exoHelmet->param2);
+		}
+		else if (m_plateArmor < 0.f && m_fireWoundParam1.has_value() && m_fireWoundParam2.has_value())
 		{
 			float ba = EffectiveBoneArmor(element);
 			if (ba <= 0.0f)

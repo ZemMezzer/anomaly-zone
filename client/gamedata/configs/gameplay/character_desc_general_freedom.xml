@@ -753,7 +753,7 @@
 #include "gameplay\profiles\character_desc_freedom_4.xml"
     <icon>ui_inGame2_Freedom_4</icon>
     <snd_config>characters_voice\human\freedom_3\</snd_config>
-    <visual>actors\stalker_freedom\stalker_freedom_10</visual>
+    <visual>actors\stalker_freedom\stalker_freedom_4</visual>
 </specific_character>
  
 <specific_character id="sim_default_freedom_4_default_15" team_default = "1">

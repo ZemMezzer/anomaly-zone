@@ -24,6 +24,14 @@ void CBolt::OnH_A_Chield()
 	if (o)SetInitiator(o->ID());
 }
 
+// A relayed projectile has no inventory owner. Use the local expedition's
+// economy, never the remote avatar id (CBolt__State only accepts AC_ID).
+bool CBolt::CanRecoverNetworkThrow()
+{
+	::luabind::functor<bool> skip;
+	return ai().script_engine().functor("itms_manager.skip_bolt_loot", skip) && !skip("bolt");
+}
+
 void CBolt::Throw()
 {
 	// xrRazom: a remote-authored thrower replays only the pose; the receiver spawns the
