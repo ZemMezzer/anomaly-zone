@@ -79,6 +79,7 @@ def main(number, engine, gns, output, steam=False):
         raise RuntimeError("git cat-file failed")
     sizes={p.name:p.stat().st_size for p in sorted(dest.glob("*.zip"))}
     payload=dict(format=2,version=number,commit=commit,packs=sizes,files=entries)
+    payload["archives"]=json.loads(git("show",commit+":tools/updater/archives.json"))
     if steam:
         payload['engineKey'] = engine_key(commit)
     output.write_text(json.dumps(payload,indent=2)+"\n",encoding="utf-8")

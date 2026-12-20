@@ -21,6 +21,20 @@ class Tests {
         catch(InvalidDataException) { return; }
         throw new Exception("Expected rejection");
     }
+    static byte[] Fixture(bool original) {
+        using(var stream=new MemoryStream())
+        using(var w=new BinaryWriter(stream)) {
+            w.Write(0); w.Write(original?2:1);
+            if(original) w.Write((byte)42);
+            w.Write((byte)7);
+            w.Write(1); w.Write(original?57:19);
+            foreach(char name in original?"abc":"c") {
+                w.Write((ushort)17); w.Write(1); w.Write(1); w.Write(0);
+                w.Write((byte)name); w.Write(original && name!='a'?9:8);
+            }
+            return stream.ToArray();
+        }
+    }
     static void Main() {
         string root=Path.Combine(Path.GetTempPath(),"az-test-"+Guid.NewGuid().ToString("N"));
         string game=root+@"\gamedata\", state=root+@"\.anomaly-zone\";
@@ -95,6 +109,47 @@ class Tests {
         c.Apply(c.Check());
         m.version="0.0.8";
         Reject(()=>c.Check());
+        m.version="0.1.0";
+        m.files=new[]{exe,dll,core};
+        var rule=new Archive{path="db/sounds/test.db0",remove=new[]{"sounds/a.ogg"},clean=new string[0],
+            variants=new[]{new Variant{before=Item("","unknown").sha256,after=Item("","bad").sha256}}};
+        m.archives=new[]{rule};
+        Assert(c.Check().skippedArchives==1);
+        Directory.CreateDirectory(root+@"/db/sounds");
+        string db=root+"/"+rule.path;
+        File.WriteAllText(db,"custom");
+        Assert(c.Check().skippedArchives==1);
+        rule.path="db/sounds/../save.db0";
+        Reject(()=>c.Check());
+        rule.path="db/sounds/test.db0";
+        File.WriteAllText(db,"unknown");
+        Reject(()=>c.Apply(c.Check()));
+        Assert(!c.Pending && File.ReadAllText(db)=="unknown");
+        // b and c share a payload. Removing a and b must relocate c.
+        File.WriteAllBytes(db,Fixture(true));
+        rule.remove=new[]{"a","b"};
+        rule.variants[0].before=Item("",Encoding.ASCII.GetString(Fixture(true))).sha256;
+        Reject(()=>c.Apply(c.Check())); // wrong output digest
+        Assert(File.ReadAllBytes(db).SequenceEqual(Fixture(true)) && !c.Pending);
+        rule.variants[0].after=Item("",Encoding.ASCII.GetString(Fixture(false))).sha256;
+        c.Apply(c.Check());
+        Assert(File.ReadAllBytes(db).SequenceEqual(Fixture(false)) && c.Check().changes.Length==0);
+        c.Undo();
+        Assert(File.ReadAllBytes(db).SequenceEqual(Fixture(true)));
+        // Optional integration tests run only against copies of supplied archives.
+        string sounds=Environment.GetEnvironmentVariable("AZ_TEST_SOUNDS");
+        if(!String.IsNullOrEmpty(sounds)) {
+            m.archives=new JavaScriptSerializer().Deserialize<Archive[]>(File.ReadAllText(
+                Path.Combine(Environment.GetEnvironmentVariable("AZ_TEST_RULES"),"archives.json")));
+            foreach(var a in m.archives) File.Copy(Path.Combine(sounds,Path.GetFileName(a.path)),Path.Combine(root,a.path));
+            int start=downloads;
+            var update=c.Check();
+            Assert(update.changes.Count(v=>Archive.IsArchive(v.path))==2);
+            c.Apply(update);
+            Assert(c.Check().changes.Length==0 && c.Check().skippedArchives==0 && downloads==start);
+            c.Undo();
+            Assert(c.Check().changes.Count(v=>Archive.IsArchive(v.path))==2);
+        }
         Directory.Delete(root,true);
         Console.WriteLine("Updater tests passed");
     }

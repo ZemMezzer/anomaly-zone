@@ -12,7 +12,13 @@ Replace the original 0.1.0 updater once to enable release discovery and support 
 
 The first scan works without a version record. The utility checks for the base archives and cannot verify every file of the original game. It reads [client.json](https://github.com/ZemMezzer/anomaly-zone/releases/latest/download/client.json) directly from the latest stable GitHub release and checks SHA-256 hashes. It downloads release packages for engine changes and bulk content, or individual files from a pinned commit for small content changes. It verifies selected files before installation. The updater trusts this repository and HTTPS. The executable is unsigned.
 
-Local edits to listed files will be replaced after confirmation. Removed files are deleted only if they match the previous installation. Other files, appdata, the base archives, axr_options.ltx and localization.ltx stay in place. Keep .anomaly-zone for cached downloads, backups and history. Choose Откатить to undo an installation or Восстановить after interruption. Rollback stops if managed files have since been edited. Backups accumulate over time.
+Local edits to listed files will be replaced after confirmation. Removed files are deleted only if they match the previous installation. Other files, appdata, axr_options.ltx and localization.ltx stay in place. Keep .anomaly-zone for cached downloads, backups and history. Choose Откатить to undo an installation or Восстановить after interruption. Rollback stops if managed files have since been edited. Backups accumulate over time.
+
+## Base archive cleanup
+
+Replace older updater executables once to enable cleanup. The release manifest includes the cumulative rules in **archives.json**. Each rule lists exact virtual resource names and SHA-256 pairs for supported input and output archives. The updater rebuilds matched archives locally, checks the output digest before installation and includes originals in the same rollback journal as loose files. Unknown or missing archives are skipped. An empty rule list leaves all base archives untouched. Enable a removal only after the game stops referencing the resource. Allow extra disk space for staging and rollback backups.
+
+When adding rules, include mappings from both stock and previously cleaned versions. Generate expected digests on verified copies and check retained entries before publication. The reader supports a metadata chunk, one payload and a final plain or LZHUF index. Shared payloads are copied once and the output directory uses plain chunk 1.
 
 ## Building with Steam and direct IP
 

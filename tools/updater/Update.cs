@@ -19,6 +19,7 @@ public class Manifest {
     public int format;
     public string version, commit;
     public Entry[] files;
+    public Archive[] archives;
     public Dictionary<string,int> packs;
 }
 public class Change {
@@ -34,7 +35,7 @@ public class Plan {
     public string json, previous;
     public Manifest release;
     public Change[] changes;
-    public int preserved;
+    public int preserved, skippedArchives;
     public long Transfer;
     public HashSet<string> bundles=new HashSet<string>();
     public long Bytes { get { return changes.Sum(f => (long)f.size); } }
@@ -86,6 +87,11 @@ public sealed class Client {
             throw new InvalidDataException(p);
     }
     string Game(string p) { Target(p); return Resolve(p); }
+    string Managed(Change c) {
+        if(!Archive.IsArchive(c.path)) return Game(c.path);
+        if(c.before==null || c.after==null) throw new InvalidDataException(c.path);
+        return Resolve(c.path);
+    }
     string Local(string p) { return Resolve(State+"/"+p); }
     static string Hash(Stream s) {
         using(var h=SHA256.Create()) return BitConverter.ToString(h.ComputeHash(s)).Replace("-","").ToLowerInvariant();
@@ -174,6 +180,10 @@ public sealed class Client {
             || !seen.Contains("gamedata/scripts/xrr_core.script"))) throw new InvalidDataException("Неполная сборка.");
         if(seen.Contains("bin/steam_api64.dll") != seen.Contains("bin/steam_appid.txt"))
             throw new InvalidDataException("Incomplete Steam runtime");
+        foreach(var a in m.archives??new Archive[0]) {
+            if(a==null || !seen.Add(a.path)) throw new InvalidDataException("Duplicate archive");
+            a.Validate();
+        }
         return m;
     }
     public bool Pending { get { return File.Exists(Local("pending")); } }
@@ -207,6 +217,14 @@ public sealed class Client {
             if(hash==null) continue;
             if(hash==f.sha256) changes.Add(new Change{path=f.path,before=hash});
             else p.preserved++;
+        }
+        foreach(var a in p.release.archives??new Archive[0]) {
+            Status("Проверка архива   "+a.path);
+            string hash=Digest(Resolve(a.path));
+            if(a.clean.Contains(hash) || a.variants.Any(v=>v.after==hash)) continue;
+            var variant=a.variants.FirstOrDefault(v=>v.before==hash);
+            if(variant==null) { p.skippedArchives++; continue; }
+            changes.Add(new Change{path=a.path,before=hash,after=variant.after});
         }
         p.changes=changes.ToArray();
         var needed=new HashSet<string>(changes.Where(c=>c.after!=null).Select(c=>c.path));
@@ -264,6 +282,19 @@ public sealed class Client {
             }
         }
     }
+    void StageArchive(Plan plan,Change change) {
+        var archive=plan.release.archives.Single(a=>a.path==change.path);
+        string path=Managed(change), dest=Local("cache/"+change.path);
+        Expect(path,change.before);
+        if(Digest(dest)==change.after) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(dest));
+        string tmp=Local(Guid.NewGuid().ToString("N"));
+        try {
+            archive.Rebuild(path,tmp);
+            Expect(tmp,change.after);
+            Replace(tmp,dest);
+        } finally { File.Delete(tmp); }
+    }
     public void Apply(Plan plan) {
         using(Lock()) {
             if(Pending || Read(Local("installed.json"))!=plan.previous) throw new IOException("Повторите проверку.");
@@ -278,10 +309,11 @@ public sealed class Client {
             int n=0;
             foreach(var c in plan.changes) {
                 Status("Подготовка   "+(++n)+" / "+plan.changes.Length+"   "+Path.GetFileName(c.path));
-                if(c.after!=null && !plan.bundles.Contains(files[c.path].pack)) Stage(files[c.path],plan.release.commit,Local("cache/"+c.path));
+                if(Archive.IsArchive(c.path)) StageArchive(plan,c);
+                else if(c.after!=null && !plan.bundles.Contains(files[c.path].pack)) Stage(files[c.path],plan.release.commit,Local("cache/"+c.path));
             }
             foreach(var c in plan.changes) {
-                string path=Game(c.path);
+                string path=Managed(c);
                 Expect(path,c.before);
                 if(c.before==null) continue;
                 string saved=Local(id+"/old/"+c.path);
@@ -294,7 +326,7 @@ public sealed class Client {
             try {
                 Status("Установка…");
                 foreach(var c in plan.changes) {
-                    string path=Game(c.path);
+                    string path=Managed(c);
                     Expect(path,c.before);
                     if(c.after==null) File.Delete(path);
                     else {
@@ -320,14 +352,14 @@ public sealed class Client {
         if(j.format==0) foreach(var c in j.changes) c.path="gamedata/"+c.path;
         if(j.previous!=null) Parse(j.previous);
         foreach(var c in j.changes) {
-            string path=Game(c.path);
+            string path=Managed(c);
             if(Digest(path)==c.before) continue;
             Expect(path,c.after);
             if(c.before!=null) Expect(Local(id+"/old/"+c.path),c.before);
         }
         Write(Local("pending"),id);
         foreach(var c in j.changes.Reverse()) {
-            string path=Game(c.path);
+            string path=Managed(c);
             if(Digest(path)==c.before) continue;
             Expect(path,c.after);
             if(c.before==null) File.Delete(path);

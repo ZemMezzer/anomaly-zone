@@ -102,9 +102,10 @@ class Window : Form {
             summary.Text=count==0?"Файлы соответствуют версии "+plan.release.version:
                 String.Format("Изменений   {0}      Загрузка   {1:N1} МБ",count,plan.Transfer/1048576.0);
             changes.BeginUpdate();
-            foreach(var c in plan.changes) changes.Items.Add((c.before==null?"+  ":c.after==null?"−  ":"↻  ")+c.path);
+            foreach(var c in plan.changes) changes.Items.Add(Archive.IsArchive(c.path)?"Очистка   "+c.path:(c.before==null?"+  ":c.after==null?"−  ":"↻  ")+c.path);
             changes.EndUpdate();
-            status.Text=plan.preserved>0?"Оставлено изменённых устаревших файлов: "+plan.preserved:
+            status.Text=plan.skippedArchives>0?"Пропущено неизвестных или отсутствующих архивов: "+plan.skippedArchives:
+                plan.preserved>0?"Оставлено изменённых устаревших файлов: "+plan.preserved:
                 count>0?"Клиент DX11 AVX · "+Transport()+". Закройте игру перед установкой.":"Проверка завершена.";
         });
     }
