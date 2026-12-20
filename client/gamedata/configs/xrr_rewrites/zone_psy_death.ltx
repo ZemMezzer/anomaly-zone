@@ -1,0 +1,21 @@
+[arszi_psy]
+; The normal death handler may have taken over the input lock.
+from_1 = "level.enable_input()"
+to_1 = "if psy_table.psy_death_scene then level.enable_input() end"
+
+; Natural regeneration runs before the death check. A lethal hit must stay lethal.
+from_2 = "function manage_psy_health()"
+to_2 = "function manage_psy_health() if psy_table.actor_psy_health <= 0 then return end"
+
+; Keep the blackout intact instead of switching back to the blur stage each tick.
+; Explicit healing (including revival) can still cancel a pending scene.
+from_3 = "function manage_ppe_effects()"
+to_3 = "function manage_ppe_effects() if psy_table.actor_psy_health <= 0 then return end if psy_table.psy_death_scene then psy_table.psy_death_scene = nil level.enable_input() end"
+
+; The world persists across deaths in co-op. Count from scratch for each scene.
+from_4 = "psy_table.psy_death_scene = true"
+to_4 = "arszi_wait_seconds_ingame = 0 psy_table.psy_death_scene = true"
+
+; Release the scene's input lock before the normal death handler takes control.
+from_5 = "db.actor:kill(db.actor)"
+to_5 = "level.enable_input() psy_table.psy_death_scene = nil printf('[ZoneCoop] Lethal psy exposure') db.actor:kill(db.actor)"
