@@ -1,0 +1,26 @@
+; Keep silent factions out of speaker selection and the outgoing queue.
+; The general channel also carries eyewitness reports and companion chatter.
+[dynamic_news_manager]
+from_1 = "(comm == "monolith")"
+to_1 = "false"
+from_2 = "function DynamicNewsManager:PushToChannel(name,t,fifo)"
+to_2 = "function DynamicNewsManager:PushToChannel(name,t,fifo) if zone_noontide.silent_channel(name) then return false end"
+from_3 = "function DynamicNewsManager:IsSpecialNPC(npc)"
+to_3 = "function DynamicNewsManager:IsSpecialNPC(npc) if npc and zone_noontide.silent_channel(npc:character_community()) then return true end"
+
+; Loot uses TickQuick directly and shares a pending item list between looters.
+from_4 = "shw_loot and db.actor and npc and item"
+to_4 = "shw_loot and db.actor and npc and item and not zone_noontide.silent_channel(npc:character_community())"
+from_5 = "(sender:character_community() == "monolith")"
+to_5 = "zone_noontide.silent_channel(sender:character_community())"
+[xr_eat_medkit]
+from_1 = "function broadcast(npc)"
+to_1 = "function broadcast(npc) if zone_noontide.silent_channel(npc:character_community()) then return end"
+
+[txr_paid_companions]
+from_1 = "if commander then"
+to_1 = "if commander and not zone_noontide.silent_channel(commander:character_community()) then"
+
+[tasks_defense]
+from_1 = "not (se_obj:community() == 'bandit')"
+to_1 = "not zone_noontide.silent_channel(se_obj:community()) and not (se_obj:community() == 'bandit')"

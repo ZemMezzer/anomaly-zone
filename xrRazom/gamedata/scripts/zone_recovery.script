@@ -1,6 +1,6 @@
 -- Start records provide validated surface positions. A start is not necessarily
 -- a base: satellites of Rostok, for example, are under Duty jurisdiction.
-factions={"stalker","dolg","freedom","csky","ecolog","killer","army","bandit","monolith","renegade","greh","isg"}
+factions={"stalker","dolg","freedom","csky","ecolog","killer","army","bandit","monolith","renegade"}
 local control={lodging_house="dolg",makeshift_barracks="dolg",yanov_station="stalker",
     river_port="monolith",brain_scorcher="monolith",l13_generators="monolith",pole_bandit_base="bandit"}
 -- Some old worlds report a faction as its own enemy. Read the configured

@@ -1,4 +1,19 @@
+-- Older saves can carry either Rogue or the masked underpass variant.
+local function restore_strider(se,kind)
+    if kind ~= "se_stalker" or se:section_name() ~= "noontide_strider" then return end
+    local visual = se:visual_name()
+    if visual == "actors\\stalker_neutral\\stalker_neutral_rogue"
+        or visual == "actors\\stalker_monolith\\stalker_monolith_1" then
+        se:set_visual_name("actors\\stalker_monolith\\stalker_monolith_1_face_1")
+    end
+end
+
+function silent_channel(comm)
+    return comm == "monolith" or comm == "noontide"
+end
+
 function on_game_start()
+    RegisterScriptCallback("server_entity_on_register",restore_strider)
     squad_community_by_behaviour.noontide = "noontide"
     sim_squad_scripted.squad_icons.noontide = "warfare_stalker_spot"
 end

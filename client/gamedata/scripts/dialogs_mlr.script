@@ -1332,8 +1332,6 @@ local community = {
 	["dolg"] = "Duty",
 	["freedom"] = "Freedom",
 	["renegade"] = "Renegade",
-	["greh"] = "Sin",
-	["isg"] = "UNISG",
 	["zombied"] = "Zombies",
 	["trader"] = "Traders"
 }

@@ -478,7 +478,6 @@ local retired_visual = {
     ["actors\\stalker_monolith\\stalker_monolith4nosorog"] = "actors\\stalker_monolith\\stalker_monolith_4",
     ["actors\\stalker_monolith\\stalker_monolith_6"] = "actors\\stalker_monolith\\stalker_monolith_4",
     ["actors\\stalker_soldier\\stalker_soldier4nosorog"] = "actors\\stalker_soldier\\stalker_military_exo",
-    ["actors\\stalker_isg\\stalker_isg_nosorog"] = "actors\\stalker_isg\\stalker_isg_exoskeleton",
 }
 
 local function restore_stalker_visual(se, kind)

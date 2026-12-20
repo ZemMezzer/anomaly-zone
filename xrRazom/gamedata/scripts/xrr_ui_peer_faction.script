@@ -4,8 +4,6 @@ local ini_itm = ini_file("items\\settings\\new_game_loadouts.ltx")
 
 local passwords = {
     ["renegade"] = "19_18_49_18_34_30_32_18",
-    ["greh"]     = "34_19_18_35",
-    ["isg"]      = "23_31_34",
 }
 local char_cache = ""
 
@@ -32,12 +30,6 @@ function UIPeerFaction:__init(owner) super()
     if cfg:r_value("unlocked_factions", "renegade", 1) == true then
         self.table_faction["renegade"] = true
     end
-    if cfg:r_value("unlocked_factions", "greh", 1) == true then
-        self.table_faction["greh"] = true
-    end
-    if cfg:r_value("unlocked_factions", "isg", 1) == true then
-        self.table_faction["isg"] = true
-    end
 
     self.selected_faction = "stalker"
     self.selected_money   = nil
@@ -59,8 +51,6 @@ function UIPeerFaction:__init(owner) super()
         ["ecolog"]   = { row = 3, col = 2 },
         ["monolith"] = { row = 3, col = 3 },
         ["renegade"] = { row = 4, col = 1 },
-        ["greh"]     = { row = 4, col = 2 },
-        ["isg"]      = { row = 4, col = 3 },
     }
 
     self:InitUI()
@@ -244,8 +234,6 @@ function UIPeerFaction:OnFaction_army()     self:OnFactionSelect("army")     end
 function UIPeerFaction:OnFaction_ecolog()   self:OnFactionSelect("ecolog")   end
 function UIPeerFaction:OnFaction_monolith() self:OnFactionSelect("monolith") end
 function UIPeerFaction:OnFaction_renegade() self:OnFactionSelect("renegade") end
-function UIPeerFaction:OnFaction_greh()     self:OnFactionSelect("greh")     end
-function UIPeerFaction:OnFaction_isg()      self:OnFactionSelect("isg")      end
 function UIPeerFaction:OnFaction_zombied()  self:OnFactionSelect("zombied")  end
 
 

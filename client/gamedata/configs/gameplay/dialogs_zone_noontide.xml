@@ -1,0 +1,72 @@
+<game_dialogs>
+  <dialog id="noontide_strider_search">
+    <phrase_list>
+      <phrase id="0">
+        <text>st_noon_leader</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>st_noon_orders</text>
+        <next>2</next>
+        <next>4</next>
+        <next>6</next>
+      </phrase>
+      <phrase id="2">
+        <text>st_noon_voice</text>
+        <next>3</next>
+      </phrase>
+      <phrase id="3">
+        <text>st_noon_silence</text>
+        <next>4</next>
+        <next>6</next>
+      </phrase>
+      <phrase id="4">
+        <text>st_noon_recruit</text>
+        <next>5</next>
+      </phrase>
+      <phrase id="5">
+        <text>st_noon_choice</text>
+        <next>6</next>
+      </phrase>
+      <phrase id="6">
+        <text>st_noon_bye</text>
+        <is_final>1</is_final>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="noontide_search">
+    <phrase_list>
+      <phrase id="0">
+        <text>st_noon_patrol</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>st_noon_search</text>
+        <next>2</next>
+        <next>4</next>
+        <next>6</next>
+      </phrase>
+      <phrase id="2">
+        <text>st_noon_approach</text>
+        <next>3</next>
+      </phrase>
+      <phrase id="3">
+        <text>st_noon_answer</text>
+        <next>4</next>
+        <next>6</next>
+      </phrase>
+      <phrase id="4">
+        <text>st_noon_refuse</text>
+        <next>5</next>
+      </phrase>
+      <phrase id="5">
+        <text>st_noon_leave</text>
+        <next>6</next>
+      </phrase>
+      <phrase id="6">
+        <text>st_noon_bye</text>
+        <is_final>1</is_final>
+      </phrase>
+    </phrase_list>
+  </dialog>
+</game_dialogs>

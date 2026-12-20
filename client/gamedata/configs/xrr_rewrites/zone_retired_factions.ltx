@@ -1,0 +1,33 @@
+[game_relations]
+from_1 = "factions_table = {"stalker","bandit","csky","dolg","freedom","killer","army","ecolog","monolith","renegade","greh","isg"}"
+to_1 = "factions_table = {"stalker","bandit","csky","dolg","freedom","killer","army","ecolog","monolith","renegade"}"
+
+[tasks_delivery]
+from_1 = ""isg","
+to_1 = "-- retired"
+
+[tasks_dominance]
+from_1 = "["greh"] = true,"
+to_1 = "-- retired"
+from_2 = "["isg"] = true,"
+to_2 = "-- retired"
+
+[axr_task_manager]
+from_1 = "["greh"] = "red_greh_trader","
+to_1 = "-- retired"
+from_2 = "["isg"] = "cit_killers_merc_trader_stalker","
+to_2 = "-- retired"
+from_3 = "{"red_greh_trader", "greh"},"
+to_3 = "-- retired"
+from_4 = "{"red_greh_tech", "greh"},"
+to_4 = "-- retired"
+
+[ui_mm_faction_select]
+from_1 = "if cfg:r_value("unlocked_factions","greh",1) == true then"
+to_1 = "if false then"
+from_2 = "if cfg:r_value("unlocked_factions","isg",1) == true then"
+to_2 = "if false then"
+from_3 = "["greh"] = "34_19_18_35","
+to_3 = "-- retired"
+from_4 = "["isg"] = "23_31_34","
+to_4 = "-- retired"

@@ -2,7 +2,7 @@ revision=0
 function clean(s)
     return (tostring(s or ""):gsub("%%c%[[^%]]*%]",""):gsub("\\n"," "):gsub("%s+"," "):gsub("^ ",""):gsub(" $",""))
 end
-local factions={"army","bandit","csky","dolg","ecolog","freedom","killer","stalker","monolith","greh","renegade","isg"}
+local factions={"army","bandit","csky","dolg","ecolog","freedom","killer","stalker","monolith","renegade"}
 function faction_icon(subject)
     if not subject or subject=="" then return end
     for _,id in ipairs(factions) do

@@ -61,3 +61,13 @@ faction = noontide
 npc = noontide_strider, noontide_guard, noontide_guard, noontide_guard
 target_smart = pri_sim_1
 story_id = pri_noontide_squad
+
+; Roaming pairs and trios use normal A-Life targets, unlike the cinema garrison.
+[noontide_sim_squad_search]:online_offline_group
+faction = noontide
+common = true
+npc_random = noontide_guard
+npc_in_squad = 2, 3
+
+![dialogs]
+>files = dialogs_zone_noontide

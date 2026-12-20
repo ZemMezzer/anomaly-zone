@@ -3,4 +3,27 @@
     <string id="noontide"><text>Noontide</text></string>
     <string id="actor_noontide"><text>Noontide</text></string>
     <string id="st_noontide_strider"><text>Strider</text></string>
+    <string id="st_dyn_news_comm_noontide_1"><text>a Noontide fighter</text></string>
+    <string id="st_dyn_news_comm_noontide_2"><text>a Noontide stalker</text></string>
+    <string id="st_dyn_news_comm_noontide_3"><text>a Noontide fighter</text></string>
+    <string id="st_dyn_news_comm_noontide_4"><text>a Noontide stalker</text></string>
+    <string id="st_dyn_news_comm_noontide_5"><text>Noontide</text></string>
+    <string id="st_dyn_news_comm_noontide_6"><text>Noontide</text></string>
+    <string id="st_dyn_news_comm_noontide_7"><text>a Noontide fighter</text></string>
+    <string id="st_dyn_news_comm_noontide_8"><text>a Noontide stalker</text></string>
+    <string id="st_dyn_news_comm_noontide_9"><text>Noontide fighters</text></string>
+    <string id="st_dyn_news_comm_noontide_10"><text>Noontide stalkers</text></string>
+    <string id="st_noon_leader"><text>Strider, why are you sending people all over the Zone?</text></string>
+    <string id="st_noon_orders"><text>We’re looking for our brothers. When the voice went quiet, at least I had my men around me. Imagine coming to alone. Rifle in your hands, bodies all around. You can’t even remember which ones were on your side. Those are the men I send my people out to find.</text></string>
+    <string id="st_noon_voice"><text>What voice?</text></string>
+    <string id="st_noon_silence"><text>We thought it was the Monolith speaking to us. I remember reaching the plant. A flash… Then a voice. Every word was so clear. For the life of me, I can’t remember what it said. Sometimes I wake up waiting for orders. I lie there listening to the guys moving around on the other side of the wall. Inside my head, it’s quiet.</text></string>
+    <string id="st_noon_recruit"><text>So you’re recruiting?</text></string>
+    <string id="st_noon_choice"><text>There’s room by the fire here at the Prometheus. We let a man sleep, get him something to eat. Come morning we ask where he wants to go. One stayed. Another headed for the Mainland. A third’s out looking for our brothers with me now.</text></string>
+    <string id="st_noon_patrol"><text>You’re with Noontide? Who are you looking for?</text></string>
+    <string id="st_noon_search"><text>Our own. Seen any Monolithians? Sometimes you’ll find a brother by a cold fire, listening to the static on his radio. The batteries die and he’s still listening. We did the same until Strider found us.</text></string>
+    <string id="st_noon_approach"><text>How do you approach them without getting shot?</text></string>
+    <string id="st_noon_answer"><text>I call out from cover. If he answers, I ask if he remembers me. Knew one by his voice. We stood guard together at the Radar. Can you believe it? He remembered my call sign but forgot his own.</text></string>
+    <string id="st_noon_refuse"><text>What if they won’t go with you?</text></string>
+    <string id="st_noon_leave"><text>We leave some food. Tell them where to find us if they change their minds. The Prometheus cinema in Pripyat. If they raise their rifles, we back off. That’s my brother in my sights.</text></string>
+    <string id="st_noon_bye"><text>Good luck with the search.</text></string>
 </string_table>

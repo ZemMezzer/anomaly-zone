@@ -21,8 +21,6 @@ local FACTION_ICON = {
     killer   = "ui_inGame2_mercen_2_mask",
     monolith = "ui_inGame2_neutral_1w",
     renegade = "ui_inGame2_bandit_a",
-    greh     = "ui_inGame2_neutral_1w",
-    isg      = "ui_inGame2_neutral_0",
     zombied  = "ui_inGame2_Zombied_1",
 }
 local DEFAULT_ICON = "ui_inGame2_neutral_0"

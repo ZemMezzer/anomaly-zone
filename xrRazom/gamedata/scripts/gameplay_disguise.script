@@ -1,7 +1,7 @@
 -- The base game's _g.script routes permanent faction changes through this module.
 local factions = {
     army=true, bandit=true, csky=true, dolg=true, ecolog=true, freedom=true,
-    killer=true, monolith=true, stalker=true, renegade=true, greh=true, isg=true,
+    killer=true, monolith=true, stalker=true, renegade=true,
 }
 
 function get_default_comm()

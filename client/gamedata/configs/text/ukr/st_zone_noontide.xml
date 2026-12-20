@@ -3,4 +3,27 @@
     <string id="noontide"><text>Полудень</text></string>
     <string id="actor_noontide"><text>Полудень</text></string>
     <string id="st_noontide_strider"><text>Бродяга</text></string>
+    <string id="st_dyn_news_comm_noontide_1"><text>боєць «Полудня»</text></string>
+    <string id="st_dyn_news_comm_noontide_2"><text>сталкер із «Полудня»</text></string>
+    <string id="st_dyn_news_comm_noontide_3"><text>бійця «Полудня»</text></string>
+    <string id="st_dyn_news_comm_noontide_4"><text>сталкера з «Полудня»</text></string>
+    <string id="st_dyn_news_comm_noontide_5"><text>боєць «Полудня»</text></string>
+    <string id="st_dyn_news_comm_noontide_6"><text>«Полудень»</text></string>
+    <string id="st_dyn_news_comm_noontide_7"><text>боєць «Полудня»</text></string>
+    <string id="st_dyn_news_comm_noontide_8"><text>сталкер із «Полудня»</text></string>
+    <string id="st_dyn_news_comm_noontide_9"><text>бійці «Полудня»</text></string>
+    <string id="st_dyn_news_comm_noontide_10"><text>сталкери з «Полудня»</text></string>
+    <string id="st_noon_leader"><text>Бродяго, навіщо ти розсилаєш людей по Зоні?</text></string>
+    <string id="st_noon_orders"><text>Братів шукаємо. Коли голос замовк, я хоч своїх поруч побачив. А уяви, що ти сам. У руках автомат, навколо мертві. І ти навіть не пам’ятаєш, хто з них свій. От по таких я й посилаю хлопців.</text></string>
+    <string id="st_noon_voice"><text>Що за голос?</text></string>
+    <string id="st_noon_silence"><text>Ми гадали, що з нами говорить Моноліт. Пам’ятаю, як дійшли до станції. Спалах… А потім голос. Кожне слово таке виразне. Що він казав, хоч убий, не згадаю. Знаєш, я іноді прокидаюся й чекаю наказу. Лежу, слухаю, як хлопці за стіною вовтузяться. А в голові тихо.</text></string>
+    <string id="st_noon_recruit"><text>Виходить, набираєш собі загін?</text></string>
+    <string id="st_noon_choice"><text>Тут, у «Прометеї», у нас знайдеться місце біля вогню. Виспиться людина, поїсть. Уранці спитаємо, куди він сам хоче йти. Один лишився, другий на Велику землю зібрався. А третій тепер зі мною братів шукає.</text></string>
+    <string id="st_noon_patrol"><text>Ви з «Полудня»? Кого шукаєте?</text></string>
+    <string id="st_noon_search"><text>Своїх. Бачив монолітівців? Буває, сидить брат біля згаслого багаття, рація шипить. Батарейки вже сіли, а він усе слухає. Ми теж так сиділи, поки Бродяга нас не знайшов.</text></string>
+    <string id="st_noon_approach"><text>І як ви до них підходите? Вони ж стріляють.</text></string>
+    <string id="st_noon_answer"><text>Спершу гукну з укриття. Якщо відповість, спитаю, чи пам’ятає мене. Одного за голосом упізнав, ми з ним на Радарі стояли. Уявляєш, він моє прізвисько пам’ятав, а своє забув.</text></string>
+    <string id="st_noon_refuse"><text>А якщо з вами не підуть?</text></string>
+    <string id="st_noon_leave"><text>Залишимо їжі. Скажемо, де нас знайти, якщо передумають. У Прип’яті, в кінотеатрі «Прометей». А якщо ствол піднімуть, відійдемо. У мене брат по той бік мушки.</text></string>
+    <string id="st_noon_bye"><text>Щасти в пошуках.</text></string>
 </string_table>

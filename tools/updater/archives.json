@@ -1,0 +1,53 @@
+[
+  {
+    "path": "db/sounds/sounds.db0",
+    "variants": [
+      {
+        "before": "7e3bc73ceba6670d5703e2afbf70f407898813a56d28a4d5aa0799284dd1a4d7",
+        "after": "13fca56a18ac9632ead6cac83ed5f64b5892999a395de7085ad27905675a67bf"
+      },
+      {
+        "before": "6b4d4bcb954002732d4df2a256739fbffc8638fc3a3d2d0407085a163d106d32",
+        "after": "a35076897edf81003fb753794d710d4d79f2e1657aebdabf9936e31db71abc85"
+      }
+    ],
+    "clean": [
+      "f5f4c9d21abc7bf5c6a79a18e5ebf100660c8ea44fd9444a95bd4a8161389502"
+    ],
+    "remove": [
+      "sounds/monolith_call_1.ogg"
+    ]
+  },
+  {
+    "path": "db/sounds/sounds_voices.db0",
+    "variants": [
+      {
+        "before": "9c9a0c4bfd97b5e33b803c0dc78fd3025459756751fa743c231a84319f4f37cc",
+        "after": "c913c3fb1be91112f29c604e9d19634fc9d3f787a8236cf13974e614a31b60b8"
+      },
+      {
+        "before": "854a457fc3e7c13a9924e9e1993f5af79324a5bb5c00e092381d5e984ff4f25d",
+        "after": "3ce209bb7fff84c828a6a087c3bfd8eae2baef3d3530d9259c2610f3dc5b3942"
+      }
+    ],
+    "clean": [
+      "fedecec87c61f9b116321ea98b062043ff2752729055e22f9e9ec4a0f6b2750b"
+    ],
+    "remove": [
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_1.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_10.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_11.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_12.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_13.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_14.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_2.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_3.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_4.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_5.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_6.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_7.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_8.ogg",
+      "sounds/characters_voice/scenario/sarcofag/monolith_call_9.ogg"
+    ]
+  }
+]

@@ -187,12 +187,6 @@
 			<btn_renegade x="0" y="0" width="88" height="88" stretch="1">
 				<texture>ui_new_game_btn_renegade</texture>
 			</btn_renegade>
-			<btn_greh x="0" y="0" width="88" height="88" stretch="1">
-				<texture>ui_new_game_btn_greh</texture>
-			</btn_greh>
-			<btn_isg x="0" y="0" width="88" height="88" stretch="1">
-				<texture>ui_new_game_btn_isg</texture>
-			</btn_isg>
 		</popup_faction>
 	</main_dialog>
 </w>

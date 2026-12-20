@@ -1,6 +1,6 @@
 [ui_mm_faction_select]
-from_1 = "local function on_game_load(binder)"
-to_1 = "local function on_game_load(binder) if axr_main.config then axr_main.config:w_value('character_creation','new_game_story_mode') end"
+from_1 = "function on_game_load(binder)"
+to_1 = "function on_game_load(binder) if axr_main.config then axr_main.config:w_value('character_creation','new_game_story_mode') end"
 from_2 = "self.ck_story:SetCheck(true) -- ON by default"
 to_2 = "self.ck_story:SetCheck(false) self.ck_story:Show(false) self.ck_story_cap:Show(false)"
 from_3 = "self.ck_story and self.ck_story:GetCheck() and true or nil"

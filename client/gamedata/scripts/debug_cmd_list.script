@@ -251,8 +251,6 @@ function cmd.relations(me,txt,owner,p)
 	owner:SendOutput("Monolith = %s",relation_registry.community_goodwill("monolith", 0))
 	owner:SendOutput("Ecolog = %s",relation_registry.community_goodwill("ecolog", 0))
 	owner:SendOutput("Renegade = %s",relation_registry.community_goodwill("renegade", 0))
-	owner:SendOutput("Sin = %s",relation_registry.community_goodwill("greh", 0))
-	owner:SendOutput("ISG = %s",relation_registry.community_goodwill("isg", 0))
 	return "relations:= command finished"
 end 
 

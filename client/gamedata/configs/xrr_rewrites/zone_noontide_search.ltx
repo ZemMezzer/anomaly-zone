@@ -1,0 +1,5 @@
+; Prefer camps occupied or frequented by Monolith. Keep normal distance,
+; capacity, travel and danger checks, and leave the scripted garrison alone.
+[simulation_objects]
+from_1 = "local target_koeff = target.props[squad.player_id]"
+to_1 = "local target_koeff = target.props[squad.player_id] if squad.player_id == 'noontide' and (target.faction == 'monolith' or (target.props.monolith or 0) > 0) then target_koeff = (target_koeff or 0) + 2 end"

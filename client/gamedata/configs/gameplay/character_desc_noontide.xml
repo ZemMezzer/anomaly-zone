@@ -1,7 +1,7 @@
 <xml>
     <specific_character id="noontide_strider" team_default="1">
         <name>st_noontide_strider</name>
-        <icon>ui_inGame2_neutral_2_merc</icon>
+        <icon>ui_inGame2_Brodyaga_monolit</icon>
         <map_icon x="1" y="0"/>
         <class>noontide_strider</class>
         <community>noontide</community>
@@ -9,18 +9,19 @@
         <snd_config>characters_voice\human\military_3\</snd_config>
         <rank>21000</rank>
         <reputation>0</reputation>
-        <visual>actors\stalker_neutral\stalker_neutral_rogue</visual>
+        <visual>actors\stalker_monolith\stalker_monolith_1_face_1</visual>
         <supplies>
 [spawn] \n
-        wpn_pkm_zulus = 1 \n
-        ammo_pkm_100 = 2 \n
-        wpn_gsh18 = 1 \n
-        ammo_9x19_fmj = 1 \n
+        wpn_svu = 1 \n
+        ammo_7.62x54_7h1 = 2 \n
+        wpn_colt1911 = 1 \n
+        ammo_11.43x23_fmj = 1 \n
 #include "gameplay\supplies\character_food.xml"
 #include "gameplay\supplies\character_medical.xml"
         </supplies>
 #include "gameplay\character_criticals.xml"
         <start_dialog>hello_dialog</start_dialog>
+        <actor_dialog>noontide_strider_search</actor_dialog>
         <actor_dialog>dm_init_stalker_trade</actor_dialog>
     </specific_character>
     <specific_character id="noontide_guard_1" team_default="1">
@@ -43,6 +44,7 @@
         </supplies>
 #include "gameplay\character_criticals.xml"
         <start_dialog>hello_dialog</start_dialog>
+        <actor_dialog>noontide_search</actor_dialog>
         <actor_dialog>dm_init_stalker_trade</actor_dialog>
     </specific_character>
     <specific_character id="noontide_guard_2" team_default="1">
@@ -65,6 +67,7 @@
         </supplies>
 #include "gameplay\character_criticals.xml"
         <start_dialog>hello_dialog</start_dialog>
+        <actor_dialog>noontide_search</actor_dialog>
         <actor_dialog>dm_init_stalker_trade</actor_dialog>
     </specific_character>
     <specific_character id="noontide_guard_3" team_default="1">
@@ -87,6 +90,7 @@
         </supplies>
 #include "gameplay\character_criticals.xml"
         <start_dialog>hello_dialog</start_dialog>
+        <actor_dialog>noontide_search</actor_dialog>
         <actor_dialog>dm_init_stalker_trade</actor_dialog>
     </specific_character>
 </xml>
