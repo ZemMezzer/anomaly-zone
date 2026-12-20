@@ -56,7 +56,7 @@ namespace
         "stalker",  "bandit",   "csky",     "army",
         "freedom",  "dolg",     "ecolog",   "killer",
         "monolith", "greh",     "renegade", "isg",
-        "zombied",  "monster",
+        "zombied",  "monster", "noontide",
     };
 
     pcstr faction_id_to_name(u8 fac_id)

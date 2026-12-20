@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="noontide"><text>Полдень</text></string>
+    <string id="actor_noontide"><text>Полдень</text></string>
+    <string id="st_noontide_strider"><text>Бродяга</text></string>
+</string_table>

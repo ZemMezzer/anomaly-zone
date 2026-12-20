@@ -1,0 +1,8 @@
+<xml>
+    <character id="noontide_strider">
+        <specific_character>noontide_strider</specific_character>
+    </character>
+    <character id="noontide_guard">
+        <class>noontide_guard</class>
+    </character>
+</xml>

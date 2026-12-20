@@ -1,0 +1,4 @@
+function on_game_start()
+    squad_community_by_behaviour.noontide = "noontide"
+    sim_squad_scripted.squad_icons.noontide = "warfare_stalker_spot"
+end
