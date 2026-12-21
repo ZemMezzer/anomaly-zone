@@ -584,7 +584,7 @@ elements                = up_fifthc_exo_1, up_fifthd_exo_1
 elements                = up_fifthe_exo_1
 
 
-; Sealed exoskeletons use a dedicated medical branch.
+; Sealed exoskeletons: fragment protection.
 [up_sect_fourta_full_1]:up_sect_prop_carryweight_5
 
 
@@ -604,8 +604,8 @@ immunities_sect_add = sect_immunities_sub_physical_small
 
 [up_sect_fourtf_full_1]
 cost = 24500
-value = 1
-health_restore_speed = 0.00015
+value = 20
+fragment_protection = 0.20
 inv_weight = 1
 
 
@@ -713,11 +713,11 @@ prereq_functor          = inventory_upgrades.prereq_functor_a
 prereq_tooltip_functor  = inventory_upgrades.prereq_tooltip_functor_a
 prereq_params           =
 
-property                = prop_restore_health
+property                = prop_zone_fragment
 
-name                    = st_zone_med
-description             = st_zone_med_desc
-icon                    = ui_inGame2_upgrade_outfit_health_1
+name                    = st_zone_fragment
+description             = st_zone_fragment_desc
+icon                    = ui_inGame2_upgrade_outfit_armour_3
 
 ;---------------- Exoskeleton
 
@@ -733,3 +733,79 @@ elements                = up_fourtc_full_1, up_fourtd_full_1
 elements                = up_fourte_full_1, up_fourtf_full_1
 
 ;---------------- Exoskeleton
+
+; Same slots and prerequisites, but retain life support on compatible suits.
+[up_sect_fourtf_life_1]
+cost = 24500
+value = 1
+health_restore_speed = 0.00015
+inv_weight = 1
+
+[up_fourta_life_1]:up_fourta_full_1
+effects = up_gr_fourtcd_life_1
+
+[up_fourtc_life_1]:up_fourtc_full_1
+effects = up_gr_fourtef_life_1
+
+[up_fourtd_life_1]:up_fourtd_full_1
+effects = up_gr_fourtef_life_1
+
+[up_fourte_life_1]:up_fourte_full_1
+
+[up_fourtf_life_1]:up_fourtf_full_1
+section = up_sect_fourtf_life_1
+property = prop_restore_health
+name = st_zone_med
+description = st_zone_med_desc
+icon = ui_inGame2_upgrade_outfit_health_1
+
+[up_gr_fourtab_life_1]
+elements = up_fourta_life_1
+
+[up_gr_fourtcd_life_1]
+elements = up_fourtc_life_1, up_fourtd_life_1
+
+[up_gr_fourtef_life_1]
+elements = up_fourte_life_1, up_fourtf_life_1
+
+[exo_life_aliases]
+up_fourta_full_1 = up_fourta_life_1
+up_fourtc_full_1 = up_fourtc_life_1
+up_fourtd_full_1 = up_fourtd_life_1
+up_fourte_full_1 = up_fourte_life_1
+up_fourtf_full_1 = up_fourtf_life_1
+
+[up_sect_fiftha_ranger_x4]
+cost = 21000
+sprint_cost_factor = 0.50
+
+[up_fiftha_ranger_x4]:up_fiftha_exo_1
+effects = up_gr_fifthcd_ranger_x4
+section = up_sect_fiftha_ranger_x4
+property = prop_zone_sprint_cost
+name = st_ranger_economy
+description = st_ranger_economy_desc
+icon = ui_inGame2_upgrade_outfit_stamins_2
+
+[up_fifthc_ranger_x4]:up_fifthc_exo_1
+effects = up_gr_fifthef_ranger_x4
+
+[up_fifthd_ranger_x4]:up_fifthd_exo_1
+effects = up_gr_fifthef_ranger_x4
+
+[up_fifthe_ranger_x4]:up_fifthe_exo_1
+
+[up_gr_fifthab_ranger_x4]
+elements = up_fiftha_ranger_x4
+
+[up_gr_fifthcd_ranger_x4]
+elements = up_fifthc_ranger_x4, up_fifthd_ranger_x4
+
+[up_gr_fifthef_ranger_x4]
+elements = up_fifthe_ranger_x4
+
+[ranger_x4_aliases]:exo_life_aliases
+up_fiftha_exo_1 = up_fiftha_ranger_x4
+up_fifthc_exo_1 = up_fifthc_ranger_x4
+up_fifthd_exo_1 = up_fifthd_ranger_x4
+up_fifthe_exo_1 = up_fifthe_ranger_x4

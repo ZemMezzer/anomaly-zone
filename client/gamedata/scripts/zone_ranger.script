@@ -1,0 +1,67 @@
+-- The stock night-vision key calls item_device.set_nightvision even without
+-- a torch. Keep the helmet's state separate so a torch cannot drain its battery.
+local active_id
+local function helmet()
+    local actor = db.actor
+    local suit = actor and actor:alive() and actor:item_in_slot(7)
+    if suit and suit:section() == "ranger_x4_exo_outfit" and suit:condition() > 0 then
+        return suit
+    end
+end
+
+local function stop()
+    if not active_id then return end
+    active_id = nil
+    level.remove_pp_effector(3303)
+    game.set_nv_lumfactor(0)
+    item_device.set_nightvision_HUD(false)
+end
+
+local installed
+function on_game_start()
+    if installed then return end
+    installed = true
+    local toggle = item_device.set_nightvision
+    local external = item_device.is_nv_active
+    function item_device.is_nv_active()
+        return active_id ~= nil or external()
+    end
+    function item_device.set_nightvision(section, state)
+        local suit = helmet()
+        if not suit then
+            stop()
+            return toggle(section, state)
+        end
+        -- Only the key requests true while the external device is inactive.
+        -- Ignore delayed shutdowns from a dropped or discharged torch.
+        if not state then return toggle(section, false) end
+        if active_id then
+            stop()
+            utils_obj.play_sound("interface\\inv_nv_off")
+        else
+            local effect = ini_sys:r_string_ex(suit:section(), "nv_effect")
+            level.add_pp_effector(effect .. ".ppe", 3303, true)
+            active_id = suit:id()
+            game.set_nv_lumfactor(1)
+            item_device.set_nightvision_HUD(true)
+            local mask = get_hud():GetCustomStatic("nv_tunnel")
+            if mask then mask:wnd():InitTexture("wpn\\hud_nvg_gen3") end
+            utils_obj.play_sound("interface\\inv_nv_start")
+        end
+    end
+    RegisterScriptCallback("actor_on_update", function()
+        if active_id then
+            local suit = helmet()
+            if not suit or suit:id() ~= active_id then stop() end
+        elseif external() and helmet() then
+            -- Preserve night vision when equipping the suit over an active torch.
+            local torch = db.actor:item_in_slot(10)
+            if torch then
+                toggle(torch:section(), false)
+                item_device.set_nightvision(nil, true)
+            end
+        end
+    end)
+    RegisterScriptCallback("actor_on_before_death", stop)
+    RegisterScriptCallback("actor_on_net_destroy", stop)
+end

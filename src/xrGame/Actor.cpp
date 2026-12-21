@@ -1239,7 +1239,10 @@ void CActor::UpdateCL()
 
 			CEffectorZoomInertion* S = smart_cast<CEffectorZoomInertion*>(Cameras().GetCamEffector(eCEZoom));
 			if (S)
-				S->SetParams(full_fire_disp);
+			{
+				auto* suit = GetOutfit();
+				S->SetParams(full_fire_disp, suit ? suit->m_aimSwayFactor : 1.f);
+			}
 
 			SetZoomAimingMode(true);
 		}

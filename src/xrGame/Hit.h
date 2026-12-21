@@ -79,6 +79,15 @@ struct SHit
 	float armor_piercing;
 	bool add_wound;
 	bool aim_bullet;
+	bool fragment = false;
+
+	// Keep the existing packet width and bit zero for aimed shots.
+	u8 bullet_flags() const { return (aim_bullet ? 1 : 0) | (fragment ? 2 : 0); }
+	void set_bullet_flags(u16 flags)
+	{
+		aim_bullet = (flags & 1) != 0;
+		fragment = (flags & 2) != 0;
+	}
 	//---------------------------------------------------
 	//GE_HIT_STATISTIC
 	u32 BulletID;

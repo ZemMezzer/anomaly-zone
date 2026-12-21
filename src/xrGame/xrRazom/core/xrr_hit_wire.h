@@ -15,7 +15,7 @@ struct XrrHitWire
     float   impulse;
     u16     weapon;
     float   armor_piercing;
-    bool    aim_bullet;
+    u8      bullet_flags;
 
     static XrrHitWire from(const SHit& hit)
     {
@@ -27,7 +27,7 @@ struct XrrHitWire
         wire.impulse = hit.impulse;
         wire.weapon = hit.weaponID;
         wire.armor_piercing = hit.armor_piercing;
-        wire.aim_bullet = hit.aim_bullet;
+        wire.bullet_flags = hit.bullet_flags();
         return wire;
     }
 
@@ -40,7 +40,7 @@ struct XrrHitWire
         writer.w_f32(impulse);
         writer.w_u16(weapon);
         writer.w_f32(armor_piercing);
-        writer.w_u8(aim_bullet ? 1 : 0);
+        writer.w_u8(bullet_flags);
     }
 
     static XrrHitWire read(XrrReader& rd)
@@ -53,7 +53,7 @@ struct XrrHitWire
         wire.impulse = rd.r_f32();
         wire.weapon = rd.r_u16();
         wire.armor_piercing = rd.r_f32();
-        wire.aim_bullet = rd.r_u8() != 0;
+        wire.bullet_flags = rd.r_u8();
         return wire;
     }
 
@@ -62,7 +62,8 @@ struct XrrHitWire
         Fvector hit_dir = dir;
         Fvector bone_pos; bone_pos.set(0.f, 0.f, 0.f);
         SHit hit(power, hit_dir, who, bone, bone_pos, impulse,
-               static_cast<ALife::EHitType>(hit_type), armor_piercing, aim_bullet);
+               static_cast<ALife::EHitType>(hit_type), armor_piercing, false);
+        hit.set_bullet_flags(bullet_flags);
         hit.weaponID = weapon;
         return hit;
     }

@@ -85,6 +85,10 @@ protected:
 
 public:
 	float m_fPowerLoss;
+	float m_fragmentProtection = 0.f;
+	float m_sprintCostFactor = 1.f;
+	float m_restRecoveryFactor = 1.f;
+	float m_aimSwayFactor = 1.f;
 	float m_additional_weight;
 	float m_additional_weight2;
 

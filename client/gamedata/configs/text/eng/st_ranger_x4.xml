@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="ranger_x4_name"><text>Ranger X-4 scout exoskeleton</text></string>
+    <string id="ranger_x4_description"><text>An American exoskeleton designed for long patrols on foot. Independent arm and leg actuators steady the weapon and help the wearer sprint longer under load. Chest protection is comparable to a Sunrise suit. The helmet integrates third-generation night vision and an English voice alert system.</text></string>
+    <string id="st_prop_zone_sprint_cost"><text>Sprint stamina efficiency</text></string>
+    <string id="st_ranger_economy"><text>Efficient actuator control</text></string>
+    <string id="st_ranger_economy_desc"><text>The actuators adapt to the wearer's stride, reducing sprint stamina consumption from 65% to 50% of the normal cost.</text></string>
+</string_table>

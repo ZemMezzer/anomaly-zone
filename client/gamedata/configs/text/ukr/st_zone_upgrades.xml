@@ -41,4 +41,7 @@
     <string id="st_zone_helm_lining_desc"><text>Поліпшує захист від опіків і сповільнює зношування спорядження під час сильного нагрівання.</text></string>
     <string id="st_zone_helm_face_name"><text>Термостійкий захист обличчя</text></string>
     <string id="st_zone_helm_face_desc"><text>Поліпшує захист від опіків і сповільнює зношування спорядження під час сильного нагрівання.</text></string>
+    <string id="st_prop_zone_fragment"><text>Захист від уламків</text></string>
+    <string id="st_zone_fragment"><text>Протиуламковий пакет</text></string>
+    <string id="st_zone_fragment_desc"><text>Шари арамідної тканини затримують уламки, що пробили броню. За повної міцності костюма шкода від уламків зменшується на 20%. Маса збільшується на 1 кг.</text></string>
 </string_table>

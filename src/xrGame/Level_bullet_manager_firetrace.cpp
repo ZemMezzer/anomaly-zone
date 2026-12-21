@@ -354,6 +354,7 @@ void CBulletManager::DynamicObjectHit(CBulletManager::_event& E)
 
 		Hit.whoID = E.bullet.parent_id;
 		Hit.weaponID = E.bullet.weapon_id;
+		Hit.fragment = E.bullet.flags.fragment;
 		Hit.BulletID = E.bullet.m_dwID;
 		Hit.GenHeader(u16((AddStatistic) ? GE_HIT_STATISTIC : GE_HIT) & 0xffff, E.R.O->ID());
 		

@@ -1,6 +1,7 @@
 #include "pch_script.h"
 #include "actorcondition.h"
 #include "actor.h"
+#include "CustomOutfit.h"
 #include "actorEffector.h"
 #include "inventory.h"
 #include "level.h"
@@ -591,6 +592,9 @@ void CActorCondition::ConditionWalk(float weight, bool accel, bool sprint)
 		power += m_fWalkWeightPower * weight * (weight > 1.f ? m_fOverweightWalkK : 1.f);
 
 	power *= m_fDeltaTime * (accel ? (sprint ? m_fSprintK : m_fAccelK) : 1.f);
+	if (sprint && power > 0.f)
+		if (auto* suit = object().GetOutfit())
+			power *= suit->m_sprintCostFactor;
 	m_fPower -= StaminaCost(HitPowerEffect(power));
 	clamp(m_fPower, 0.f, 1.f);
 }
@@ -598,6 +602,9 @@ void CActorCondition::ConditionWalk(float weight, bool accel, bool sprint)
 void CActorCondition::ConditionStand(float weight)
 {
 	float power = m_fStandPower;
+	if (power < 0.f)
+		if (auto* suit = object().GetOutfit())
+			power *= suit->m_restRecoveryFactor;
 	power *= m_fDeltaTime;
 	m_fPower -= StaminaCost(power);
 	clamp(m_fPower, 0.f, 1.f);

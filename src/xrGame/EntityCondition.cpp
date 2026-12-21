@@ -352,7 +352,7 @@ void CEntityCondition::UpdateCondition()
 
 
 float CEntityCondition::HitOutfitEffect(float hit_power, ALife::EHitType hit_type, s16 element, float ap,
-                                        bool& add_wound)
+                                        bool& add_wound, bool fragment)
 {
 	CInventoryOwner* pInvOwner = smart_cast<CInventoryOwner*>(m_object);
 	if (!pInvOwner)
@@ -374,6 +374,10 @@ float CEntityCondition::HitOutfitEffect(float hit_power, ALife::EHitType hit_typ
 
 	if (pHelmet)
 		new_hit_power = pHelmet->HitThroughArmor(new_hit_power, element, ap, add_wound, hit_type, applyWear);
+
+	// Only solid fragments, never ordinary rounds, blast pressure or chemical spray.
+	if (fragment && hit_type == ALife::eHitTypeFireWound && pOutfit)
+		new_hit_power *= 1.f - clampr(pOutfit->m_fragmentProtection * pOutfit->GetCondition(), 0.f, 1.f);
 
 	if (bDebug)
 		Msg("new_hit_power = %.3f  hit_type = %s  ap = %.3f", new_hit_power, ALife::g_cafHitType2String(hit_type), ap);
@@ -465,7 +469,7 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
 
 	float hit_power_org = pHDS->damage();
 	float hit_power = hit_power_org;
-	hit_power = HitOutfitEffect(hit_power_org, pHDS->hit_type, pHDS->boneID, pHDS->armor_piercing, bAddWound);
+	hit_power = HitOutfitEffect(hit_power_org, pHDS->hit_type, pHDS->boneID, pHDS->armor_piercing, bAddWound, pHDS->fragment);
 
 	// demonized: add lua callback before hit but after calculations
 	// don't call if there is no target

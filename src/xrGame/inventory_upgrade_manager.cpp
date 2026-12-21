@@ -364,8 +364,14 @@ void Manager::test_all_upgrades( CInventoryItem& item )
 		}
 		*/
 
-		bool Manager::upgrade_install(CInventoryItem& item, shared_str const& upgrade_id, bool loading)
+		bool Manager::upgrade_install(CInventoryItem& item, shared_str const& requested_id, bool loading)
 		{
+			// Saved gear and script-restored profiles can still refer to a shared branch.
+			shared_str upgrade_id = requested_id;
+			if (const char* aliases = READ_IF_EXISTS(pSettings, r_string, item.m_section_id.c_str(), "upgrade_aliases", nullptr))
+				if (pSettings->line_exist(aliases, requested_id.c_str()))
+					upgrade_id = pSettings->r_string(aliases, requested_id.c_str());
+
 			Upgrade* upgrade = upgrade_verify(item.m_section_id, upgrade_id);
 			if (upgrade == nullptr)
 			{

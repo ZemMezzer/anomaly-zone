@@ -70,18 +70,19 @@ void CEffectorZoomInertion::Init(CWeaponMagazined* pWeapon)
 	LoadParams(*pWeapon->cNameSect(), "ezi_");
 };
 
-void CEffectorZoomInertion::SetParams(float disp)
+void CEffectorZoomInertion::SetParams(float disp, float swayFactor)
 {
 	float old_disp = m_fDispRadius;
+	const float factor = m_fUserFactor * swayFactor;
 
     // Boeker: adjust zoom inertia factor
-	m_fDispRadius = disp * m_fZoomAimingDispK * m_fUserFactor;
-	if (m_fDispRadius < m_fDispMin * m_fUserFactor)
-		m_fDispRadius = m_fDispMin * m_fUserFactor;
+	m_fDispRadius = disp * m_fZoomAimingDispK * factor;
+	if (m_fDispRadius < m_fDispMin * factor)
+		m_fDispRadius = m_fDispMin * factor;
 
-	m_fFloatSpeed = disp * m_fZoomAimingSpeedK * m_fUserFactor;
-	if (m_fFloatSpeed < m_fSpeedMin * m_fUserFactor)
-		m_fFloatSpeed = m_fSpeedMin * m_fUserFactor;
+	m_fFloatSpeed = disp * m_fZoomAimingSpeedK * factor;
+	if (m_fFloatSpeed < m_fSpeedMin * factor)
+		m_fFloatSpeed = m_fSpeedMin * factor;
 
 	//для того, чтоб сразу прошел пересчет направления
 	//движения прицела
