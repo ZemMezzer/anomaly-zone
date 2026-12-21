@@ -534,14 +534,14 @@
 #include "gameplay\profiles\character_desc_killer_4.xml"
     <icon>ui_inGame2_stalker_merc_gas</icon>
     <snd_config>characters_voice\human\killer_3\</snd_config>
-    <visual>actors\stalker_merc\stalker_merc_aztec</visual>
+    <visual>actors\stalker_merc\stalker_merc_2</visual>
 </specific_character>
     
 <specific_character id="sim_default_killer_4_default_12" team_default = "1">
 #include "gameplay\profiles\character_desc_killer_4.xml"
     <icon>ui_inGame2_stalker_merc_gas</icon>
     <snd_config>characters_voice\human\killer_3\</snd_config>
-    <visual>actors\stalker_merc\stalker_merc_aztec</visual>
+    <visual>actors\stalker_merc\stalker_merc_2</visual>
 </specific_character>
 	
 <specific_character id="sim_default_killer_4_default_13" team_default = "1">

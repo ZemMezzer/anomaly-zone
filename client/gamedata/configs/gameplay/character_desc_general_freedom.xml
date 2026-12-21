@@ -632,7 +632,7 @@
 #include "gameplay\profiles\character_desc_freedom_3.xml"
     <icon>ui_inGame2_Freedom_3</icon>
     <snd_config>characters_voice\human\freedom_3\</snd_config>
-    <visual>actors\stalker_freedom\stalker_freedom_12</visual>
+    <visual>actors\stalker_freedom\stalker_freedom_2</visual>
 </specific_character>
 	
 <specific_character id="sim_default_freedom_3_default_13" team_default = "1">

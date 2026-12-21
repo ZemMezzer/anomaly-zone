@@ -51,23 +51,97 @@
       "meshes/actors/stalker_soldier/soldier_bandana_5.ogf",
       "meshes/actors/stalker_soldier/soldier_bandana_6.ogf",
       "meshes/actors/stalker_soldier/stalker_soldier3a_beret.ogf",
-      "meshes/actors/stalker_soldier/stalker_soldier3b_beret.ogf"
+      "meshes/actors/stalker_soldier/stalker_soldier3b_beret.ogf",
+      "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+      "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+      "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+      "meshes/actors/stalker_freedom/stalker_freedom_12.ogf"
     ],
     "clean": [
-      "b11d751a1d8b48a68a346f5b8a0d3b626eba7fa8f93c862636b6e5fd5367dea9"
+      "5edf137a958046043bf6501326a78931d5631a73152017714c64fd86c14d608d"
     ],
     "variants": [
       {
         "before": "68c9daefb7d06aefd6bbdb384f4f114829daa9eeacc3e3052224faae94cd4773",
-        "after": "f7291740eabbacdd45ad462b3395da4fa6e26177389d1d85f7763b48d6634ad9"
+        "after": "14ea8f17e1a930248115eb8ae2c494df2d6becb8bb03e89c6ae82238ef9bf191"
       },
       {
         "before": "81df7afc0d0329749197c1714b17fb0e9935d9ac2c4c342c61de48c45209e4f6",
-        "after": "c7c1b06ec50cd4f84f2f45fcdd822cfe5b522170d9f9baa2c5d4dd2d955782a4"
+        "after": "10b2ab63dae9989607ed0f6e3ceebd307bdcc4420ec71b0db87d5b341baf7cdf"
       },
       {
         "before": "7ec621862cb7792b14832932b7bdcb0d9897219f7235fd95349b7abc2f45501c",
-        "after": "cc1bc7a34a9c3c7f97aa0929de72deba5886fd46a5f697e0ca84c4a419e05cc7"
+        "after": "513309ddc43c482b2092535d0239cf74da175827bfc9f97d5e2974991970b30e"
+      }
+    ],
+    "incremental": [
+      {
+        "before": "f7291740eabbacdd45ad462b3395da4fa6e26177389d1d85f7763b48d6634ad9",
+        "after": "14ea8f17e1a930248115eb8ae2c494df2d6becb8bb03e89c6ae82238ef9bf191",
+        "remove": [
+          "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+          "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+          "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf"
+        ]
+      },
+      {
+        "before": "e6a3e3c53d6325ccbff584a207403d8dae1a849157ff03853de6fa35de0edae0",
+        "after": "14ea8f17e1a930248115eb8ae2c494df2d6becb8bb03e89c6ae82238ef9bf191",
+        "remove": [
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf"
+        ]
+      },
+      {
+        "before": "c7c1b06ec50cd4f84f2f45fcdd822cfe5b522170d9f9baa2c5d4dd2d955782a4",
+        "after": "10b2ab63dae9989607ed0f6e3ceebd307bdcc4420ec71b0db87d5b341baf7cdf",
+        "remove": [
+          "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+          "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+          "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf"
+        ]
+      },
+      {
+        "before": "9d2f7ef8b9a2736f5f233d99b9df3929159c236229c3875f5c19a6c06844aae5",
+        "after": "10b2ab63dae9989607ed0f6e3ceebd307bdcc4420ec71b0db87d5b341baf7cdf",
+        "remove": [
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf"
+        ]
+      },
+      {
+        "before": "cc1bc7a34a9c3c7f97aa0929de72deba5886fd46a5f697e0ca84c4a419e05cc7",
+        "after": "513309ddc43c482b2092535d0239cf74da175827bfc9f97d5e2974991970b30e",
+        "remove": [
+          "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+          "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+          "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf"
+        ]
+      },
+      {
+        "before": "490652efc0c5c78e0e0f5941e33713cc9327e8739fe6e8f9a31e060f349ebec5",
+        "after": "513309ddc43c482b2092535d0239cf74da175827bfc9f97d5e2974991970b30e",
+        "remove": [
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf"
+        ]
+      },
+      {
+        "before": "b11d751a1d8b48a68a346f5b8a0d3b626eba7fa8f93c862636b6e5fd5367dea9",
+        "after": "513309ddc43c482b2092535d0239cf74da175827bfc9f97d5e2974991970b30e",
+        "remove": [
+          "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+          "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+          "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf"
+        ]
+      },
+      {
+        "before": "23fb3f81c591dd68b31d7764e267287622dc15aade6288921bde2a024e0508c7",
+        "after": "513309ddc43c482b2092535d0239cf74da175827bfc9f97d5e2974991970b30e",
+        "remove": [
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf"
+        ]
       }
     ]
   },
@@ -226,23 +300,84 @@
       "textures/act/vremenno/helmet_2.dds",
       "textures/act/vremenno/pockets_r.dds",
       "textures/act/witcher/act_kabura.dds",
-      "textures/act/witcher/act_obvesy_01.dds"
+      "textures/act/witcher/act_obvesy_01.dds",
+      "textures/act/aztec_dolg/act_gasmask_m150.dds",
+      "textures/act/aztec_dolg/act_gp7wm_glass.dds",
+      "textures/act/aztec_dolg/act_head_balaclava.dds",
+      "textures/act/aztec_dolg/act_rus_eng_eye_d.dds",
+      "textures/act/aztec_dolg/act_stalker_mebo_5.dds",
+      "textures/act/aztec_dolg/act_stalker_nebo.dds",
+      "textures/act/aztec_dolg/act_stalker_nebo_5.dds"
     ],
     "clean": [
-      "d0b99927a02619f7a395553b56ba090e3b39c408c6afd3d3c8141694a48c6ffd"
+      "dc37b357ccb4ac189b6651c1170378733205e52ab38457802e20c3544f4babfd"
     ],
     "variants": [
       {
         "before": "9444c748f5ce9e0b0955157f388c1cbda1bd3bc928949f76a8173f60b0602de4",
-        "after": "96804c991234a22df8cfc8bfe2ef8ea99953863705214123edbac746fcb1f699"
+        "after": "4129214ea1e3bd86c0b00a8d685bb0fdfde9f6d7ee0716dc93ea41312e8a4e10"
       },
       {
         "before": "f996799ec4f150dd5d1861e36b85d6c7850a845826635fe128807986ff066ac9",
-        "after": "3dd5d4306c30b13c38ec0f6af1cde8e64d42ddd4312a1d7566dcb6ecae203f71"
+        "after": "1ccf7220df089643be5f8ef71b85eed353fcffee1076f6486a29e44e1fe9e43c"
       },
       {
         "before": "667f4e980a76efbf461b6285298c6b65e0f05433c930b0ea18509080fc7404fd",
-        "after": "61e7b54d2188ef952d9ca879fb74f6dea2b02740442da80fdcb245ad4b714ed0"
+        "after": "31160aac679287b27c8cbe1d0a2ffc3c7151454c58a4e1e777cf6ed168ee174d"
+      }
+    ],
+    "incremental": [
+      {
+        "before": "96804c991234a22df8cfc8bfe2ef8ea99953863705214123edbac746fcb1f699",
+        "after": "4129214ea1e3bd86c0b00a8d685bb0fdfde9f6d7ee0716dc93ea41312e8a4e10",
+        "remove": [
+          "textures/act/aztec_dolg/act_gasmask_m150.dds",
+          "textures/act/aztec_dolg/act_gp7wm_glass.dds",
+          "textures/act/aztec_dolg/act_head_balaclava.dds",
+          "textures/act/aztec_dolg/act_rus_eng_eye_d.dds",
+          "textures/act/aztec_dolg/act_stalker_mebo_5.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo_5.dds"
+        ]
+      },
+      {
+        "before": "3dd5d4306c30b13c38ec0f6af1cde8e64d42ddd4312a1d7566dcb6ecae203f71",
+        "after": "1ccf7220df089643be5f8ef71b85eed353fcffee1076f6486a29e44e1fe9e43c",
+        "remove": [
+          "textures/act/aztec_dolg/act_gasmask_m150.dds",
+          "textures/act/aztec_dolg/act_gp7wm_glass.dds",
+          "textures/act/aztec_dolg/act_head_balaclava.dds",
+          "textures/act/aztec_dolg/act_rus_eng_eye_d.dds",
+          "textures/act/aztec_dolg/act_stalker_mebo_5.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo_5.dds"
+        ]
+      },
+      {
+        "before": "61e7b54d2188ef952d9ca879fb74f6dea2b02740442da80fdcb245ad4b714ed0",
+        "after": "31160aac679287b27c8cbe1d0a2ffc3c7151454c58a4e1e777cf6ed168ee174d",
+        "remove": [
+          "textures/act/aztec_dolg/act_gasmask_m150.dds",
+          "textures/act/aztec_dolg/act_gp7wm_glass.dds",
+          "textures/act/aztec_dolg/act_head_balaclava.dds",
+          "textures/act/aztec_dolg/act_rus_eng_eye_d.dds",
+          "textures/act/aztec_dolg/act_stalker_mebo_5.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo_5.dds"
+        ]
+      },
+      {
+        "before": "d0b99927a02619f7a395553b56ba090e3b39c408c6afd3d3c8141694a48c6ffd",
+        "after": "1efad433c789eca0e8a60ca74a066579942277dce7e53819a026d6090ea869df",
+        "remove": [
+          "textures/act/aztec_dolg/act_gasmask_m150.dds",
+          "textures/act/aztec_dolg/act_gp7wm_glass.dds",
+          "textures/act/aztec_dolg/act_head_balaclava.dds",
+          "textures/act/aztec_dolg/act_rus_eng_eye_d.dds",
+          "textures/act/aztec_dolg/act_stalker_mebo_5.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo_5.dds"
+        ]
       }
     ]
   }

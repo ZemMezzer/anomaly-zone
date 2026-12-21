@@ -202,7 +202,6 @@ webbing={
  'stalker_freedom_3'
 }
 berill={
- 'stalker_dolg_berill',
  'stalker_merc_berill_specnaz'
 }
 coats={
@@ -643,7 +642,9 @@ for key,skin in faces.items():
  part(key,[encode(head.items())])
 
 seva,visor=get('stalker_neutral_nauchniy',1,0)
-part('seva',[head_surface(seva,'seva'),head_surface(visor)])
+visor=dict(chunks(head_surface(visor)))
+visor[2]=b'act\\az_seva_cop_head_glass\0'+visor[2].split(b'\0',1)[1]
+part('seva',[head_surface(seva,'seva'),encode(visor.items())])
 army,mask=get('stalker_soldier_4',0,1)
 # A close-fitting balaclava covers the nape and the temples.
 liner=head_surface(extend_neck(face).replace(b'act_face_01',b'act_face_08'),scale=(.93,.78,-.004))
