@@ -316,9 +316,6 @@
 
 
 <!-- Overcoats -->
-	<string id="monolith_trenchcoat_outfit_name">
-		<text>Monolith overcoat</text>
-	</string>
 	<string id="trenchcoat_freedom_brown_outfit_name">
 		<text>Heavy Freedom overcoat</text>
 	</string>
@@ -803,13 +800,6 @@
 		</text>
 	</string>
 
-	<string id="dolg_voin_outfit_name">
-		<text>PS6-V warrior suit</text>
-	</string>
-	<string id="dolg_voin_outfit_description">
-		<text>%c[ui_gray_1]A modern, updated variant of the original PS5-M universal protection bodysuit. Is more than adequate for all of the Zone's conditions as well as being markedly comfortable for a Duty suit. Originally intended to replace its predecessor entirely, its higher production cost put this goal on hold in the face of Duty's multitude of recent losses.\n \n
-		</text>
-	</string>
 	
 	<string id="isg_lcs_outfit_name">
 		<text>UNISG LC suit</text>

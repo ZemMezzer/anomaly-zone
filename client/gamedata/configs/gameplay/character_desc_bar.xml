@@ -869,14 +869,14 @@
     
     <specific_character id="bar_arena_stalker_6_5" team_default = "1">
     <name>GENERATE_NAME_stalker</name>
-    <icon>ui_inGame2_bandit_exo</icon>
+    <icon>ui_zone_npc_az_field_bandit_1</icon>
     <map_icon x="3" y="2"></map_icon>
     <bio>sim_bandit_general_bio</bio>
     <class>bar_arena_stalker_6_5</class>
     <community>arena_enemy</community> <terrain_sect>stalker_terrain</terrain_sect>
     <rank>10947</rank>
     <reputation>-918</reputation>
-    <visual>actors\stalker_neutral\stalker_neutral4a</visual>
+    <visual>actors\az_player\az_field_bandit</visual>
     <snd_config>characters_voice\human\bandit_2\</snd_config>
     <crouch_type>-1</crouch_type>
     <supplies>
@@ -890,14 +890,14 @@
     
     <specific_character id="bar_arena_stalker_6_6" team_default = "1">
     <name>GENERATE_NAME_stalker</name>
-    <icon>ui_inGame2_bandit_exo</icon>
+    <icon>ui_zone_npc_az_field_bandit_2</icon>
     <map_icon x="3" y="2"></map_icon>
     <bio>sim_bandit_general_bio</bio>
     <class>bar_arena_stalker_6_6</class>
     <community>arena_enemy</community> <terrain_sect>stalker_terrain</terrain_sect>
     <rank>10708</rank>
     <reputation>2459</reputation>
-    <visual>actors\stalker_neutral\stalker_neutral4a</visual>
+    <visual>actors\az_player\az_field_bandit</visual>
     <snd_config>characters_voice\human\bandit_2\</snd_config>
     <crouch_type>-1</crouch_type>
     <supplies>

@@ -535,16 +535,16 @@
 
 <specific_character id="sim_default_ecolog_5_default_2" team_default = "1">
 #include "gameplay\profiles\character_desc_ecolog_5.xml"
-    <icon>ui_inGame2_Dolg_4</icon>
+    <icon>ui_zone_npc_seva_e_1</icon>
     <snd_config>characters_voice\human\ecolog_3\</snd_config>
-    <visual>actors\stalker_ecologist\stalker_ecolog_exo</visual>
+    <visual>actors\az_player\seva_e</visual>
 </specific_character>
 
 <specific_character id="sim_default_ecolog_5_default_3" team_default = "1">
 #include "gameplay\profiles\character_desc_ecolog_5.xml"
-    <icon>ui_inGame2_stalker_dolg_exoseva</icon>
+    <icon>ui_zone_npc_seva_e_2</icon>
     <snd_config>characters_voice\human\ecolog_3\</snd_config>
-    <visual>actors\stalker_ecologist\stalker_ecolog_exoseva</visual>
+    <visual>actors\az_player\seva_e</visual>
 </specific_character>
 
 	

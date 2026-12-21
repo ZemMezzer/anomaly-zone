@@ -1,6 +1,6 @@
 -- Resolve only the equipped visual on NPC spawn. Never substitute a faction's gear.
 local by_visual = {}
-for _, name in ipairs({"az_field_loner", "az_field_bandit", "az_field_renegade", "ranger_x4", "seva_e"}) do
+for _, name in ipairs({"az_field_loner", "az_field_bandit", "az_field_renegade", "ranger_x4_merc", "seva_e"}) do
     local path = "actors\\az_player\\" .. name
     local icon = "ui_zone_npc_" .. name .. "_"
     by_visual[path] = icon

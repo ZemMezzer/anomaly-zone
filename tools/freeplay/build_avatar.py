@@ -773,16 +773,25 @@ def open_exo(f):
  result.append((0x7000,patch))
  (out/(f.stem+'.cut')).write_bytes(encode(result))
 
+# These suits ship with fitted cuts for the custom frame and visor.
+field_models={'bandit_exo_outfit':'az_field_bandit','renegade_exo_outfit':'az_field_renegade','field_exo_outfit':'az_field_loner'}
+detachable.update(field_models)
 for sec,name in detachable.items():
  f=allfiles[name]
- open_exo(f)
+ if sec in field_models:
+  data=f.with_suffix('.cut').read_bytes()
+  if st.unpack_from('<I',data,8)[0]!=zlib.crc32(f.read_bytes()):
+   raise ValueError('Outdated cut for '+name)
+  (out/(name+'.cut')).write_bytes(data)
+ else:
+  open_exo(f)
  bodies[name]='actors\\'+f.parent.name+'\\'+f.name
  outfits[sec]=name
 
 def section(name,entries):
  return '['+name+']\n'+''.join(f'{k} = {str(v).lower()}\n' for k,v in sorted(entries.items()))+'\n'
 cfgtext=section('az_bodies',bodies)+section('az_outfits',outfits)+section('az_faces',dict.fromkeys(faces,True))+section('az_gear',gear)+section('az_helmets',helmets)
-cfgtext+=section('az_detachable',{sec:'dynamics\\outfit\\az_open_'+sec for sec in detachable})
+cfgtext+=section('az_detachable',{sec:'dynamics\\outfit\\'+(field_models[sec]+'_open_outfit' if sec in field_models else 'az_open_'+sec) for sec in detachable})
 for sec in sorted(prototypes):
  cfgtext+=f'![{sec}]\nhelmet_avaliable = true\nvisual = dynamics\\outfit\\az_{sec}\n\n'
 (args.output/'configs/mod_system_az_player.ltx').write_text(cfgtext,encoding='ascii')

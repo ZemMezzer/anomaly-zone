@@ -15,5 +15,8 @@
         <texture id="ui_zone_npc_seva_e_1" x="345" y="231" width="165" height="108"/>
         <texture id="ui_zone_npc_seva_e_2" x="516" y="231" width="165" height="108"/>
         <texture id="ui_zone_npc_seva_e_3" x="687" y="231" width="165" height="108"/>
+        <texture id="ui_zone_npc_ranger_x4_merc_1" x="3" y="345" width="165" height="108"/>
+        <texture id="ui_zone_npc_ranger_x4_merc_2" x="174" y="345" width="165" height="108"/>
+        <texture id="ui_zone_npc_ranger_x4_merc_3" x="345" y="345" width="165" height="108"/>
     </file>
 </w>

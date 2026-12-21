@@ -441,66 +441,6 @@
  
 ;--------------------------------------------------------------------------
 
-[dolg_voin_outfit]:outfit_base
-		$spawn                        = "outfit\specops_outfit"
-		class                         = EQU_STLK
-		ef_equipment_type             = 3
-		visual                        = dynamics\outfit\specops_outfit
-		actor_visual                  = actors\stalker_dolg\stalker_dolg_2.ogf
-		npc_visual                    = actors\stalker_dolg\stalker_dolg_2.ogf
-		player_hud_section            = actor_hud_duty_ps5m
-		character_portrait            = ui_inGame2_voin
-		full_icon_name                = npc_icon_specops_outfit
-        
-		inv_name                      = dolg_voin_outfit_name
-		inv_name_short                = dolg_voin_outfit_name
-		description                   = dolg_voin_outfit_description
-		inv_grid_x                    = 92
-		inv_grid_y                    = 21
-		upgr_icon_x                   = 716
-		upgr_icon_y                   = 824
-		upgr_icon_width               = 198
-		upgr_icon_height              = 129
-		upgrades                      = up_gr_firstab_lcs_3, up_gr_seconab_lcs_3, up_gr_thirdab_lcs_3, up_gr_fourtab_lcs_3
-		installed_upgrades            =
-		upgrade_scheme                = up_scheme_lcs_1
-        
-		community                     = dolg
-		kind                          = o_medium
-		cost                          = 51700
-		inv_weight                    = 7.75
-		additional_inventory_weight   = 10
-		additional_inventory_weight2  = 10
-		artefact_count                = 1
-		immunities_sect               = sect_dolg_voin_outfit_immunities
-		repair_type                   = outfit_medium
-		;repair_part_bonus             = 0.40
-		hit_fraction_actor            = 0.4
-		bones_koeff_protection        = actor_armor_class3
-		control_inertion_factor       = 1.38
-		power_loss                    = 0.05
-        
-		burn_protection               = 0.35
-		shock_protection              = 0.8
-		radiation_protection          = 0.015
-		chemical_burn_protection      = 0.04
-		telepatic_protection          = 0
-		strike_protection             = 0.3
-		explosion_protection          = 0.36
-		wound_protection              = 0.34
-		fire_wound_protection         = 0.34
-
-[sect_dolg_voin_outfit_immunities]
-		burn_immunity                 = 0.075
-		chemical_burn_immunity        = 0.02
-		explosion_immunity            = 0.12
-		fire_wound_immunity           = 0.03
-		radiation_immunity            = 0.0
-		shock_immunity                = 0.02
-		strike_immunity               = 0.015
-		telepatic_immunity            = 0.0
-		wound_immunity                = 0.05
- 
 ;--------------------------------------------------------------------------
 
 [greh_armored_outfit]:outfit_base

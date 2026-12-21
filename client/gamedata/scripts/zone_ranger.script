@@ -17,10 +17,31 @@ local function stop()
     item_device.set_nightvision_HUD(false)
 end
 
+-- Only roll on creation. The server saves the selected visual with the NPC.
+local ranger_candidates = {
+    ["actors\\stalker_merc\\stalker_mercenary3"] = true,
+    ["actors\\stalker_merc\\stalker_mercenary4"] = true,
+    ["actors\\stalker_merc\\stalker_merc_exoseva"] = true,
+    ["actors\\stalker_merc\\stalker_merc_4"] = true,
+    ["actors\\stalker_merc\\stalker_merc4a"] = true,
+}
+
+local function assign_ranger(se)
+    local section = se:section_name()
+    if section ~= "sim_default_killer_3" and section ~= "sim_default_killer_4" then return end
+    if se:community() ~= "killer" or ranks.get_se_obj_rank_name(se) ~= "master" then return end
+    local visual = se:visual_name()
+    if not visual or not ranger_candidates[visual:lower():gsub("/", "\\"):gsub("%.ogf$", "")] then return end
+    if math.random(3) == 1 then
+        se:set_visual_name("actors\\az_player\\ranger_x4_merc")
+    end
+end
+
 local installed
 function on_game_start()
     if installed then return end
     installed = true
+    RegisterScriptCallback("se_stalker_on_spawn", assign_ranger)
     local toggle = item_device.set_nightvision
     local external = item_device.is_nv_active
     function item_device.is_nv_active()

@@ -50,7 +50,7 @@ function on_game_start()
     if stage==0 and not guest and not waiting then waiting=true at=now+6200 return end
     if stage>0 then
      local l=a:get_visual_name()
-     local want=({"stalker_hero_1~%w+~none","stalker_nebo_b~%w+~none",guest and "~tactic" or "~battle","stalker_ghillie","stalker_ghillie",guest and "stalker_neutral4a" or "stalker_dolg_4","stalker_soldier_9_proto","stalker_neutral_1~%w+~none","stalker_hero_1~%w+~none"})[stage]
+     local want=({"stalker_hero_1~%w+~none","stalker_nebo_b~%w+~none",guest and "~tactic" or "~battle","stalker_ghillie","stalker_ghillie",guest and "az_field_bandit" or "stalker_dolg_4","stalker_soldier_9_proto","stalker_neutral_1~%w+~none","stalker_hero_1~%w+~none"})[stage]
      if want then assert(l:find(want),l.." expected "..want) end
      local r=peer and peer:get_visual_name() or "-"
      log(stage.." local="..l.." remote="..r)

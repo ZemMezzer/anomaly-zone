@@ -1,20 +1,20 @@
 [ranger_x4_exo_outfit]:exo_outfit
 $spawn = "outfit\ranger_x4_exo_outfit"
-visual = dynamics\outfit\az_ranger_x4_outfit
-upgr_icon_path = ui\ranger_x4
+visual = dynamics\outfit\az_ranger_x4_merc_outfit
+upgr_icon_path = ui\ranger_x4_merc
 upgr_icon_x = 0
 upgr_icon_y = 0
 upgr_icon_width = 100
 upgr_icon_height = 150
-icons_texture = ui\ranger_x4
+icons_texture = ui\ranger_x4_merc
 inv_grid_x = 0
 inv_grid_y = 0
 inv_name = ranger_x4_name
 inv_name_short = ranger_x4_name
 description = ranger_x4_description
-actor_visual = actors\az_player\ranger_x4.ogf
-npc_visual = actors\az_player\ranger_x4.ogf
-player_hud_section = actor_hud_military_exo
+actor_visual = actors\az_player\ranger_x4_merc.ogf
+npc_visual = actors\az_player\ranger_x4_merc.ogf
+player_hud_section = actor_hud_ranger_x4
 kind = o_medium
 cost = 118000
 inv_weight = 18
@@ -51,3 +51,6 @@ fire_wound_protection = 0.27
 
 [exo_fw_ranger]
 voice_bank = vivian_en
+
+[actor_hud_ranger_x4]:actor_hud_merc_exo
+visual = anomaly_weapons\hands\wpn_hand_ranger_x4
