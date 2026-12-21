@@ -495,6 +495,16 @@ local function scrap_price(kind,obj,profile,cost,ret)
 end
 
 function on_game_start()
+    -- Only restrict generated corpse gear. Living actors use the same spawn helper.
+    local spawn_gear = death_manager.spawn_with_condition
+    function death_manager.spawn_with_condition(npc, section, condition)
+        if not npc:alive() then
+            local kind = ini_sys:r_string_ex(section, "kind")
+            if kind ~= "o_light" and kind ~= "o_helmet" then return nil end
+        end
+        return spawn_gear(npc, section, condition)
+    end
+
     RegisterScriptCallback("on_get_item_cost",scrap_price)
     RegisterScriptCallback("server_entity_on_register",restore_stalker_visual)
     local update_mask=actor_effects.Update_Mask
