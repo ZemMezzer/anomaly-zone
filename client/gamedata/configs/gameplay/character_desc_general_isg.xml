@@ -273,7 +273,7 @@
 #include "gameplay\profiles\character_desc_isg_2.xml"
     <icon>ui_inGame2_Soldier_2</icon>
     <snd_config>characters_voice\human\killer_3\</snd_config>
-    <visual>actors\stalker_isg\light_isg</visual>
+    <visual>actors\stalker_isg\stalker_isg_1a_merc</visual>
 </specific_character>
 
 
@@ -394,7 +394,7 @@
 #include "gameplay\profiles\character_desc_isg_3.xml"
     <icon>ui_inGame2_Soldier_2</icon>
     <snd_config>characters_voice\human\killer_3\</snd_config>
-    <visual>actors\stalker_isg\light_isg</visual>
+    <visual>actors\stalker_isg\stalker_isg_1a_merc</visual>
 </specific_character>
 
 

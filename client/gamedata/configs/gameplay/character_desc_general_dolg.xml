@@ -101,7 +101,7 @@
 #include "gameplay\profiles\character_desc_dolg_0.xml"
     <icon>ui_inGame2_Dolg_2</icon>
     <snd_config>characters_voice\human\dolg_1\</snd_config>
-    <visual>actors\stalker_dolg\stalker_dolg_rookie_gasmask</visual>
+    <visual>actors\stalker_dolg\stalker_dolg_1</visual>
 </specific_character>
 	
 <specific_character id="sim_default_duty_0_default_15" team_default = "1">

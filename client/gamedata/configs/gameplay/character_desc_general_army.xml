@@ -100,14 +100,14 @@
 #include "gameplay\profiles\character_desc_army_0.xml"
     <icon>ui_npc_u_soldier_bandana_5</icon>
     <snd_config>characters_voice\human\military_1\</snd_config>
-    <visual>actors\stalker_soldier\soldier_bandana_5</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_1</visual>
 </specific_character>
 	
 <specific_character id="sim_default_military_0_default_15" team_default = "1">
 #include "gameplay\profiles\character_desc_army_0.xml"
     <icon>ui_npc_u_soldier_bandana_6</icon>
     <snd_config>characters_voice\human\military_1\</snd_config>
-    <visual>actors\stalker_soldier\soldier_bandana_6</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_2</visual>
 </specific_character>
 	
 <specific_character id="sim_default_military_0_default_16" team_default = "1">
@@ -281,14 +281,14 @@
 #include "gameplay\profiles\character_desc_army_3.xml"
     <icon>ui_inGame2_soldier_3_beret_camo</icon>
     <snd_config>characters_voice\human\military_1\</snd_config><!--2-->
-    <visual>actors\stalker_soldier\stalker_soldier3a_beret</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_2_face_1</visual>
 </specific_character>
     
 <specific_character id="sim_default_military_3_default_3" team_default = "1">
 #include "gameplay\profiles\character_desc_army_3.xml"
     <icon>ui_inGame2_soldier_3_beret</icon>
     <snd_config>characters_voice\human\military_1\</snd_config><!--2-->
-    <visual>actors\stalker_soldier\stalker_soldier3b_beret</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_3</visual>
 </specific_character>
     
 <specific_character id="sim_default_military_3_default_4" team_default = "1">
