@@ -1,0 +1,19 @@
+<w>
+    <file name="ui\zone_exo_portraits">
+        <texture id="ui_zone_npc_az_field_loner_1" x="3" y="3" width="165" height="108"/>
+        <texture id="ui_zone_npc_az_field_loner_2" x="174" y="3" width="165" height="108"/>
+        <texture id="ui_zone_npc_az_field_loner_3" x="345" y="3" width="165" height="108"/>
+        <texture id="ui_zone_npc_az_field_bandit_1" x="516" y="3" width="165" height="108"/>
+        <texture id="ui_zone_npc_az_field_bandit_2" x="687" y="3" width="165" height="108"/>
+        <texture id="ui_zone_npc_az_field_bandit_3" x="3" y="117" width="165" height="108"/>
+        <texture id="ui_zone_npc_az_field_renegade_1" x="174" y="117" width="165" height="108"/>
+        <texture id="ui_zone_npc_az_field_renegade_2" x="345" y="117" width="165" height="108"/>
+        <texture id="ui_zone_npc_az_field_renegade_3" x="516" y="117" width="165" height="108"/>
+        <texture id="ui_zone_npc_ranger_x4_1" x="687" y="117" width="165" height="108"/>
+        <texture id="ui_zone_npc_ranger_x4_2" x="3" y="231" width="165" height="108"/>
+        <texture id="ui_zone_npc_ranger_x4_3" x="174" y="231" width="165" height="108"/>
+        <texture id="ui_zone_npc_seva_e_1" x="345" y="231" width="165" height="108"/>
+        <texture id="ui_zone_npc_seva_e_2" x="516" y="231" width="165" height="108"/>
+        <texture id="ui_zone_npc_seva_e_3" x="687" y="231" width="165" height="108"/>
+    </file>
+</w>

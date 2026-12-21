@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="seva_e_name"><text>SEVA-E exoskeleton</text></string>
+    <string id="seva_e_descr"><text>A sealed SEVA suit with external arm and leg actuators. Two back-mounted cylinders supply air to the helmet. A pressure gauge on the left forearm lets the wearer check the pressure without removing the suit. The sealed shell protects against radiation, chemicals, heat and electric shocks. The helmet provides psi protection. The actuators support sprinting without upgrades.</text></string>
+</string_table>
