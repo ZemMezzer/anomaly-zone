@@ -133,7 +133,7 @@
 		<rank>16893</rank>
 		<reputation>1559</reputation>
 		<money min="1000000" max="1000000" infinitive="1" />
-		<visual>actors\stalker_nebo\stalker_nebo_2_face_3</visual>
+		<visual>actors\stalker_nebo\stalker_nebo_r_gas</visual>
 		<supplies></supplies>
 #include "gameplay\character_criticals.xml"
 

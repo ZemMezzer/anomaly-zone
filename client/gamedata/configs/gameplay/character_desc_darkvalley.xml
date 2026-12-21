@@ -100,7 +100,7 @@
 		<money min="1000000" max="1000000" infinitive="1"/>
 		<rank>6515</rank>
 		<reputation>733</reputation>
-		<visual>actors\stalker_bandit\stalker_bandit_3_face_3</visual>
+		<visual>actors\stalker_bandit\stalker_bandit1b_gas</visual>
 		<snd_config>characters_voice\human\bandit_2\</snd_config>
 		<supplies>
         [spawn] \n
@@ -258,7 +258,7 @@
 		<rank>1200</rank>
 				<money min="500" max="1000" infinitive="0"/>
 		<reputation>-600</reputation>
-		<visual>actors\stalker_bandit\stalker_bandit_3_face_1</visual>
+		<visual>actors\stalker_bandit\stalker_bandit_1_gas</visual>
 		<supplies>
 
 	  	[spawn] \n

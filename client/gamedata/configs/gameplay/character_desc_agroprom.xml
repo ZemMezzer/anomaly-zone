@@ -200,7 +200,7 @@
 		<money min="100000" max="100000" infinitive="1"/>
 		<reputation>1000</reputation>
 		
-		<visual>actors\stalker_soldier\stalker_soldier_2_face_1</visual>
+		<visual>actors\stalker_soldier\stalker_soldier_4</visual>
 		<supplies>
 		[spawn] \n
 		wpn_fort \n

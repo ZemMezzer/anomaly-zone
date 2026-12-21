@@ -380,7 +380,7 @@
 		<money min="1000" max="3000" infinitive="0"/>
 		<reputation>-1200</reputation>
 		
-		<visual>actors\stalker_bandit\stalker_bandit_3_face_2</visual>
+		<visual>actors\stalker_bandit\stalker_bandit_2a_gp5</visual>
 		<supplies>
 		
 		[spawn] \n
@@ -416,7 +416,7 @@
 		<money min="1000000" max="1000000" infinitive="1"/>
 		<reputation>-1600</reputation>
 
-		<visual>actors\stalker_bandit\stalker_bandit_3_face_1</visual>
+		<visual>actors\stalker_bandit\stalker_bandit_1_gas</visual>
 		<supplies>
 
 		[spawn] \n
@@ -535,7 +535,7 @@
 		<rank>5000</rank>
 		<reputation>0</reputation>
 		
-		<visual>actors\stalker_monolith\stalker_monolith_1_face_1</visual>
+		<visual>actors\stalker_monolith\stalker_monolith_2</visual>
 		<supplies>
 		
 		[spawn] \n
@@ -574,7 +574,7 @@
 		<reputation>-500</reputation>
 		
 		<!--visual>actors\stalker_monolith\stalker_monolith_1_face_1</visual-->
-		<visual>actors\stalker_monolith\stalker_monolith_1_face_1</visual>
+		<visual>actors\stalker_monolith\stalker_monolith_2</visual>
 		<supplies>
 		
 		[spawn] \n

@@ -126,7 +126,7 @@
     <rank>16846</rank>
     <reputation>380</reputation>
     <money min="1000000" max="1000000" infinitive="1"/>
-    <visual>actors\stalker_monolith\stalker_monolith_1_face_1</visual>
+    <visual>actors\stalker_monolith\stalker_monolith_2</visual>
     <snd_config>characters_voice\human\monolith_3\</snd_config><!-- 1 -->
     <supplies></supplies>
 #include "gameplay\character_criticals.xml"
@@ -347,7 +347,7 @@
 		<rank>6000</rank>
 				<money min="1000000" max="1000000" infinitive="1"/>
 		<reputation>-1000</reputation>
-				<visual>actors\stalker_neutral\stalker_neutral_2_face_3</visual>
+				<visual>actors\stalker_neutral\stalker_neutral_2_gp5</visual>
 		<supplies>
 
 	  	[spawn] \n
@@ -382,7 +382,7 @@
 		<money min="1000000" max="1000000" infinitive="1"/>
 		<reputation>0</reputation>
 		
-		<visual>actors\stalker_monolith\stalker_monolith_1_face_1</visual>
+		<visual>actors\stalker_monolith\stalker_monolith_2</visual>
 		<supplies>
 		
 		[spawn] \n
@@ -419,7 +419,7 @@
 		<money min="1000000" max="1000000" infinitive="1"/>
 		<reputation>0</reputation>
 		
-		<visual>actors\stalker_monolith\stalker_monolith_1_face_1</visual>
+		<visual>actors\stalker_monolith\stalker_monolith_2</visual>
 		<supplies>
 		
 		[spawn] \n

@@ -31,7 +31,7 @@
 #include "gameplay\profiles\character_desc_ecolog_0.xml"
     <icon>ui_inGame2_neutral_2</icon>
     <snd_config>characters_voice\human\stalker_3\</snd_config>
-    <visual>actors\stalker_ecologist\stalker_ecolog_guard</visual>
+    <visual>actors\stalker_ecologist\stalker_ecolog_guard1_gp5</visual>
 </specific_character>
 
 

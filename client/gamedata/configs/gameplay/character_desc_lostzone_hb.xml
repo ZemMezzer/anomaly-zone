@@ -107,7 +107,7 @@
 		<rank>25000</rank>
 		<reputation>0</reputation>
 		<money min="1000000" max="1000000" infinitive="1"/>
-		<visual>actors\stalker_isg\stalker_isg_1b_face_1</visual>
+		<visual>actors\stalker_isg\stalker_isg_1_helm_tactic</visual>
 		<supplies>
 			[spawn] \n
 			wpn_aug_modern = 1 \n

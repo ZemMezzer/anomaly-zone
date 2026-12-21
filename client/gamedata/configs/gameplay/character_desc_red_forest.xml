@@ -53,7 +53,7 @@
 		<money min="1000000" max="1000000" infinitive="1"/>
 		<reputation>-800</reputation>
 		
-		<visual>actors\stalker_monolith\stalker_monolith_1_face_1</visual>
+		<visual>actors\stalker_monolith\stalker_monolith_2</visual>
 		<supplies>
 		
 		[spawn] \n

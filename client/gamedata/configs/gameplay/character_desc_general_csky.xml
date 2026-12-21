@@ -520,7 +520,7 @@
     <icon>ui_inGame2_neutral_2_mask</icon>
     <class>sim_default_csky_trader</class>
     <snd_config>characters_voice\human\csky_1\</snd_config><!--2-->
-    <visual>actors\stalker_nebo\stalker_nebo_2_face_3</visual>
+    <visual>actors\stalker_nebo\stalker_nebo_r_gas</visual>
 
 	<actor_dialog>dm_init_trader</actor_dialog>
 	<actor_dialog>dm_broker_dialog</actor_dialog>
@@ -556,7 +556,7 @@
     <icon>ui_inGame2_neutral_2_mask</icon>
     <class>sim_default_csky_medic</class>
     <snd_config>characters_voice\human\csky_1\</snd_config><!--2-->
-    <visual>actors\stalker_nebo\stalker_nebo_2_face_3</visual>
+    <visual>actors\stalker_nebo\stalker_nebo_r_gas</visual>
 
 		<actor_dialog>dm_init_medic</actor_dialog>
 		<actor_dialog>dm_medic_general</actor_dialog>
@@ -571,7 +571,7 @@
     <icon>ui_inGame2_neutral_2_mask</icon>
     <class>sim_default_csky_barman</class>
     <snd_config>characters_voice\human\csky_1\</snd_config><!--2-->
-    <visual>actors\stalker_nebo\stalker_nebo_2_face_3</visual>
+    <visual>actors\stalker_nebo\stalker_nebo_r_gas</visual>
 
 	<actor_dialog>dm_init_batender</actor_dialog>
 	<actor_dialog>dm_ordered_task_dialog</actor_dialog>

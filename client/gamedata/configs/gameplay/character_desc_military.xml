@@ -14,7 +14,7 @@
 		<rank>14998</rank>
 		<reputation>1793</reputation>
 		<money min="1000000" max="1000000" infinitive="1"/>
-		<visual>actors\stalker_freedom\stalker_freedom_2_face_2</visual>
+		<visual>actors\stalker_freedom\stalker_freedom_2a_gp5</visual>
 		<snd_config>characters_voice\human\freedom_1\</snd_config><!--2-->
 		<supplies></supplies>
 #include "gameplay\character_criticals.xml"
@@ -129,7 +129,7 @@
 		<terrain_sect>stalker_terrain</terrain_sect>
 		<rank>17370</rank>
 		<reputation>2285</reputation>
-		<visual>actors\stalker_freedom\stalker_freedom_3_face_1</visual>
+		<visual>actors\stalker_freedom\stalker_freedom_3_helm_tactic</visual>
 		<supplies>
         [spawn] \n
         wpn_usp  \n
@@ -258,7 +258,7 @@
 		<money min="100" max="1000" infinitive="0"/>
 		<reputation>2000</reputation>
 		
-		<visual>actors\stalker_freedom\stalker_freedom_2_face_2</visual>
+		<visual>actors\stalker_freedom\stalker_freedom_2a_gp5</visual>
 		<supplies>
 
 		[spawn] \n

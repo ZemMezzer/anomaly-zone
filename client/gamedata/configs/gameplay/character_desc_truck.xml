@@ -16,7 +16,7 @@
 		<money min="1000000" max="1000000" infinitive="1"/>
 		<reputation>-500</reputation>
 		
-		<visual>actors\stalker_bandit\stalker_bandit_3_face_2</visual>
+		<visual>actors\stalker_bandit\stalker_bandit_2a_gp5</visual>
 		<supplies>
 		
 		[spawn] \n
@@ -53,7 +53,7 @@
 		<money min="1000000" max="1000000" infinitive="1"/>
 		<reputation>0</reputation>
 		
-		<visual>actors\stalker_bandit\stalker_bandit_3_face_3</visual>
+		<visual>actors\stalker_bandit\stalker_bandit1b_gas</visual>
 		<supplies>
 		
 		[spawn] \n

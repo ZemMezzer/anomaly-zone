@@ -98,7 +98,7 @@
 		<snd_config>characters_voice\human\stalker_1\</snd_config>
 		<crouch_type>-1</crouch_type>
 		<panic_treshold>0</panic_treshold>
-		<visual>actors\stalker_neutral\stalker_neutral_2_face_7</visual>
+		<visual>actors\stalker_neutral\stalker_neutral_2</visual>
 		<supplies>
         [spawn] \n
         wpn_binoc \n
@@ -182,7 +182,7 @@
 		<money min="1000000" max="1000000" infinitive="1"/>
 		<rank>3139</rank>
 		<reputation>784</reputation>
-		<visual>actors\stalker_neutral\stalker_neutral_2_face_4</visual>
+		<visual>actors\stalker_neutral\stalker_neutral_2</visual>
 		<snd_config>characters_voice\human\stalker_3\</snd_config>
 		<supplies>
         [spawn] \n
@@ -222,7 +222,7 @@
 		<money min="1000000" max="1000000" infinitive="1"/>
 		<reputation>1000</reputation>
 		
-		<visual>actors\stalker_neutral\stalker_neutral_2_face_5</visual>
+		<visual>actors\stalker_neutral\stalker_neutral_2_gp5</visual>
 		<supplies>
 		
 		[spawn] \n
