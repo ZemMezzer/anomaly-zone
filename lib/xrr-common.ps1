@@ -114,6 +114,8 @@ function Initialize-XrrBuild {
 
     # Bulk gitignored build inputs. A second worktree points these back at the
     # main checkout instead of duplicating ~1 GB, so they must stay overridable.
+    $resourceRoot = Join-Path (Split-Path $Root -Parent) 'anomaly-zone-resources'
+    $overlay = Join-Path $resourceRoot 'overlay'
     $ThirdPartyMods = Join-Path $Root '3rd party mods'
     $XrrBinDir      = Join-Path $Root 'xrRazom\bin'
 
@@ -142,8 +144,9 @@ function Initialize-XrrBuild {
         Sln            = Join-Path $Root 'src\engine.sln'
         BuildOut       = Join-Path $Root '_build\_game\bin_dbg'
         Compressor     = Join-Path $Root 'compressor'
-        EngineGamedata = Join-Path $Root 'gamedata'
-        XrrGamedata    = Join-Path $Root 'xrRazom\gamedata'
+        EngineGamedata = Join-Path $overlay 'gamedata'
+        ClientGamedata = Join-Path $overlay 'client\gamedata'
+        XrrGamedata    = Join-Path $overlay 'xrRazom\gamedata'
         ThirdPartyMods = $ThirdPartyMods
         XrrBinDir      = $XrrBinDir
         Db0Cache       = $Db0Cache

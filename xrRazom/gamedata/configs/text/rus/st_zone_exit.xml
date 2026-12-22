@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="windows-1251"?>
-<string_table>
-    <string id="ui_zone_exit_menu"><text>Выйти в меню</text></string>
-    <string id="ui_zone_exit_game"><text>Выйти из игры</text></string>
-    <string id="ui_zone_exit_menu_prompt"><text>Выйти в главное меню?</text></string>
-    <string id="ui_zone_exit_game_prompt"><text>Выйти из игры?</text></string>
-</string_table>

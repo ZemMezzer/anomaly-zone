@@ -1,8 +1,0 @@
-<w>
-    <heat x="0" y="0" width="1024" height="768" stretch="1">
-        <texture>ui\zone_heat</texture>
-    </heat>
-    <acid x="0" y="0" width="1024" height="768" stretch="1">
-        <texture>ui\zone_acid</texture>
-    </acid>
-</w>

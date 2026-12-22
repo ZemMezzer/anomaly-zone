@@ -66,16 +66,16 @@ git clone --recursive https://github.com/ZemMezzer/anomaly-zone.git
 cd anomaly-zone
 .\tools\setup_steamworks.ps1 -Sdk "C:\SDKs\steamworks_sdk.zip"
 Copy-Item "3rd party\gns\bin\x64\GameNetworkingSockets.dll" "xrRazom\bin\" -Force
-.\build.ps1 -NoDeploy
+.\build.ps1 -Compile
 ```
 
-Replace the SDK path with your local archive or extracted folder. For an existing clone, run `git submodule update --init --recursive` first. The default build targets DX11 AVX. `-NoDeploy` stages the files in `_build\_stage\` and leaves installed games untouched. See [build.ps1](build.ps1) for build and deployment options.
+Replace the SDK path with your local archive or extracted folder. For an existing clone, run `git submodule update --init --recursive` first. The default build targets DX11 AVX. The compile-only build needs no game assets. See [build.ps1](build.ps1) for build and deployment options.
 
 | Area | Where to start |
 | --- | --- |
 | Engine and networking | [xrGame](src/xrGame) · [xrRazom](src/xrGame/xrRazom) · [Engine notes](docs/engine/README.md) |
-| Expeditions and characters | [Save catalog](src/xrGame/zone_catalog.h) · [Profile transfer](xrRazom/gamedata/scripts/zone_profiles.script) |
-| Gameplay and UI | [Client scripts](client/gamedata/scripts) · [Configs and translations](client/gamedata/configs) · [Zone OS app guide](client/gamedata/ZoneOS.md) |
+| Expeditions and characters | [Save catalog](src/xrGame/zone_catalog.h) |
+| Gameplay and UI | Private anomaly-zone-resources repository, under overlay |
 | Packaging and tests | [Updater](tools/updater/README.md) · [Co-op test tools](tools/xrr_test/README.md) |
 
 <details>

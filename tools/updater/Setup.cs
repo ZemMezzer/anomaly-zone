@@ -23,14 +23,12 @@ internal static class Setup {
             report("Проверка выпуска Anomaly Zone и лицензии Steam…");
             var plan=c.Check();
             Install.VerifyLicense(c,plan,stage);
-            version(plan.release.version);
+            version(plan.release.Display());
             plan.bundles.UnionWith(plan.release.packs.Keys);
             c.Status=s=>{if(s.StartsWith("Загрузка"))report(s);};
-            ResourceFeed.FetchBase(stage,report,percent);
-            percent(-1);
-            var initial=Install.Rules("online.json").ToDictionary(r=>r.path);
-            foreach(var change in plan.changes)
-                if(initial.ContainsKey(change.path)) change.before=initial[change.path].sha256;
+            if(plan.release.resourceFeed!=1) throw new IOException("Separate resource release required.");
+            ResourceFeed.FetchSupport(stage,report,percent);
+            c.Progress=percent;
             c.Apply(plan);
             File.Delete(Path.Combine(stage,".anomaly-zone/last"));
             Install.Prepare(stage);

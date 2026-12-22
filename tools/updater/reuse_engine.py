@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from manifest import git
 
-INPUTS = ("src", "sdk", "lib", "3rd party", "3rd party mods", "xrRazom/deps",
+INPUTS = ("src", "sdk", "lib", "3rd party",
           "xrRazom/bin", ".gitmodules", ".gitattributes", "tools/updater/SteamBuild.ps1",
           "tools/updater/PrepareSteam.ps1", "tools/updater/sdk_payload.py",
           ".github/workflows/client-ci.yml")

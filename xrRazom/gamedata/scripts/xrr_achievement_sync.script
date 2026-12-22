@@ -1,6 +1,0 @@
--- Achievement ownership is local. Never grant another player's unlocks.
-_G.OnAchievementEarned=function() end
-_G.OnPeerAchievementEarned=function() end
-_G.OnAchievementBulk=function() end
-_G.xrr_collect_achievements_unlocked=function() return {} end
-function on_game_start() end

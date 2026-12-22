@@ -13,11 +13,11 @@ if ($Version -cnotmatch '\A(0|[1-9]\d{0,8})(\.(0|[1-9]\d{0,8})){2}\z' -or $Commi
     throw 'Invalid release identity'
 }
 $manifest = Get-Content -LiteralPath "$Folder/client.json" -Raw | ConvertFrom-Json
-if ($manifest.version -cne $Version -or $manifest.commit -cne $Commit -or $manifest.format -ne 2) {
+if ($manifest.version -cne $Version -or $manifest.commit -cne $Commit -or $manifest.format -ne 2 -or $manifest.resourceFeed -ne 1) {
     throw 'The build does not match the tag'
 }
 $packs = @($manifest.packs.PSObject.Properties.Name)
-if (!$packs.Count -or ($packs | Where-Object { $_ -cnotmatch '^(content|runtime)-[0-9]{2}\.zip$' })) {
+if (!$packs.Count -or ($packs | Where-Object { $_ -cnotmatch '^runtime-[0-9]{2}\.zip$' })) {
     throw 'Unexpected package name'
 }
 $names = $packs + @('AnomalyZone.Update.exe','client.json','SHA256SUMS')
@@ -49,7 +49,11 @@ if ($latest.tag_name -notmatch '^client-(\d+\.\d+\.\d+)$') { throw 'Unexpected l
 if ([version]$Matches[1] -gt [version]$Version) { throw 'Cannot supersede a newer release' }
 $release = Invoke-ReleaseApi 'releases?per_page=100' | ForEach-Object { $_ } | Where-Object tag_name -eq $tag
 $notes = @"
-## Installation
+## Upgrading from 0.6.1 or earlier
+
+Close the game and replace **AnomalyZone.Update.exe** in your existing mod folder with the file from this release. Run it once to check for updates. The new updater tracks stable game resources and binaries separately. The first scan checks the existing databases and keeps matching files.
+
+## First installation
 
 Install the classic Steam version of **S.T.A.L.K.E.R. Call of Pripyat** with Russian language files. Download **AnomalyZone.Update.exe** to a new empty folder outside Steam. Run it and copy the launch options into the properties of the classic game in Steam. Save any previous options first.
 

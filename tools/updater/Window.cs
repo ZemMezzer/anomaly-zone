@@ -137,7 +137,7 @@ class Window : Form {
         current.Text=ok?"Установлено   "+client.Installed:"Папка игры не выбрана";
         choose.Enabled=!busy&&!embedded; check.Enabled=!busy&&ok&&!pending;
         undo.Enabled=!busy&&ok&&client.CanUndo; undo.Text=pending?"Восстановить":"Откатить";
-        apply.Enabled=!busy&&ok&&!pending&&plan!=null&&(plan.changes.Length>0||client.Installed!=plan.release.version);
+        apply.Enabled=!busy&&ok&&!pending&&plan!=null&&(plan.changes.Length>0||client.Installed!=plan.release.Display());
         apply.Text=plan!=null&&plan.changes.Length==0?"Записать версию":"Установить";
         progress.Visible=busy;
         if(pending) summary.Text="Предыдущая установка прервалась. Нажмите «Восстановить».";
@@ -163,9 +163,9 @@ class Window : Form {
                 status.Text="Текущие файлы сохранены.";
                 return;
             }
-            plan=result;latest.Text="Доступно   "+plan.release.version;
+            plan=result;latest.Text="Доступно   "+plan.release.Display();
             int count=plan.changes.Length;
-            summary.Text=count==0?"Файлы соответствуют версии "+plan.release.version:
+            summary.Text=count==0?"Файлы соответствуют версии "+plan.release.Display():
                 String.Format("Изменений   {0}      Загрузка   {1:N1} МБ",count,plan.Transfer/1048576.0);
             changes.BeginUpdate();
             foreach(var c in plan.changes) changes.Items.Add(plan.release.dbLayout==0 && Archive.IsArchive(c.path)?"Очистка   "+c.path:(c.before==null?"+  ":c.after==null?"−  ":"↻  ")+c.path);
@@ -179,9 +179,9 @@ class Window : Form {
         return MessageBox.Show(this,s,Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;
     }
     void Apply() {
-        if(plan==null||!Confirm("Установить версию "+plan.release.version+" для Anomaly Zone?\n\nDX11 AVX · "+Transport()+".\n\nФайлы в списке будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
+        if(plan==null||!Confirm("Установить версию "+plan.release.Display()+" для Anomaly Zone?\n\nDX11 AVX · "+Transport()+".\n\nФайлы в списке будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
         var p=plan;plan=null;
-        Run(()=>client.Apply(p),()=>{changes.Items.Clear();summary.Text="Установлена версия "+p.release.version;status.Text="Запускайте игру через Steam. При первом запуске очистите кэш шейдеров.";});
+        Run(()=>client.Apply(p),()=>{changes.Items.Clear();summary.Text="Установлена версия "+p.release.Display();status.Text="Запускайте игру через Steam. При первом запуске очистите кэш шейдеров.";});
     }
     void Undo() {
         if(!Confirm("Вернуть файлы к состоянию до последнего обновления?"))return;

@@ -4,7 +4,7 @@ Use the launcher built from this branch on Windows x64 with .NET Framework 4.8, 
 
 ## First installation
 
-Follow the [Steam setup instructions](../../README.md#start-playing). Release builds download the encrypted base after Steam verification. Downloads start automatically in the updater window. The installer downloads large files in parallel ranges and verifies each file against the embedded online manifest before writing it. It stages the installation in a separate directory and moves fsgame.ltx last.
+Follow the [Steam setup instructions](../../README.md#start-playing). Release builds download the encrypted base after Steam verification. Downloads start automatically in the updater window. The installer downloads large files in parallel ranges and verifies each file against the authenticated resource manifest before writing it. It stages the installation in a separate directory and moves fsgame.ltx last.
 
 The frozen base contains 66 database files and nine support files. The engine reads 4,586 shared resources from classic Call of Pripyat. The base excludes another 551 discarded resources. Four project-specific configs come from zone_configs.db0. To rebuild the ZIP from an approved base directory run `python tools/updater/build_base.py ROOT AnomalyZone-Base-1.zip`. The builder rejects extra database files and mismatched hashes. Keep this ZIP separate from Git and client release packages.
 
@@ -28,9 +28,7 @@ Local edits to listed files will be replaced after confirmation. Removed files a
 
 ## Database releases
 
-The repository retains editable source files. The release packer converts them to X-Ray archives alongside the base files. Scripts and configuration live in `db/configs`, animations and models in `db/meshes`, and level, sound and texture data in their respective directories. Shaders and miscellaneous files live directly under `db`. The `zone_` prefix sorts these after the stock archives. Reserve `db/addons` for user mods. Updates remove only unchanged project archives recorded by the previous layout. Each content ZIP transports one complete database. Scripts and configuration have separate archives. Stable filename buckets split large mesh and texture sets. The updater compares installed SHA-256 hashes and replaces changed databases with rollback support. User preferences and saves stay separate.
-
-If an original database changes, pass `--base-updates ROOT` to full.py with reviewed replacements under ROOT/db. Include the cumulative set on every subsequent release. Paths must match the frozen manifest. The standard CI job only builds project archives. Supply the approved directory to that job before publishing a base replacement. The updater rejects a release that silently drops a previously shipped base replacement.
+The private anomaly-zone-resources repository owns all game sources. A numeric resource tag publishes a manifest and missing encrypted databases. The public pool is append-only. The updater fetches the latest manifest from each channel and installs only changed files. The first check after 0.6.1 reads all existing databases. Subsequent checks reuse the recorded hash of a base archive when the published hash and file size are unchanged.
 
 ## Building with Steam and direct IP
 
@@ -42,18 +40,6 @@ Use the same Visual Studio and GNS prerequisites as the direct IP build. Install
 python tools/updater/full.py 0.1.1 _build/_game/bin_dbg/AnomalyDX11AVX.exe "3rd party/gns/bin/x64/GameNetworkingSockets.dll" _build/client.json --steam
 ~~~
 
-## Building the direct IP release
-
-Use a full checkout including Optick. The isolated build script expects Visual Studio 2022 with the v143 C++ toolset and Windows SDK 10.0.22621.0. Supply Valve's [GNS v1.5.1](https://github.com/ValveSoftware/GameNetworkingSockets/tree/v1.5.1) source tree and the matching standalone Windows x64 DLL. The release includes the runtime notices in bin/licenses.
-
-```powershell
-./tools/updater/Build.ps1 -Test
-./tools/updater/DirectIP.ps1 -GnsSource F:\Games\zone-gns
-python tools/updater/full.py 0.1.1 _build/direct-ip/_build/_game/bin_dbg/AnomalyDX11AVX.exe C:/runtime/GameNetworkingSockets.dll
-```
-
-Run from a clean repository root after committing game changes. Archive prior build directories before repeating a version. The packer uses committed files in gamedata, client/gamedata and flattened xrRazom/gamedata, in that order. Review the local manifest and test on a disposable installation. Keep all content packages available on the release. The tracked JSON snapshots are legacy metadata and do not control this updater.
-
 ## Continuous integration
 
 [Client CI](https://github.com/ZemMezzer/anomaly-zone/actions/workflows/client-ci.yml) builds the Steam and direct IP DX11 AVX client when a new numeric tag is pushed. The tag supplies the package version. Use three components with no prefix, suffix or leading zeroes.
@@ -63,16 +49,16 @@ git tag 0.1.1
 git push origin refs/tags/0.1.1
 ```
 
-Branch pushes, pull requests and release tags such as `client-0.1.1` do not trigger this workflow. The publication job creates the prefixed release tag automatically. Artifact names include the run number and attempt.
+Only feature/cop-integration pushes run a branch check. Pull requests and release tags such as `client-0.1.1` do not trigger this workflow. The publication job creates the prefixed release tag automatically. Artifact names include the run number and attempt.
 
-The Windows job always tests the updater and verifies every package. It reuses the engine and Steam runtime from Latest when the Git trees for the engine, dependencies and build configuration match the published engineKey. It checks GitHub asset digests and the manifest hashes before reuse. Missing or invalid assets and changed build inputs trigger a source build. Changes to client content alone skip MSVC and SDK restoration.
+The Windows job always tests the updater and verifies every package. It reuses the engine and Steam runtime from Latest when the Git trees for the engine, dependencies and build configuration match the published engineKey. It checks GitHub asset digests and the manifest hashes before reuse. Missing or invalid assets and changed build inputs trigger a source build. Resource tags run independently.
 
 When compiling, the job uses the checksum-pinned DLL in `3rd party/gns/bin/x64` and public GNS headers. The SDK 1.65 headers and import library stay in ignored paths. The job restores 16 encrypted repository secrets in one step and uses the v12 sockets interface shared with standalone GNS. Only the Windows redistributable DLL and project application ID are added to the runtime. No personal Steam login is used in CI.
 
-Download the artifact from the run summary within 14 days. It contains the updater, client.json, runtime and content archives, and SHA256SUMS. After the build succeeds, the release job uploads a draft, verifies every asset digest and publishes it as Latest. A failed upload leaves the previous stable release in place. Retry the failed job to resume a draft. The job refuses to replace conflicting assets or downgrade Latest.
+Download the artifact from the run summary within 14 days. It contains the updater, client.json, runtime archives, and SHA256SUMS. After the build succeeds, the release job uploads a draft, verifies every asset digest and publishes it as Latest. A failed upload leaves the previous stable release in place. Retry the failed job to resume a draft. The job refuses to replace conflicting assets or downgrade Latest.
 
-## Encrypted base
+## Independent resource releases
 
-The client tag workflow builds the updater here. Set AZ_RESOURCE_KEY in both the engine and private resources repository to the same 32 random bytes in Base64 or hex. Keep RELEASE_TOKEN exclusively in the private resources repository.
+Publish a numeric tag in anomaly-zone-resources first. Publish a separate numeric tag in anomaly-zone for binaries. A client with resourceFeed 1 loads client.json and resources.json from their respective Latest releases. The installer checks the encrypted resource manifest, validates the set of permitted paths and applies binary and DB changes in one transaction. Existing users on 0.6.1 or earlier must replace the updater once. Resource-only changes need no client tag.
 
-Publish the resource set first. Pin the SHA-256 printed by the resources workflow in tools/updater/online.sha256. Get-OnlineBase.ps1 downloads the encrypted manifest from anomaly-zone-releases, authenticates it and checks the pin before compilation. A new base needs a new pin and installer build. Normal client updates use the existing client manifest. The key embedded in the executable is recoverable.
+Keep AZ_RESOURCE_KEY identical in both repositories. Keep RELEASE_TOKEN only in the private resources repository. The embedded key is recoverable. Only publish authorized resources.

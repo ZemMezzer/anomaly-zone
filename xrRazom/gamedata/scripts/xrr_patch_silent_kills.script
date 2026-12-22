@@ -1,5 +1,0 @@
--- The base event hooks are removed by xrr_silent_kills.ltx.
--- Keep the evaluator disabled even when a third-party script invokes it directly.
-function on_game_start()
-    gameplay_silent_kills.feature_enabled = function() return false end
-end

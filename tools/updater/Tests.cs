@@ -118,6 +118,63 @@ class Tests {
         Assert(File.ReadAllText(root+"/"+replacement.path)=="updated" && c.Check().changes.Length==0);
         c.Undo();
         Assert(File.ReadAllText(root+"/"+replacement.path)=="");
+        // Separate latest feeds. First install, resource-only change, rollback and invalid versions.
+        var channel=new Client(Path.Combine(root,"split"),true);
+        string split=Path.Combine(root,"split");
+        Directory.CreateDirectory(Path.Combine(split,"bin"));
+        var binary=new Manifest {format=2,resourceFeed=1,steamAppId=41700,dbLayout=2,version="0.7.0",
+            commit=new string('c',40),files=new[]{exe,dll,steam},packs=m.packs};
+        foreach(var entry in binary.files) File.WriteAllBytes(Path.Combine(split,entry.path),new byte[0]);
+        var codec=new JavaScriptSerializer();
+        string dbVersion="1.0.0";
+        byte[] manifestBytes=null;
+        var mockRules=Install.Rules().Concat(new[]{
+            new BaseRule{path=scripts.path},new BaseRule{path=cfg.path}}).ToArray();
+        var changed=mockRules.Last();
+        foreach(var dbRule in mockRules.Where(r=>r.path.StartsWith("db/"))) {
+            dbRule.size=4;
+            dbRule.sha256=scripts.sha256;
+        }
+        manifestBytes=Encoding.UTF8.GetBytes(codec.Serialize(mockRules));
+        channel.Fetch=(url,max)=>{
+            if(url.EndsWith("/latest/download/client.json")) return Encoding.UTF8.GetBytes(codec.Serialize(binary));
+            Assert(url==ResourceFeed.Latest);
+
+            return Encoding.UTF8.GetBytes(codec.Serialize(new {format=1,version=dbVersion,
+                size=manifestBytes.Length,sha256=Install.Digest(new MemoryStream(manifestBytes))}));
+        };
+        channel.Resource=(r,progress)=>r.path=="@manifest"?manifestBytes:Encoding.UTF8.GetBytes(r.size==4?"test":"updated");
+        var first=channel.Check();
+        Assert(first.changes.Length==68 && first.bundles.Count==0);
+        channel.Apply(first);
+        Assert(channel.Check().changes.Length==0);
+        // Upgrade an existing combined client without reinstalling any matching DB.
+        var combined=codec.Deserialize<Manifest>(first.json);
+        combined.resourceFeed=0;
+        combined.resourceVersion=combined.resourceDigest=null;
+        combined.version="0.6.1";
+        combined.files=combined.files.Where(f=>f.path.StartsWith("bin/") || f.path==cfg.path || f.path==scripts.path).ToArray();
+        foreach(var item in combined.files.Where(f=>f.path.StartsWith("db/"))) item.pack="content-01.zip";
+        File.WriteAllText(Path.Combine(split,".anomaly-zone/installed.json"),codec.Serialize(combined));
+        var transition=channel.Check();
+        Assert(transition.changes.Length==0 && transition.Transfer==0);
+        channel.Apply(transition);
+        Assert(channel.Installed=="0.7.0 / DB 1.0.0");
+        dbVersion="1.0.1";
+        changed.size=7;changed.sha256=replacement.sha256;
+        manifestBytes=Encoding.UTF8.GetBytes(codec.Serialize(mockRules));
+        var onlyOne=channel.Check();
+        Assert(onlyOne.changes.Single().path==cfg.path && onlyOne.Transfer==35);
+        channel.Apply(onlyOne);
+        Assert(File.ReadAllText(Path.Combine(split,cfg.path))=="updated");
+        dbVersion="1.0.0";
+        Reject(()=>channel.Check());
+        dbVersion="1.0.2";
+        changed.path="bin/other.dll";manifestBytes=Encoding.UTF8.GetBytes(codec.Serialize(mockRules));
+        Reject(()=>channel.Check());
+        changed.path=cfg.path;
+        channel.Undo();
+        Assert(File.ReadAllText(Path.Combine(split,cfg.path))=="test");
         var addon=Item("addon","test");
         addon.path=addon.source="db/addons/az_scripts.db0";
         m.files=new[]{exe,dll,scripts,cfg,addon};

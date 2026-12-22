@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="windows-1251"?>
-<string_table>
-    <string id="st_zone_freon_up_descr"><text>A belt-mounted cooler with a closed loop. Freon draws away excess heat, while the insulated casing protects against electric shocks. The cooler makes long treks in the heat less tiring.\n\n%c[d_cyan] • %c[ui_gray_2]The effects of multiple modules stack.</text></string>
-    <string id="st_zone_cooler_up_descr"><text>A belt-mounted module with a graphene heat sink and an automatic injector. Small doses of anti-radiation serum gradually clear accumulated radiation. The module improves endurance and offers some protection against heat and electric shocks.\n\n%c[d_cyan] • %c[ui_gray_2]The effects of multiple modules stack.</text></string>
-</string_table>

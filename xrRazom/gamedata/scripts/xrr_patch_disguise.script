@@ -1,6 +1,0 @@
--- Apply authoritative changes without echoing them or restarting quest lines.
-function OnHostFactionSet(community)
-    if db.actor then gameplay_disguise.update_default(community, true, true) end
-end
-
-_G.OnHostFactionSet = OnHostFactionSet

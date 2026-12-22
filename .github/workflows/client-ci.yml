@@ -47,13 +47,7 @@ jobs:
         env:
           AZ_RESOURCE_KEY: ${{ secrets.AZ_RESOURCE_KEY }}
         run: |
-          if ($env:GITHUB_REF_TYPE -eq "tag") {
-            ./tools/updater/Get-OnlineBase.ps1
-            ./tools/updater/Build.ps1 -Test -Online -OnlineManifest "$PWD/_build/online.json"
-          } else {
-            # Exercise key embedding before the first public resource release.
-            ./tools/updater/Build.ps1 -Test -Online
-          }
+          ./tools/updater/Build.ps1 -Test -Online
 
       - name: Check the latest release for matching engine inputs
         id: engine

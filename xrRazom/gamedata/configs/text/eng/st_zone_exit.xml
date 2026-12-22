@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="windows-1251"?>
-<string_table>
-    <string id="ui_zone_exit_menu"><text>Exit to Menu</text></string>
-    <string id="ui_zone_exit_game"><text>Quit Game</text></string>
-    <string id="ui_zone_exit_menu_prompt"><text>Return to the main menu?</text></string>
-    <string id="ui_zone_exit_game_prompt"><text>Quit the game?</text></string>
-</string_table>

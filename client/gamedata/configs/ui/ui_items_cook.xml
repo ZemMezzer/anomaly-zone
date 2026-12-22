@@ -1,8 +1,0 @@
-<w>
-    <tile x="0" y="0" width="1" height="1" stretch="1"/>
-    <hit x="0" y="0" width="1" height="1"><texture>ui_button_empty</texture></hit>
-    <label x="0" y="0" width="1" height="1"><text font="letterica16" align="l" vert_align="c"/></label>
-    <heading x="0" y="0" width="1" height="1"><text font="letterica18" align="l" vert_align="c"/></heading>
-    <button x="0" y="0" width="112" height="26"><text font="letterica16" align="c" vert_align="c"/><texture>ui_button_ordinary</texture></button>
-    <button_narrow x="0" y="0" width="70" height="26"><text font="letterica16" align="c" vert_align="c"/><texture>ui_button_ordinary</texture></button_narrow>
-</w>

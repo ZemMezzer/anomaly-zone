@@ -1,4 +1,4 @@
-param([switch]$Test, [switch]$Online, [string]$OnlineManifest = "$PSScriptRoot\base.json", [string]$Output = "$PSScriptRoot\..\..\_build\updater")
+param([switch]$Test, [switch]$Online, [string]$Output = "$PSScriptRoot\..\..\_build\updater")
 $ErrorActionPreference = 'Stop'
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $null = New-Item -ItemType Directory -Force -Path $Output
@@ -9,7 +9,7 @@ if ($Online) {
     [byte[]]$key = if ($env:AZ_RESOURCE_KEY -match '^[0-9a-f]{64}$') { [Convert]::FromHexString($env:AZ_RESOURCE_KEY) } else { [Convert]::FromBase64String($env:AZ_RESOURCE_KEY) }
     if ($key.Length -ne 32) { throw "Expected a 32-byte AZ_RESOURCE_KEY" }
     $secretFile = [IO.Path]::GetTempFileName()
-    $ui += "/resource:$secretFile,base.key","/resource:$OnlineManifest,online.json"
+    $ui += "/resource:$secretFile,base.key"
 }
 try {
 if ($Online) { [IO.File]::WriteAllBytes($secretFile,$key) }

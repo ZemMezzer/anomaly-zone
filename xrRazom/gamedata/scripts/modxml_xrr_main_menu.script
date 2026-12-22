@@ -1,7 +1,0 @@
--- Keep xrRazom session and invitation handling without a direct-IP menu entry.
-function on_xml_read()
-    RegisterScriptCallback("main_menu_on_init",function(menu)
-        if get_console_cmd(0,"xrr_player_name") then xrr_menu.on_main_menu_init(menu) end
-        modxml_zone_worlds.bind_menu(menu)
-    end)
-end

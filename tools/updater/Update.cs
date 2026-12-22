@@ -17,8 +17,10 @@ public class Entry {
 }
 public class Manifest {
     public int format;
-    public int steamAppId, dbLayout;
+    public int steamAppId, dbLayout, resourceFeed;
+    public string resourceVersion, resourceDigest;
     public string version, commit;
+    public string Display() { return version+(resourceVersion==null?"":" / DB "+resourceVersion); }
     public Entry[] files;
     public Archive[] archives;
     public Dictionary<string,int> packs;
@@ -50,6 +52,8 @@ public sealed class Client {
     readonly JavaScriptSerializer codec=new JavaScriptSerializer { MaxJsonLength=8388608 };
     public Action<string> Status=delegate {};
     public Func<string,int,byte[]> Fetch=Download;
+    internal Action<int> Progress=delegate {};
+    internal Func<BaseRule,Action<int>,byte[]> Resource=ResourceFeed.Fetch;
     public Client(string folder):this(folder,false) {}
     internal Client(string folder,bool fresh) {
         root=Path.GetFullPath(folder);
@@ -134,11 +138,14 @@ public sealed class Client {
                     var redirect=new Uri(new Uri(url),res.Headers["Location"]);
                     if(redirect.Scheme!="https" || !redirect.IsDefaultPort || redirect.UserInfo.Length!=0)
                         throw new InvalidDataException("Unexpected release redirect");
-                    if(url==Latest) {
+                    if(url==ResourceFeed.Latest) {
+                        if(!Regex.IsMatch(redirect.AbsoluteUri,@"\A"+Regex.Escape(ResourceFeed.Releases)+@"download/[0-9]+\.[0-9]+\.[0-9]+/resources\.json\z"))
+                            throw new InvalidDataException("Unexpected resource manifest");
+                    } else if(url==Latest) {
                         if(!Regex.IsMatch(redirect.AbsoluteUri,Regex.Escape(Releases)+@"download/client-[0-9]+\.[0-9]+\.[0-9]+/client\.json\z")
                             || !redirect.AbsoluteUri.StartsWith(Releases,StringComparison.Ordinal))
                             throw new InvalidDataException("Unexpected release manifest");
-                    } else if((!url.StartsWith(Releases+"download/",StringComparison.Ordinal) && !url.StartsWith(ResourceFeed.Url,StringComparison.Ordinal))
+                    } else if((!url.StartsWith(Releases+"download/",StringComparison.Ordinal) && !url.StartsWith(ResourceFeed.Url,StringComparison.Ordinal) && !url.StartsWith(ResourceFeed.Releases+"download/",StringComparison.Ordinal))
                         || redirect.Host!="release-assets.githubusercontent.com")
                         throw new InvalidDataException("Unexpected release host");
                     if(progress!=null && limit>PartSize) return Ranges(redirect,limit,progress);
@@ -225,7 +232,7 @@ public sealed class Client {
     static void Replace(string tmp,string p) {
         if(File.Exists(p)) File.Replace(tmp,p,null); else File.Move(tmp,p);
     }
-    Manifest Parse(string json) {
+    Manifest Parse(string json,bool runtime=false) {
         var m=codec.Deserialize<Manifest>(json);
         var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if(m==null || (m.format!=1 && m.format!=2) || !Regex.IsMatch(m.commit??"",@"\A[0-9a-f]{40}\z")
@@ -239,6 +246,11 @@ public sealed class Client {
             Target(f.path);
             if(!seen.Add(f.path) || !Regex.IsMatch(f.sha256??"",@"\A[0-9a-f]{64}\z")
                 || f.size<0 || f.size>(BaseFiles.ContainsKey(f.path)?600000000:64000000)) throw new InvalidDataException(f.path);
+            if(m.resourceFeed==1 && f.pack=="resources") {
+                if(runtime || !Database(f.path) || f.source!=f.path || f.size<=0) throw new InvalidDataException(f.path);
+                continue;
+            }
+            if(m.resourceFeed==1 && !f.path.StartsWith("bin/")) throw new InvalidDataException(f.path);
             if(m.format==2 && (m.packs==null || !Regex.IsMatch(f.pack??"",@"\A(runtime|content)-\d{2}\.zip\z")
                 || !m.packs.ContainsKey(f.pack) || m.packs[f.pack]<1 || m.packs[f.pack]>(BaseFiles.ContainsKey(f.path)?605000000:67000000)))
                 throw new InvalidDataException(f.path);
@@ -256,10 +268,12 @@ public sealed class Client {
             if(f.source.StartsWith("xrRazom/gamedata/scripts/")) path="gamedata/scripts/"+Path.GetFileName(path);
             if(path!=f.path) throw new InvalidDataException(f.path);
         }
+        if(m.resourceFeed!=0 && (m.resourceFeed!=1 || m.dbLayout!=2 || m.steamAppId!=41700 || !seen.Contains("bin/steam_api64.dll")))
+            throw new InvalidDataException("Incompatible resource channel");
         if(m.format==2 && (!seen.Contains("bin/AnomalyDX11AVX.exe") || !seen.Contains("bin/GameNetworkingSockets.dll")
-            || (m.dbLayout==1 ? !seen.Contains("db/addons/az_scripts.db0") || !seen.Contains("db/addons/az_configs.db0")
+            || (!(runtime && m.resourceFeed==1) && (m.dbLayout==1 ? !seen.Contains("db/addons/az_scripts.db0") || !seen.Contains("db/addons/az_configs.db0")
                   : m.dbLayout==2 ? !seen.Contains("db/configs/zone_scripts.db0") || !seen.Contains("db/configs/zone_configs.db0")
-                                : !seen.Contains("gamedata/scripts/xrr_core.script")))) throw new InvalidDataException("Неполная сборка.");
+                                : !seen.Contains("gamedata/scripts/xrr_core.script"))))) throw new InvalidDataException("Неполная сборка.");
         if(seen.Contains("bin/steam_appid.txt") && !seen.Contains("bin/steam_api64.dll"))
             throw new InvalidDataException("Incomplete Steam runtime");
         foreach(var a in m.archives??new Archive[0]) {
@@ -271,7 +285,40 @@ public sealed class Client {
     public bool Pending { get { return File.Exists(Local("pending")); } }
     public bool CanUndo { get { return Pending || File.Exists(Local("last")); } }
     public string Installed {
-        get { string s=Read(Local("installed.json"));return s==null?"—":Parse(s).version; }
+        get { string s=Read(Local("installed.json"));return s==null?"—":Parse(s).Display(); }
+    }
+    void AddResources(Plan plan,Manifest old) {
+        var pointer=ResourceFeed.ReadPointer(Fetch(ResourceFeed.Latest,1048576));
+        if(old!=null && old.resourceVersion!=null) {
+            int order=new Version(pointer.version).CompareTo(new Version(old.resourceVersion));
+            if(order<0 || (order==0 && pointer.sha256!=old.resourceDigest))
+                throw new InvalidDataException("Resource version conflict "+pointer.version+" / "+old.resourceVersion);
+        }
+        var spec=new BaseRule {path="@manifest",sha256=pointer.sha256,size=pointer.size};
+        byte[] data=Resource(spec,delegate {});
+        if(data.Length!=spec.size || Hash(new MemoryStream(data))!=spec.sha256)
+            throw new InvalidDataException("Resource manifest checksum");
+        var rules=codec.Deserialize<BaseRule[]>(Encoding.UTF8.GetString(data));
+        var required=Install.Rules().ToDictionary(r=>r.path);
+        var files=plan.release.files.ToList();
+        foreach(var r in rules) {
+            BaseRule known;
+            if(required.TryGetValue(r.path,out known)) {
+                required.Remove(r.path);
+                if(!r.path.StartsWith("db/",StringComparison.Ordinal)) {
+                    if(r.size!=known.size || r.sha256!=known.sha256) throw new InvalidDataException("Unexpected runtime change");
+                    continue;
+                }
+            }
+            if(!Database(r.path)) throw new InvalidDataException("Unknown database");
+            files.Add(new Entry{path=r.path,source=r.path,sha256=r.sha256,size=checked((int)r.size),pack="resources"});
+        }
+        if(required.Count!=0) throw new InvalidDataException("Incomplete resource release");
+        plan.release.files=files.ToArray();
+        plan.release.resourceVersion=pointer.version;
+        plan.release.resourceDigest=pointer.sha256;
+        plan.json=codec.Serialize(plan.release);
+        plan.release=Parse(plan.json);
     }
     public Plan Check() {
         if(Pending) throw new IOException("Сначала восстановите прерванное обновление.");
@@ -279,7 +326,7 @@ public sealed class Client {
         var p=new Plan();
         p.previous=Read(Local("installed.json"));
         p.json=Encoding.UTF8.GetString(Fetch(Latest,4194304));
-        p.release=Parse(p.json);
+        p.release=Parse(p.json,true);
         if(p.release.format!=2) throw new InvalidDataException("Нужен полный канал клиента.");
         var old=p.previous==null?null:Parse(p.previous);
         if(old!=null && new Version(old.version)>new Version(p.release.version))
@@ -288,12 +335,18 @@ public sealed class Client {
             throw new IOException("Для этой установки требуется выпуск с архивами db.");
         if(old!=null && old.steamAppId==41700 && p.release.steamAppId!=41700)
             throw new IOException("Для версии Steam пока нет совместимого обновления.");
+        if(p.release.resourceFeed==1) AddResources(p,old);
         var changes=new List<Change>();
         var paths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         int i=0;
         foreach(var f in p.release.files) {
             if(i++%20==0) Status("Проверка файлов   "+i+" / "+p.release.files.Length);
             paths.Add(f.path);
+            if(f.pack=="resources" && BaseFiles.ContainsKey(f.path) && old!=null &&
+               old.files.Any(prev=>prev.path==f.path && prev.sha256==f.sha256)) {
+                var file=new FileInfo(Game(f.path));
+                if(file.Exists && file.Length==f.size) continue;
+            }
             string before=Digest(Game(f.path));
             if(before!=f.sha256) changes.Add(new Change{path=f.path,before=before,after=f.sha256,size=f.size});
         }
@@ -318,6 +371,7 @@ public sealed class Client {
         var needed=new HashSet<string>(changes.Where(c=>c.after!=null).Select(c=>c.path));
         foreach(var group in p.release.files.Where(f=>needed.Contains(f.path)).GroupBy(f=>f.pack)) {
             long bytes=group.Sum(f=>(long)f.size);
+            if(group.Key=="resources") { p.Transfer+=bytes+28L*group.Count(); continue; }
             if(p.release.dbLayout!=0 || group.Key.StartsWith("runtime-") || bytes>=p.release.packs[group.Key] || group.Count()>40) {
                 p.bundles.Add(group.Key);
                 p.Transfer+=p.release.packs[group.Key];
@@ -398,6 +452,14 @@ public sealed class Client {
             foreach(var c in plan.changes) {
                 Status("Подготовка   "+(++n)+" / "+plan.changes.Length+"   "+Path.GetFileName(c.path));
                 if(Archive.IsArchive(c.path) && (plan.release.archives??new Archive[0]).Any(a=>a.path==c.path)) StageArchive(plan,c);
+                else if(c.after!=null && files[c.path].pack=="resources") {
+                    string dest=Local("cache/"+c.path);
+                    if(Digest(dest)!=c.after) {
+                        Status("Загрузка   "+n+" / "+plan.changes.Length+"   "+Path.GetFileName(c.path));
+                        var rule=new BaseRule {path=c.path,size=c.size,sha256=c.after};
+                        Save(files[c.path],Resource(rule,Progress),dest);
+                    }
+                }
                 else if(c.after!=null && !plan.bundles.Contains(files[c.path].pack)) Stage(files[c.path],plan.release.commit,Local("cache/"+c.path));
             }
             foreach(var c in plan.changes) {

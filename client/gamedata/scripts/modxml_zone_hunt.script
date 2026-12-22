@@ -1,8 +1,0 @@
-function on_xml_read()
-    RegisterScriptCallback("on_specific_character_dialog_list",function(id,topics)
-        if id=="hunter_gar_trader" or id=="jup_b220_trapper" or id=="zat_b106_stalker_gonta" then
-            topics:add("zone_hunting")
-            topics:add("zone_hunting_orders")
-        end
-    end)
-end

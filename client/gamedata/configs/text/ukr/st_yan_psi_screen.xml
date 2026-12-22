@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="windows-1251"?>
-<string_table>
-    <string id="st_yan_psi_screen"><text>Псі-екран «Заслон»</text></string>
-    <string id="st_yan_psi_screen_descr"><text>Після польових вимірювань на Янтарі група професора Сахарова доопрацювала прототип псі-шолома. Приймач і котушки винесли в окремий блок. Прилад вловлює псі-випромінювання та створює навколо власника поле у протифазі.\n \nУвімкнений екран повністю блокує псі-шкоду від контролерів, аномалій, псі-установок і псі-розрядів. Від удару струмом не захищає.</text></string>
-    <string id="st_yan_psi_screen_on"><text>Увімкнути</text></string>
-    <string id="st_yan_psi_screen_off"><text>Вимкнути</text></string>
-</string_table>

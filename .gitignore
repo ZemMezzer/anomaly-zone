@@ -108,3 +108,8 @@ xrRazom/tools/_*.png
 !3rd party mods/DevTools/README.md
 
 __pycache__/
+
+# Game content belongs to anomaly-zone-resources.
+/gamedata/
+/client/gamedata/
+/xrRazom/gamedata/

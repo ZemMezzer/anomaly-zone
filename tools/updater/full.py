@@ -2,61 +2,26 @@
 import hashlib
 import json
 from pathlib import Path
-import sys
 import zipfile
-from zone_db import archives
 from manifest import git, version
 from reuse_engine import engine_key
 
-def databases(content, base_updates):
-    yield from archives(content)
-    if base_updates is None:
-        return
-    if not (base_updates / "db").is_dir():
-        raise ValueError("Expected a reviewed directory containing db/")
-    allowed = {r["path"]:r for r in json.loads(Path(__file__).with_name("base.json").read_bytes())}
-    for file in sorted((base_updates / "db").rglob("*")):
-        if not file.is_file():
-            continue
-        name = file.relative_to(base_updates).as_posix()
-        if name not in allowed or file.stat().st_size > 600_000_000:
-            raise ValueError(name)
-        data = file.read_bytes()
-        if hashlib.sha256(data).hexdigest() != allowed[name]["sha256"]:
-            yield name, name, data
-
-
-def main(number, engine, gns, output, steam=False, base_updates=None):
+def main(number, engine, gns, output, steam=False):
     if output.exists() and version(number)<=version(json.loads(output.read_bytes())["version"]):
         raise ValueError("Increase the client version")
     version(number)
+    if not steam:
+        raise ValueError("Steam runtime required")
     commit=git("rev-parse","HEAD").decode().strip()
     dest=Path("_build")/("ip-"+number)
     dest.mkdir(parents=True,exist_ok=False)
-    files={}
-    for prefix in ("gamedata","client/gamedata","xrRazom/gamedata"):
-        seen=set()
-        for line in git("ls-tree","-rz",commit,prefix).split(b"\0")[:-1]:
-            meta,p=line.decode().split("\t",1)
-            if not meta.startswith("100"):
-                raise ValueError(p)
-            path="gamedata/"+p[len(prefix)+1:]
-            if prefix=="xrRazom/gamedata" and path.startswith("gamedata/scripts/"):
-                path="gamedata/scripts/"+path.split("/")[-1]
-            key=path.lower()
-            if key in ("gamedata/configs/localization.ltx","gamedata/configs/axr_options.ltx"):
-                continue
-            if key in seen:
-                raise ValueError(path)
-            seen.add(key)
-            files[key]=(path,p)
     entries=[]
-    def packs(group, pairs):
+    def packs(group, pairs, count=0):
         archive=None
-        total=count=0
+        total=0
         try:
             for path,source,data in pairs:
-                if archive is None or group=="content" or total+len(data)>64000000:
+                if archive is None or total+len(data)>64000000:
                     if archive:
                         archive.close()
                     total=0
@@ -84,24 +49,10 @@ def main(number, engine, gns, output, steam=False, base_updates=None):
     for p in ["License.txt","NOTICE.txt"]+git("ls-tree","-r","--name-only",commit,"3rd party/licenses").decode().splitlines():
         runtime["licenses/"+Path(p).name]=git("show",commit+":"+p)
     packs("runtime",(("bin/"+k,"bin/"+k,v) for k,v in runtime.items()))
-    import subprocess
-    with subprocess.Popen(["git","cat-file","--batch"],stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
-        def content():
-            for path,src in sorted(files.values()):
-                proc.stdin.write((commit+":"+src+"\n").encode())
-                proc.stdin.flush()
-                _,kind,size=proc.stdout.readline().split()
-                data=proc.stdout.read(int(size))
-                if kind!=b"blob" or len(data)!=int(size) or proc.stdout.read(1)!=b"\n":
-                    raise ValueError(src)
-                yield path,src,data
-        packs("content",databases(content(),base_updates))
-        proc.stdin.close()
-    if proc.returncode:
-        raise RuntimeError("git cat-file failed")
     sizes={p.name:p.stat().st_size for p in sorted(dest.glob("*.zip"))}
     payload=dict(format=2,version=number,commit=commit,packs=sizes,files=entries)
     payload["dbLayout"]=2
+    payload["resourceFeed"]=1
     if steam:
         payload['steamAppId'] = 41700
         payload['engineKey'] = engine_key(commit)
@@ -115,6 +66,5 @@ if __name__=="__main__":
     parser.add_argument("engine",type=Path)
     parser.add_argument("gns",type=Path)
     parser.add_argument("output",type=Path,nargs="?",default=Path("updates/client.json"))
-    parser.add_argument("--base-updates",type=Path)
     parser.add_argument("--steam",action="store_true")
     main(**vars(parser.parse_args()))

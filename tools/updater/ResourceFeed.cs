@@ -1,5 +1,8 @@
 using System;
 using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -63,26 +66,46 @@ internal static class ResourceFeed {
             pin.Free();
         }
     }
-    internal static void FetchBase(string stage,Action<string> report,Action<int> percent) {
+    internal const string Releases="https://github.com/ZemMezzer/anomaly-zone-releases/releases/";
+    internal const string Latest=Releases+"latest/download/resources.json";
+    internal sealed class Pointer {
+        public int format {get;set;}
+        public string version {get;set;}
+        public string sha256 {get;set;}
+        public int size {get;set;}
+    }
+    internal static Pointer ReadPointer(byte[] bytes) {
+        var p=new JavaScriptSerializer().Deserialize<Pointer>(Encoding.UTF8.GetString(bytes));
+        if(p==null || p.format!=1 || p.size<1 || p.size>1048576 ||
+           !Regex.IsMatch(p.version??"", @"\A(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}\z") ||
+           !Regex.IsMatch(p.sha256??"", @"\A[0-9a-f]{64}\z")) throw new InvalidDataException("Invalid resource release");
+        return p;
+    }
+    internal static byte[] Fetch(BaseRule rule,Action<int> percent) {
+        if(!Available) throw new IOException("Online updater required.");
         byte[] key;
         using(var reader=new BinaryReader(App.GetManifestResourceStream("base.key"))) key=reader.ReadBytes(32);
         try {
-            var rules=Install.Rules("online.json");
-            var prefix=Url+Install.Digest(new MemoryStream(key)).Substring(0,16)+"-";
-            int index=0;
-            foreach(var rule in rules) {
-                report("Загрузка и проверка базы   "+(++index)+" / "+rules.Length+"   "+Path.GetFileName(rule.path));
-                var dest=Path.Combine(stage,rule.path);
-                Directory.CreateDirectory(Path.GetDirectoryName(dest));
-                int size=checked((int)rule.size+28);
-                percent(0);
-                var packet=Client.DownloadPacket(prefix+rule.sha256+".azg",size,n=>percent((int)(100L*n/size)));
-                percent(100);
-                var data=Open(key,packet,rule);
-                using(var file=new FileStream(dest,FileMode.CreateNew,FileAccess.Write,FileShare.None))
-                    file.Write(data,0,data.Length);
-            }
+            string prefix=Url+Install.Digest(new MemoryStream(key)).Substring(0,16)+"-";
+            int size=checked((int)rule.size+28);
+            percent(0);
+            var packet=Client.DownloadPacket(prefix+rule.sha256+".azg",size,n=>percent((int)(100L*n/size)));
+            var data=Open(key,packet,rule);
+            percent(100);
+            return data;
         } finally { Array.Clear(key,0,key.Length); }
+    }
+    internal static void FetchSupport(string stage,Action<string> report,Action<int> percent) {
+        foreach(var rule in Install.Rules()) {
+            if(rule.path.StartsWith("db/")) continue;
+            report("Steam   "+Path.GetFileName(rule.path));
+            string dest=Path.Combine(stage,rule.path);
+            Directory.CreateDirectory(Path.GetDirectoryName(dest));
+            using(var file=new FileStream(dest,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
+                var bytes=Fetch(rule,percent);
+                file.Write(bytes,0,bytes.Length);
+            }
+        }
     }
 }
 }

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="windows-1251"?>
-<string_table>
-    <string id="st_zone_travel_emission"><text>Во время выброса перемещаться нельзя.</text></string>
-    <string id="st_zone_travel_psi"><text>Во время пси-шторма перемещаться нельзя.</text></string>
-</string_table>
