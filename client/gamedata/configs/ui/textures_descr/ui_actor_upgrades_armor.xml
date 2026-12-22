@@ -588,23 +588,6 @@
 		
 		
 		
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_1" x="540" y="0" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_2" x="630" y="0" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_3" x="720" y="0" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_4" x="630" y="44" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_5" x="720" y="44" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_6" x="540" y="88" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_7" x="630" y="88" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_8" x="720" y="88" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_9" x="630" y="132" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_10" x="720" y="132" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_11" x="540" y="176" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_12" x="630" y="176" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_13" x="720" y="176" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_14" x="630" y="220" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_15" x="540" y="264" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_16" x="630" y="264" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_proto_exo_outfit_17" x="720" y="264" width="90" height="44" />
 		
 		<texture id="ui_inGame2_upgrade_dolg_heavy_outfit_1" x="540" y="704" width="90" height="44" />
 		<texture id="ui_inGame2_upgrade_dolg_heavy_outfit_2" x="630" y="704" width="90" height="44" />
@@ -1246,29 +1229,6 @@
 		
 		
 		
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_1" x="0" y="0" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_2" x="90" y="0" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_3" x="180" y="0" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_4" x="90" y="44" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_5" x="180" y="44" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_6" x="0" y="88" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_7" x="90" y="88" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_8" x="180" y="88" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_9" x="90" y="132" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_10" x="180" y="132" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_11" x="0" y="176" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_12" x="90" y="176" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_13" x="180" y="176" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_14" x="90" y="220" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_15" x="0" y="264" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_16" x="90" y="264" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_17" x="180" y="264" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_18" x="90" y="308" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_19" x="180" y="308" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_20" x="0" y="352" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_21" x="90" y="352" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_22" x="180" y="352" width="90" height="44" />
-		<texture id="ui_inGame2_upgrade_military_exo_outfit_23" x="90" y="396" width="90" height="44" />
 		
 		
 		

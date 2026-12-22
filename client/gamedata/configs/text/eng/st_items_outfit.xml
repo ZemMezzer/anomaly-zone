@@ -1360,13 +1360,6 @@
 		</text>
 	</string>
 
-	<string id="military_proto_exo_outfit_name">
-		<text>Skat-9 proto-exoskeleton</text>
-	</string>
-	<string id="military_proto_exo_outfit_description">
-		<text>%c[ui_gray_1]A Skat-9 armoured suit that has been specially modified to fit with the servos and batteries of an exoskeleton, allowing the wearer to carry significantly more equipment than they could under any other circumstances. Compared to a full exoskeleton, it is similarly, if not more, protective in addition to being significantly more versatile on account of being able to change its headgear. That said, its servos are of an older mark, and thus are notably less efficient.\n \n
-		</text>
-	</string>
 
 	<string id="monolith_proto_exo_outfit_name">
 		<text>X-18 proto-exoskeleton</text>
@@ -1450,13 +1443,6 @@
 		</text>
 	</string>
 
-	<string id="military_exo_outfit_name">
-		<text>Military stalker exoskeleton</text>
-	</string>
-	<string id="military_exo_outfit_description">
-		<text>%c[ui_gray_1]The official version of a military exoskeleton. Released in limited quantities by special order to the Military Stalkers, who must pay for it themselves. Designed to carry heavy weapons like grenade launchers and machine guns, along with enough ammunition, food and meds to keep the unit supplied for long periods of time. Occasionally fielded in lieu of light vehicles.\n \n
-		</text>
-	</string>
 
 	<string id="cs_exo_outfit_name">
 		<text>CS-5 exoskeleton</text>

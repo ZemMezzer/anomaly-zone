@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
     <string id="field_exo_outfit_name"><text>Кустарний екзоскелет</text></string>
-    <string id="field_exo_outfit_description"><text>Зібраний у майстерні в Зоні. До важкого бронекостюма підігнали раму з промисловими приводами. Тиск у системі можна перевірити за манометром на грудях. Голосового модуля немає.</text></string>
+    <string id="field_exo_outfit_description"><text>Зібраний у майстерні в Зоні. До важкого бронекостюма підігнали раму з промисловими приводами. Тиск у системі можна перевірити за манометром на грудях.</text></string>
 </string_table>

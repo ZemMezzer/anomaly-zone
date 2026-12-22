@@ -58,6 +58,7 @@ for p in sorted(cfg.glob('*.ltx')):
  for sec,block in re.findall(r'^\[([^\]]+)\]([^\[]+)',p.read_text('cp1251',errors='replace'),re.M):
   m=re.search(r'^\s*actor_visual\s*=\s*([^;\s]+)',block,re.M)
   if not m:continue
+  if sec in ('military_exo_outfit','military_proto_exo_outfit'):continue
   name=Path(m[1]).stem
   closed='outfit_restrictions_3' in block or 'outfit_restrictions_2' in block or 'outfit_restrictions_1' in block or re.search(r'helmet_avaliable\s*=\s*false',block)
   if sec.endswith('proto_exo_outfit'):
@@ -489,7 +490,7 @@ def cut(f):
   result.append((0x7000,fitted_collar(f.stem,lining(candidates,rev),rim)))
  elif f.stem in low_necks:
   _,rim=max(pair for _,_,pts,ts in candidates for pair in loops(pts,ts))
-  assert len(rim)==(10 if f.stem in ('stalker_soldier_9_proto','stalker_dolg_2_proto') else 12),f
+  assert len(rim)==(10 if f.stem=='stalker_dolg_2_proto' else 12),f
   patch=fitted_collar(f.stem,lining(candidates,rev),rim,rev)
   patch=neck_band(patch,rev)
   if f.stem=='stalker_merc_sun1_old':

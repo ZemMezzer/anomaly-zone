@@ -470,9 +470,9 @@
     
 <specific_character id="sim_default_military_4_default_2" team_default = "1">
 #include "gameplay\profiles\character_desc_army_4.xml"
-    <icon>ui_inGame2_soldier_exo</icon>
+    <icon>ui_npc_u_stalker_militari_2</icon>
     <snd_config>characters_voice\human\military_3\</snd_config>
-    <visual>actors\stalker_soldier\stalker_military_exo</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_4</visual>
 </specific_character>
     
 <specific_character id="sim_default_military_4_default_3" team_default = "1">
@@ -484,16 +484,16 @@
 	
 <specific_character id="sim_default_military_4_default_4" team_default = "1">
 #include "gameplay\profiles\character_desc_army_4.xml"
-    <icon>ui_inGame2_monolit_4</icon>
+    <icon>ui_npc_u_stalker_militari_2</icon>
     <snd_config>characters_voice\human\military_3\</snd_config>
-    <visual>actors\stalker_soldier\stalker_military_exo</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_4</visual>
 </specific_character>
   
 <specific_character id="sim_default_military_4_default_5" team_default = "1">
 #include "gameplay\profiles\character_desc_army_4.xml"
-    <icon>ui_inGame2_soldier_exo</icon>
+    <icon>ui_npc_u_stalker_militari_2</icon>
     <snd_config>characters_voice\human\military_3\</snd_config>
-    <visual>actors\stalker_soldier\stalker_military_exo</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_4</visual>
 </specific_character>
     
 <specific_character id="sim_default_military_4_default_6" team_default = "1">
@@ -512,9 +512,9 @@
     
 <specific_character id="sim_default_military_4_default_8" team_default = "1">
 #include "gameplay\profiles\character_desc_army_4.xml"
-    <icon>ui_inGame2_soldier_exo</icon>
+    <icon>ui_npc_u_stalker_militari_2</icon>
     <snd_config>characters_voice\human\military_3\</snd_config>
-    <visual>actors\stalker_soldier\stalker_military_exo</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_4</visual>
 </specific_character>
     
 <specific_character id="sim_default_military_4_default_9" team_default = "1">
@@ -533,9 +533,9 @@
     
 <specific_character id="sim_default_military_4_default_11" team_default = "1">
 #include "gameplay\profiles\character_desc_army_4.xml"
-    <icon>ui_inGame2_soldier_exo</icon>
+    <icon>ui_npc_u_stalker_militari_2</icon>
     <snd_config>characters_voice\human\military_3\</snd_config>
-    <visual>actors\stalker_soldier\stalker_military_exo</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_4</visual>
 </specific_character>
 	
 <specific_character id="sim_default_military_4_default_12" team_default = "1">
@@ -554,16 +554,16 @@
 	
 <specific_character id="sim_default_military_4_default_14" team_default = "1">
 #include "gameplay\profiles\character_desc_army_4.xml"
-    <icon>ui_inGame2_soldier_prototip_bulat</icon>
+    <icon>ui_npc_u_stalker_militari_2</icon>
     <snd_config>characters_voice\human\military_3\</snd_config>
-    <visual>actors\stalker_soldier\stalker_soldier_9_proto</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_4</visual>
 </specific_character>
 
 <specific_character id="sim_default_military_4_default_15" team_default = "1">
 #include "gameplay\profiles\character_desc_army_4.xml"
-    <icon>ui_inGame2_stalker_exoseva</icon>
+    <icon>ui_npc_u_stalker_militari_2</icon>
     <snd_config>characters_voice\human\military_3\</snd_config>
-    <visual>actors\stalker_soldier\stalker_soldier_exoseva</visual>
+    <visual>actors\stalker_soldier\stalker_soldier_4</visual>
 </specific_character>
 	
 <specific_character id="sim_default_military_4_default_16" team_default = "1">

@@ -477,7 +477,7 @@ local retired_visual = {
     ["actors\\stalker_merc\\stalker_merc4nosorog"] = "actors\\stalker_merc\\stalker_merc_4",
     ["actors\\stalker_monolith\\stalker_monolith4nosorog"] = "actors\\stalker_monolith\\stalker_monolith_4",
     ["actors\\stalker_monolith\\stalker_monolith_6"] = "actors\\stalker_monolith\\stalker_monolith_4",
-    ["actors\\stalker_soldier\\stalker_soldier4nosorog"] = "actors\\stalker_soldier\\stalker_military_exo",
+    ["actors\\stalker_soldier\\stalker_soldier4nosorog"] = "actors\\stalker_soldier\\stalker_soldier_4",
     ["actors\\stalker_isg\\stalker_isg_nosorog"] = "actors\\stalker_isg\\stalker_isg_exoskeleton",
 }
 

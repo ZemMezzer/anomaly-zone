@@ -50,7 +50,7 @@ function on_game_start()
     if stage==0 and not guest and not waiting then waiting=true at=now+6200 return end
     if stage>0 then
      local l=a:get_visual_name()
-     local want=({"stalker_hero_1~%w+~none","stalker_nebo_b~%w+~none",guest and "~tactic" or "~battle","stalker_ghillie","stalker_ghillie",guest and "az_field_bandit" or "stalker_dolg_4","stalker_soldier_9_proto","stalker_neutral_1~%w+~none","stalker_hero_1~%w+~none"})[stage]
+     local want=({"stalker_hero_1~%w+~none","stalker_nebo_b~%w+~none",guest and "~tactic" or "~battle","stalker_ghillie","stalker_ghillie",guest and "az_field_bandit" or "stalker_dolg_4","stalker_exo_proto","stalker_neutral_1~%w+~none","stalker_hero_1~%w+~none"})[stage]
      if want then assert(l:find(want),l.." expected "..want) end
      local r=peer and peer:get_visual_name() or "-"
      log(stage.." local="..l.." remote="..r)
@@ -72,7 +72,7 @@ function on_game_start()
      if rf then theirs=theirs or rf assert(theirs==rf,"peer face changed") end
     end
     if stage==0 then
-      for _,sec in ipairs({"bandit_exo_outfit","dolg_exo_outfit","ghillie_outfit","cs_heavy_outfit","military_proto_exo_outfit","novice_outfit","helm_battle","helm_tactic","helm_exo","scientific_outfit"}) do
+      for _,sec in ipairs({"bandit_exo_outfit","dolg_exo_outfit","ghillie_outfit","cs_heavy_outfit","stalker_proto_exo_outfit","novice_outfit","helm_battle","helm_tactic","helm_exo","scientific_outfit"}) do
         items[sec]=alife_create_item(sec,a,{cond=1}).id
       end
       wear(nil,12) wear(nil,7)
@@ -81,7 +81,7 @@ function on_game_start()
     elseif stage==3 then wear("ghillie_outfit",7)
     elseif stage==4 then assert(a:item_in_slot(12),"ghillie lost helmet") wear(nil,12)
     elseif stage==5 then wear(guest and "bandit_exo_outfit" or "dolg_exo_outfit",7)
-    elseif stage==6 then wear("military_proto_exo_outfit",7)
+    elseif stage==6 then wear("stalker_proto_exo_outfit",7)
     elseif stage==7 then wear("novice_outfit",7)
     elseif stage==8 then wear(nil,7)
     elseif stage==9 then
