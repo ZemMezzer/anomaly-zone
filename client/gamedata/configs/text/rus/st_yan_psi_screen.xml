@@ -4,7 +4,4 @@
     <string id="st_yan_psi_screen_descr"><text>После полевых замеров на Янтаре группа профессора Сахарова доработала прототип пси-шлема. Приёмник и катушки вынесли в отдельный блок. Прибор улавливает пси-излучение и создаёт вокруг владельца поле в противофазе.\n \nВключённый экран полностью блокирует пси-урон от контролёров, аномалий, пси-установок и пси-разрядов. От удара током не защищает.</text></string>
     <string id="st_yan_psi_screen_on"><text>Включить</text></string>
     <string id="st_yan_psi_screen_off"><text>Выключить</text></string>
-    <string id="st_yan_psi_screen_enabled"><text>«Заслон» включён. Пси-защита активна.</text></string>
-    <string id="st_yan_psi_screen_disabled"><text>«Заслон» выключен.</text></string>
-    <string id="st_yan_psi_screen_empty"><text>«Заслон» обесточен. Замените батарейку.</text></string>
 </string_table>

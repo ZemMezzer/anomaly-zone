@@ -41,4 +41,7 @@
     <string id="st_zone_helm_lining_desc"><text>Improves burn protection and slows equipment wear in extreme heat.</text></string>
     <string id="st_zone_helm_face_name"><text>Heat-resistant face guard</text></string>
     <string id="st_zone_helm_face_desc"><text>Improves burn protection and slows equipment wear in extreme heat.</text></string>
+    <string id="st_prop_zone_fragment"><text>Fragment protection</text></string>
+    <string id="st_zone_fragment"><text>Fragmentation liner</text></string>
+    <string id="st_zone_fragment_desc"><text>Layers of aramid fabric catch fragments that penetrate the armour. Reduces fragment damage by 20% at full suit condition. Adds 1 kg.</text></string>
 </string_table>

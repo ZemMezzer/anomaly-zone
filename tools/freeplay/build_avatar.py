@@ -58,6 +58,7 @@ for p in sorted(cfg.glob('*.ltx')):
  for sec,block in re.findall(r'^\[([^\]]+)\]([^\[]+)',p.read_text('cp1251',errors='replace'),re.M):
   m=re.search(r'^\s*actor_visual\s*=\s*([^;\s]+)',block,re.M)
   if not m:continue
+  if sec in ('military_exo_outfit','military_proto_exo_outfit'):continue
   name=Path(m[1]).stem
   closed='outfit_restrictions_3' in block or 'outfit_restrictions_2' in block or 'outfit_restrictions_1' in block or re.search(r'helmet_avaliable\s*=\s*false',block)
   if sec.endswith('proto_exo_outfit'):
@@ -202,7 +203,6 @@ webbing={
  'stalker_freedom_3'
 }
 berill={
- 'stalker_dolg_berill',
  'stalker_merc_berill_specnaz'
 }
 coats={
@@ -490,7 +490,7 @@ def cut(f):
   result.append((0x7000,fitted_collar(f.stem,lining(candidates,rev),rim)))
  elif f.stem in low_necks:
   _,rim=max(pair for _,_,pts,ts in candidates for pair in loops(pts,ts))
-  assert len(rim)==(10 if f.stem in ('stalker_soldier_9_proto','stalker_dolg_2_proto') else 12),f
+  assert len(rim)==(10 if f.stem=='stalker_dolg_2_proto' else 12),f
   patch=fitted_collar(f.stem,lining(candidates,rev),rim,rev)
   patch=neck_band(patch,rev)
   if f.stem=='stalker_merc_sun1_old':
@@ -643,7 +643,9 @@ for key,skin in faces.items():
  part(key,[encode(head.items())])
 
 seva,visor=get('stalker_neutral_nauchniy',1,0)
-part('seva',[head_surface(seva,'seva'),head_surface(visor)])
+visor=dict(chunks(head_surface(visor)))
+visor[2]=b'act\\az_seva_cop_head_glass\0'+visor[2].split(b'\0',1)[1]
+part('seva',[head_surface(seva,'seva'),encode(visor.items())])
 army,mask=get('stalker_soldier_4',0,1)
 # A close-fitting balaclava covers the nape and the temples.
 liner=head_surface(extend_neck(face).replace(b'act_face_01',b'act_face_08'),scale=(.93,.78,-.004))
@@ -772,16 +774,25 @@ def open_exo(f):
  result.append((0x7000,patch))
  (out/(f.stem+'.cut')).write_bytes(encode(result))
 
+# These suits ship with fitted cuts for the custom frame and visor.
+field_models={'bandit_exo_outfit':'az_field_bandit','renegade_exo_outfit':'az_field_renegade','field_exo_outfit':'az_field_loner'}
+detachable.update(field_models)
 for sec,name in detachable.items():
  f=allfiles[name]
- open_exo(f)
+ if sec in field_models:
+  data=f.with_suffix('.cut').read_bytes()
+  if st.unpack_from('<I',data,8)[0]!=zlib.crc32(f.read_bytes()):
+   raise ValueError('Outdated cut for '+name)
+  (out/(name+'.cut')).write_bytes(data)
+ else:
+  open_exo(f)
  bodies[name]='actors\\'+f.parent.name+'\\'+f.name
  outfits[sec]=name
 
 def section(name,entries):
  return '['+name+']\n'+''.join(f'{k} = {str(v).lower()}\n' for k,v in sorted(entries.items()))+'\n'
 cfgtext=section('az_bodies',bodies)+section('az_outfits',outfits)+section('az_faces',dict.fromkeys(faces,True))+section('az_gear',gear)+section('az_helmets',helmets)
-cfgtext+=section('az_detachable',{sec:'dynamics\\outfit\\az_open_'+sec for sec in detachable})
+cfgtext+=section('az_detachable',{sec:'dynamics\\outfit\\'+(field_models[sec]+'_open_outfit' if sec in field_models else 'az_open_'+sec) for sec in detachable})
 for sec in sorted(prototypes):
  cfgtext+=f'![{sec}]\nhelmet_avaliable = true\nvisual = dynamics\\outfit\\az_{sec}\n\n'
 (args.output/'configs/mod_system_az_player.ltx').write_text(cfgtext,encoding='ascii')

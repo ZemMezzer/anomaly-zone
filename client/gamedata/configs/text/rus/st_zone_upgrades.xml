@@ -41,4 +41,7 @@
     <string id="st_zone_helm_lining_desc"><text>Улучшает защиту от ожогов и замедляет износ снаряжения при сильном нагреве.</text></string>
     <string id="st_zone_helm_face_name"><text>Термостойкая защита лица</text></string>
     <string id="st_zone_helm_face_desc"><text>Улучшает защиту от ожогов и замедляет износ снаряжения при сильном нагреве.</text></string>
+    <string id="st_prop_zone_fragment"><text>Защита от осколков</text></string>
+    <string id="st_zone_fragment"><text>Противоосколочный пакет</text></string>
+    <string id="st_zone_fragment_desc"><text>Слои арамидной ткани улавливают осколки, прошедшие через броню. При полной прочности костюма урон от осколков снижается на 20%. Масса увеличивается на 1 кг.</text></string>
 </string_table>

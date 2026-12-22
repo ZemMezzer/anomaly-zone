@@ -4,7 +4,4 @@
     <string id="st_yan_psi_screen_descr"><text>After field tests at Yantar, Professor Sakharov's team refined the prototype psi-helmet. They moved the receiver and coils into a portable unit that counters incoming psi waves with a field of opposite phase.\n \nWhile powered, the screen blocks all psi damage from controllers, anomalies, emitters and psi discharges. It provides no protection against electric shocks.</text></string>
     <string id="st_yan_psi_screen_on"><text>Switch on</text></string>
     <string id="st_yan_psi_screen_off"><text>Switch off</text></string>
-    <string id="st_yan_psi_screen_enabled"><text>Zaslon online. Psi protection active.</text></string>
-    <string id="st_yan_psi_screen_disabled"><text>Zaslon switched off.</text></string>
-    <string id="st_yan_psi_screen_empty"><text>Zaslon out of power. Replace the battery.</text></string>
 </string_table>

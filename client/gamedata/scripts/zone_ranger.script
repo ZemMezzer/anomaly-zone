@@ -1,0 +1,106 @@
+-- The stock night-vision key calls item_device.set_nightvision even without
+-- a torch. Keep the helmet's state separate so a torch cannot drain its battery.
+local active_id, last_time, next_tick
+local function helmet()
+    local actor = db.actor
+    local suit = actor and actor:alive() and actor:item_in_slot(7)
+    if suit and suit:section() == "ranger_x4_exo_outfit" and suit:condition() > 0 then
+        return suit
+    end
+end
+
+local function bill(suit, force)
+    local now = game.get_game_time()
+    local elapsed = now:diffSec(last_time)
+    if elapsed < 0 or elapsed >= 3 or force then
+        if elapsed > 0 then zone_exo_power.drain(suit, elapsed, 6 * 3600) end
+        last_time = now
+    end
+end
+
+local function stop()
+    if not active_id then return end
+    local suit = level.object_by_id(active_id)
+    if suit and suit:section() == "ranger_x4_exo_outfit" then bill(suit, true) end
+    active_id, last_time, next_tick = nil, nil, nil
+    level.remove_pp_effector(3303)
+    game.set_nv_lumfactor(0)
+    item_device.set_nightvision_HUD(false)
+end
+
+-- Only roll on creation. The server saves the selected visual with the NPC.
+local ranger_candidates = {
+    ["actors\\stalker_merc\\stalker_mercenary3"] = true,
+    ["actors\\stalker_merc\\stalker_mercenary4"] = true,
+    ["actors\\stalker_merc\\stalker_merc_exoseva"] = true,
+    ["actors\\stalker_merc\\stalker_merc_4"] = true,
+    ["actors\\stalker_merc\\stalker_merc4a"] = true,
+}
+
+local function assign_ranger(se)
+    local section = se:section_name()
+    if section ~= "sim_default_killer_3" and section ~= "sim_default_killer_4" then return end
+    if se:community() ~= "killer" or ranks.get_se_obj_rank_name(se) ~= "master" then return end
+    local visual = se:visual_name()
+    if not visual or not ranger_candidates[visual:lower():gsub("/", "\\"):gsub("%.ogf$", "")] then return end
+    if math.random(3) == 1 then
+        se:set_visual_name("actors\\az_player\\ranger_x4_merc")
+    end
+end
+
+local installed
+function on_game_start()
+    if installed then return end
+    installed = true
+    RegisterScriptCallback("se_stalker_on_spawn", assign_ranger)
+    local toggle = item_device.set_nightvision
+    local external = item_device.is_nv_active
+    function item_device.is_nv_active()
+        return active_id ~= nil or external()
+    end
+    function item_device.set_nightvision(section, state)
+        local suit = helmet()
+        if not suit then
+            stop()
+            return toggle(section, state)
+        end
+        -- Only the key requests true while the external device is inactive.
+        -- Ignore delayed shutdowns from a dropped or discharged torch.
+        if not state then return toggle(section, false) end
+        if active_id then
+            stop()
+            utils_obj.play_sound("interface\\inv_nv_off")
+        else
+            if not zone_exo_power.powered(suit) then return end
+            local effect = ini_sys:r_string_ex(suit:section(), "nv_effect")
+            level.add_pp_effector(effect .. ".ppe", 3303, true)
+            active_id, last_time = suit:id(), game.get_game_time()
+            game.set_nv_lumfactor(1)
+            item_device.set_nightvision_HUD(true)
+            local mask = get_hud():GetCustomStatic("nv_tunnel")
+            if mask then mask:wnd():InitTexture("wpn\\hud_nvg_gen3") end
+            utils_obj.play_sound("interface\\inv_nv_start")
+        end
+    end
+    RegisterScriptCallback("actor_on_update", function()
+        if active_id then
+            local suit = helmet()
+            if not suit or suit:id() ~= active_id then stop() return end
+            local t = time_global()
+            if not next_tick or t >= next_tick or next_tick - t > 250 then
+                next_tick = t + 250
+                bill(suit, false)
+                if not zone_exo_power.powered(suit) then stop() end
+            end
+        elseif external() and helmet() then
+            -- Preserve night vision when equipping the suit over an active torch.
+            local torch = db.actor:item_in_slot(10)
+            if torch then
+                toggle(torch:section(), false)
+                item_device.set_nightvision(nil, true)
+            end
+        end
+    end)
+    RegisterScriptCallback("actor_on_before_death", stop)
+    RegisterScriptCallback("actor_on_net_destroy", stop)
+end

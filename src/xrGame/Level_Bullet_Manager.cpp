@@ -266,7 +266,7 @@ void CBulletManager::AddBullet(const Fvector& position,
                                float const air_resistance_factor,
                                bool SendHit,
                                bool AimBullet,
-                               int iShotNum)
+                               int iShotNum, bool fragment)
 {
 	VERIFY(u16(-1)!=cartridge.bullet_material_idx);
 	//	u32 CurID					= Level().CurrentControlEntity()->ID();
@@ -277,6 +277,7 @@ void CBulletManager::AddBullet(const Fvector& position,
 	            e_hit_type, maximum_distance, cartridge, air_resistance_factor, SendHit, iShotNum);
 	//	bullet.frame_num			= Device.dwFrame;
 	bullet.flags.aim_bullet = AimBullet;
+	bullet.flags.fragment = fragment;
 
 	// demonized - bullet on init callback
 	::luabind::functor<void> funct;

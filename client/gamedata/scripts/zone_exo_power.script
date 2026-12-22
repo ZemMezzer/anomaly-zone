@@ -1,0 +1,106 @@
+-- Keep charge in item storage. Outfit condition belongs to the armour.
+node = "up_fourtf_seva_e"
+local key = "zone_exo_charge"
+local limit = 0.05
+
+function integrated(obj)
+    return obj:section() == "ecolog_exo_outfit" and obj:has_upgrade(node)
+end
+
+local function supported(obj)
+    return obj and (obj:section() == "ranger_x4_exo_outfit" or integrated(obj))
+end
+
+local function owned(obj)
+    local parent = obj and obj:parent()
+    return parent and db.actor and parent:id() == db.actor:id()
+end
+
+function charge(obj)
+    return se_load_var(obj:id(), nil, key) or (obj:section() == "ranger_x4_exo_outfit" and 1 or 0)
+end
+
+function powered(obj)
+    return charge(obj) > limit
+end
+
+function drain(obj, elapsed, runtime)
+    local left = charge(obj) - elapsed * (1 - limit) / runtime
+    se_save_var(obj:id(), nil, key, left > limit + 0.000001 and left or 0)
+end
+
+local function best(section)
+    local found
+    db.actor:iterate_inventory(function(_, item)
+        if item:section() == section and (not found or item:condition() > found:condition()) then
+            found = item
+        end
+    end)
+    return found
+end
+
+function screen()
+    return best("yan_psi_screen")
+end
+
+function install(obj, kit)
+    if not owned(obj) or obj:section() ~= "ecolog_exo_outfit" or obj:has_upgrade(node) then return false end
+    if not owned(kit) or kit:section() ~= "yan_psi_screen" then return false end
+    obj:install_upgrade(node)
+    if not obj:has_upgrade(node) then return false end
+    yan_psi_screen.detach(kit)
+    se_save_var(obj:id(), nil, key, kit:condition())
+    alife_release(kit)
+    return true
+end
+
+local function fraction(obj)
+    return math.max(0, (charge(obj) - limit) / (1 - limit))
+end
+
+-- Reuse the cell's bar dimensions and the PDA colour in both slot and grid layouts.
+function show_bar(cell, xml, obj, color)
+    if not supported(obj) then return end
+    if not cell.exo_bar then
+        xml = xml or cell:GetXML()
+        cell.exo_bar = xml:InitProgressBar(cell.path .. ":" .. cell.cx .. ":bar", cell.cell)
+        cell.exo_bar:SetColor(color)
+        cell.exo_bar:ShowBackground(true)
+    end
+    local pos = cell.bar:GetWndPos()
+    cell.exo_bar:SetWndPos(vector2():set(pos.x, pos.y - cell.exo_bar:GetHeight() - 1))
+    cell.exo_bar:SetProgressPos(fraction(obj))
+    cell.exo_bar:Show(true)
+end
+
+function menu(obj)
+    if not supported(obj) or not owned(obj) then return end
+    local percent = fraction(obj) * 100
+    return string.format(game.translate_string("st_exo_battery"), math.ceil(percent))
+end
+
+local function swap(battery, obj)
+    if not supported(obj) or not owned(obj) then return end
+    local old = charge(obj)
+    if not owned(battery) or battery:section() ~= item_device.device_battery or battery:condition() <= math.max(limit, old) then
+        return
+    end
+    se_save_var(obj:id(), nil, key, battery:condition())
+    alife_release(battery)
+    if old > limit then alife_create_item(item_device.device_battery, db.actor, {cond = old}) end
+    actor_effects.play_item_fx(item_device.device_battery)
+    utils_obj.play_sound("interface\\inv_batt")
+end
+
+function replace_battery(obj)
+    swap(best(item_device.device_battery), obj)
+end
+
+function on_game_start()
+    RegisterScriptCallback("ActorMenu_on_item_drag_drop", function(battery, obj, from, to)
+        if from == EDDListType.iActorBag and (to == EDDListType.iActorBag or to == EDDListType.iActorSlot)
+            and battery and battery:section() == item_device.device_battery then
+            swap(battery, obj)
+        end
+    end)
+end

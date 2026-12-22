@@ -25,6 +25,7 @@ struct CCustomOutfit::ExoHelmet
 {
 	SBoneProtections bones;
 	float condition = 0.f;
+	bool integrated = false;
 	std::optional<float> param1, param2;
 
 	ExoHelmet()
@@ -100,6 +101,7 @@ void CCustomOutfit::Load(LPCSTR section)
 	m_HitTypeProtection[ALife::eHitTypeExplosion] = pSettings->r_float(section, "explosion_protection");
 	m_stockWound = m_HitTypeProtection[ALife::eHitTypeWound];
 	m_stockExplosion = m_HitTypeProtection[ALife::eHitTypeExplosion];
+	m_fragmentProtection = 0.f;
 	m_HitTypeProtection[ALife::eHitTypeFireWound] = 0.f; //pSettings->r_float(section,"fire_wound_protection");
 	//	m_HitTypeProtection[ALife::eHitTypePhysicStrike]= pSettings->r_float(section,"physic_strike_protection");
 	m_HitTypeProtection[ALife::eHitTypeLightBurn] = m_HitTypeProtection[ALife::eHitTypeBurn];
@@ -121,6 +123,9 @@ void CCustomOutfit::Load(LPCSTR section)
 	m_ef_equipment_type = pSettings->r_u32(section, "ef_equipment_type");
 	m_fPowerLoss = READ_IF_EXISTS(pSettings, r_float, section, "power_loss", 1.0f);
 	clamp(m_fPowerLoss, EPS, 1.0f);
+	m_sprintCostFactor = READ_IF_EXISTS(pSettings, r_float, section, "sprint_cost_factor", 1.f);
+	m_restRecoveryFactor = READ_IF_EXISTS(pSettings, r_float, section, "rest_recovery_factor", 1.f);
+	m_aimSwayFactor = READ_IF_EXISTS(pSettings, r_float, section, "aim_sway_factor", 1.f);
 
 	m_additional_weight = pSettings->r_float(section, "additional_inventory_weight");
 	m_additional_weight2 = pSettings->r_float(section, "additional_inventory_weight2");
@@ -137,8 +142,12 @@ void CCustomOutfit::Load(LPCSTR section)
 	//clamp(m_artefact_count, (u32)0, (u32)5);
 	m_artefact_count = _max(m_artefact_count, (u32)0);
 
-	if (!m_exoHelmet && pSettings->section_exist("az_detachable") && pSettings->line_exist("az_detachable", section))
+	const bool integrated = READ_IF_EXISTS(pSettings, r_bool, section, "integrated_exo_helmet", false);
+	if (!m_exoHelmet && (integrated || (pSettings->section_exist("az_detachable") && pSettings->line_exist("az_detachable", section))))
+	{
 		m_exoHelmet = xr_new<ExoHelmet>();
+		m_exoHelmet->integrated = integrated;
+	}
 	m_BonesProtectionSect = READ_IF_EXISTS(pSettings, r_string, section, "bones_koeff_protection", "");
 	bIsHelmetAvaliable = !!READ_IF_EXISTS(pSettings, r_bool, section, "helmet_avaliable", true);
 	bIsBackpackAvaliable = !!READ_IF_EXISTS(pSettings, r_bool, section, "backpack_avaliable", true);
@@ -273,7 +282,7 @@ float CCustomOutfit::HelmetArmor(s16 element) const
 {
 	if (!m_exoHelmet || bIsHelmetAvaliable || element < 0)
 		return 0.f;
-	return m_exoHelmet->bones.getBoneArmor(element) * m_exoHelmet->condition;
+	return m_exoHelmet->bones.getBoneArmor(element) * (m_exoHelmet->integrated ? GetCondition() : m_exoHelmet->condition);
 }
 
 float CCustomOutfit::EffectiveBoneArmor(s16 element)
@@ -543,6 +552,7 @@ bool CCustomOutfit::install_upgrade_impl(LPCSTR section, bool test)
 	result |= process_if_exists(section, "radiation_protection", &CInifile::r_float, m_HitTypeProtection[ALife::eHitTypeRadiation], test);
 	result |= process_if_exists(section, "telepatic_protection", &CInifile::r_float, m_HitTypeProtection[ALife::eHitTypeTelepatic], test);
 	result |= process_if_exists(section, "chemical_burn_protection", &CInifile::r_float, m_HitTypeProtection[ALife::eHitTypeChemicalBurn], test);
+	result |= process_if_exists(section, "fragment_protection", &CInifile::r_float, m_fragmentProtection, test);
 	result |= process_if_exists(section, "explosion_protection", &CInifile::r_float, m_HitTypeProtection[ALife::eHitTypeExplosion], test);
 	result |= process_if_exists(section, "fire_wound_protection", &CInifile::r_float, m_HitTypeProtection[ALife::eHitTypeFireWound], test);
 	//	result |= process_if_exists( section, "physic_strike_protection", &CInifile::r_float, m_HitTypeProtection[ALife::eHitTypePhysicStrike], test );
@@ -576,6 +586,7 @@ bool CCustomOutfit::install_upgrade_impl(LPCSTR section, bool test)
 	result |= process_if_exists(section, "power_restore_speed", &CInifile::r_float, m_fPowerRestoreSpeed, test);
 	result |= process_if_exists(section, "bleeding_restore_speed", &CInifile::r_float, m_fBleedingRestoreSpeed, test);
 
+	result |= process_if_exists_set(section, "sprint_cost_factor", &CInifile::r_float, m_sprintCostFactor, test);
 	result |= process_if_exists(section, "power_loss", &CInifile::r_float, m_fPowerLoss, test);
 	clamp(m_fPowerLoss, 0.0f, 1.0f);
 

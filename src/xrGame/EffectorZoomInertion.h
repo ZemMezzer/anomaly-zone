@@ -42,7 +42,7 @@ public:
 	virtual ~CEffectorZoomInertion();
 
 	void Load();
-	void SetParams(float disp);
+	void SetParams(float disp, float swayFactor = 1.f);
 
     void SetUserFactor(float factor) { m_fUserFactor = factor; }
     float GetUserFactor() const { return m_fUserFactor; }

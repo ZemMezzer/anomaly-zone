@@ -127,11 +127,14 @@ class Tests {
         Assert(!c.Pending && File.ReadAllText(db)=="unknown");
         // b and c share a payload. Removing a and b must relocate c.
         File.WriteAllBytes(db,Fixture(true));
-        rule.remove=new[]{"a","b"};
-        rule.variants[0].before=Item("",Encoding.ASCII.GetString(Fixture(true))).sha256;
+        rule.remove=new[]{"already-removed","a","b"};
+        rule.variants[0].remove=new[]{"unlisted"};
+        Reject(()=>c.Check());
+        rule.variants[0].remove=new[]{"a","b"};
+        rule.incremental=new[]{new Variant{before=Item("",Encoding.ASCII.GetString(Fixture(true))).sha256,after=rule.variants[0].after,remove=rule.variants[0].remove}};
         Reject(()=>c.Apply(c.Check())); // wrong output digest
         Assert(File.ReadAllBytes(db).SequenceEqual(Fixture(true)) && !c.Pending);
-        rule.variants[0].after=Item("",Encoding.ASCII.GetString(Fixture(false))).sha256;
+        rule.incremental[0].after=Item("",Encoding.ASCII.GetString(Fixture(false))).sha256;
         c.Apply(c.Check());
         Assert(File.ReadAllBytes(db).SequenceEqual(Fixture(false)) && c.Check().changes.Length==0);
         c.Undo();

@@ -221,8 +221,8 @@ public sealed class Client {
         foreach(var a in p.release.archives??new Archive[0]) {
             Status("Проверка архива   "+a.path);
             string hash=Digest(Resolve(a.path));
-            if(a.clean.Contains(hash) || a.variants.Any(v=>v.after==hash)) continue;
-            var variant=a.variants.FirstOrDefault(v=>v.before==hash);
+            if(a.clean.Contains(hash) || a.Supported().Any(v=>v.after==hash)) continue;
+            var variant=a.Supported().FirstOrDefault(v=>v.before==hash);
             if(variant==null) { p.skippedArchives++; continue; }
             changes.Add(new Change{path=a.path,before=hash,after=variant.after});
         }
@@ -290,7 +290,7 @@ public sealed class Client {
         Directory.CreateDirectory(Path.GetDirectoryName(dest));
         string tmp=Local(Guid.NewGuid().ToString("N"));
         try {
-            archive.Rebuild(path,tmp);
+            archive.Rebuild(path,tmp,archive.Supported().Single(v=>v.before==change.before));
             Expect(tmp,change.after);
             Replace(tmp,dest);
         } finally { File.Delete(tmp); }

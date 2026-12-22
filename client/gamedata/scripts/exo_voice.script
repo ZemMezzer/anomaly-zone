@@ -25,21 +25,7 @@ local function suit_profile(outfit)
     if ini_sys:section_exist(section) then return section end
 end
 
-local function hud_setting(key)
-    local section = db.actor and suit_profile(db.actor:item_in_slot(7))
-    local value = section and ini_sys:r_string_ex(section, key)
-    if value and value ~= "off" then return value end
-end
-
--- Only filter the status tile. RadiationRestore and protection are boosters.
-function dose_indicator()
-    return hud_setting("hud_dose") and actor_status.get_radiation(true) or 0
-end
-
 local function install_hud()
-    actor_status.prepare_indictors_list()
-    actor_status.indicators.Radiation.functor = {"exo_voice", "dose_indicator"}
-
     -- Merge emission and ambient warnings into the same native HUD slot.
     function surge_manager.CSurgeManager:displayIndicators(power)
         level.set_exo_surge_indicator(power)

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="seva_e_name"><text>SEVA-E exoskeleton</text></string>
+    <string id="seva_e_descr"><text>A sealed SEVA suit with external arm and leg actuators. Two back-mounted cylinders supply air to the helmet. A pressure gauge on the left forearm lets the wearer check the pressure without removing the suit. The sealed shell protects against radiation, chemicals, heat and electric shocks. The helmet provides psi protection. The actuators support sprinting without upgrades.</text></string>
+    <string id="st_seva_screen"><text>Integrated Zaslon</text></string>
+    <string id="st_seva_screen_desc"><text>The Zaslon psi screen is built into the helmet. Installation consumes one Zaslon device. Switch it on manually from the equipped suit menu. A full battery lasts three hours.</text></string>
+    <string id="st_seva_required"><text>Requires a Zaslon psi screen</text></string>
+    <string id="st_seva_on"><text>Switch Zaslon on</text></string>
+    <string id="st_seva_off"><text>Switch Zaslon off</text></string>
+    <string id="st_exo_battery"><text>Replace battery (%d%% left)</text></string>
+</string_table>

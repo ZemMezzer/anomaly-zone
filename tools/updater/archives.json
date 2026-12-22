@@ -1,1 +1,659 @@
-[]
+[
+  {
+    "path": "db/meshes/meshes_actors.db0",
+    "remove": [
+      "meshes/actors/mnp_npc_remeik/0_voen_v_krap_berete_2_4.ogf",
+      "meshes/actors/mnp_npc_remeik/bandit_mechanic_td.ogf",
+      "meshes/actors/mnp_npc_remeik/bandit_trader_td.ogf",
+      "meshes/actors/mnp_npc_remeik/killer_leshiy.ogf",
+      "meshes/actors/mnp_npc_remeik/leshui.ogf",
+      "meshes/actors/mnp_npc_remeik/merc_black.ogf",
+      "meshes/actors/mnp_npc_remeik/merc_grivon.ogf",
+      "meshes/actors/mnp_npc_remeik/merc_meshanik.ogf",
+      "meshes/actors/mnp_npc_remeik/merc_rasvet.ogf",
+      "meshes/actors/mnp_npc_remeik/merc_tihiy.ogf",
+      "meshes/actors/mnp_npc_remeik/merc_trader.ogf",
+      "meshes/actors/mnp_npc_remeik/meschanic_band_klatbiche.ogf",
+      "meshes/actors/mnp_npc_remeik/monolit_jupiter_mechanik.ogf",
+      "meshes/actors/mnp_npc_remeik/monolit_jupiter_trader.ogf",
+      "meshes/actors/mnp_npc_remeik/monolit_kbo_bariga.ogf",
+      "meshes/actors/mnp_npc_remeik/provodnik_mops.ogf",
+      "meshes/actors/mnp_npc_remeik/specnazglasson.ogf",
+      "meshes/actors/mnp_npc_remeik/stalker_ki_informator.ogf",
+      "meshes/actors/mnp_npc_remeik/sviblov.ogf",
+      "meshes/actors/mnp_npc_remeik/trader_band_klatbiche.ogf",
+      "meshes/actors/neytral/stalker_neytral_balon_6.ogf",
+      "meshes/actors/stalker_bandit/stalker_bandit_mehan.ogf",
+      "meshes/actors/stalker_dolg/stalker_dolg_2a_face_medicine.ogf",
+      "meshes/actors/stalker_dolg/stalker_dolg_rookie_gasmask.ogf",
+      "meshes/actors/stalker_dolg/stalker_dolg_voin.ogf",
+      "meshes/actors/stalker_freedom/stalker_freedom_7.ogf",
+      "meshes/actors/stalker_freedom/stalker_sv_balon_1.ogf",
+      "meshes/actors/stalker_freedom/stalker_sv_leader.ogf",
+      "meshes/actors/stalker_isg/light_isg.ogf",
+      "meshes/actors/stalker_isg/stalker_isg_tech.ogf",
+      "meshes/actors/stalker_merc/stalker_merc_2_face_2.ogf",
+      "meshes/actors/stalker_monolith/stalker_monolith_2_face_1.ogf",
+      "meshes/actors/stalker_monolith/stalker_monolith_2_face_2.ogf",
+      "meshes/actors/stalker_monolith/stalker_monolith_2a_face_rabbit.ogf",
+      "meshes/actors/stalker_monolith/stalker_monolith_preacher.ogf",
+      "meshes/actors/stalker_nebo/stalker_trader_nebo.ogf",
+      "meshes/actors/stalker_neutral/esc_mechanic_furgon.ogf",
+      "meshes/actors/stalker_neutral/loner_mechanic_stalker.ogf",
+      "meshes/actors/stalker_neutral/stalker_neutral_18.ogf",
+      "meshes/actors/stalker_neutral/stalker_neutral_1e_face_kashpirovsky.ogf",
+      "meshes/actors/stalker_neutral/stalker_neutral_6.ogf",
+      "meshes/actors/stalker_neutral/stalker_neutral_7.ogf",
+      "meshes/actors/stalker_neutral/stalker_neutral_8.ogf",
+      "meshes/actors/stalker_neutral/stalker_neytral_rukzak_3.ogf",
+      "meshes/actors/stalker_soldier/0_voen_v_krap_berete_2_4.ogf",
+      "meshes/actors/stalker_soldier/esc_army_barmen.ogf",
+      "meshes/actors/stalker_soldier/soldier_bandana_5.ogf",
+      "meshes/actors/stalker_soldier/soldier_bandana_6.ogf",
+      "meshes/actors/stalker_soldier/stalker_soldier3a_beret.ogf",
+      "meshes/actors/stalker_soldier/stalker_soldier3b_beret.ogf",
+      "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+      "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+      "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+      "meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+      "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+      "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+      "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+      "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+      "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+      "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+      "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+      "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+      "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+    ],
+    "clean": [
+      "ccf05d0d7b7264fe8acdd3052be9d2771a41b6e1fff3a4668ded6a8f3982b0e1"
+    ],
+    "variants": [
+      {
+        "before": "68c9daefb7d06aefd6bbdb384f4f114829daa9eeacc3e3052224faae94cd4773",
+        "after": "3642e8570adf1c8ab88a4f7e6f9dc8224f492bcf02154697b7d661af390fa13b"
+      },
+      {
+        "before": "81df7afc0d0329749197c1714b17fb0e9935d9ac2c4c342c61de48c45209e4f6",
+        "after": "d99ae7ca26f245ab45140c8e0d443be81784396506a588db98ae3c6efcb8d53c"
+      },
+      {
+        "before": "7ec621862cb7792b14832932b7bdcb0d9897219f7235fd95349b7abc2f45501c",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce"
+      }
+    ],
+    "incremental": [
+      {
+        "before": "f7291740eabbacdd45ad462b3395da4fa6e26177389d1d85f7763b48d6634ad9",
+        "after": "3642e8570adf1c8ab88a4f7e6f9dc8224f492bcf02154697b7d661af390fa13b",
+        "remove": [
+          "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+          "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+          "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "e6a3e3c53d6325ccbff584a207403d8dae1a849157ff03853de6fa35de0edae0",
+        "after": "3642e8570adf1c8ab88a4f7e6f9dc8224f492bcf02154697b7d661af390fa13b",
+        "remove": [
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "14ea8f17e1a930248115eb8ae2c494df2d6becb8bb03e89c6ae82238ef9bf191",
+        "after": "3642e8570adf1c8ab88a4f7e6f9dc8224f492bcf02154697b7d661af390fa13b",
+        "remove": [
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "e0e4f98817716bf219754a5e485cae0a1e33f285568e9d0dbde5987943d71cf5",
+        "after": "3642e8570adf1c8ab88a4f7e6f9dc8224f492bcf02154697b7d661af390fa13b",
+        "remove": [
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "9b2969632e4260e6e00350f71ff67e7df5b4f3283846bcd9e0e0f68e45d2f17b",
+        "after": "3642e8570adf1c8ab88a4f7e6f9dc8224f492bcf02154697b7d661af390fa13b",
+        "remove": [
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "c7c1b06ec50cd4f84f2f45fcdd822cfe5b522170d9f9baa2c5d4dd2d955782a4",
+        "after": "d99ae7ca26f245ab45140c8e0d443be81784396506a588db98ae3c6efcb8d53c",
+        "remove": [
+          "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+          "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+          "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "9d2f7ef8b9a2736f5f233d99b9df3929159c236229c3875f5c19a6c06844aae5",
+        "after": "d99ae7ca26f245ab45140c8e0d443be81784396506a588db98ae3c6efcb8d53c",
+        "remove": [
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "10b2ab63dae9989607ed0f6e3ceebd307bdcc4420ec71b0db87d5b341baf7cdf",
+        "after": "d99ae7ca26f245ab45140c8e0d443be81784396506a588db98ae3c6efcb8d53c",
+        "remove": [
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "d783deeb95cd0b4847255ca3c440721180e4af2c1c8cd7d27b76b55e8ecc9f8b",
+        "after": "d99ae7ca26f245ab45140c8e0d443be81784396506a588db98ae3c6efcb8d53c",
+        "remove": [
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "3ad6f23f19f3e87a24fd0feab8df21db92a9cc68a884ebfc19d8374a3a73b47b",
+        "after": "d99ae7ca26f245ab45140c8e0d443be81784396506a588db98ae3c6efcb8d53c",
+        "remove": [
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "cc1bc7a34a9c3c7f97aa0929de72deba5886fd46a5f697e0ca84c4a419e05cc7",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce",
+        "remove": [
+          "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+          "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+          "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "490652efc0c5c78e0e0f5941e33713cc9327e8739fe6e8f9a31e060f349ebec5",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce",
+        "remove": [
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "513309ddc43c482b2092535d0239cf74da175827bfc9f97d5e2974991970b30e",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce",
+        "remove": [
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "d113a6a91e3fc9ece91d534b7b9638007c54ad9e41e58dcd5c5c3e656dd3ed27",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce",
+        "remove": [
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "4d99574e30c1f29ca33a14d8fad04a2fd7ced4ca7a0a6425a39627c6f01087fd",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce",
+        "remove": [
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "b11d751a1d8b48a68a346f5b8a0d3b626eba7fa8f93c862636b6e5fd5367dea9",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce",
+        "remove": [
+          "meshes/actors/stalker_dolg/stalker_dolg_aztec.ogf",
+          "meshes/actors/stalker_merc/stalker_merc_aztec.ogf",
+          "meshes/actors/stalker_dolg/stalker_dolg_berill.ogf",
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "23fb3f81c591dd68b31d7764e267287622dc15aade6288921bde2a024e0508c7",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce",
+        "remove": [
+          "meshes/actors/stalker_freedom/stalker_freedom_12.ogf",
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "5edf137a958046043bf6501326a78931d5631a73152017714c64fd86c14d608d",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce",
+        "remove": [
+          "meshes/actors/stalker_neutral/stalker_neutral4a.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4.ogf",
+          "meshes/actors/stalker_renegade/stalker_renegade_4a.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "f385dad292aabcf16d2b1a65d40f233cab431d0062e2bdef41bddace22663db5",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce",
+        "remove": [
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exo.ogf",
+          "meshes/actors/stalker_ecologist/stalker_ecolog_exoseva.ogf",
+          "meshes/actors/stalker_ucheniy/stalker_nauchniy_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      },
+      {
+        "before": "b87198ad70005474bae29c6485f02501200887c24cfa54bbc33ec6445cd2e3a3",
+        "after": "f6509916ec9b4ef9774f15f2168c155cc9b056cdbac1d123b5f3c4e7d9f2ccce",
+        "remove": [
+          "meshes/actors/stalker_soldier/stalker_military_exo.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_9_proto.ogf",
+          "meshes/actors/stalker_soldier/stalker_soldier_exoseva.ogf"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "db/textures/textures_actors.db0",
+    "remove": [
+      "textures/act/act_att_gasmask_maska.dds",
+      "textures/act/act_b2_tech_face.dds",
+      "textures/act/act_b2_tech_face.thm",
+      "textures/act/act_b2_tech_face_bump#.dds",
+      "textures/act/act_b2_tech_face_bump#.thm",
+      "textures/act/act_b2_tech_face_bump.dds",
+      "textures/act/act_b2_tech_face_bump.thm",
+      "textures/act/act_bandit_tooth.dds",
+      "textures/act/act_bear.dds",
+      "textures/act/act_bf2_2.dds",
+      "textures/act/act_eye_mt.dds",
+      "textures/act/act_eyeball_fgn.dds",
+      "textures/act/act_face_10.dds",
+      "textures/act/act_face_10.thm",
+      "textures/act/act_face_10_bump#.dds",
+      "textures/act/act_face_10_bump#.thm",
+      "textures/act/act_face_10_bump.dds",
+      "textures/act/act_face_10_bump.thm",
+      "textures/act/act_face_26.dds",
+      "textures/act/act_face_26.thm",
+      "textures/act/act_face_26_bump#.dds",
+      "textures/act/act_face_26_bump#.thm",
+      "textures/act/act_face_26_bump.dds",
+      "textures/act/act_face_26_bump.thm",
+      "textures/act/act_face_fgn.dds",
+      "textures/act/act_face_fgn_bump.dds",
+      "textures/act/act_facss_1_08.dds",
+      "textures/act/act_facss_2_03.dds",
+      "textures/act/act_head_mt.dds",
+      "textures/act/act_jimmy_face.dds",
+      "textures/act/act_jimmy_face.thm",
+      "textures/act/act_jimmy_face_bump#.dds",
+      "textures/act/act_jimmy_face_bump#.thm",
+      "textures/act/act_jimmy_face_bump.dds",
+      "textures/act/act_jimmy_face_bump.thm",
+      "textures/act/act_jimmy_glaz.dds",
+      "textures/act/act_jimmy_glaz.thm",
+      "textures/act/act_maxim_face.dds",
+      "textures/act/act_merc_bears.dds",
+      "textures/act/act_mikluha.dds",
+      "textures/act/act_mikluha_heat.dds",
+      "textures/act/act_mutny_trader_face.dds",
+      "textures/act/act_mutny_trader_face.thm",
+      "textures/act/act_mutny_trader_face_bump#.dds",
+      "textures/act/act_mutny_trader_face_bump.dds",
+      "textures/act/act_mutny_trader_face_bump.thm",
+      "textures/act/act_part_1.dds",
+      "textures/act/act_part_1.thm",
+      "textures/act/act_sad_mad_face.dds",
+      "textures/act/act_soldier_head_new.dds",
+      "textures/act/act_soldier_head_new_bump#.dds",
+      "textures/act/act_soldier_head_new_bump.dds",
+      "textures/act/act_specnaglass.dds",
+      "textures/act/act_specnaz_glass_alpha.dds"
+    ],
+    "clean": [
+      "7752c7de7711017031c8dd1bdfe92aec72b19fb7b8ba42d806846764510eaf66"
+    ],
+    "variants": [
+      {
+        "before": "f6be15db88e40742bea8dc4de1f295a4fa8f08fd1aaeadbd848f61ae1150a5de",
+        "after": "a2b3bdde895b94385245e5fc5f3fd226780726f147cbd127d02f78b73b8ff212"
+      },
+      {
+        "before": "e0716b980320144fee2069a207577e08ea357b6006add5d8fb8f403ea50730e9",
+        "after": "a5ac78824cc0966ecefce3ef63193bc7bcbddf6bc577ace2c1c745b023557277"
+      }
+    ]
+  },
+  {
+    "path": "db/textures/textures_actors.db1",
+    "remove": [
+      "textures/act/act_stalker_fpecnaz.dds",
+      "textures/act/act_stalker_monolith_2a.dds",
+      "textures/act/act_stalker_nebo_0.dds",
+      "textures/act/act_stalker_nebo_0.thm",
+      "textures/act/act_stalker_nebo_0_bump#.dds",
+      "textures/act/act_stalker_nebo_0_bump.dds",
+      "textures/act/act_stalker_neutral_1e.dds",
+      "textures/act/act_stalker_neutral_1e.thm",
+      "textures/act/art/face_diff.dds",
+      "textures/act/art/hair_diff.dds",
+      "textures/act/enot/b_body.dds",
+      "textures/act/enot/b_face.dds",
+      "textures/act/eye/act_eye_ball.dds",
+      "textures/act/eye/act_eye_ball.thm",
+      "textures/act/face/act_face_furgon.dds",
+      "textures/act/hakimmodels/neutrals/neutral05/face.dds",
+      "textures/act/hakimmodels/neutrals/neutral05/gasmask01.dds",
+      "textures/act/hakimmodels/neutrals/neutral05/gasmask02.dds",
+      "textures/act/hakimmodels/neutrals/neutral05/kab.dds",
+      "textures/act/hakimmodels/neutrals/neutral05/pistolet.dds",
+      "textures/act/hakimmodels/neutrals/neutral06/balon.dds",
+      "textures/act/hakimmodels/neutrals/neutral06/face_dm.dds",
+      "textures/act/hakimmodels/neutrals/neutral06/gasmask01.dds",
+      "textures/act/hakimmodels/neutrals/neutral06/gasmask02.dds",
+      "textures/act/hakimmodels/neutrals/neutral06/kab.dds",
+      "textures/act/hakimmodels/neutrals/neutral06/obvesy.dds",
+      "textures/act/hakimmodels/neutrals/neutral06/obvesy01.dds",
+      "textures/act/hakimmodels/neutrals/neutral06/pistolet.dds",
+      "textures/act/headset.dds",
+      "textures/act/kaidanovskiy/act_kaidanovckii_eyel.dds",
+      "textures/act/kaidanovskiy/act_kaidanovckii_faces.dds",
+      "textures/act/kaidanovskiy/act_kaidanovckii_faces_3_n_2.dds",
+      "textures/act/kaidanovskiy/act_kaidanovckii_faces_3_v_3.dds",
+      "textures/act/kaidanovskiy/act_kaidanovckii_faces_j_4.dds",
+      "textures/act/kaidanovskiy/act_kaidanovckii_faces_p_5.dds",
+      "textures/act/metro/act_att_gasmask.dds",
+      "textures/act/metro/act_fashist_isg.dds",
+      "textures/act/metro/act_fashist_isg.thm",
+      "textures/act/metro/act_maska_leather.dds",
+      "textures/act/models_lostalpha/act_boots.dds",
+      "textures/act/models_lostalpha/eye_inform.dds",
+      "textures/act/models_lostalpha/eyes_inform.dds",
+      "textures/act/models_lostalpha/head_inform.dds",
+      "textures/act/models_lostalpha/rukzak.dds",
+      "textures/act/models_smertivopreki/rukz_z.dds",
+      "textures/act/npc_remeik/act_cap2.dds",
+      "textures/act/npc_remeik/act_eye_lightblue_cm.dds",
+      "textures/act/npc_remeik/act_face_black.dds",
+      "textures/act/npc_remeik/act_glaz_fed1.dds",
+      "textures/act/npc_remeik/act_kruger_face_camo.dds",
+      "textures/act/npc_remeik/act_kruger_hair.dds",
+      "textures/act/npc_remeik/act_medic_eye.dds",
+      "textures/act/npc_remeik/cod4_act_004.dds",
+      "textures/act/npc_remeik/cod4_act_eye_01.dds",
+      "textures/act/npc_remeik/cod4_act_w_16.dds",
+      "textures/act/npc_remeik/cod4_act_w_mask.dds",
+      "textures/act/npc_remeik/esc_face_kidala.dds",
+      "textures/act/npc_remeik/fase_head_kepa.dds",
+      "textures/act/npc_remeik/gear_bolt.dds",
+      "textures/act/npc_remeik/head_03_1.dds",
+      "textures/act/npc_remeik/kepa_head.dds",
+      "textures/act/npc_remeik/part_1.dds",
+      "textures/act/npc_remeik/rsa_01_etc_d.dds",
+      "textures/act/npc_remeik/rukz_b.dds",
+      "textures/act/oakleys.dds",
+      "textures/act/soldier/act_eye_lightblue_cm.dds",
+      "textures/act/variation npc/act_stalker_bandit1c.dds",
+      "textures/act/variation npc/act_stalker_mono_2.dds",
+      "textures/act/voen_1_krap_beret/act_stalker_nebo_3.dds",
+      "textures/act/voen_1_krap_beret/color_marine_body_1.dds",
+      "textures/act/voen_1_krap_beret/obvesy2.dds",
+      "textures/act/voen_1_krap_beret/obvesy2_bump.dds",
+      "textures/act/voen_1_krap_beret/russian_frontbags_col.dds",
+      "textures/act/voen_1_krap_beret/russian_frontbags_col_bump.dds",
+      "textures/act/voen_1_krap_beret/ryki.dds",
+      "textures/act/voen_1_krap_beret/tex_0037_1_1.dds",
+      "textures/act/voen_1_krap_beret/znak_beret_ua.dds",
+      "textures/act/vremenno/helmet_2.dds",
+      "textures/act/vremenno/pockets_r.dds",
+      "textures/act/witcher/act_kabura.dds",
+      "textures/act/witcher/act_obvesy_01.dds",
+      "textures/act/aztec_dolg/act_gasmask_m150.dds",
+      "textures/act/aztec_dolg/act_gp7wm_glass.dds",
+      "textures/act/aztec_dolg/act_head_balaclava.dds",
+      "textures/act/aztec_dolg/act_rus_eng_eye_d.dds",
+      "textures/act/aztec_dolg/act_stalker_mebo_5.dds",
+      "textures/act/aztec_dolg/act_stalker_nebo.dds",
+      "textures/act/aztec_dolg/act_stalker_nebo_5.dds"
+    ],
+    "clean": [
+      "dc37b357ccb4ac189b6651c1170378733205e52ab38457802e20c3544f4babfd"
+    ],
+    "variants": [
+      {
+        "before": "9444c748f5ce9e0b0955157f388c1cbda1bd3bc928949f76a8173f60b0602de4",
+        "after": "4129214ea1e3bd86c0b00a8d685bb0fdfde9f6d7ee0716dc93ea41312e8a4e10"
+      },
+      {
+        "before": "f996799ec4f150dd5d1861e36b85d6c7850a845826635fe128807986ff066ac9",
+        "after": "1ccf7220df089643be5f8ef71b85eed353fcffee1076f6486a29e44e1fe9e43c"
+      },
+      {
+        "before": "667f4e980a76efbf461b6285298c6b65e0f05433c930b0ea18509080fc7404fd",
+        "after": "31160aac679287b27c8cbe1d0a2ffc3c7151454c58a4e1e777cf6ed168ee174d"
+      }
+    ],
+    "incremental": [
+      {
+        "before": "96804c991234a22df8cfc8bfe2ef8ea99953863705214123edbac746fcb1f699",
+        "after": "4129214ea1e3bd86c0b00a8d685bb0fdfde9f6d7ee0716dc93ea41312e8a4e10",
+        "remove": [
+          "textures/act/aztec_dolg/act_gasmask_m150.dds",
+          "textures/act/aztec_dolg/act_gp7wm_glass.dds",
+          "textures/act/aztec_dolg/act_head_balaclava.dds",
+          "textures/act/aztec_dolg/act_rus_eng_eye_d.dds",
+          "textures/act/aztec_dolg/act_stalker_mebo_5.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo_5.dds"
+        ]
+      },
+      {
+        "before": "3dd5d4306c30b13c38ec0f6af1cde8e64d42ddd4312a1d7566dcb6ecae203f71",
+        "after": "1ccf7220df089643be5f8ef71b85eed353fcffee1076f6486a29e44e1fe9e43c",
+        "remove": [
+          "textures/act/aztec_dolg/act_gasmask_m150.dds",
+          "textures/act/aztec_dolg/act_gp7wm_glass.dds",
+          "textures/act/aztec_dolg/act_head_balaclava.dds",
+          "textures/act/aztec_dolg/act_rus_eng_eye_d.dds",
+          "textures/act/aztec_dolg/act_stalker_mebo_5.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo_5.dds"
+        ]
+      },
+      {
+        "before": "61e7b54d2188ef952d9ca879fb74f6dea2b02740442da80fdcb245ad4b714ed0",
+        "after": "31160aac679287b27c8cbe1d0a2ffc3c7151454c58a4e1e777cf6ed168ee174d",
+        "remove": [
+          "textures/act/aztec_dolg/act_gasmask_m150.dds",
+          "textures/act/aztec_dolg/act_gp7wm_glass.dds",
+          "textures/act/aztec_dolg/act_head_balaclava.dds",
+          "textures/act/aztec_dolg/act_rus_eng_eye_d.dds",
+          "textures/act/aztec_dolg/act_stalker_mebo_5.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo_5.dds"
+        ]
+      },
+      {
+        "before": "d0b99927a02619f7a395553b56ba090e3b39c408c6afd3d3c8141694a48c6ffd",
+        "after": "1efad433c789eca0e8a60ca74a066579942277dce7e53819a026d6090ea869df",
+        "remove": [
+          "textures/act/aztec_dolg/act_gasmask_m150.dds",
+          "textures/act/aztec_dolg/act_gp7wm_glass.dds",
+          "textures/act/aztec_dolg/act_head_balaclava.dds",
+          "textures/act/aztec_dolg/act_rus_eng_eye_d.dds",
+          "textures/act/aztec_dolg/act_stalker_mebo_5.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo.dds",
+          "textures/act/aztec_dolg/act_stalker_nebo_5.dds"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "db/meshes/meshes_dynamics.db0",
+    "remove": [
+      "meshes/dynamics/outfit/bandit_exo_outfit.ogf",
+      "meshes/dynamics/outfit/rn_exo_outfit.ogf",
+      "meshes/dynamics/outfit/ecolog_exo_outfit.ogf",
+      "meshes/dynamics/outfit/military_exo_outfit.ogf"
+    ],
+    "clean": [
+      "7ff53b7b5997288d4d259858e1a41680ec014ce4286914ba0045f4d2f163112f"
+    ],
+    "variants": [
+      {
+        "before": "12b06a1a7fedf07d2a3164055a07f4b24c8fa269144daa1d10c252ab223432e5",
+        "after": "adf29cb0c9253bacf0d97acf0bc15ae6a67ca4ce077cc77ab9dff2fccd023868"
+      }
+    ],
+    "incremental": [
+      {
+        "before": "62d6d92f18ed0e16d4af80f5876a8b285faca4987ecaf61616bbf30e21f1b5e2",
+        "after": "adf29cb0c9253bacf0d97acf0bc15ae6a67ca4ce077cc77ab9dff2fccd023868",
+        "remove": [
+          "meshes/dynamics/outfit/ecolog_exo_outfit.ogf",
+          "meshes/dynamics/outfit/military_exo_outfit.ogf"
+        ]
+      },
+      {
+        "before": "895d6c7f8e0b80dc2180ac1f4a6ccbc51f604ad874088d41e5f4b2a37eaff4fa",
+        "after": "adf29cb0c9253bacf0d97acf0bc15ae6a67ca4ce077cc77ab9dff2fccd023868",
+        "remove": [
+          "meshes/dynamics/outfit/military_exo_outfit.ogf"
+        ]
+      },
+      {
+        "before": "9dd46e37b956eeb633e1ad09a142429bdda2183e08754a37f49aaaa2213ef837",
+        "after": "adf29cb0c9253bacf0d97acf0bc15ae6a67ca4ce077cc77ab9dff2fccd023868",
+        "remove": [
+          "meshes/dynamics/outfit/ecolog_exo_outfit.ogf",
+          "meshes/dynamics/outfit/military_exo_outfit.ogf"
+        ]
+      },
+      {
+        "before": "d80f32f98003e9af7d607e5e8bad6717c918c0106c65447310b6c5bc46602f08",
+        "after": "adf29cb0c9253bacf0d97acf0bc15ae6a67ca4ce077cc77ab9dff2fccd023868",
+        "remove": [
+          "meshes/dynamics/outfit/military_exo_outfit.ogf"
+        ]
+      }
+    ]
+  }
+]

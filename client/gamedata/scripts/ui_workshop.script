@@ -1067,6 +1067,7 @@ end
 function UIWorkshopUpgrade:CollectUpgradekits()
 
 	local t = {}
+	if self.owner.dbg then t.yan_psi_screen = { [0] = 999 } end
 
 	-- Debug mode -> infinte tools
 	if self.owner.dbg then
@@ -1082,7 +1083,7 @@ function UIWorkshopUpgrade:CollectUpgradekits()
 		local sec = obj:section()
 		local legacy = sec:match("^upgr_[ow]_([123])_")
 		if legacy then sec = "upgr_kit_" .. legacy end
-		if IsItem("upgrade",sec) then
+		if sec == "yan_psi_screen" or IsItem("upgrade",sec) then
 			if (not t[sec]) then t[sec] = {} end
 
 			local uses = utils_item.get_item_remaining_uses(obj) or 1
@@ -1159,9 +1160,15 @@ function UIWorkshopUpgrade:Upgrade()
 					local id = self.upgr_tools_pick[section]
 					local kit = id and level.object_by_id(id)
 					if not self.owner.dbg and not (kit and kit:parent() and kit:parent():id()==db.actor:id()) then return end
-					obj:install_upgrade(section)
-					if not obj:has_upgrade(section) then return end
-					if kit then
+					if section == zone_exo_power.node and not self.owner.dbg then
+						local name = kit:name()
+						if not zone_exo_power.install(obj, kit) then return end
+						spent[id] = name
+					else
+						obj:install_upgrade(section)
+						if not obj:has_upgrade(section) then return end
+					end
+					if kit and section ~= zone_exo_power.node then
 						local name=kit:name()
 						if utils_item.discharge(kit)==0 then spent[id]=name end
 					end

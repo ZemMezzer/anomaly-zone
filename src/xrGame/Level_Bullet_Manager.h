@@ -31,6 +31,7 @@ struct SBullet
 			//.			u16			skipped_frame	: 1	;			//пропуск первой отрисовки
 			u16 aim_bullet : 1; //прицеленная пуля( вылетевшая первой после длительного молчания оружия (1-3 сек.))
 			u16 magnetic_beam : 1;
+			u16 fragment : 1;
 			//магнитный луч (нет отклонения после пробивания, не падает скорость после пробивания)
 		};
 
@@ -247,7 +248,7 @@ public:
 	               ALife::EHitType e_hit_type, float maximum_distance,
 	               const CCartridge& cartridge,
 	               float const air_resistance_factor,
-	               bool SendHit, bool AimBullet = false, int iShotNum = 0);
+	               bool SendHit, bool AimBullet = false, int iShotNum = 0, bool fragment = false);
 
 	void CommitEvents(); // @ the start of frame
 	void Render();

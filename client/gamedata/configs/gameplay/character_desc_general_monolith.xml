@@ -87,7 +87,7 @@
 #include "gameplay\profiles\character_desc_monolith_0.xml"
     <icon>ui_inGame2_monolit_2</icon>
     <snd_config>characters_voice\human\monolith_3\</snd_config><!-- 1 -->
-    <visual>actors\stalker_monolith\stalker_monolith_preacher</visual>
+    <visual>actors\stalker_monolith\stalker_monolith_2</visual>
 </specific_character>
     
 
@@ -187,7 +187,7 @@
 #include "gameplay\profiles\character_desc_monolith_1.xml"
     <icon>ui_inGame2_monolit_2</icon>
     <snd_config>characters_voice\human\monolith_3\</snd_config><!-- 1 -->
-    <visual>actors\stalker_monolith\stalker_monolith_preacher</visual>
+    <visual>actors\stalker_monolith\stalker_monolith_2</visual>
 </specific_character>
     
 
@@ -322,7 +322,7 @@
 #include "gameplay\profiles\character_desc_monolith_2.xml"
     <icon>ui_inGame2_monolit_2</icon>
     <snd_config>characters_voice\human\monolith_3\</snd_config><!-- 1 -->
-    <visual>actors\stalker_monolith\stalker_monolith_preacher</visual>
+    <visual>actors\stalker_monolith\stalker_monolith_2</visual>
 </specific_character>
     
 
@@ -394,7 +394,7 @@
 #include "gameplay\profiles\character_desc_monolith_3.xml"
     <icon>ui_inGame2_monolit_2</icon>
     <snd_config>characters_voice\human\monolith_3\</snd_config><!-- 1 -->
-    <visual>actors\stalker_monolith\stalker_monolith_preacher</visual>
+    <visual>actors\stalker_monolith\stalker_monolith_2</visual>
 </specific_character>
 
 <specific_character id="sim_default_monolith_3_default_10" team_default = "1">
@@ -486,7 +486,7 @@
     <icon>ui_inGame2_monolit_2</icon>
 	<terrain_sect>stalker_terrain</terrain_sect>
     <snd_config>characters_voice\human\monolith_3\</snd_config><!-- 1 --><!--2-->
-    <visual>actors\stalker_monolith\stalker_monolith_preacher</visual>
+    <visual>actors\stalker_monolith\stalker_monolith_2</visual>
 </specific_character>
 	
 <specific_character id="sim_default_monolith_4_default_11" team_default = "1">

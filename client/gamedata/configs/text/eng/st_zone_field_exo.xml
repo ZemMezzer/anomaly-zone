@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <string id="field_exo_outfit_name"><text>Makeshift exoskeleton</text></string>
+    <string id="field_exo_outfit_description"><text>Built in a workshop in the Zone. A local mechanic fitted a frame with industrial actuators to a heavy armoured suit. A chest-mounted gauge shows system pressure.</text></string>
+</string_table>

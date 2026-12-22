@@ -579,7 +579,7 @@ elements                = up_fifthc_exo_2, up_fifthd_exo_2
 elements                = up_fifthe_exo_2
 
 
-; Sealed exoskeletons use a dedicated medical branch.
+; Sealed exoskeletons: fragment protection.
 [up_sect_fourta_full_2]:up_sect_prop_bleed_1
 
 
@@ -588,8 +588,8 @@ elements                = up_fifthe_exo_2
 
 [up_sect_fourtd_full_2]
 cost = 24500
-value = 1
-health_restore_speed = 0.00015
+value = 20
+fragment_protection = 0.20
 inv_weight = 1
 
 
@@ -662,11 +662,11 @@ prereq_functor          = inventory_upgrades.prereq_functor_a
 prereq_tooltip_functor  = inventory_upgrades.prereq_tooltip_functor_a
 prereq_params           =
 
-property                = prop_restore_health
+property                = prop_zone_fragment
 
-name                    = st_zone_med
-description             = st_zone_med_desc
-icon                    = ui_inGame2_upgrade_outfit_health_1
+name                    = st_zone_fragment
+description             = st_zone_fragment_desc
+icon                    = ui_inGame2_upgrade_outfit_armour_3
 
 
 

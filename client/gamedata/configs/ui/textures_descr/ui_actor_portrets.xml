@@ -269,7 +269,6 @@
         <texture id="ui_inGame2_nebo_cs2" x="1980" y="108" width="165" height="108" />
         <texture id="ui_inGame2_wilka" x="2145" y="108" width="165" height="108" />
         <texture id="ui_inGame2_stalker_merc_gas" x="2310" y="108" width="165" height="108" />
-        <texture id="ui_inGame2_stalker_dolg_berill" x="2475" y="108" width="165" height="108" />
         <texture id="ui_inGame2_actor_merc" x="1815" y="108" width="165" height="108" />
         <texture id="ui_inGame2_actor_ecolog" x="1815" y="0" width="165" height="108" />
         <texture id="ui_inGame2_actor_army" x="1980" y="0" width="165" height="108" />

@@ -50,6 +50,9 @@ void CSE_Visual::set_visual(LPCSTR name, bool load)
 void CSE_Visual::visual_read(NET_Packet& tNetPacket, u16 version)
 {
 	tNetPacket.r_stringZ(visual_name);
+	// Spawn packets and saves may still name a retired actor mesh.
+	if (pSettings && visual_name.size() && pSettings->line_exist("az_retired_visuals", *visual_name))
+		set_visual(pSettings->r_string("az_retired_visuals", *visual_name), false);
 	if (version > 103)
 		flags.assign(tNetPacket.r_u8());
 }

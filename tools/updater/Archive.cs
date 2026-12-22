@@ -6,11 +6,12 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 namespace AnomalyZone {
-public class Variant { public string before, after; }
+public class Variant { public string before, after; public string[] remove; }
 public class Archive {
     public string path;
     public string[] remove, clean;
-    public Variant[] variants;
+    public Variant[] variants, incremental;
+    public IEnumerable<Variant> Supported() { return variants.Concat(incremental ?? new Variant[0]); }
 
     public static bool IsArchive(string path) {
         return Regex.IsMatch(path??"",@"\Adb/(sounds|textures|meshes|levels)/[a-zA-Z0-9_-]+\.db[0-9]+\z");
@@ -19,13 +20,14 @@ public class Archive {
     public void Validate() {
         if(!IsArchive(path) || remove==null || remove.Length==0 ||
            remove.Any(n=>String.IsNullOrEmpty(n) || n.Contains("..") || n.Contains("\\") || n.EndsWith("/")) ||
-           variants==null || variants.Length==0 || variants.Any(v=>v==null || !Hash(v.before) || !Hash(v.after) || v.before==v.after) ||
-           variants.Select(v=>v.before).Distinct().Count()!=variants.Length || clean==null || !clean.All(Hash))
+           variants==null || variants.Length==0 || Supported().Any(v=>v==null || !Hash(v.before) || !Hash(v.after) || v.before==v.after ||
+               (v.remove!=null && (v.remove.Length==0 || v.remove.Except(remove).Any()))) ||
+           Supported().Select(v=>v.before).Distinct().Count()!=Supported().Count() || clean==null || !clean.All(Hash))
             throw new InvalidDataException("Invalid archive rule: "+path);
     }
 
     // X-Ray chunks: optional metadata, payload, final directory. Never extract paths to disk.
-    public void Rebuild(string source,string dest) {
+    public void Rebuild(string source,string dest,Variant variant=null) {
         using(var input=new BinaryReader(File.OpenRead(source)))
         using(var output=new BinaryWriter(new FileStream(dest,FileMode.CreateNew,FileAccess.Write))) {
             var file=input.BaseStream;
@@ -46,7 +48,7 @@ public class Archive {
                 throw new InvalidDataException(path);
             byte[] table=input.ReadBytes(size);
             if(id!=1) table=new Lzhuf().Decode(table);
-            var missing=new HashSet<string>(remove,StringComparer.OrdinalIgnoreCase);
+            var missing=new HashSet<string>(variant!=null && variant.remove!=null ? variant.remove : remove,StringComparer.OrdinalIgnoreCase);
             var blocks=new SortedDictionary<uint,uint>();
             var records=new List<int>();
             for(int i=0;i<table.Length;) {

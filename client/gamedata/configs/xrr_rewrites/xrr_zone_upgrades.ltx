@@ -1,9 +1,23 @@
 [utils_item]
 from_1 = "local tool = upg_prop_tool[prop]"
-to_1 = "local tool = 'upgr_kit_^d'"
+to_1 = "local tool = element == zone_exo_power.node and 'yan_psi_screen' or 'upgr_kit_^d'"
 from_2 = "return upg_prop_tool[prop]"
 to_2 = "return 'upgr_kit_^d'"
 
 [ui_item]
 from_1 = "local part_type = upgr_o and str_tbl.upgr_o or str_tbl.upgr_w"
 to_1 = "local part_type = game.translate_string('st_zone_kit_category')"
+
+[ui_inventory]
+from_1 = "self.upx[ii].prereq = prereq"
+to_1 = "if info.section == zone_exo_power.node and not zone_exo_power.screen() then ret = 2 prereq = prereq .. ' ' .. game.translate_string('st_seva_required') end self.upx[ii].prereq = prereq"
+from_2 = "obj:install_upgrade(upgr_section)"
+to_2 = "if upgr_section ~= zone_exo_power.node then obj:install_upgrade(upgr_section) elseif not zone_exo_power.install(obj, zone_exo_power.screen()) then self.upx[ii].btn:SetCheck(false) self:RMode_EvaluateUpgrAll() return end"
+
+[utils_ui]
+from_1 = "function UICellItem:Add_ProgressBar(xml, obj, sec, clsid)"
+to_1 = "function UICellItem:Add_ProgressBar(xml, obj, sec, clsid) if self.exo_bar then self.exo_bar:Show(false) end"
+from_2 = "self.bar:Show(true)"
+to_2 = "self.bar:Show(true) zone_exo_power.show_bar(self, xml, obj, bar_list.power_progess_bar.def)"
+from_3 = "function UICellItem:Reset()"
+to_3 = "function UICellItem:Reset() if self.exo_bar then self.exo_bar:Show(false) end"

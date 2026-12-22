@@ -8,6 +8,9 @@ to_1 = "function kill_actor(actor, npc) if yan_psi_screen.blocks_emitter(npc) th
 from_1 = "temp_con[item:id()] = item:condition()"
 to_1 = "if item:section() == 'yan_psi_screen' then return end temp_con[item:id()] = item:condition()"
 
+from_2 = "if (con_d > con_b) then"
+to_2 = "if (con_d > con_b) then if sec_d == 'yan_psi_screen' then return end"
+
 ; Keep other traders from offering a second-hand unit.
 [utils_ui]
 from_1 = "local get_item_trade_status = utils_item.get_item_trade_status"
