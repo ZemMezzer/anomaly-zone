@@ -18,6 +18,7 @@
 #include "PHDestroyable.h"
 #include "actor.h"
 #include "Actor_Flags.h"
+#include "tracer_style.h"
 #include "customzone.h"
 #include "script_engine.h"
 #include "script_engine_space.h"
@@ -317,6 +318,14 @@ extern BOOL g_launcher_dynamic_range_mode;
 extern float g_launcher_dynamic_range_max;
 
 u32 g_dead_body_collision = 1;
+
+u32 g_tracer_style = 0;
+static xr_token tracer_style_tokens[] =
+{
+    { "standard", 0 },
+    { "simplified", 1 },
+    { nullptr, 0 }
+};
 
 extern int RESTRICTION_REBUILD_SMOOTH_FRAMES;
 
@@ -2919,6 +2928,7 @@ void CCC_RegisterCommands()
 	CMD4(CCC_Float, "g_recon_maxspeed", &recon_maxspeed, .1f, 20.f);
 
 	CMD3(CCC_Mask, "g_use_tracers", &psActorFlags, AF_USE_TRACERS);
+	CMD3(CCC_Token, "g_tracer_style", &g_tracer_style, tracer_style_tokens);
 	CMD3(CCC_Mask, "g_autopickup", &psActorFlags, AF_AUTOPICKUP);
 	CMD3(CCC_Mask, "g_dynamic_music", &psActorFlags, AF_DYNAMIC_MUSIC);
 	CMD1(CCC_MusicNext, "snd_music_next");

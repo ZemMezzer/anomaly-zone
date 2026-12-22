@@ -1,5 +1,9 @@
 #include "stdafx.h"
 #include "Tracer.h"
+#include "tracer_style.h"
+#include "Actor.h"
+#include "Weapon.h"
+#include "Inventory.h"
 #include "../xrEngine/render.h"
 
 #include "../Include/xrRender/UIShader.h"
@@ -112,6 +116,24 @@ IC void FillSprite_Line(const Fvector& pos, const Fvector& dir, const float widt
 	//pv->set         (b.x+pos.x,b.y+pos.y,b.z+pos.z, color, 1.f,0.5f);        pv++;
 }
 
+static bool looking_through_optic()
+{
+	auto* actor = Actor();
+	if (!actor || actor->cam_Active() != actor->cam_FirstEye())
+		return false;
+
+	auto* weapon = smart_cast<CWeapon*>(actor->inventory().ActiveItem());
+	if (!weapon || !weapon->IsZoomed() || weapon->IsRotatingToZoom())
+		return false;
+
+	// A picture-in-picture scope renders the magnified view separately.
+	// Never draw the extra tail over the unmagnified world around it.
+	if (Device.m_SecondViewport.IsSVPActive())
+		return Device.m_SecondViewport.IsSVPFrame() && weapon->IsSecondVPZoomPresent();
+
+	return weapon->IsTextureZoomActive();
+}
+
 void CTracer::Render(const Fvector& pos,
                      const Fvector& center,
                      const Fvector& dir,
@@ -127,11 +149,25 @@ void CTracer::Render(const Fvector& pos,
 
 		if (bActor)
 		{
-			float k_speed = speed / 1000.0f;
-			//			float f_distance	= Device.vCameraPosition.distance_to(pos);
-
-			FillSprite_Circle(pos, k_speed * width * m_circle_size_k, k_speed * width * m_circle_size_k,
-			                  m_aColors[colorID]);
+			// Looking along the shot collapses the line onto the scope reticle.
+			// Keep the head at the simulated position and draw the tail toward
+			// the bottom of the sight. Scale with projection to handle zoom.
+			const Fvector eyeToBullet = Fvector().sub(pos, Device.vCameraPosition);
+			const float depth = eyeToBullet.dotproduct(Device.vCameraDirection);
+			const float projection = _abs(Device.mProject._22);
+			const float radius = speed * 0.001f * width * (simplified_tracers() ? 1.25f : m_circle_size_k);
+			if (simplified_tracers() && looking_through_optic() && depth > 1.f && projection > EPS_L && length > EPS_L && width > 0.f &&
+			    m_tracer_length_k > 0.f && dir.dotproduct(eyeToBullet) > 0.9998f * eyeToBullet.magnitude())
+			{
+				const float halfHeight = depth / projection;
+				const float tail = _min(length * m_tracer_length_k, halfHeight * 0.085f);
+				const float head = _min(_max(radius, halfHeight * 0.009f), halfHeight * 0.018f);
+				const Fvector mid = Fvector().mad(pos, Device.vCameraTop, -tail * 0.5f);
+				FillSprite_Circle(pos, head, head, m_aColors[colorID]);
+				FillSprite_Line(mid, Device.vCameraTop, head * 0.55f, tail * 0.5f, m_aColors[colorID]);
+				return;
+			}
+			FillSprite_Circle(pos, radius, radius, m_aColors[colorID]);
 		}
 
 		FillSprite_Line(center, dir, width * .5f, length * .5f * m_tracer_length_k, m_aColors[colorID]);

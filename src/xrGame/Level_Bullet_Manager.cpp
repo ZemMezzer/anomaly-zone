@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "Level.h"
 #include "Level_Bullet_Manager.h"
+#include "tracer_style.h"
 #include "game_cl_base.h"
 #include "Actor.h"
 #include "gamepersistent.h"
@@ -98,7 +99,7 @@ void SBullet::Init(const Fvector& position,
 	flags.allow_tracer = !!cartridge.m_flags.test(CCartridge::cfTracer);
 
 	//Alundaio: Tracer for every 5th bullet
-	if (flags.allow_tracer && cartridge.m_4to1_tracer && iShotNum % 5 != 0)
+	if (flags.allow_tracer && cartridge.m_4to1_tracer && iShotNum % 5 != 0 && !simplified_tracers())
 		flags.allow_tracer = false;
 	//-Alundaio
 
@@ -1184,10 +1185,10 @@ void CBulletManager::Render()
 				continue;
 		}
 
-		if (length > m_fTracerLengthMax)
-			length = m_fTracerLengthMax;
+		const float maxLength = simplified_tracers() ? 4.5f : m_fTracerLengthMax;
+		length = _min(length, maxLength);
 
-		float width = m_fTracerWidth;
+		float width = simplified_tracers() ? 0.075f : m_fTracerWidth;
 		float dist2segSqr = SqrDistancePointToSegment(Device.vCameraPosition, bullet.bullet_pos, tracer);
 		//---------------------------------------------
 		float MaxDistSqr = 1.0f;
