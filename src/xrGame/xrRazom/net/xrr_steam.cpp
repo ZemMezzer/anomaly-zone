@@ -5,7 +5,7 @@
 
 void xrr_steam_init()
 {
-    xrr::transport::init();
+    CHECK_OR_EXIT(xrr::transport::init(), "Steam authorization required.");
 
     // A friend's "Join Game" launch passes "+connect <steam64>"; it is stashed
     // until the session machinery can connect.

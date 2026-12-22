@@ -29,7 +29,11 @@ CScriptIniFile::~CScriptIniFile()
 LPCSTR CScriptIniFile::update(LPCSTR file_name)
 {
 	string_path S1;
-	FS.update_path(S1, "$game_config$", file_name);
+	// Both the stock and patched Lua ini_file_ex wrappers open options by basename.
+	// Read legacy settings only until axr_main has saved the first user copy.
+	const bool userOptions = !_stricmp(file_name, "axr_options.ltx") &&
+		(FS.exist("$app_data_root$", file_name) || !FS.exist("$game_config$", file_name));
+	FS.update_path(S1, userOptions ? "$app_data_root$" : "$game_config$", file_name);
 	return (*shared_str(S1));
 }
 

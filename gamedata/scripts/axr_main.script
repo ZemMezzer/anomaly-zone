@@ -11,8 +11,13 @@
 	
 --]]
 
--- axr_options.ini
-config = ini_file_ex("axr_options.ltx",true)
+-- CScriptIniFile reads the user copy first, falling back to legacy settings.
+local options = "axr_options.ltx"
+config = ini_file_ex(options, true)
+config.fname = getFS():update_path("$app_data_root$", options)
+if not getFS():exist("$app_data_root$", options) and getFS():exist("$game_config$", options) then
+	config:save()
+end
 
 -- load default rspec when axr_options created first time
 if not (config:section_exist("temp")) then

@@ -351,6 +351,12 @@ void CBlender_BmmD::Compile(CBlender_Compile& C)
 		break;
 
 	case 3: // SSFX Low quality terrain
+#if RENDER == R_R4
+		if (!RImplementation.o.ssfx_terrain)
+			break;
+#else
+		break;
+#endif
 
 		if (z_prepass)
 		{

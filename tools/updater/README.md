@@ -1,24 +1,36 @@
 # Installing and updating anomaly-zone
 
-[Download AnomalyZone.Update.exe for Windows](https://github.com/ZemMezzer/anomaly-zone/releases/latest/download/AnomalyZone.Update.exe). This release requires Anomaly 1.5.3, Windows x64 with .NET Framework 4.8, the x64 Visual C++ runtime, an AVX-capable CPU and DX11. A separate xrRazom installation is unnecessary. Call of Pripyat alone lacks the required Anomaly archives.
+Use the launcher built from this branch on Windows x64 with .NET Framework 4.8, the x64 Visual C++ runtime, AVX and DX11. The new installer requires a published client manifest with `steamAppId 41700` and `dbLayout 2`.
 
-1. Close the game and place the updater beside fsgame.ltx, or select the root of an extracted Anomaly installation. Prefer a separate clean folder.
-2. Review the file list and click Установить. The first download is about 246 MiB. Allow extra disk space for staging and backups.
-3. Clear the shader cache using Anomaly Launcher when changing engine builds. Launch **bin/AnomalyDX11AVX.exe**. Other renderers are untouched. Use the same version on the host and peers.
+## First installation
 
-Replace the original 0.1.0 updater once to enable release discovery and support Steam files. Steam requires a running Steam client and access to Call of Pripyat. The engine falls back to standalone networking if Steam initialization fails.
+Follow the [Steam setup instructions](../../README.md#start-playing). The launcher looks for `AnomalyZone-Base-1.zip` beside the installer and in Downloads. You can also select it manually. The installer verifies every member against the embedded `base.json`, including file sizes and SHA-256 hashes. It rejects missing, duplicate and unexpected entries. It stages the installation in a separate directory and moves fsgame.ltx last.
+
+The frozen base contains 66 database files and nine support files. The engine reads 4,586 shared resources from classic Call of Pripyat. The base excludes another 551 discarded resources. Four project-specific configs come from zone_configs.db0. To rebuild the ZIP from an approved base directory run `python tools/updater/build_base.py ROOT AnomalyZone-Base-1.zip`. The builder rejects extra database files and mismatched hashes. Keep this ZIP separate from Git and client release packages.
+
+## Existing installations
+
+Use a fresh directory when switching from a development tree. Loose files take priority in X-Ray. When upgrading a tracked client, the updater can remove unchanged managed files from previous releases. Local edits and untracked files remain and can override database entries. Back up your saves before switching builds.
+
+Replace the original 0.1.0 updater once to enable release discovery and support Steam files. Steam requires a running Steam client and access to Call of Pripyat. Use the updater built from this branch for releases without steam_appid.txt. Older clients that require the DLL and ID file together reject the new manifest. Steam initialization and a license check are mandatory before loading game data.
+
+## Steam launcher
+
+Keep AnomalyZone.Update.exe in the mod root. Steam launch options for classic Call of Pripyat should contain <code>"D:\AnomalyZone\AnomalyZone.Update.exe" --launch %command%</code> with the actual updater path. Steam passes its original executable as the next argument. The original game can prompt for elevation. The mod uses its own directory and still verifies the Steam license.
+
+Run the updater without arguments in an empty mod folder to copy Steam launch options. The Steam launcher checks for compatible updates only on request. The auto-launch and intro preferences are in appdata/launcher.ini under the mod. Hold Shift while Steam starts the launcher to show the menu again.
 
 ## Recovery
 
-The first scan works without a version record. The utility checks for the base archives and cannot verify every file of the original game. It reads [client.json](https://github.com/ZemMezzer/anomaly-zone/releases/latest/download/client.json) directly from the latest stable GitHub release and checks SHA-256 hashes. It downloads release packages for engine changes and bulk content, or individual files from a pinned commit for small content changes. It verifies selected files before installation. The updater trusts this repository and HTTPS. The executable is unsigned.
+The first scan works without a version record. The utility checks for the base archives and cannot verify every file of the original game. It reads [client.json](https://github.com/ZemMezzer/anomaly-zone/releases/latest/download/client.json) directly from the latest stable GitHub release and checks SHA-256 hashes. It downloads only packages for changed binaries or databases. It verifies selected files before installation. The updater trusts this repository and HTTPS. The executable is unsigned.
 
 Local edits to listed files will be replaced after confirmation. Removed files are deleted only if they match the previous installation. Other files, appdata, axr_options.ltx and localization.ltx stay in place. Keep .anomaly-zone for cached downloads, backups and history. Choose Откатить to undo an installation or Восстановить after interruption. Rollback stops if managed files have since been edited. Backups accumulate over time.
 
-## Base archive cleanup
+## Database releases
 
-Replace older updater executables once to enable cleanup. The release manifest includes the cumulative rules in **archives.json**. Each rule lists exact virtual resource names and SHA-256 pairs for supported input and output archives. The updater rebuilds matched archives locally, checks the output digest before installation and includes originals in the same rollback journal as loose files. For previously cleaned archives, incremental variants list only the remaining removals. Older clients skip these variants until the updater itself is replaced. Unknown or missing archives are skipped. An empty rule list leaves all base archives untouched. Enable a removal only after the game stops referencing the resource. Allow extra disk space for staging and rollback backups.
+The repository retains editable source files. The release packer converts them to X-Ray archives alongside the base files. Scripts and configuration live in `db/configs`, animations and models in `db/meshes`, and level, sound and texture data in their respective directories. Shaders and miscellaneous files live directly under `db`. The `zone_` prefix sorts these after the stock archives. Reserve `db/addons` for user mods. Updates remove only unchanged project archives recorded by the previous layout. Each content ZIP transports one complete database. Scripts and configuration have separate archives. Stable filename buckets split large mesh and texture sets. The updater compares installed SHA-256 hashes and replaces changed databases with rollback support. User preferences and saves stay separate.
 
-When adding rules, include mappings from both stock and previously cleaned versions. Generate expected digests on verified copies and check retained entries before publication. The reader supports a metadata chunk, one payload and a final plain or LZHUF index. Shared payloads are copied once and the output directory uses plain chunk 1.
+If an original database changes, pass `--base-updates ROOT` to full.py with reviewed replacements under ROOT/db. Include the cumulative set on every subsequent release. Paths must match the frozen manifest. The standard CI job only builds project archives. Supply the approved directory to that job before publishing a base replacement. The updater rejects a release that silently drops a previously shipped base replacement.
 
 ## Building with Steam and direct IP
 
@@ -40,7 +52,7 @@ Use a full checkout including Optick. The isolated build script expects Visual S
 python tools/updater/full.py 0.1.1 _build/direct-ip/_build/_game/bin_dbg/AnomalyDX11AVX.exe C:/runtime/GameNetworkingSockets.dll
 ```
 
-Run from a clean repository root after committing game changes. Archive prior build directories before repeating a version. The packer uses committed files in gamedata, client/gamedata and flattened xrRazom/gamedata, in that order. Review the local manifest and test on a disposable installation. Keep published tags and their source commits available for incremental downloads. The tracked JSON snapshots are legacy metadata and do not control this updater.
+Run from a clean repository root after committing game changes. Archive prior build directories before repeating a version. The packer uses committed files in gamedata, client/gamedata and flattened xrRazom/gamedata, in that order. Review the local manifest and test on a disposable installation. Keep all content packages available on the release. The tracked JSON snapshots are legacy metadata and do not control this updater.
 
 ## Continuous integration
 
@@ -58,3 +70,9 @@ The Windows job always tests the updater and verifies every package. It reuses t
 When compiling, the job uses the checksum-pinned DLL in `3rd party/gns/bin/x64` and public GNS headers. The SDK 1.65 headers and import library stay in ignored paths. The job restores 16 encrypted repository secrets in one step and uses the v12 sockets interface shared with standalone GNS. Only the Windows redistributable DLL and project application ID are added to the runtime. No personal Steam login is used in CI.
 
 Download the artifact from the run summary within 14 days. It contains the updater, client.json, runtime and content archives, and SHA256SUMS. After the build succeeds, the release job uploads a draft, verifies every asset digest and publishes it as Latest. A failed upload leaves the previous stable release in place. Retry the failed job to resume a draft. The job refuses to replace conflicting assets or downgrade Latest.
+
+## Encrypted base
+
+The client tag workflow builds the updater here. Set AZ_RESOURCE_KEY in both the engine and private resources repository to the same 32 random bytes in Base64 or hex. Keep RELEASE_TOKEN exclusively in the private resources repository.
+
+Publish the resource set first. Pin the SHA-256 printed by the resources workflow in tools/updater/online.sha256. Get-OnlineBase.ps1 downloads the encrypted manifest from anomaly-zone-releases, authenticates it and checks the pin before compilation. A new base needs a new pin and installer build. Normal client updates use the existing client manifest. The key embedded in the executable is recoverable.

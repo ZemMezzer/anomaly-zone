@@ -10,11 +10,11 @@ A trip out of camp might start with a hunting contract and end with a choice. Se
 
 ## Start playing
 
-You'll need a clean copy of **Anomaly 1.5.3**, 64-bit Windows, DirectX 11, a CPU with AVX support, .NET Framework 4.8 and the x64 Visual C++ runtime. The updater installs the engine and co-op files. The base game is a separate download.
+This branch requires **S.T.A.L.K.E.R. Call of Pripyat** (classic, Steam 41700) with Russian language files, the separate cleaned resource pack `AnomalyZone-Base-1.zip` and Windows x64, DirectX 11, AVX, .NET Framework 4.8 and the x64 Visual C++ runtime. First installation requires a Steam-compatible client release from this branch.
 
-1. Close the game. Put [AnomalyZone.Update.exe](https://github.com/ZemMezzer/anomaly-zone/releases/latest/download/AnomalyZone.Update.exe) in the Anomaly folder that contains `fsgame.ltx`.
-2. Run the updater, review the changes and install. If you're switching engine builds, clear the shader cache in Anomaly Launcher.
-3. Launch **`bin\AnomalyDX11AVX.exe`**.
+1. Put AnomalyZone.Update.exe in a new empty mod folder outside the Steam installation. Run it once to copy the launch options.
+2. In Steam open **Properties → General → Launch Options** for the classic game. Save your previous options and paste the copied line. Click **Play**.
+3. Select `AnomalyZone-Base-1.zip` and install. Leave the archive compressed. The launcher checks the license, checks the resource hashes and installs the mod. Choose Anomaly Zone or the original game. Hold Shift during startup to override automatic mod launch. Restore your previous launch options to remove the launcher.
 4. Choose **Play** and **Start Expedition**. Set the world rules, then create a character or pick an existing one. To return later, select a saved expedition from the list.
 
 For co-op, everyone should install **the same release**. One player opens the expedition and hosts the session. Joining players choose their characters before entering the host's world. The host needs to stay in the game for the session to continue.
@@ -144,8 +144,8 @@ outside this repo, e.g. `C:\dev\GameNetworkingSockets`.
    | `build\bin\GameNetworkingSockets.dll` | `xrRazom\bin\` (gitignored) |
    | `build\src\GameNetworkingSockets.lib` | `3rd party\gns\lib\x64\` (tracked) |
 
-   Then update the SHA256 in `xrr_gns_version.h`, rebuild, and check that a
-   peer without Steam connects.
+   Then update the SHA256 in `xrr_gns_version.h`, rebuild, and check that an
+   unauthenticated launch is rejected before connecting.
 
 **Leave `3rd party\gns\include\steam\` alone.** It holds the full Steamworks
 SDK headers from `setup_steamworks.ps1`, not the GNS-only subset. The Steam

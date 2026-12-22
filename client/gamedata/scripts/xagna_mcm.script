@@ -83,8 +83,10 @@ function on_game_start()
     RegisterScriptCallback("on_option_change", apply_log_level)
     RegisterScriptCallback("on_option_change", apply_sampler)
     RegisterScriptCallback("on_option_change", apply_log_flush)
-    RegisterScriptCallback("mcm_option_restore_default", apply_log_level)
-    RegisterScriptCallback("mcm_option_restore_default", apply_sampler)
-    RegisterScriptCallback("mcm_option_restore_default", apply_log_flush)
+    if ui_mcm then
+        RegisterScriptCallback("mcm_option_restore_default", apply_log_level)
+        RegisterScriptCallback("mcm_option_restore_default", apply_sampler)
+        RegisterScriptCallback("mcm_option_restore_default", apply_log_flush)
+    end
     RegisterScriptCallback("actor_on_first_update", log_mcm_settings)
 end

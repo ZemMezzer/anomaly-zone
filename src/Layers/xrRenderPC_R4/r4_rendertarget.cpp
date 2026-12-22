@@ -685,7 +685,8 @@ CRenderTarget::CRenderTarget()
 
 	s_fakescope.create(b_fakescope, "r2\\fakescope"); //crookr
 
-	s_heatvision.create(b_heatvision, "r2\\heatvision"); //--DSR-- HeatVision
+	if (FS.exist("$game_shaders$", "r3\\heatvision.ps"))
+		s_heatvision.create(b_heatvision, "r2\\heatvision"); //--DSR-- HeatVision
 	s_lut.create(b_lut, "r2\\lut");
 	const s32 saved_skinning = Engine.External.GetSkinningMode();
 	for (s32 skinning = -1; skinning <= 4; ++skinning)
@@ -699,25 +700,39 @@ CRenderTarget::CRenderTarget()
 	// OCCLUSION
 	s_occq.create(b_occq, "r2\\occq");
 
-	// Screen Space Shaders Stuff
-	s_ssfx_fog_scattering.create(b_ssfx_fog_scattering, "ssfx_fog_scattering"); // SSS Fog Scattering
-	s_ssfx_motion_blur.create(b_ssfx_motion_blur, "ssfx_motion_blur"); // SSS Motion Blur
-	s_ssfx_taa.create(b_ssfx_taa, "ssfx_taa"); // SSS TAA
-	s_ssfx_rain.create(b_ssfx_rain, "ssfx_rain"); // SSS Rain
-	s_ssfx_bloom.create(b_ssfx_bloom, "ssfx_bloom"); // SSS Bloom
-	s_ssfx_bloom_lens.create(b_ssfx_bloom_lens, "ssfx_bloom_flares"); // SSS Bloom Lens flare
-	s_ssfx_bloom_downsample.create(b_ssfx_bloom_downsample, "ssfx_bloom_downsample"); // SSS Bloom
-	s_ssfx_bloom_upsample.create(b_ssfx_bloom_upsample, "ssfx_bloom_upsample"); // SSS Bloom
-	s_ssfx_sss_ext.create(b_ssfx_sss_ext, "ssfx_sss_ext"); // SSS Extended
-	s_ssfx_sss.create(b_ssfx_sss, "ssfx_sss"); // SSS
-	s_ssfx_ssr.create(b_ssfx_ssr, "ssfx_ssr"); // SSR
-	s_ssfx_volumetric_blur.create(b_ssfx_volumetric_blur, "ssfx_volumetric_blur"); // Volumetric Blur
-	
-	s_ssfx_water_ssr.create("ssfx_water_ssr"); // Water SSR
-	s_ssfx_water.create("ssfx_water"); // Water
-	s_ssfx_water_blur.create(b_ssfx_water_blur, "ssfx_water_blur"); // Water
-
-	s_ssfx_ao.create(b_ssfx_ao, "ssfx_ao"); // SSR
+	// Match creation to the feature gates used by the render phases.
+	if (RImplementation.o.ssfx_fog)
+		s_ssfx_fog_scattering.create(b_ssfx_fog_scattering, "ssfx_fog_scattering");
+	if (RImplementation.o.ssfx_motionblur)
+		s_ssfx_motion_blur.create(b_ssfx_motion_blur, "ssfx_motion_blur");
+	if (RImplementation.o.ssfx_taa)
+		s_ssfx_taa.create(b_ssfx_taa, "ssfx_taa");
+	if (RImplementation.o.ssfx_rain)
+		s_ssfx_rain.create(b_ssfx_rain, "ssfx_rain");
+	if (RImplementation.o.ssfx_bloom)
+	{
+		s_ssfx_bloom.create(b_ssfx_bloom, "ssfx_bloom");
+		s_ssfx_bloom_lens.create(b_ssfx_bloom_lens, "ssfx_bloom_flares");
+		s_ssfx_bloom_downsample.create(b_ssfx_bloom_downsample, "ssfx_bloom_downsample");
+		s_ssfx_bloom_upsample.create(b_ssfx_bloom_upsample, "ssfx_bloom_upsample");
+	}
+	if (RImplementation.o.ssfx_sss)
+	{
+		s_ssfx_sss_ext.create(b_ssfx_sss_ext, "ssfx_sss_ext");
+		s_ssfx_sss.create(b_ssfx_sss, "ssfx_sss");
+	}
+	if (RImplementation.o.ssfx_ssr)
+		s_ssfx_ssr.create(b_ssfx_ssr, "ssfx_ssr");
+	if (RImplementation.o.ssfx_volumetric)
+		s_ssfx_volumetric_blur.create(b_ssfx_volumetric_blur, "ssfx_volumetric_blur");
+	if (RImplementation.o.ssfx_water)
+	{
+		s_ssfx_water_ssr.create("ssfx_water_ssr");
+		s_ssfx_water.create("ssfx_water");
+		s_ssfx_water_blur.create(b_ssfx_water_blur, "ssfx_water_blur");
+	}
+	if (RImplementation.o.ssfx_ao || RImplementation.o.ssfx_il)
+		s_ssfx_ao.create(b_ssfx_ao, "ssfx_ao");
 
 	// SSS 23: Deprecated
 	/*string32 cskin_buffer;

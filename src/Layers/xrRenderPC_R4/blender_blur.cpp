@@ -251,6 +251,10 @@ CBlender_ssfx_ao::~CBlender_ssfx_ao()
 
 void CBlender_ssfx_ao::Compile(CBlender_Compile& C)
 {
+	// AO and indirect lighting share a blender but can be installed separately.
+	if (!(C.iElement < 3 ? RImplementation.o.ssfx_ao : RImplementation.o.ssfx_il))
+		return;
+
 	IBlender::Compile(C);
 
 	switch (C.iElement)

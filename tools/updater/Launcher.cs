@@ -1,0 +1,183 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows.Forms;
+
+namespace AnomalyZone {
+sealed class Launcher : Form {
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+    static readonly Color Gold=Color.FromArgb(232,184,99), Slate=Color.FromArgb(38,45,43);
+    readonly string root=AppDomain.CurrentDomain.BaseDirectory;
+    readonly string original, prefs;
+    readonly string[] args;
+    readonly CheckBox auto, skip;
+    readonly Panel main, settings;
+    Process child;
+
+    public Launcher(string[] command) {
+        args=command;
+        if(command.Length>1 && Path.IsPathRooted(command[1]) &&
+           String.Equals(Path.GetFileName(command[1]),"xrEngine.exe",StringComparison.OrdinalIgnoreCase)) {
+            var exe=Path.GetFullPath(command[1]);
+            var bin=Directory.GetParent(exe);
+            if(bin!=null && bin.Parent!=null && bin.Name.Equals("bin",StringComparison.OrdinalIgnoreCase)
+               && File.Exists(Path.Combine(bin.Parent.FullName,"Stalker-COP.exe"))) original=exe;
+        }
+        prefs=Path.Combine(root,"appdata","launcher.ini");
+        Text="Anomaly Zone";
+        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Font=new Font("Segoe UI",10);
+        AutoScaleMode=AutoScaleMode.Dpi;
+        AutoScaleDimensions=new SizeF(96,96);
+        BackColor=Color.FromArgb(19,24,23);
+        ForeColor=Color.FromArgb(235,236,225);
+        FormBorderStyle=FormBorderStyle.FixedSingle;
+        StartPosition=FormStartPosition.CenterScreen;
+        MaximizeBox=false;
+        ClientSize=new Size(550,474);
+        DoubleBuffered=true;
+        main=Page(); settings=Page(); settings.Visible=false;
+        ButtonAt(main,"Играть в Anomaly Zone",0,0,494,48,()=>StartGame(false),true);
+        ButtonAt(main,"Играть в оригинальный «Зов Припяти»",0,58,494,45,()=>StartGame(true));
+        ButtonAt(main,"Проверить обновления",0,115,237,40,()=>{
+            using(var window=new Window(root,true)) window.ShowDialog(this);
+        });
+        ButtonAt(main,"Настройки",247,115,137,40,()=>ShowSettings(true));
+        ButtonAt(main,"Выход",394,115,100,40,Close);
+        auto=Option(main,"Всегда запускать Anomaly Zone",173);
+        main.Controls.Add(new Label {Text="Удерживайте Shift при запуске в Steam, чтобы вернуть меню.",
+            ForeColor=Color.FromArgb(166,175,168),Font=new Font("Segoe UI",9),Bounds=new Rectangle(0,206,494,30)});
+        settings.Controls.Add(new Label {Text="Настройки запуска",Font=new Font("Segoe UI",15,FontStyle.Bold),
+            Bounds=new Rectangle(0,0,490,38)});
+        skip=Option(settings,"Пропускать заставки Anomaly Zone",47);
+        ButtonAt(settings,"Открыть сохранения",0,96,238,40,()=>OpenFolder("savedgames"));
+        ButtonAt(settings,"Открыть журналы",248,96,246,40,()=>OpenFolder("logs"));
+        ButtonAt(settings,"Назад",0,174,494,43,()=>ShowSettings(false),true);
+        try {
+            if(File.Exists(prefs)) foreach(var line in File.ReadAllLines(prefs)) {
+                if(line=="auto=1") auto.Checked=true;
+                if(line=="skip=1") skip.Checked=true;
+            }
+        } catch(Exception e) { Warn(e.Message); }
+        auto.CheckedChanged+=Save;
+        skip.CheckedChanged+=Save;
+        KeyPreview=true;
+        KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Escape) { if(settings.Visible) ShowSettings(false); else Close(); }};
+    }
+    void ShowSettings(bool show) {main.Visible=!show;settings.Visible=show;}
+    void OpenFolder(string folder) {
+        var path=Path.Combine(root,"appdata",folder);
+        Directory.CreateDirectory(path);
+        Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),"\""+path+"\"");
+    }
+    void Warn(string message) {MessageBox.Show(message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);}
+    void Save(object sender,EventArgs args) {
+        try {
+            Directory.CreateDirectory(Path.GetDirectoryName(prefs));
+            File.WriteAllLines(prefs,new[]{"auto="+(auto.Checked?"1":"0"),"skip="+(skip.Checked?"1":"0")});
+        } catch(Exception e) {
+            var option=(CheckBox)sender;
+            option.CheckedChanged-=Save; option.Checked=!option.Checked;option.CheckedChanged+=Save;
+            Warn(e.Message);
+        }
+    }
+    Panel Page() {
+        var page=new Panel {Bounds=new Rectangle(28,207,494,244)};
+        Controls.Add(page);return page;
+    }
+    CheckBox Option(Panel page,string text,int y) {
+        var option=new CheckBox {Text=text,Bounds=new Rectangle(0,y,490,29),Cursor=Cursors.Hand};
+        page.Controls.Add(option);return option;
+    }
+    void ButtonAt(Panel page,string text,int x,int y,int w,int h,Action action,bool primary=false) {
+        var b=new Button { Text=text,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand,
+            Font=new Font("Segoe UI",primary?12:10,primary?FontStyle.Bold:FontStyle.Regular),
+            Bounds=new Rectangle(x,y,w,h),BackColor=primary?Gold:Slate,ForeColor=primary?BackColor:ForeColor };
+        b.FlatAppearance.BorderSize=0;
+        b.Click+=(s,e)=>{try {action();}catch(Exception err){Warn(err.Message);}};
+        page.Controls.Add(b);
+    }
+    protected override void OnPaint(PaintEventArgs e) {
+        base.OnPaint(e);
+        var g=e.Graphics;
+        g.ScaleTransform(ClientSize.Width/550f,ClientSize.Height/474f);
+        g.SmoothingMode=SmoothingMode.AntiAlias;
+        using(var sky=new LinearGradientBrush(new Point(0,0),new Point(540,165),Color.FromArgb(28,37,37),Color.FromArgb(156,122,73)))
+            g.FillRectangle(sky,0,0,550,186);
+        using(var sun=new SolidBrush(Color.FromArgb(233,189,115))) g.FillEllipse(sun,389,42,77,77);
+        var r=new Random(41700);
+        for(int layer=0;layer<3;layer++) {
+            using(var wood=new SolidBrush(layer==2?BackColor:Color.FromArgb(90+layer*65,14,24,23))) {
+                for(int x=-20;x<580;x+=3) {
+                    int y=124+layer*21+(int)(10*Math.Sin(x*.019+layer))+r.Next(15);
+                    int h=r.Next(8,38);
+                    g.FillPolygon(wood,new[]{new Point(x,y-h),new Point(x-7,y+6),new Point(x+7,y+6)});
+                    g.FillRectangle(wood,x,y,4,188-y);
+                }
+            }
+        }
+        using(var p=new Pen(BackColor,1.6f)) {
+            for(int j=0;j<2;j++) {
+                int x=445+j*86,y=22+j*46;
+                g.DrawLines(p,new[]{new Point(x-16,164),new Point(x-3,y),new Point(x+3,y),new Point(x+16,164)});
+                for(int i=0;i<7-j*2;i++) {
+                    int a=y+18*i,w=3+i*2;
+                    g.DrawLine(p,x-w,a,x+w+2,a+18);g.DrawLine(p,x+w,a,x-w-2,a+18);
+                    if(i<3) {
+                        g.DrawLine(p,x-25,a+7,x+25,a+7);g.DrawLine(p,x-25,a+7,x,a);g.DrawLine(p,x+25,a+7,x,a);
+                        if(j==0) g.DrawBezier(p,x+25,a+7,x+50,a+52,x+67,a+58,x+86,a+53);
+                    }
+                }
+            }
+        }
+        using(var title=new Font("Segoe UI",29,FontStyle.Bold,GraphicsUnit.Pixel))
+        using(var label=new Font("Segoe UI",12,FontStyle.Bold,GraphicsUnit.Pixel))
+        using(var accent=new SolidBrush(Gold)) {
+            g.DrawString("S . T . A . L . K . E . R .",label,accent,26,45);
+            g.DrawString("ANOMALY ZONE",title,Brushes.WhiteSmoke,24,65);
+            g.FillRectangle(accent,29,119,60,3);
+        }
+    }
+    internal static string Quote(string s) {
+        var b=new StringBuilder("\""); int slashes=0;
+        foreach(char c in s) {
+            if(c=='\\') {slashes++;continue;}
+            b.Append('\\',c=='"'?2*slashes+1:slashes); b.Append(c);slashes=0;
+        }
+        return b.Append('\\',2*slashes).Append('"').ToString();
+    }
+    bool StartGame(bool vanilla) {
+        if(child!=null) return false;
+        try {
+            if(Environment.GetEnvironmentVariable("SteamAppId")!="41700" || original==null || !File.Exists(original))
+                throw new IOException("Откройте классический «Зов Припяти» в Steam. Проверьте наличие %command% в параметрах запуска.");
+            string exe=vanilla?original:Path.Combine(root,"bin","AnomalyDX11AVX.exe");
+            if(!File.Exists(exe)) throw new IOException("Файл игры не найден. Проверьте обновления.");
+            var line=new StringBuilder(!vanilla && skip.Checked?"-skiplogo -nointro ":"");
+            for(int i=2;i<args.Length;i++) line.Append(args[i].Length>0 && args[i].IndexOfAny(new[]{' ','\t','"'})<0 ? args[i] : Quote(args[i])).Append(' ');
+            var info=new ProcessStartInfo(exe,line.ToString()) {
+                WorkingDirectory=vanilla?Directory.GetParent(original).Parent.FullName:root,UseShellExecute=vanilla
+            };
+            child=Process.Start(info);
+            if(child==null) throw new IOException("Не удалось запустить игру.");
+            if(Visible) Close();
+            return true;
+        } catch(Exception e) {Warn(e.Message);return false;}
+    }
+    public static void Run(string[] command) {
+        bool shift=(GetAsyncKeyState(0x10)&0x8000)!=0;
+        using(var form=new Launcher(command)) {
+            if(!form.auto.Checked || shift || !form.StartGame(false)) Application.Run(form);
+            // Keep the Steam launch process alive for the entire game session.
+            if(form.child!=null) using(form.child) {
+                form.child.WaitForExit();
+                Environment.ExitCode=form.child.ExitCode;
+            }
+        }
+    }
+}
+}

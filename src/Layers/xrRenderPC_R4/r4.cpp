@@ -473,25 +473,39 @@ void CRender::create()
 		}
 	}
 
-	// Check if SSS shaders exist
+	// Enable an optional effect only when all of its pixel passes are installed.
+	const auto hasPixels = [](std::initializer_list<LPCSTR> names)
+	{
+		string_path file;
+		for (LPCSTR name : names)
+		{
+			xr_sprintf(file, "r3\\%s.ps", name);
+			if (!FS.exist("$game_shaders$", file))
+				return false;
+		}
+		return true;
+	};
 	string_path fn;
 	o.ssfx_core = FS.exist(fn, "$game_shaders$", "r3\\screenspace_common", ".h") ? 1 : 0;
-	o.ssfx_rain = FS.exist(fn, "$game_shaders$", "r3\\effects_rain_splash", ".ps") ? 1 : 0;
+	o.ssfx_rain = hasPixels({"effects_rain_splash", "ssfx_rain"});
 	o.ssfx_blood = FS.exist(fn, "$game_shaders$", "r3\\effects_wallmark_blood", ".ps") ? 1 : 0;
 	o.ssfx_branches = FS.exist(fn, "$game_shaders$", "r3\\deffer_tree_branch_aref_bump-hq", ".ps") ? 1 : 0;
 	o.ssfx_hud_raindrops = FS.exist(fn, "$game_shaders$", "r3\\deffer_base_hud_bump", ".ps") ? 1 : 0;
-	o.ssfx_ssr = FS.exist(fn, "$game_shaders$", "r3\\ssfx_ssr", ".ps") ? 1 : 0;
-	o.ssfx_terrain = FS.exist(fn, "$game_shaders$", "r3\\deffer_terrain_high_flat_d", ".ps") ? 1 : 0;
-	o.ssfx_volumetric = FS.exist(fn, "$game_shaders$", "r3\\ssfx_volumetric_blur", ".ps") ? 1 : 0;
-	o.ssfx_water = FS.exist(fn, "$game_shaders$", "r3\\ssfx_water", ".ps") ? 1 : 0;
-	o.ssfx_ao = FS.exist(fn, "$game_shaders$", "r3\\ssfx_ao", ".ps") ? 1 : 0;
-	o.ssfx_il = FS.exist(fn, "$game_shaders$", "r3\\ssfx_il", ".ps") ? 1 : 0;
-	o.ssfx_sss = FS.exist(fn, "$game_shaders$", "r3\\ssfx_sss", ".ps") ? 1 : 0;
-	o.ssfx_bloom = FS.exist(fn, "$game_shaders$", "r3\\ssfx_bloom", ".ps") ? 1 : 0;
-	o.ssfx_taa = FS.exist(fn, "$game_shaders$", "r3\\ssfx_taa", ".ps") ? 1 : 0;
-	o.ssfx_fog = FS.exist(fn, "$game_shaders$", "r3\\ssfx_fog_scattering", ".ps") ? 1 : 0;
-	o.ssfx_motionblur = FS.exist(fn, "$game_shaders$", "r3\\ssfx_motion_blur", ".ps") ? 1 : 0;
-	o.ssfx_motionvectors = FS.exist(fn, "$game_shaders$", "r3\\screenspace_mvectors", ".h") ? 1 : 0;
+	o.ssfx_ssr = hasPixels({"ssfx_ssr", "ssfx_ssr_blur", "ssfx_ssr_combine", "ssfx_ssr_noblur", "ssfx_ssr_gloss"});
+	o.ssfx_terrain = hasPixels({"deffer_terrain_high_flat_d", "deffer_terrain_low_flat"});
+	o.ssfx_volumetric = hasPixels({"ssfx_volumetric_blur", "ssfx_volumetric_combine"});
+	o.ssfx_water = hasPixels({"ssfx_water", "ssfx_water_blur", "ssfx_water_noblur", "ssfx_water_waves"});
+	o.ssfx_ao = hasPixels({"ssfx_ao", "ssfx_ao_blur"});
+	o.ssfx_il = hasPixels({"ssfx_il", "ssfx_il_blur"});
+	o.ssfx_sss = hasPixels({"ssfx_sss", "ssfx_sss_blur", "ssfx_sss_ext", "ssfx_sss_ext_combine"});
+	o.ssfx_bloom = hasPixels({"ssfx_bloom", "ssfx_bloom_combine", "ssfx_bloom_flares",
+		"ssfx_bloom_downsample", "ssfx_bloom_upsample"});
+	o.ssfx_taa = hasPixels({"ssfx_taa", "ssfx_taa_prepare", "ssfx_taa_sharp"});
+	o.ssfx_fog = hasPixels({"ssfx_fog_scattering", "ssfx_fog_scattering_blur"});
+	o.ssfx_motionblur = hasPixels({"ssfx_motion_blur"});
+	o.ssfx_motionvectors = FS.exist(fn, "$game_shaders$", "r3\\screenspace_mvectors", ".h")
+        && FS.exist(fn, "$game_shaders$", "r3\\ssfx_sky_mv", ".vs")
+        && FS.exist(fn, "$game_shaders$", "r3\\ssfx_sky_mv", ".ps");
 	o.ssfx_glass = FS.exist(fn, "$game_shaders$", "r3\\ssfx_glass", ".ps") ? 1 : 0; 
 
 	Msg("- Supports SSS UPDATE 23");

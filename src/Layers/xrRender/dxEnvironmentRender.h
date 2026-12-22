@@ -37,7 +37,9 @@ public:
 			break;
 
 		case 1:
-#if defined(USE_DX10) || defined(USE_DX11)
+#if RENDER == R_R4
+			if (!RImplementation.o.ssfx_motionvectors)
+				break;
 			C.r_Pass("ssfx_sky_mv", "ssfx_sky_mv", FALSE, TRUE, FALSE);
 			C.PassSET_ZB(FALSE, FALSE);
 			C.r_End();

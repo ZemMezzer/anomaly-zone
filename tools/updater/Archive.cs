@@ -49,6 +49,7 @@ public class Archive {
             byte[] table=input.ReadBytes(size);
             if(id!=1) table=new Lzhuf().Decode(table);
             var missing=new HashSet<string>(variant!=null && variant.remove!=null ? variant.remove : remove,StringComparer.OrdinalIgnoreCase);
+            var selected=new HashSet<string>(missing, StringComparer.OrdinalIgnoreCase);
             var blocks=new SortedDictionary<uint,uint>();
             var records=new List<int>();
             for(int i=0;i<table.Length;) {
@@ -56,7 +57,8 @@ public class Archive {
                 int next=i+BitConverter.ToUInt16(table,i)+2;
                 if(next<i+18 || next>table.Length) throw new InvalidDataException(path);
                 string name=Encoding.GetEncoding(1251).GetString(table,i+14,next-i-18).Replace('\\','/');
-                if(!missing.Remove(name)) {
+                if(selected.Contains(name)) missing.Remove(name);
+                else {
                     uint count=BitConverter.ToUInt32(table,i+6), offset=BitConverter.ToUInt32(table,next-4);
                     records.Add(i);
                     if(count!=0) {
@@ -64,11 +66,11 @@ public class Archive {
                         if(offset<start || (long)offset+count>end || (blocks.TryGetValue(offset,out prior) && prior!=count))
                             throw new InvalidDataException(path);
                         blocks[offset]=count;
-                    } else if(offset!=0) throw new InvalidDataException(path);
+                    } else if(offset!=0 && (offset<start || offset>end)) throw new InvalidDataException(path+" invalid empty block");
                 }
                 i=next;
             }
-            if(missing.Count!=0 || blocks.Count==0) throw new InvalidDataException(path);
+            if(missing.Count!=0 || blocks.Count==0) throw new InvalidDataException(path+" missing "+missing.Count+" blocks "+blocks.Count);
             // Several names may share one payload. Keep each referenced block once.
             output.Write(0); output.Write(checked((uint)blocks.Values.Sum(v=>(long)v)));
             var offsets=new Dictionary<uint,uint>{{0,0}};
@@ -91,7 +93,7 @@ public class Archive {
             foreach(int i in records) {
                 int len=BitConverter.ToUInt16(table,i)-2;
                 output.Write(table,i,len);
-                output.Write(offsets[BitConverter.ToUInt32(table,i+len)]);
+                output.Write(BitConverter.ToUInt32(table,i+6)==0 ? 0u : offsets[BitConverter.ToUInt32(table,i+len)]);
             }
         }
     }

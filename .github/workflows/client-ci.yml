@@ -3,6 +3,7 @@ run-name: DX11 AVX and updater · ${{ github.ref_name }} · ${{ github.run_numbe
 
 on:
   push:
+    branches: [feature/cop-integration]
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
 
@@ -18,7 +19,7 @@ jobs:
     name: Windows x64 / Steam and direct IP
     outputs:
       artifact: ${{ steps.artifact.outputs.artifact-id }}
-    if: github.event.created && !github.event.deleted
+    if: github.event_name == 'push' && !github.event.deleted
     runs-on: windows-2025
     timeout-minutes: 100
     defaults:
@@ -34,16 +35,25 @@ jobs:
           submodules: true
           persist-credentials: false
 
-      - name: Read package version from tag
+      - name: Select package version
         run: |
-          $version = $env:GITHUB_REF_NAME
+          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "0.0.$env:GITHUB_RUN_NUMBER" }
           if ($version -cnotmatch '\A(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}\z') {
             throw 'Expected a numeric major.minor.patch version'
           }
           "PACKAGE_VERSION=$version" >> $env:GITHUB_ENV
 
       - name: Compile updater and run transaction tests
-        run: ./tools/updater/Build.ps1 -Test
+        env:
+          AZ_RESOURCE_KEY: ${{ secrets.AZ_RESOURCE_KEY }}
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            ./tools/updater/Get-OnlineBase.ps1
+            ./tools/updater/Build.ps1 -Test -Online -OnlineManifest "$PWD/_build/online.json"
+          } else {
+            # Exercise key embedding before the first public resource release.
+            ./tools/updater/Build.ps1 -Test -Online
+          }
 
       - name: Check the latest release for matching engine inputs
         id: engine
@@ -112,6 +122,7 @@ jobs:
           } | Set-Content "$dest/SHA256SUMS" -Encoding ascii
 
       - name: Upload verified packages
+        if: github.ref_type == 'tag'
         id: artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -122,6 +133,7 @@ jobs:
           retention-days: 14
 
   publish:
+    if: github.ref_type == 'tag'
     name: Publish stable client
     needs: build
     runs-on: ubuntu-latest

@@ -276,9 +276,13 @@ void CRenderTarget::accum_spot(light* L)
 
 void CRenderTarget::accum_volumetric_lv(light* L)
 {
-	//LV: Point lights will be fixed later... I hope
-	if (L == nullptr)
+	if (!L)
 		return;
+	if (!s_combine->E[5]._get())
+	{
+		accum_volumetric(L);
+		return;
+	}
 
 	// [ SSS ] Fade through distance volumetric lights.
 	if (ps_ssfx_volumetric.x > 0)

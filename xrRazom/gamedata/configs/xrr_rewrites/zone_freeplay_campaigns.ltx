@@ -1,6 +1,6 @@
 [ui_mm_faction_select]
-from_1 = "local function on_game_load(binder)"
-to_1 = "local function on_game_load(binder) if axr_main.config then axr_main.config:w_value('character_creation','new_game_story_mode') end"
+from_1 = "function on_game_load(binder)"
+to_1 = "function on_game_load(binder) if axr_main.config then axr_main.config:w_value('character_creation','new_game_story_mode') end"
 from_2 = "self.ck_story:SetCheck(true) -- ON by default"
 to_2 = "self.ck_story:SetCheck(false) self.ck_story:Show(false) self.ck_story_cap:Show(false)"
 from_3 = "self.ck_story and self.ck_story:GetCheck() and true or nil"
@@ -11,5 +11,5 @@ from_1 = "for task_id,v in pairs(m_data.task_info) do"
 to_1 = "for id in pairs(m_data.task_info) do if not task_ini:section_exist(id) then m_data.task_info[id] = nil if m_data.task_objects then m_data.task_objects[id] = nil end end end for task_id,v in pairs(m_data.task_info) do"
 
 [info_portions]
-from_1 = "local function proceed()"
-to_1 = "local function proceed() do return end"
+from_1 = "function proceed()"
+to_1 = "function proceed() do return end"

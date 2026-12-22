@@ -38,6 +38,19 @@ class Tests {
     static void Main() {
         string root=Path.Combine(Path.GetTempPath(),"az-test-"+Guid.NewGuid().ToString("N"));
         string game=root+@"\gamedata\", state=root+@"\.anomaly-zone\";
+        var rules=Install.Rules();
+        Assert(rules.Length==75 && rules.Count(x=>x.path.StartsWith("db/"))==66);
+        Assert(rules.All(x=>x.sha256.Length==64 && x.size>0 && !Path.IsPathRooted(x.path) && !x.path.Contains("..")));
+        string stage=Path.Combine(root,"stage");
+        Directory.CreateDirectory(Path.Combine(stage,"db"));
+        File.WriteAllText(Path.Combine(stage,"fsgame.ltx"),"new");
+        File.WriteAllText(Path.Combine(root,"fsgame.ltx"),"old");
+        Reject(()=>Setup.Publish(stage,root));
+        Assert(Directory.Exists(Path.Combine(stage,"db")) && File.ReadAllText(Path.Combine(root,"fsgame.ltx"))=="old");
+        Reject(()=>Install.ExtractBase(Path.Combine(root,"fsgame.ltx"),stage,s=>{}));
+        File.Delete(Path.Combine(root,"fsgame.ltx"));
+        Setup.Publish(stage,root);
+        Assert(Directory.Exists(Path.Combine(root,"db")) && File.ReadAllText(Path.Combine(root,"fsgame.ltx"))=="new");
         Directory.CreateDirectory(game+"scripts");
         Directory.CreateDirectory(root+@"\db\configs");
         Directory.CreateDirectory(root+@"\db\levels");
@@ -72,6 +85,47 @@ class Tests {
         app.path=app.source="bin/steam_appid.txt";
         steam.pack=app.pack="runtime-01.zip";
         m.files=new[]{exe,dll,core,steam};
+        Assert(c.Check().changes.Length==1);
+        var scripts=Item("scripts","test");
+        scripts.path=scripts.source="db/configs/zone_scripts.db0";
+        var cfg=Item("cfg","test");
+        cfg.path=cfg.source="db/configs/zone_configs.db0";
+        var replacement=Item("base","updated");
+        replacement.path=replacement.source="db/configs/scripts.db0";
+        replacement.pack="content-02.zip";
+        var originalFetch=c.Fetch;
+        byte[] zipBytes;
+        using(var ms=new MemoryStream()) {
+            using(var z=new System.IO.Compression.ZipArchive(ms,System.IO.Compression.ZipArchiveMode.Create,true))
+            using(var writer=new StreamWriter(z.CreateEntry(replacement.path).Open(),new UTF8Encoding(false))) writer.Write("updated");
+            zipBytes=ms.ToArray();
+        }
+        Assert(!Directory.Exists(root+"/db/addons"));
+        File.WriteAllText(root+"/"+scripts.path,"test");
+        File.WriteAllText(root+"/"+cfg.path,"test");
+        Reject(()=>Install.Prepare(stage));
+        Install.Prepare(root);
+        Assert(!Directory.Exists(Path.Combine(root,"gamedata","configs")));
+        m.dbLayout=2;
+        m.files=new[]{exe,dll,scripts,cfg,replacement};
+        m.packs[replacement.pack]=zipBytes.Length;
+        c.Fetch=(url,max)=>url.EndsWith(replacement.pack)?zipBytes:originalFetch(url,max);
+        var updateDb=c.Check();
+        Assert(updateDb.bundles.SetEquals(new[]{replacement.pack}));
+        c.Apply(updateDb);
+        Assert(File.ReadAllText(root+"/"+replacement.path)=="updated" && c.Check().changes.Length==0);
+        c.Undo();
+        Assert(File.ReadAllText(root+"/"+replacement.path)=="");
+        var addon=Item("addon","test");
+        addon.path=addon.source="db/addons/az_scripts.db0";
+        m.files=new[]{exe,dll,scripts,cfg,addon};
+        Reject(()=>c.Check());
+        m.files=new[]{exe,dll,scripts,cfg,core};
+        Reject(()=>c.Check());
+        m.dbLayout=0;
+        m.packs.Remove(replacement.pack);
+        c.Fetch=originalFetch;
+        m.files=new[]{exe,dll,core,app};
         Reject(()=>c.Check());
         m.files=new[]{exe,dll,core,steam,app};
         Assert(c.Check().changes.Length==2);

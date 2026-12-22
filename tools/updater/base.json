@@ -1,0 +1,377 @@
+[
+  {
+    "path": "bin/alsoft.ini",
+    "size": 20127,
+    "sha256": "3a9b04d2da63dd80877319754df9ad6b52a2ff6f84d1ed3cc049eb2b7a6e0341"
+  },
+  {
+    "path": "bin/discord_game_sdk.dll",
+    "size": 3876152,
+    "sha256": "fcf6a965fa6e85d816fd0d128619dd62f0fd11b0f2f2169a8c861ef60f336e67"
+  },
+  {
+    "path": "bin/icudt65.dll",
+    "size": 27980288,
+    "sha256": "40cbf615b25a4275fbea640bc05aef8086385e2794afe3c57aaed9077481ca1b"
+  },
+  {
+    "path": "bin/icuuc65.dll",
+    "size": 1890816,
+    "sha256": "0e3bfa71eec8d4419ab15e828d222b98046a8310e5bb85141571493318016dbb"
+  },
+  {
+    "path": "bin/soft_oal.dll",
+    "size": 998912,
+    "sha256": "14256d3228dfa3af57011c723da1768575e013d126c5ef5c428ecaee1079e836"
+  },
+  {
+    "path": "bin/tbb.dll",
+    "size": 391040,
+    "sha256": "325f009b65cb1af24fb0a31753712989ee6e836b9ba0f5185fda3eaad0ab5a5f"
+  },
+  {
+    "path": "db/configs/configs.db0",
+    "size": 6287353,
+    "sha256": "d561e7e99009a49523b2069dada0a00a6d84e7e7b804ddf7f6c561e7adb94e30"
+  },
+  {
+    "path": "db/configs/scripts.db0",
+    "size": 1662268,
+    "sha256": "e42cc0536d084652eed299b7914cddd3f3ff5978bc8d67ebef59e750e9759d09"
+  },
+  {
+    "path": "db/configs/spawns.db0",
+    "size": 17406321,
+    "sha256": "e15e90d55bc3c968ba7996ea3ab28f3e923242672acfa69df54ca2aa1036f167"
+  },
+  {
+    "path": "db/files.db0",
+    "size": 389176,
+    "sha256": "0b4648a374726e68b70d3298ff7c33460d293350c2e965221c48ac00fe14a963"
+  },
+  {
+    "path": "db/levels/level_jupiter.db0",
+    "size": 393148858,
+    "sha256": "367d7f9b6ad839865760170c68868030b7b0bec14db96af66a71db665d433908"
+  },
+  {
+    "path": "db/levels/level_jupiter_underground.db0",
+    "size": 64024497,
+    "sha256": "7753584aff27016cf390ed8f0e644603c9a8ef9c695713d72e3c064a7b3f084a"
+  },
+  {
+    "path": "db/levels/level_k00_marsh.db0",
+    "size": 332049798,
+    "sha256": "3d63465230a13011e26b608d00a93c54b21f981823d09fe5936ef753e0229369"
+  },
+  {
+    "path": "db/levels/level_k01_darkscape.db0",
+    "size": 171999551,
+    "sha256": "c395e667cc0791f0adfc5a8089adc412cf48fa8d54f13ac6f7443947f9a8e932"
+  },
+  {
+    "path": "db/levels/level_k02_trucks_cemetery.db0",
+    "size": 376391954,
+    "sha256": "ad0a8b40bf79a72bd38a1719c8e3af14a9ef3736dfd6f4a12561280dac95712c"
+  },
+  {
+    "path": "db/levels/level_l01_escape.db0",
+    "size": 295730493,
+    "sha256": "9a93beb69091a68ddc190b37158f0c1c5cb52d4e92fe679df229426e835df316"
+  },
+  {
+    "path": "db/levels/level_l02_garbage.db0",
+    "size": 220411030,
+    "sha256": "f052263dde95f56c17d47db0db08ee8756d02c5b9f2c0c20f34abca68cfce52f"
+  },
+  {
+    "path": "db/levels/level_l03_agroprom.db0",
+    "size": 249862144,
+    "sha256": "cc700d949b028f636d3c6b63c60057011cbfaffdca6fb67bf79ef6844441ab98"
+  },
+  {
+    "path": "db/levels/level_l03u_agr_underground.db0",
+    "size": 110766688,
+    "sha256": "ba4b08ac366953d3e2eb3d951dbffe961392172087631eabf53a04ce93e3a199"
+  },
+  {
+    "path": "db/levels/level_l04_darkvalley.db0",
+    "size": 335378504,
+    "sha256": "9a8f300c52d8cab4b0e6e52cb03de383910ff44db7bf27a0f2261d0296f8338f"
+  },
+  {
+    "path": "db/levels/level_l04u_labx18.db0",
+    "size": 61116596,
+    "sha256": "abda82cd1ed286205af107c17ffb78cce92640b2ac939004e5bfa2bfc48d5e9c"
+  },
+  {
+    "path": "db/levels/level_l05_bar.db0",
+    "size": 215019282,
+    "sha256": "c40488363b5adaf087f62e98b8c21652bc386a7b078b26f8ab2092a9bca6be7f"
+  },
+  {
+    "path": "db/levels/level_l06_rostok.db0",
+    "size": 180603017,
+    "sha256": "19fa0d2f134dcac883416148a6b5062c825c3275c063e4351302e05ee96e6f67"
+  },
+  {
+    "path": "db/levels/level_l07_military.db0",
+    "size": 288550402,
+    "sha256": "1a4a88fb26002e9f3a2a5e44d2c5b42734f738a939e02c270b82df3d19f61908"
+  },
+  {
+    "path": "db/levels/level_l08_yantar.db0",
+    "size": 190028662,
+    "sha256": "0697cee0307ec39f66c30e75959856d3f531acd224983a5c2db348a93fa1a6a5"
+  },
+  {
+    "path": "db/levels/level_l08u_brainlab.db0",
+    "size": 50297830,
+    "sha256": "814eac8b7ea1700b1ede1c4d772a55e8784cf9e555f393ff70244583d9f204cf"
+  },
+  {
+    "path": "db/levels/level_l09_deadcity.db0",
+    "size": 224399959,
+    "sha256": "773aeda3cd614d9988723c67ac0d918f6f381c1a5072d73de04ac2c2e89210b0"
+  },
+  {
+    "path": "db/levels/level_l10_limansk.db0",
+    "size": 229729833,
+    "sha256": "d367b259c89c74c5cdeadd3a0f9861ac7424f254ba22a2cefacd31817e173600"
+  },
+  {
+    "path": "db/levels/level_l10_radar.db0",
+    "size": 229228761,
+    "sha256": "415557d911cef266440eabc2a854ef0262cc985a6b65feb2b631e4b47ad0817c"
+  },
+  {
+    "path": "db/levels/level_l10_red_forest.db0",
+    "size": 169327434,
+    "sha256": "faa03c57f8b30bc9257baaa9ec587556124f379d8f88ff84ca92722ec0d51602"
+  },
+  {
+    "path": "db/levels/level_l10u_bunker.db0",
+    "size": 81461341,
+    "sha256": "4691beb8684834170ef5aceb68bc53820cac09685c6752c895dc5a965d5d5135"
+  },
+  {
+    "path": "db/levels/level_l11_hospital.db0",
+    "size": 52178368,
+    "sha256": "75eb9a639ddd8dc1e076fb7b5ccb3b740501c50c166f1d5b1774d7f81e5fe682"
+  },
+  {
+    "path": "db/levels/level_l11_pripyat.db0",
+    "size": 305606337,
+    "sha256": "7e63de90f82de7443e08d82f9efa8aafd8f3214040b599731fb15af5cd24e260"
+  },
+  {
+    "path": "db/levels/level_l12_stancia.db0",
+    "size": 237300894,
+    "sha256": "4f87b00aac24df7da21e2d85c5af1a8379c460606fc44162573b4b8d01ec0e72"
+  },
+  {
+    "path": "db/levels/level_l12_stancia_2.db0",
+    "size": 364282852,
+    "sha256": "4e7a8565261d636e7ce49f14e99237210121a2e6def71e80b2b9eeb8b1a4e9d3"
+  },
+  {
+    "path": "db/levels/level_l12u_control_monolith.db0",
+    "size": 43363947,
+    "sha256": "03ba104653a97d4351d416c7db9566a9f013cbf7e8d3aea3c93bd99ca93a7938"
+  },
+  {
+    "path": "db/levels/level_l12u_sarcofag.db0",
+    "size": 118121868,
+    "sha256": "ebd4a481006b40e4494b1d66f7f2d3bbd9a03611bddea9cf9a9871f3072e4a75"
+  },
+  {
+    "path": "db/levels/level_l13_generators.db0",
+    "size": 344962236,
+    "sha256": "b4f58b6641324275100a27284895d000e04bf3659bdf5461caf1ef32d93fa1ed"
+  },
+  {
+    "path": "db/levels/level_l13u_warlab.db0",
+    "size": 94203759,
+    "sha256": "03c68acb6e5d3a375a337c0debf3521f7956c582204b1044bb2548300bc202d2"
+  },
+  {
+    "path": "db/levels/level_labx8.db0",
+    "size": 80816,
+    "sha256": "97b4ee50f2807aeb1e6c906af50508d60aa2ca091093bad6bd94e056413892b8"
+  },
+  {
+    "path": "db/levels/level_pripyat.db0",
+    "size": 497251990,
+    "sha256": "ae04246a4fbc748546aa231851aa7036fcfd066987b22605ee206bc07aafac3f"
+  },
+  {
+    "path": "db/levels/level_y04_pole.db0",
+    "size": 141332401,
+    "sha256": "3adc47e07c494bea0acb2ea951369bad93a57a0d9d35cd50c53d1950237f4dc0"
+  },
+  {
+    "path": "db/levels/level_zaton.db0",
+    "size": 372409577,
+    "sha256": "9c9df8eb653a084a6f7157545dd78f613aea9b740a1bdda2c03fbe83e6d860ba"
+  },
+  {
+    "path": "db/levels/levels.db0",
+    "size": 2120877,
+    "sha256": "c6bc4c57f18a34ebc5fd0b6b46ca485469e810b821609369ab1d5b4a0c07aba8"
+  },
+  {
+    "path": "db/meshes/anims.db0",
+    "size": 276681,
+    "sha256": "1c09edcee58bad0fd5d7fa267f50a30ed3fe4e5301ed40bb8e624d025f6ad555"
+  },
+  {
+    "path": "db/meshes/meshes.db0",
+    "size": 86256800,
+    "sha256": "c5abf005e301e09c282fab450808e75bed596ebf00e1f16384f91e213417d12a"
+  },
+  {
+    "path": "db/meshes/meshes_actors.db0",
+    "size": 374025347,
+    "sha256": "3b5c75235ced1338e8f3a70150ebef27f37069458d721376d29fd13534a21037"
+  },
+  {
+    "path": "db/meshes/meshes_dynamics.db0",
+    "size": 424956346,
+    "sha256": "c7f096e9824ce77b192ac76d5598f447612ea291fe0b03347a58440a19cd7efb"
+  },
+  {
+    "path": "db/meshes/meshes_weapons.db0",
+    "size": 462575032,
+    "sha256": "ee391fdcb417f5ac00ba6f9cb12e36943fd656e6655065adf623d638e539e331"
+  },
+  {
+    "path": "db/shaders.db0",
+    "size": 678886,
+    "sha256": "41c84e69c836fad639a5d44962ec2f0c225119831dab2451a8d43468fa350e1a"
+  },
+  {
+    "path": "db/sounds/sounds.db0",
+    "size": 187405740,
+    "sha256": "30d52b32693cd50ebbe0b4b099380887aaf1b554d0fe0115350f1896a16b0708"
+  },
+  {
+    "path": "db/sounds/sounds_ambient.db0",
+    "size": 120753065,
+    "sha256": "b8705a47a342bae1c4fb3649bef6cf86610d8c4b4c3a7f8381cfc2a293fbce71"
+  },
+  {
+    "path": "db/sounds/sounds_music.db0",
+    "size": 395224931,
+    "sha256": "8d3c0a7bbe009883a4473bf2c9dc130eb2af68ff8aa9b04f6aeba182c0d8d1af"
+  },
+  {
+    "path": "db/sounds/sounds_voices.db0",
+    "size": 309351699,
+    "sha256": "405958762c27d7955c427247ada11caa0031d55e6357ab6d85045a1e5b9eac22"
+  },
+  {
+    "path": "db/textures/textures.db0",
+    "size": 536322548,
+    "sha256": "b54fce1de219733f913994b9309ec124649c891ad243d46d2f4a4a979c1df2c7"
+  },
+  {
+    "path": "db/textures/textures.db1",
+    "size": 537225405,
+    "sha256": "474d10841d7afd9037c17264967a30c3fe9777d0ca904034f28fa25b906a1f15"
+  },
+  {
+    "path": "db/textures/textures.db2",
+    "size": 535965506,
+    "sha256": "2140bc341572663c9cd45aaf32c9a65ff585eaa13eca2f0ecbb15c402380d1ce"
+  },
+  {
+    "path": "db/textures/textures.db3",
+    "size": 529404108,
+    "sha256": "ff8e0913658c8d111f4c3735ba1c4676b0e6fbcc73463a5460ab6d31a35b8a93"
+  },
+  {
+    "path": "db/textures/textures.db4",
+    "size": 420133909,
+    "sha256": "f627f554031cb83b04a15f96595a650d5d00c2a42f6c2f290fe930745afc2862"
+  },
+  {
+    "path": "db/textures/textures_actors.db0",
+    "size": 440149254,
+    "sha256": "6899c1248851cf156bc21a27c517058e33e2b7541de673a88b641b2ec1953aff"
+  },
+  {
+    "path": "db/textures/textures_actors.db1",
+    "size": 331044368,
+    "sha256": "11a6f46803a378a6f7f323436583bbbe67f5ccabdfd4ef1c90d1e8bae9a92255"
+  },
+  {
+    "path": "db/textures/textures_concrete.db0",
+    "size": 536983685,
+    "sha256": "11b65d05e785ed84073c3a8bf373df3f876764bfe21d56a7ded36207b1d089fa"
+  },
+  {
+    "path": "db/textures/textures_concrete.db1",
+    "size": 38355281,
+    "sha256": "c9092f2303317d787f39181c6ca1df0190094c00d6ec162760ded4d2eabdc1e4"
+  },
+  {
+    "path": "db/textures/textures_detail.db0",
+    "size": 513307022,
+    "sha256": "8197576544839f38acb6c8197a20786dac17f5e92f66d3883a5729f0513491db"
+  },
+  {
+    "path": "db/textures/textures_metal.db0",
+    "size": 537391909,
+    "sha256": "d7398f4f03db99d89b6d43d7285159a9d54a83a80e4734359bd382b6d6da5a69"
+  },
+  {
+    "path": "db/textures/textures_metal.db1",
+    "size": 104162906,
+    "sha256": "dda4b8a3bc9152b9136d65ef0e78da55e2cffea072775f49d7bf1b1b6200b14e"
+  },
+  {
+    "path": "db/textures/textures_sky.db0",
+    "size": 287927348,
+    "sha256": "bb4e59bc531b7c17133fed22d764af259d5c0a9a609abca2f77af8c5dbce5710"
+  },
+  {
+    "path": "db/textures/textures_stone.db0",
+    "size": 478670177,
+    "sha256": "b3fc03d92004cc1c6ac08ce9bf9e27ccde823263b771b742bcdbcf4cf08067e7"
+  },
+  {
+    "path": "db/textures/textures_ui.db0",
+    "size": 54566268,
+    "sha256": "b716982d9f54e76f56d18050200bd694466f16ab56e03dccb494fddbc477ce02"
+  },
+  {
+    "path": "db/textures/textures_weapons.db0",
+    "size": 537086862,
+    "sha256": "b16eb7355c283e74a67437b905e1be207643a056ab7cebdf3320566e42bcf43c"
+  },
+  {
+    "path": "db/textures/textures_weapons.db1",
+    "size": 539409018,
+    "sha256": "1b69a88d15da0e0a972c4bc2c7455ce77bcf943d75b5ca9e7a8d1ade5040faaa"
+  },
+  {
+    "path": "db/textures/textures_weapons.db2",
+    "size": 285666626,
+    "sha256": "c0c2a743f54b54b1decbb2c90533c56341bfee0f0cc271960c127e4ca4031761"
+  },
+  {
+    "path": "default-44100.mhr",
+    "size": 80354,
+    "sha256": "2f4fac6d172a3cb68ebb63f325caa3b193df3c5330cbf10998a1cd70842621b2"
+  },
+  {
+    "path": "default-48000.mhr",
+    "size": 80354,
+    "sha256": "3dcc7b744a666cfd72212d490eb377121b3a69b071bd19fe7f5ddb14786f40c9"
+  },
+  {
+    "path": "fsgame.ltx",
+    "size": 2602,
+    "sha256": "6ad36594a36076efa16545278ecb540ede7ae1eece1942d450a5431ba4d5fa30"
+  }
+]

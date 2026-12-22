@@ -71,58 +71,7 @@ namespace
         }
     }
 
-    pcstr steam_init_result_name(ESteamAPIInitResult result)
-    {
-        switch (result)
-        {
-            case k_ESteamAPIInitResult_OK:              return "OK";
-            case k_ESteamAPIInitResult_FailedGeneric:   return "FailedGeneric";
-            case k_ESteamAPIInitResult_NoSteamClient:   return "NoSteamClient";
-            case k_ESteamAPIInitResult_VersionMismatch: return "VersionMismatch";
-        }
-        return "Unknown";
-    }
-
-    // Writes the file's first line into `out`, or "MISSING" / "(empty)".
-    void read_steam_appid(pcstr dir, string64& out)
-    {
-        string_path path{};
-        xr_strconcat(path, dir, "\\steam_appid.txt");
-
-        FILE* file = fopen(path, "rb");
-        if (!file)
-        {
-            xr_strcpy(out, "MISSING");
-            return;
-        }
-        out[0] = 0;
-        fgets(out, sizeof(out), file);
-        fclose(file);
-        out[strcspn(out, " \t\r\n")] = 0;
-        if (!out[0]) xr_strcpy(out, "(empty)");
-    }
-
-    // A launcher, MO2 or a debugger can start the exe with a cwd other than bin\,
-    // so both candidate folders are reported with what each file actually holds.
-    void log_steam_appid_context()
-    {
-        string_path cwd{};
-        GetCurrentDirectoryA(sizeof(cwd), cwd);
-
-        string_path exe_dir{};
-        GetModuleFileNameA(nullptr, exe_dir, sizeof(exe_dir));
-        if (char* slash = strrchr(exe_dir, '\\')) *slash = 0;
-
-        string64 cwd_appid, exe_appid;
-        read_steam_appid(cwd, cwd_appid);
-        read_steam_appid(exe_dir, exe_appid);
-
-        char env[32]{};
-        const DWORD env_len = GetEnvironmentVariableA("SteamAppId", env, sizeof(env));
-
-        Msg("[xrRazom] steam init context: exe_dir=\"%s\" cwd=\"%s\" steam_appid.txt: exe_dir=%s cwd=%s SteamAppId=%s",
-            exe_dir, cwd, exe_appid, cwd_appid, env_len ? env : "(unset)");
-    }
+    bool g_admitted = false;
 
     void pump_loop()
     {
@@ -157,38 +106,45 @@ namespace
     }
 }
 
+// Called once from WinMain, before mounting game data or starting a callback thread.
+const char* xrr_steam_admit()
+{
+    constexpr AppId_t cop = 41700;
+    char app[32]{};
+    if (GetEnvironmentVariableA("SteamAppId", app, sizeof(app)) != 5 || strcmp(app, "41700"))
+        return "Launch S.T.A.L.K.E.R.: Call of Pripyat (classic) from your Steam library.";
+
+    SteamErrMsg error{};
+    if (SteamAPI_InitEx(&error) != k_ESteamAPIInitResult_OK)
+        return "Steam initialization failed. Sign in to Steam and launch Call of Pripyat again.";
+
+    const char* failure = nullptr;
+    auto* apps = SteamApps();
+    auto* user = SteamUser();
+    auto* utils = SteamUtils();
+    if (!utils || utils->GetAppID() != cop || !apps || !user || !user->GetSteamID().IsValid())
+        failure = "A valid Steam session for Call of Pripyat (41700) is required.";
+    else if (!apps->BIsSubscribedApp(cop))
+        failure = "Your Steam account has no active license for Call of Pripyat (classic).";
+    else if (!apps->BIsAppInstalled(cop))
+        failure = "Install Call of Pripyat (classic) in Steam to play Anomaly Zone.";
+
+    if (failure)
+        SteamAPI_Shutdown();
+    else
+        g_admitted = true;
+    return failure;
+}
+
 namespace xrr::transport
 {
 
 bool init()
 {
-    if (g_mode != Mode::None) return true;
-
-    SteamErrMsg               steam_err{};
-    const ESteamAPIInitResult steam_res = SteamAPI_InitEx(&steam_err);
-    if (steam_res == k_ESteamAPIInitResult_OK)
-    {
-        g_mode = Mode::Steam;
-        Msg("[xrRazom] transport=Steam (steam_api64.dll, full P2P/SDR/Friends)");
-        start_pump();
-        return true;
-    }
-
-    Msg("[xrRazom] SteamAPI_Init failed (%s): %s", steam_init_result_name(steam_res), steam_err);
-    log_steam_appid_context();
-    Msg("[xrRazom] falling back to standalone GameNetworkingSockets");
-
-    SteamNetworkingErrMsg err{};
-    if (!GameNetworkingSockets_Init(nullptr, err))
-    {
-        Msg("![xrRazom] GameNetworkingSockets_Init failed: %s — co-op networking disabled this run", err);
-        g_mode = Mode::None;
-        return false;
-    }
-
-    ensure_lan_id();
-    Msg("[xrRazom] transport=GNS (GameNetworkingSockets.dll, LAN/direct-IP only) self_id=%llu", g_lan_id);
-    g_mode = Mode::Gns;
+    if (!g_admitted) return false;
+    if (g_mode == Mode::Steam) return true;
+    g_mode = Mode::Steam;
+    Msg("[xrRazom] transport=Steam, Call of Pripyat license verified (41700)");
     start_pump();
     return true;
 }
@@ -196,12 +152,8 @@ bool init()
 void shutdown()
 {
     stop_pump();
-    switch (g_mode)
-    {
-        case Mode::Steam: SteamAPI_Shutdown();             break;
-        case Mode::Gns:   GameNetworkingSockets_Kill();    break;
-        case Mode::None:                                   break;
-    }
+    if (g_admitted) SteamAPI_Shutdown();
+    g_admitted = false;
     g_mode = Mode::None;
 }
 

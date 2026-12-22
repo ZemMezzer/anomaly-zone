@@ -619,7 +619,8 @@ void CRenderTarget::phase_combine()
 	}
 
 	//--DSR-- HeatVision_start
-	if (ps_r2_heatvision > 0)
+	const bool heatVision = ps_r2_heatvision > 0 && s_heatvision._get();
+	if (heatVision)
 	{
 		PIX_EVENT(phase_heatvision);
 		phase_heatvision();
@@ -799,7 +800,7 @@ void CRenderTarget::phase_combine()
 
 	//	if FP16-BLEND !not! supported - draw flares here, overwise they are already in the bloom target
 	/* if (!RImplementation.o.fp16_blend)*/
-	if (ps_r2_anomaly_flags.test(R2_AN_FLAG_FLARES) && ps_r2_heatvision == 0) //--DSR-- HeatVision
+	if (ps_r2_anomaly_flags.test(R2_AN_FLAG_FLARES) && !heatVision) //--DSR-- HeatVision
 	{
 		PIX_EVENT(render_flares);
 		g_pGamePersistent->Environment().RenderFlares(); // lens-flares

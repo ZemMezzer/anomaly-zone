@@ -31,7 +31,9 @@ class Window : Form {
             ForeColor=primary?BackColor:ForeColor,Cursor=Cursors.Hand},x,y,w,38);
         b.FlatAppearance.BorderSize=0; b.Click+=(a,e)=>handler();return b;
     }
-    public Window(string path) {
+    readonly bool embedded;
+    public Window(string path,bool fromLauncher=false) {
+        embedded=fromLauncher;
         Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.Dpi;
         AutoScaleDimensions=new SizeF(96,96);
         Text=Application.ProductName;
@@ -74,7 +76,7 @@ class Window : Form {
     void RefreshState() {
         bool ok=client!=null,pending=ok&&client.Pending;
         current.Text=ok?"Установлено   "+client.Installed:"Папка игры не выбрана";
-        choose.Enabled=!busy; check.Enabled=!busy&&ok&&!pending;
+        choose.Enabled=!busy&&!embedded; check.Enabled=!busy&&ok&&!pending;
         undo.Enabled=!busy&&ok&&client.CanUndo; undo.Text=pending?"Восстановить":"Откатить";
         apply.Enabled=!busy&&ok&&!pending&&plan!=null&&(plan.changes.Length>0||client.Installed!=plan.release.version);
         apply.Text=plan!=null&&plan.changes.Length==0?"Записать версию":"Установить";
@@ -97,12 +99,17 @@ class Window : Form {
         plan=null;latest.Text="";changes.Items.Clear();summary.Text="Поиск обновлений…";
         Plan result=null;
         Run(()=>result=client.Check(),()=>{
+            if(embedded && result.release.steamAppId!=41700) {
+                summary.Text="Для версии «Зов Припяти» пока нет совместимого обновления.";
+                status.Text="Текущие файлы сохранены.";
+                return;
+            }
             plan=result;latest.Text="Доступно   "+plan.release.version;
             int count=plan.changes.Length;
             summary.Text=count==0?"Файлы соответствуют версии "+plan.release.version:
                 String.Format("Изменений   {0}      Загрузка   {1:N1} МБ",count,plan.Transfer/1048576.0);
             changes.BeginUpdate();
-            foreach(var c in plan.changes) changes.Items.Add(Archive.IsArchive(c.path)?"Очистка   "+c.path:(c.before==null?"+  ":c.after==null?"−  ":"↻  ")+c.path);
+            foreach(var c in plan.changes) changes.Items.Add(plan.release.dbLayout==0 && Archive.IsArchive(c.path)?"Очистка   "+c.path:(c.before==null?"+  ":c.after==null?"−  ":"↻  ")+c.path);
             changes.EndUpdate();
             status.Text=plan.skippedArchives>0?"Пропущено неизвестных или отсутствующих архивов: "+plan.skippedArchives:
                 plan.preserved>0?"Оставлено изменённых устаревших файлов: "+plan.preserved:
@@ -113,9 +120,9 @@ class Window : Form {
         return MessageBox.Show(this,s,Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;
     }
     void Apply() {
-        if(plan==null||!Confirm("Установить версию "+plan.release.version+" для Anomaly 1.5.3?\n\nDX11 AVX · "+Transport()+".\n\nФайлы в списке будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
+        if(plan==null||!Confirm("Установить версию "+plan.release.version+" для Anomaly Zone?\n\nDX11 AVX · "+Transport()+".\n\nФайлы в списке будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
         var p=plan;plan=null;
-        Run(()=>client.Apply(p),()=>{changes.Items.Clear();summary.Text="Установлена версия "+p.release.version;status.Text="Запускайте bin\\AnomalyDX11AVX.exe. При первом запуске очистите кэш шейдеров.";});
+        Run(()=>client.Apply(p),()=>{changes.Items.Clear();summary.Text="Установлена версия "+p.release.version;status.Text="Запускайте игру через Steam. При первом запуске очистите кэш шейдеров.";});
     }
     void Undo() {
         if(!Confirm("Вернуть файлы к состоянию до последнего обновления?"))return;
@@ -125,6 +132,11 @@ class Window : Form {
     [STAThread] static void Main(string[] args) {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        bool launch=args.Length>0 && args[0]=="--launch";
+        if((args.Length==0 || launch) && !File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"fsgame.ltx"))) {
+            using(var setup=new Setup(args)) if(setup.ShowDialog()!=DialogResult.OK || !launch)return;
+        }
+        if(launch) {Launcher.Run(args);return;}
         Application.Run(new Window(args.Length==0?AppDomain.CurrentDomain.BaseDirectory:args[0]));
     }
 }

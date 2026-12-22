@@ -338,6 +338,8 @@ IReader* open_chunk(void* ptr, u32 ID)
 };
 
 
+#include "CopMount.h"
+
 void CLocatorAPI::LoadArchive(archive& A, LPCSTR entrypoint)
 {
 	// Create base path
@@ -857,6 +859,17 @@ void CLocatorAPI::_initialize(u32 flags, LPCSTR target_folder, LPCSTR fs_name)
 		R_ASSERT(path_exist("$app_data_root$"));
 	};
 
+
+	if (!m_Flags.is(flTargetFolderOnly))
+		cop_mount::mount(*this, [this](LPCSTR name, u32 vfs, u32 crc, u32 offset, u32 size)
+		{
+			string_path full;
+			update_path(full, "$game_data$", name);
+			const auto* old = exist(full);
+			if (old && old->vfs == u32(-1)) return; // Loose overrides win.
+			CHECK_OR_EXIT(!old || (old->size_real == size && old->crc == crc), name);
+			Register(full, vfs, crc, offset, size, size, 0);
+		});
 
 	Msg("File System Ready...");
 	size_t M2 = Memory.mem_usage();
@@ -1409,7 +1422,11 @@ T* CLocatorAPI::r_open_impl(LPCSTR path, LPCSTR _fname)
 	if (0xffffffff == data.desc.vfs)
 		file_from_cache(R, fname, sizeof(fname), data.desc, source_name);
 	else
+	{
 		file_from_archive(R, fname, data);
+		if (R && strstr(fname, "\\level.ai"))
+			Msg("[VFS] %s <- %s (%u bytes)", fname, data.archive_path, data.desc.size_real);
+	}
 
 #ifdef DEBUG
     if (R && m_Flags.is(flBuildCopy | flReady))

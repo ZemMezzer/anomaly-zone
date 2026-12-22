@@ -17,6 +17,7 @@ public class Entry {
 }
 public class Manifest {
     public int format;
+    public int steamAppId, dbLayout;
     public string version, commit;
     public Entry[] files;
     public Archive[] archives;
@@ -49,11 +50,12 @@ public sealed class Client {
     readonly JavaScriptSerializer codec=new JavaScriptSerializer { MaxJsonLength=8388608 };
     public Action<string> Status=delegate {};
     public Func<string,int,byte[]> Fetch=Download;
-    public Client(string folder) {
+    public Client(string folder):this(folder,false) {}
+    internal Client(string folder,bool fresh) {
         root=Path.GetFullPath(folder);
-        if (!File.Exists(Path.Combine(root,"fsgame.ltx")) || !Directory.Exists(Path.Combine(root,"bin"))
+        if (!fresh && (!File.Exists(Path.Combine(root,"fsgame.ltx")) || !Directory.Exists(Path.Combine(root,"bin"))
             || !File.Exists(Path.Combine(root,"db","configs","scripts.db0"))
-            || !File.Exists(Path.Combine(root,"db","levels","level_l01_escape.db0")))
+            || !File.Exists(Path.Combine(root,"db","levels","level_l01_escape.db0"))))
             throw new IOException("Выберите корневую папку Anomaly 1.5.3. Проверьте наличие архивов db.");
         Safe(root);
     }
@@ -77,8 +79,20 @@ public sealed class Client {
         foreach(string part in relative.Split('/')) { p=Path.Combine(p,part); Safe(p); }
         return p;
     }
+    static readonly Dictionary<string,BaseRule> BaseFiles=Install.Rules()
+        .Where(r=>r.path.StartsWith("db/")).ToDictionary(r=>r.path);
+    static bool Database(string p) {
+        return BaseFiles.ContainsKey(p) || Regex.IsMatch(p,
+            @"\Adb/(?:configs/zone_(?:configs|scripts)|meshes/zone_(?:anims|meshes_[0-9a-f]+)|" +
+            @"textures/zone_textures_[0-9a-f]+|sounds/zone_sounds|levels/zone_levels|zone_(?:misc|shaders))\.db0\z");
+    }
+    // Layout 1 is accepted only for installed manifests and rollback journals.
+    static bool LegacyDatabase(string p) {
+        return Regex.IsMatch(p,@"\Adb/addons/az_[a-z0-9_]+\.db0\z");
+    }
     static void Target(string p) {
         Validate(p);
+        if(Database(p) || LegacyDatabase(p)) return;
         if(p.StartsWith("gamedata/",StringComparison.Ordinal)) {
             if(p.Equals("gamedata/configs/localization.ltx",StringComparison.OrdinalIgnoreCase)
                 || p.Equals("gamedata/configs/axr_options.ltx",StringComparison.OrdinalIgnoreCase))
@@ -88,13 +102,13 @@ public sealed class Client {
     }
     string Game(string p) { Target(p); return Resolve(p); }
     string Managed(Change c) {
-        if(!Archive.IsArchive(c.path)) return Game(c.path);
+        if(Database(c.path) || !Archive.IsArchive(c.path)) return Game(c.path);
         if(c.before==null || c.after==null) throw new InvalidDataException(c.path);
         return Resolve(c.path);
     }
     string Local(string p) { return Resolve(State+"/"+p); }
     static string Hash(Stream s) {
-        using(var h=SHA256.Create()) return BitConverter.ToString(h.ComputeHash(s)).Replace("-","").ToLowerInvariant();
+        using(var h=new SHA256Cng()) return BitConverter.ToString(h.ComputeHash(s)).Replace("-","").ToLowerInvariant();
     }
     static string Digest(string p) {
         if(!File.Exists(p)) return null;
@@ -117,7 +131,7 @@ public sealed class Client {
                         if(!Regex.IsMatch(redirect.AbsoluteUri,Regex.Escape(Releases)+@"download/client-[0-9]+\.[0-9]+\.[0-9]+/client\.json\z")
                             || !redirect.AbsoluteUri.StartsWith(Releases,StringComparison.Ordinal))
                             throw new InvalidDataException("Unexpected release manifest");
-                    } else if(!url.StartsWith(Releases+"download/",StringComparison.Ordinal)
+                    } else if((!url.StartsWith(Releases+"download/",StringComparison.Ordinal) && !url.StartsWith(ResourceFeed.Url,StringComparison.Ordinal))
                         || redirect.Host!="release-assets.githubusercontent.com")
                         throw new InvalidDataException("Unexpected release host");
                     return Download(redirect.AbsoluteUri,limit);
@@ -159,17 +173,25 @@ public sealed class Client {
         if(m==null || (m.format!=1 && m.format!=2) || !Regex.IsMatch(m.commit??"",@"\A[0-9a-f]{40}\z")
             || !Regex.IsMatch(m.version??"",@"\A\d+\.\d+\.\d+\z") || m.files==null || m.files.Length==0)
             throw new InvalidDataException("Неизвестный формат обновления.");
+        if(m.dbLayout!=0 && ((m.dbLayout!=1 && m.dbLayout!=2) || m.format!=2 || (m.archives!=null && m.archives.Length>0)))
+            throw new InvalidDataException("Unsupported database layout");
         foreach(var f in m.files) {
             Validate(f.path); Validate(f.source);
             if(m.format==1) f.path="gamedata/"+f.path;
             Target(f.path);
             if(!seen.Add(f.path) || !Regex.IsMatch(f.sha256??"",@"\A[0-9a-f]{64}\z")
-                || f.size<0 || f.size>64000000) throw new InvalidDataException(f.path);
+                || f.size<0 || f.size>(BaseFiles.ContainsKey(f.path)?600000000:64000000)) throw new InvalidDataException(f.path);
             if(m.format==2 && (m.packs==null || !Regex.IsMatch(f.pack??"",@"\A(runtime|content)-\d{2}\.zip\z")
-                || !m.packs.ContainsKey(f.pack) || m.packs[f.pack]<1 || m.packs[f.pack]>67000000))
+                || !m.packs.ContainsKey(f.pack) || m.packs[f.pack]<1 || m.packs[f.pack]>(BaseFiles.ContainsKey(f.path)?605000000:67000000)))
                 throw new InvalidDataException(f.path);
             if(f.path.StartsWith("bin/")) {
                 if(m.format!=2 || f.source!=f.path || !f.pack.StartsWith("runtime-")) throw new InvalidDataException(f.path);
+                continue;
+            }
+            if(m.dbLayout!=0 || Database(f.path) || LegacyDatabase(f.path)) {
+                bool allowed=m.dbLayout==2 ? Database(f.path) : m.dbLayout==1 && (LegacyDatabase(f.path) || BaseFiles.ContainsKey(f.path));
+                if(!allowed || f.source!=f.path || !f.pack.StartsWith("content-"))
+                    throw new InvalidDataException(f.path);
                 continue;
             }
             string path=Regex.Replace(f.source,@"^(client|xrRazom)/(?=gamedata/)","");
@@ -177,8 +199,10 @@ public sealed class Client {
             if(path!=f.path) throw new InvalidDataException(f.path);
         }
         if(m.format==2 && (!seen.Contains("bin/AnomalyDX11AVX.exe") || !seen.Contains("bin/GameNetworkingSockets.dll")
-            || !seen.Contains("gamedata/scripts/xrr_core.script"))) throw new InvalidDataException("Неполная сборка.");
-        if(seen.Contains("bin/steam_api64.dll") != seen.Contains("bin/steam_appid.txt"))
+            || (m.dbLayout==1 ? !seen.Contains("db/addons/az_scripts.db0") || !seen.Contains("db/addons/az_configs.db0")
+                  : m.dbLayout==2 ? !seen.Contains("db/configs/zone_scripts.db0") || !seen.Contains("db/configs/zone_configs.db0")
+                                : !seen.Contains("gamedata/scripts/xrr_core.script")))) throw new InvalidDataException("Неполная сборка.");
+        if(seen.Contains("bin/steam_appid.txt") && !seen.Contains("bin/steam_api64.dll"))
             throw new InvalidDataException("Incomplete Steam runtime");
         foreach(var a in m.archives??new Archive[0]) {
             if(a==null || !seen.Add(a.path)) throw new InvalidDataException("Duplicate archive");
@@ -202,6 +226,10 @@ public sealed class Client {
         var old=p.previous==null?null:Parse(p.previous);
         if(old!=null && new Version(old.version)>new Version(p.release.version))
             throw new IOException("Установленная версия новее опубликованной.");
+        if(p.release.dbLayout==1 || (old!=null && old.dbLayout>p.release.dbLayout))
+            throw new IOException("Для этой установки требуется выпуск с архивами db.");
+        if(old!=null && old.steamAppId==41700 && p.release.steamAppId!=41700)
+            throw new IOException("Для версии Steam пока нет совместимого обновления.");
         var changes=new List<Change>();
         var paths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         int i=0;
@@ -213,6 +241,8 @@ public sealed class Client {
         }
         if(old!=null) foreach(var f in old.files) {
             if(paths.Contains(f.path)) continue;
+            if(BaseFiles.ContainsKey(f.path))
+                throw new InvalidDataException("В выпуске отсутствует обновлённый базовый архив "+f.path);
             string hash=Digest(Game(f.path));
             if(hash==null) continue;
             if(hash==f.sha256) changes.Add(new Change{path=f.path,before=hash});
@@ -230,7 +260,7 @@ public sealed class Client {
         var needed=new HashSet<string>(changes.Where(c=>c.after!=null).Select(c=>c.path));
         foreach(var group in p.release.files.Where(f=>needed.Contains(f.path)).GroupBy(f=>f.pack)) {
             long bytes=group.Sum(f=>(long)f.size);
-            if(group.Key.StartsWith("runtime-") || bytes>=p.release.packs[group.Key] || group.Count()>40) {
+            if(p.release.dbLayout!=0 || group.Key.StartsWith("runtime-") || bytes>=p.release.packs[group.Key] || group.Count()>40) {
                 p.bundles.Add(group.Key);
                 p.Transfer+=p.release.packs[group.Key];
             } else p.Transfer+=bytes;
@@ -261,7 +291,7 @@ public sealed class Client {
         string tmp=Local(Guid.NewGuid().ToString("N"));
         try { File.WriteAllBytes(tmp,data); Replace(tmp,dest); } finally { File.Delete(tmp); }
     }
-    void StagePack(Plan plan,string name) {
+    internal void StagePack(Plan plan,string name) {
         var m=plan.release;
         var needed=new HashSet<string>(plan.changes.Where(c=>c.after!=null).Select(c=>c.path));
         var list=m.files.Where(f=>f.pack==name && needed.Contains(f.path) && Digest(Local("cache/"+f.path))!=f.sha256).ToList();
@@ -309,7 +339,7 @@ public sealed class Client {
             int n=0;
             foreach(var c in plan.changes) {
                 Status("Подготовка   "+(++n)+" / "+plan.changes.Length+"   "+Path.GetFileName(c.path));
-                if(Archive.IsArchive(c.path)) StageArchive(plan,c);
+                if(Archive.IsArchive(c.path) && (plan.release.archives??new Archive[0]).Any(a=>a.path==c.path)) StageArchive(plan,c);
                 else if(c.after!=null && !plan.bundles.Contains(files[c.path].pack)) Stage(files[c.path],plan.release.commit,Local("cache/"+c.path));
             }
             foreach(var c in plan.changes) {

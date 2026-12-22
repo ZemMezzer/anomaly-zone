@@ -1289,10 +1289,29 @@ int APIENTRY WinMain(HINSTANCE hInstance,
                      char* lpCmdLine,
                      int nCmdShow)
 {
+    // Steam supplies the original game directory as cwd for %command%.
+    // Keep mod files, saves and logs under the separate Anomaly Zone install.
+    wchar_t exe[MAX_PATH]{};
+    DWORD length = GetModuleFileNameW(nullptr, exe, MAX_PATH);
+    auto* slash = length && length < MAX_PATH ? wcsrchr(exe, L'\\') : nullptr;
+    if (slash) *slash = 0;
+    auto* bin = slash ? wcsrchr(exe, L'\\') : nullptr;
+    if (bin) *bin = 0;
+    if (!bin || !SetCurrentDirectoryW(exe) || GetFileAttributesW(L"fsgame.ltx") == INVALID_FILE_ATTRIBUTES)
+    {
+        MessageBoxA(nullptr, "Start the game from the Anomaly Zone bin directory.", "Anomaly Zone", MB_ICONERROR);
+        return 1;
+    }
+
   // Initialize LuaJIT low-memory pool FIRST, before any DLLs load and fragment
 	// the lower 2GB address space.
 	XR_EARLY_INIT();
-  
+
+    if (const char* error = xrr_steam_admit())
+    {
+        MessageBoxA(nullptr, error, "Anomaly Zone - Steam", MB_ICONERROR);
+        return 1;
+    }
 	// Enable per-monitor DPI awareness so GetMonitorInfo returns real pixel sizes.
 	// Without this, monitors with different DPI scaling report wrong resolutions
 	// (e.g. a 1920x1080 secondary monitor reports 2400x1290 when primary is at 125%).
