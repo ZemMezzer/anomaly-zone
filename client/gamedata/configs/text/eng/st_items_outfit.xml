@@ -357,13 +357,6 @@
 	
 
 <!-- Exploration -->
-	<string id="travel_outfit_name">
-		<text>"Voyager" stalker suit</text>
-	</string>
-	<string id="travel_outfit_description">
-		<text>%c[ui_gray_1]A Zone-assembled suit that has been handmade by local craftsmen as a matter of survival. This particular outfit is of high quality and intended for extended exploration - it boasts a surprisingly sophisticated weight distribution system along with more than ample protection against the Zone's environmental factors, particularly radiological and chemical threats. A suit of choice for many artefact hunters and even some mutant hunters, its most notable downside - aside from its high price compared to other stalker suits - is its sheer hopelessness in a firefight. It's unlikely its previous owner parted with it willingly. \n \n
-		</text>
-	</string>
 	
 	<string id="nomad_outfit_name">
 		<text>"Nomad" stalker suit</text>
