@@ -51,9 +51,11 @@ $release = Invoke-ReleaseApi 'releases?per_page=100' | ForEach-Object { $_ } | W
 $notes = @"
 ## Installation
 
-Download **AnomalyZone.Update.exe** from this release. Replace any older copy, close the game and run it beside fsgame.ltx in Anomaly 1.5.3. The updater reads the latest stable GitHub release and downloads the required files. Keep .anomaly-zone for rollback.
+Install the classic Steam version of **S.T.A.L.K.E.R. Call of Pripyat** with Russian language files. Download **AnomalyZone.Update.exe** to a new empty folder outside Steam. Run it and copy the launch options into the properties of the classic game in Steam. Save any previous options first.
 
-Use Windows x64, DX11, AVX, .NET Framework 4.8 and the x64 Visual C++ runtime. Clear the shader cache when changing engines and start **bin/AnomalyDX11AVX.exe**. Steam and direct IP are supported. Use the same build on all peers.
+Press **Play** in Steam, then **Install**. The launcher verifies ownership and downloads the resources. Allow 22 GB of free space. Keep your previous installation and saves separate. All co-op players should use this release.
+
+[Setup and recovery](https://github.com/ZemMezzer/anomaly-zone/blob/$Commit/tools/updater/README.md)
 
 [Client CI]($RunUrl) · Unsigned updater SHA-256
 

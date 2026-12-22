@@ -4,7 +4,7 @@ Use the launcher built from this branch on Windows x64 with .NET Framework 4.8, 
 
 ## First installation
 
-Follow the [Steam setup instructions](../../README.md#start-playing). The launcher looks for `AnomalyZone-Base-1.zip` beside the installer and in Downloads. You can also select it manually. The installer verifies every member against the embedded `base.json`, including file sizes and SHA-256 hashes. It rejects missing, duplicate and unexpected entries. It stages the installation in a separate directory and moves fsgame.ltx last.
+Follow the [Steam setup instructions](../../README.md#start-playing). Release builds download the encrypted base after Steam verification. For offline base extraction you can select a verified `AnomalyZone-Base-1.zip` manually. The installer verifies every member against the embedded `base.json`, including file sizes and SHA-256 hashes. It rejects missing, duplicate and unexpected entries. It stages the installation in a separate directory and moves fsgame.ltx last.
 
 The frozen base contains 66 database files and nine support files. The engine reads 4,586 shared resources from classic Call of Pripyat. The base excludes another 551 discarded resources. Four project-specific configs come from zone_configs.db0. To rebuild the ZIP from an approved base directory run `python tools/updater/build_base.py ROOT AnomalyZone-Base-1.zip`. The builder rejects extra database files and mismatched hashes. Keep this ZIP separate from Git and client release packages.
 
