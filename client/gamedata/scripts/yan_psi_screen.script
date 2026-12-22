@@ -103,7 +103,11 @@ local function reset_session()
 end
 
 local function owned(obj)
-    if not (obj and db.actor and obj:section() == section) then return false end
+    if not (obj and db.actor) then return false end
+    if obj:section() ~= section then
+        local suit = db.actor:alive() and db.actor:item_in_slot(7)
+        return suit and suit:id() == obj:id() and obj:condition() > 0 and zone_exo_power.integrated(obj)
+    end
     local parent = obj:parent()
     return parent and parent:id() == db.actor:id()
 end
@@ -113,10 +117,6 @@ local function stop()
     active_id, last_time, next_tick = nil, nil, nil
 end
 
-local function message(key)
-    actor_menu.set_msg(1, game.translate_string("st_yan_psi_screen_" .. key), 4)
-end
-
 local function sync_charge(obj)
     if item_device.dev_condition then
         item_device.dev_condition[obj:id()] = obj:condition()
@@ -124,6 +124,11 @@ local function sync_charge(obj)
 end
 
 -- Bill elapsed game time, including time skips, independently of frame rate.
+local function charged(obj)
+    if obj:section() == section then return item_device.is_device_charged(obj) end
+    return zone_exo_power.powered(obj)
+end
+
 local function powered(force)
     if not active_id then return false end
     local obj = level.object_by_id(active_id)
@@ -136,13 +141,16 @@ local function powered(force)
     if not last_time or elapsed < 0 then
         last_time = now
     elseif elapsed >= 3 or (force and elapsed > 0) then
-        item_device.drain_device(obj, section, elapsed * draw)
-        sync_charge(obj)
+        if obj:section() == section then
+            item_device.drain_device(obj, section, elapsed * draw)
+            sync_charge(obj)
+        else
+            zone_exo_power.drain(obj, elapsed, runtime)
+        end
         last_time = now
     end
-    if item_device.is_device_charged(obj) then return true end
+    if charged(obj) then return true end
     stop()
-    message("empty")
     return false
 end
 
@@ -154,6 +162,7 @@ end
 function menu_toggle(obj)
     if not owned(obj) then return end
     local key = active_id == obj:id() and "off" or "on"
+    if obj:section() ~= section then return game.translate_string("st_seva_" .. key) end
     return game.translate_string("st_yan_psi_screen_" .. key)
 end
 
@@ -163,22 +172,22 @@ function toggle(obj)
     powered(true)
     if was_on then
         stop()
-        message("disabled")
-    elseif item_device.is_device_charged(obj) then
+    elseif charged(obj) then
         active_id, last_time, next_tick = obj:id(), game.get_game_time(), nil
         set_shield(true)
-        message("enabled")
-    else
-        message("empty")
     end
 end
 
-function remove_battery(obj)
-    if not owned(obj) then return end
+function detach(obj)
     if obj:id() == active_id then
         powered(true)
         stop()
     end
+end
+
+function remove_battery(obj)
+    if not owned(obj) or obj:section() ~= section then return end
+    detach(obj)
     if item_device.is_device_charged(obj) then
         item_device.func_battery(obj)
         -- The native inventory manager can defer the condition write a frame.
@@ -192,7 +201,7 @@ local function before_swap(battery, device)
 end
 
 local function after_swap(battery, device)
-    if owned(device) then sync_charge(device) end
+    if owned(device) and device:section() == section then sync_charge(device) end
 end
 
 local function dropped(obj)

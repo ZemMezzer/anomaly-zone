@@ -345,6 +345,7 @@ local function snapshot(id)
         if parts then row.parts=dup_table(parts) end
         row.insulation=se_load_var(o:id(),nil,"zone_insulation")
         row.repair_carry=se_load_var(o:id(),nil,"zone_repair_carry")
+        row.exo_charge=se_load_var(o:id(),nil,"zone_exo_charge")
         row.helmet_parts=se_load_var(o:id(),nil,"zone_helmet_parts")
         row.helmet_upgrades=se_load_var(o:id(),nil,"zone_helmet_upgrades")
         if IsOutfit(o) then
@@ -650,6 +651,7 @@ local function restore(j)
         if row.parts then item_parts.set_parts_con(id,dup_table(row.parts)) end
         if row.insulation then se_save_var(id,nil,"zone_insulation",row.insulation) end
         if row.repair_carry then se_save_var(id,nil,"zone_repair_carry",row.repair_carry) end
+        if row.exo_charge then se_save_var(id,nil,"zone_exo_charge",row.exo_charge) end
         if row.helmet_parts then se_save_var(id,nil,"zone_helmet_parts",row.helmet_parts) end
         if row.helmet_upgrades then se_save_var(id,nil,"zone_helmet_upgrades",row.helmet_upgrades) end
         if IsOutfit(o) then

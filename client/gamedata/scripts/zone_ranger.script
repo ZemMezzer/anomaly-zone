@@ -1,6 +1,6 @@
 -- The stock night-vision key calls item_device.set_nightvision even without
 -- a torch. Keep the helmet's state separate so a torch cannot drain its battery.
-local active_id
+local active_id, last_time, next_tick
 local function helmet()
     local actor = db.actor
     local suit = actor and actor:alive() and actor:item_in_slot(7)
@@ -9,9 +9,20 @@ local function helmet()
     end
 end
 
+local function bill(suit, force)
+    local now = game.get_game_time()
+    local elapsed = now:diffSec(last_time)
+    if elapsed < 0 or elapsed >= 3 or force then
+        if elapsed > 0 then zone_exo_power.drain(suit, elapsed, 6 * 3600) end
+        last_time = now
+    end
+end
+
 local function stop()
     if not active_id then return end
-    active_id = nil
+    local suit = level.object_by_id(active_id)
+    if suit and suit:section() == "ranger_x4_exo_outfit" then bill(suit, true) end
+    active_id, last_time, next_tick = nil, nil, nil
     level.remove_pp_effector(3303)
     game.set_nv_lumfactor(0)
     item_device.set_nightvision_HUD(false)
@@ -60,9 +71,10 @@ function on_game_start()
             stop()
             utils_obj.play_sound("interface\\inv_nv_off")
         else
+            if not zone_exo_power.powered(suit) then return end
             local effect = ini_sys:r_string_ex(suit:section(), "nv_effect")
             level.add_pp_effector(effect .. ".ppe", 3303, true)
-            active_id = suit:id()
+            active_id, last_time = suit:id(), game.get_game_time()
             game.set_nv_lumfactor(1)
             item_device.set_nightvision_HUD(true)
             local mask = get_hud():GetCustomStatic("nv_tunnel")
@@ -73,7 +85,13 @@ function on_game_start()
     RegisterScriptCallback("actor_on_update", function()
         if active_id then
             local suit = helmet()
-            if not suit or suit:id() ~= active_id then stop() end
+            if not suit or suit:id() ~= active_id then stop() return end
+            local t = time_global()
+            if not next_tick or t >= next_tick or next_tick - t > 250 then
+                next_tick = t + 250
+                bill(suit, false)
+                if not zone_exo_power.powered(suit) then stop() end
+            end
         elseif external() and helmet() then
             -- Preserve night vision when equipping the suit over an active torch.
             local torch = db.actor:item_in_slot(10)
