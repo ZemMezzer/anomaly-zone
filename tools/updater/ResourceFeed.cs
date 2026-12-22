@@ -7,7 +7,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
-namespace AnomalyZone {
+namespace Nomads {
 internal static class ResourceFeed {
     internal const string Url="https://github.com/ZemMezzer/anomaly-zone-releases/releases/download/base-v1/";
     static readonly Assembly App=Assembly.GetExecutingAssembly();

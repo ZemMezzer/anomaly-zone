@@ -10,7 +10,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
-namespace AnomalyZone {
+namespace Nomads {
 public class Entry {
     public string path, source, sha256, pack;
     public int size;
@@ -60,7 +60,7 @@ public sealed class Client {
         if (!fresh && (!File.Exists(Path.Combine(root,"fsgame.ltx")) || !Directory.Exists(Path.Combine(root,"bin"))
             || !File.Exists(Path.Combine(root,"db","configs","scripts.db0"))
             || !File.Exists(Path.Combine(root,"db","levels","level_l01_escape.db0"))))
-            throw new IOException("Выберите корневую папку Anomaly 1.5.3. Проверьте наличие архивов db.");
+            throw new IOException("Выберите корневую папку Nomads. Проверьте наличие архивов db.");
         Safe(root);
     }
     static void Safe(string file) {
@@ -101,7 +101,7 @@ public sealed class Client {
             if(p.Equals("gamedata/configs/localization.ltx",StringComparison.OrdinalIgnoreCase)
                 || p.Equals("gamedata/configs/axr_options.ltx",StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException(p);
-        } else if(!Regex.IsMatch(p,@"\Abin/(AnomalyDX11AVX\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|steam_appid\.txt|licenses/[A-Za-z0-9_.-]+\.txt)\z"))
+        } else if(!Regex.IsMatch(p,@"\Abin/((?:Nomads|Anomaly)DX11AVX\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|steam_appid\.txt|licenses/[A-Za-z0-9_.-]+\.txt)\z"))
             throw new InvalidDataException(p);
     }
     string Game(string p) { Target(p); return Resolve(p); }
@@ -131,7 +131,7 @@ public sealed class Client {
             try {
                 var req=(HttpWebRequest)WebRequest.Create(url);
                 req.AllowAutoRedirect=false;
-                req.UserAgent="AnomalyZone-Updater/2.0";
+                req.UserAgent="Nomads-Updater/2.0";
                 req.Timeout=30000; req.ReadWriteTimeout=60000;
                 using(var res=(HttpWebResponse)req.GetResponse())
                 if((int)res.StatusCode==302) {
@@ -178,7 +178,7 @@ public sealed class Client {
                     try {
                         var req=(HttpWebRequest)WebRequest.Create(uri);
                         req.AllowAutoRedirect=false;
-                        req.UserAgent="AnomalyZone-Updater/2.0";
+                        req.UserAgent="Nomads-Updater/2.0";
                         req.ServicePoint.ConnectionLimit=4;
                         req.Timeout=30000; req.ReadWriteTimeout=60000;
                         req.AddRange(start,end);
@@ -270,7 +270,10 @@ public sealed class Client {
         }
         if(m.resourceFeed!=0 && (m.resourceFeed!=1 || m.dbLayout!=2 || m.steamAppId!=41700 || !seen.Contains("bin/steam_api64.dll")))
             throw new InvalidDataException("Incompatible resource channel");
-        if(m.format==2 && (!seen.Contains("bin/AnomalyDX11AVX.exe") || !seen.Contains("bin/GameNetworkingSockets.dll")
+        // Read legacy paths only from local install records, never from an incoming release.
+        if(runtime && seen.Contains("bin/AnomalyDX11AVX.exe"))
+            throw new InvalidDataException("Для установки требуется выпуск Nomads.");
+        if(m.format==2 && (seen.Contains("bin/NomadsDX11AVX.exe")==seen.Contains("bin/AnomalyDX11AVX.exe") || !seen.Contains("bin/GameNetworkingSockets.dll")
             || (!(runtime && m.resourceFeed==1) && (m.dbLayout==1 ? !seen.Contains("db/addons/az_scripts.db0") || !seen.Contains("db/addons/az_configs.db0")
                   : m.dbLayout==2 ? !seen.Contains("db/configs/zone_scripts.db0") || !seen.Contains("db/configs/zone_configs.db0")
                                 : !seen.Contains("gamedata/scripts/xrr_core.script"))))) throw new InvalidDataException("Неполная сборка.");
@@ -383,7 +386,8 @@ public sealed class Client {
         foreach(var process in Process.GetProcesses()) using(process) {
             string name;
             try { name=process.ProcessName; } catch(InvalidOperationException) { continue; }
-            if(name.StartsWith("AnomalyDX",StringComparison.OrdinalIgnoreCase)
+            if(name.StartsWith("NomadsDX",StringComparison.OrdinalIgnoreCase)
+               || name.StartsWith("AnomalyDX",StringComparison.OrdinalIgnoreCase)
                || name=="VerifiedDX11") throw new IOException("Сначала закройте игру.");
         }
         Directory.CreateDirectory(Resolve(State));

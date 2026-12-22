@@ -18,11 +18,11 @@ def check(folder, commit, engine, steam=False):
     for item in manifest["files"]:
         path = item["path"]
         if path.casefold() in names or not re.fullmatch(
-                r"bin/(?:AnomalyDX11AVX\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|licenses/[A-Za-z0-9_. #+-]+\.txt)", path):
+                r"bin/(?:NomadsDX11AVX\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|licenses/[A-Za-z0-9_. #+-]+\.txt)", path):
             raise ValueError(f"Invalid or duplicate target {path}")
         names.add(path.casefold())
         entries[path] = item
-    exe = "bin/AnomalyDX11AVX.exe"
+    exe = "bin/NomadsDX11AVX.exe"
     if entries[exe]["sha256"] != hashlib.sha256(engine.read_bytes()).hexdigest():
         raise ValueError("Packaged engine differs from build output")
     for path in ("bin/GameNetworkingSockets.dll","bin/licenses/License.txt"):

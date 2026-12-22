@@ -4,10 +4,10 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Windows.Forms;
 
-namespace AnomalyZone {
+namespace Nomads {
 internal static class Setup {
     internal static void Run(string root,string[] args,Action<string> report,Action<string> version,Action<int> percent) {
-        if(!ResourceFeed.Available)throw new IOException("Для установки скачайте AnomalyZone.Update.exe из релиза.");
+        if(!ResourceFeed.Available)throw new IOException("Для установки скачайте Nomads.Update.exe из релиза.");
         bool standalone=args.Length==2 && args[0]=="--install";
         if(args.Length<2 || !File.Exists(args[1]) || (!standalone && Environment.GetEnvironmentVariable("SteamAppId")!="41700")
            || !File.Exists(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1])),
@@ -21,7 +21,7 @@ internal static class Setup {
         Directory.CreateDirectory(stage);
         try {
             var c=new Client(stage,true);
-            report("Проверка выпуска Anomaly Zone и лицензии Steam…");
+            report("Проверка выпуска Nomads и лицензии Steam…");
             var plan=c.Check();
             // Identify the title to Steamworks only in the standalone installer process.
             // Steam checks ownership and installation before any game assets are fetched.

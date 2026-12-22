@@ -1,20 +1,20 @@
-# Anomaly Zone
+# Nomads
 
-**A solo and co-op survival mod for S.T.A.L.K.E.R. Anomaly 1.5.3.**
+**A solo and co-op survival mod for S.T.A.L.K.E.R. Call of Pripyat.**
 
-[Download the Windows updater](https://github.com/ZemMezzer/anomaly-zone/releases/latest/download/AnomalyZone.Update.exe) · [Releases](https://github.com/ZemMezzer/anomaly-zone/releases) · [Installation and recovery](tools/updater/README.md) · [Build from source](#build-from-source)
+[Download the Windows updater](https://github.com/ZemMezzer/anomaly-zone/releases/latest) · [Releases](https://github.com/ZemMezzer/anomaly-zone/releases) · [Installation and recovery](tools/updater/README.md) · [Build from source](#build-from-source)
 
-In Anomaly Zone, **your character and your expedition have separate saves**. Take a stalker you've built up in solo play into a friend's expedition, then bring your earnings and worn equipment home. The host keeps the world, its quests and its history.
+In Nomads, **your character and your expedition have separate saves**. Take a stalker you've built up in solo play into a friend's expedition, then bring your earnings and worn equipment home. The host keeps the world, its quests and its history.
 
 A trip out of camp might start with a hunting contract and end with a choice. Sell the trophies, cook the meat for the next trip, or spend the evening at a technician's bench getting a damaged rifle back into working order. If you still have money to spare, someone at camp might be up for a game of cards.
 
 ## Start playing
 
-Anomaly Zone requires **S.T.A.L.K.E.R. Call of Pripyat** (classic, Steam 41700) with Russian language files, and Windows x64, DirectX 11, AVX, .NET Framework 4.8 and the x64 Visual C++ runtime. Allow 22 GB of free space and an internet connection for the initial download.
+Nomads requires **S.T.A.L.K.E.R. Call of Pripyat** (classic, Steam 41700) with Russian language files, and Windows x64, DirectX 11, AVX, .NET Framework 4.8 and the x64 Visual C++ runtime. Allow 22 GB of free space and an internet connection for the initial download.
 
 1. Install classic Call of Pripyat with Russian files and keep Steam open. Close the game.
-2. Place AnomalyZone.Update.exe beside Stalker-COP.exe and run it. The installer verifies ownership, downloads the game into AnomalyZone and installs the launcher as bin/xrEngine.exe. To restore the original game, verify the game files in Steam.
-3. Click **Play** in Steam. Clear any old Anomaly Zone launch override once. The launcher checks for updates when it opens. Use Shift to bypass optional auto-start. Optional Steam launch arguments `-dbg` or `-debug` enable debug mode.
+2. If upgrading, rename the existing AnomalyZone folder to Nomads first. Place Nomads.Update.exe beside Stalker-COP.exe and run it. The installer verifies ownership, downloads the game into Nomads and installs the launcher as bin/xrEngine.exe. To restore the original game, verify the game files in Steam.
+3. Click **Play** in Steam. Clear any old Nomads launch override once. The launcher checks for updates when it opens. Use Shift to bypass optional auto-start. Optional Steam launch arguments `-dbg` or `-debug` enable debug mode.
 4. Choose **Play** and **Start Expedition**. Set the world rules, then create a character or pick an existing one. To return later, select a saved expedition from the list.
 
 For co-op, everyone should install **the same release**. One player opens the expedition and hosts the session. Joining players choose their characters before entering the host's world. The host needs to stay in the game for the session to continue.
@@ -57,7 +57,7 @@ Carry a deck to play **Durak** or **blackjack** with NPCs, or bring a chess set 
 
 ## Build from source
 
-This repository contains the engine, the co-op layer and the gameplay files for Anomaly Zone. Players can use the updater above. The following steps are for building a local copy on Windows.
+This repository contains the engine, the co-op layer and the gameplay files for Nomads. Players can use the updater above. The following steps are for building a local copy on Windows.
 
 Install Git, PowerShell and Visual Studio 2026 or Build Tools with Desktop development with C++, MSVC v145 and Windows SDK 10.0.26100.0. Obtain the [Steamworks SDK](https://partner.steamgames.com/downloads/list) with a Steamworks partner account. The SDK is distributed separately by Valve.
 
@@ -157,6 +157,6 @@ source tree's headers over them breaks the Steam path.
 
 ## Credits and licenses
 
-Anomaly Zone builds on S.T.A.L.K.E.R. by GSC Game World, the Anomaly team's work, [Modded Exes](https://github.com/themrdemonized/xray-monolith) and [xrRazom](https://github.com/Riabkov/xray-monolith-xrRazom). The co-op implementation and engine documentation originate in the xrRazom project.
+Nomads builds on S.T.A.L.K.E.R. by GSC Game World, the Anomaly team's work, [Modded Exes](https://github.com/themrdemonized/xray-monolith) and [xrRazom](https://github.com/Riabkov/xray-monolith-xrRazom). The co-op implementation and engine documentation originate in the xrRazom project.
 
 See the [engine license](License.txt) for non-commercial terms, the [client license](client/LICENSE) for the client code, and [NOTICE.txt](NOTICE.txt) and [third-party licenses](3rd%20party/licenses/) for bundled dependencies.

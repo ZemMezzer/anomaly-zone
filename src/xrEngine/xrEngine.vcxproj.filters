@@ -828,10 +828,10 @@
     <ClCompile Include="EngineThreading.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="splash_xrcs_en.bmp">
+    <Image Include="Nomads.bgra">
       <Filter>General\Resources</Filter>
     </Image>
-    <Image Include="stalker_cs.ico">
+    <Image Include="Nomads.ico">
       <Filter>General\Resources</Filter>
     </Image>
   </ItemGroup>

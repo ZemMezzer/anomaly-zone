@@ -89,7 +89,7 @@ void CStringTable::Init()
 	ReparseKeyBindings();
 
 	// Apply the shared title after localized strings and DXML overrides are loaded.
-	const char* title = "S.T.A.L.K.E.R. Anomaly Zone";
+	const char* title = "S.T.A.L.K.E.R. Nomads";
 	pData->m_StringTable["ls_header"] = title;
 	pData->m_StringTable["ui_st_game_version"] = title;
 

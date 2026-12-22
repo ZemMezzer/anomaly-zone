@@ -36,5 +36,5 @@ try {
     $env:CL='/MP10'
     & $msbuild "$root\src\engine.sln" /m:3 /p:Configuration=DX11-AVX /p:Platform=x64 /p:PlatformToolset=v143 "/p:WindowsTargetPlatformVersion=$WindowsSdk" /v:minimal
     if ($LASTEXITCODE) { throw 'Compilation failed' }
-    Get-Item "$root\_build\_game\bin_dbg\AnomalyDX11AVX.exe"
+    Get-Item "$root\_build\_game\bin_dbg\NomadsDX11AVX.exe"
 } finally { $env:CL=$old }

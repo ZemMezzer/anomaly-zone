@@ -4,7 +4,7 @@ using System.Text;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Web.Script.Serialization;
-using AnomalyZone;
+using Nomads;
 
 class Tests {
     static Entry Item(string name,string data) {
@@ -69,7 +69,13 @@ class Tests {
         string routed=bin;
         string[] options={"-debug"};
         Assert(SteamEntry.Route(steamExe,ref routed,ref options));
-        Assert(routed==Path.Combine(cop,"AnomalyZone") && options[1]==steamExe && Launcher.GameArguments(options,false)=="-dbg");
+        Assert(routed==Path.Combine(cop,"Nomads") && options[1]==steamExe && Launcher.GameArguments(options,false)=="-dbg");
+        string previous=Path.Combine(cop,"AnomalyZone");
+        Directory.CreateDirectory(previous);
+        File.WriteAllText(Path.Combine(previous,"fsgame.ltx"),"");
+        Assert(SteamEntry.GameRoot(cop)==routed && File.Exists(Path.Combine(previous,"fsgame.ltx")));
+        Directory.CreateDirectory(routed);
+        Assert(SteamEntry.GameRoot(cop)==routed);
         File.WriteAllText(old,"unrelated");
         SteamEntry.RemoveLegacyCopy(cop);
         Assert(File.ReadAllText(old)=="unrelated");
@@ -99,10 +105,15 @@ class Tests {
         var core=Item("scripts/xrr_core.script","");
         var exe=Item("unused","");
         var dll=Item("unused","");
-        exe.path=exe.source="bin/AnomalyDX11AVX.exe";
+        exe.path=exe.source="bin/NomadsDX11AVX.exe";
         dll.path=dll.source="bin/GameNetworkingSockets.dll";
         exe.pack=dll.pack="runtime-01.zip";
+        string legacyEngine=Path.Combine(root,"bin","AnomalyDX11AVX.exe");
+        File.WriteAllText(legacyEngine,"");
+        Assert(SteamEntry.EngineFile(root)==legacyEngine);
         File.WriteAllText(Path.Combine(root,exe.path),"");
+        Assert(SteamEntry.EngineFile(root)==Path.Combine(root,"bin","NomadsDX11AVX.exe"));
+        File.Delete(legacyEngine);
         File.WriteAllText(Path.Combine(root,dll.path),"");
         string data="one";
         int downloads=0;
@@ -117,6 +128,9 @@ class Tests {
         app.path=app.source="bin/steam_appid.txt";
         steam.pack=app.pack="runtime-01.zip";
         m.files=new[]{exe,dll,core,steam};
+        exe.path=exe.source="bin/AnomalyDX11AVX.exe";
+        Reject(()=>c.Check());
+        exe.path=exe.source="bin/NomadsDX11AVX.exe";
         Assert(c.Check().changes.Length==1);
         var scripts=Item("scripts","test");
         scripts.path=scripts.source="db/configs/zone_scripts.db0";

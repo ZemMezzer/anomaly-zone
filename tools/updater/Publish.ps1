@@ -20,7 +20,7 @@ $packs = @($manifest.packs.PSObject.Properties.Name)
 if (!$packs.Count -or ($packs | Where-Object { $_ -cnotmatch '^runtime-[0-9]{2}\.zip$' })) {
     throw 'Unexpected package name'
 }
-$names = $packs + @('AnomalyZone.Update.exe','client.json','SHA256SUMS')
+$names = $packs + @('Nomads.Update.exe','client.json','SHA256SUMS')
 $hashes = @{}
 foreach ($name in $names) {
     $file = Get-Item -LiteralPath "$Folder/$name"
@@ -51,18 +51,18 @@ $release = Invoke-ReleaseApi 'releases?per_page=100' | ForEach-Object { $_ } | W
 $notes = @"
 ## Installation
 
-Close the game and keep Steam open. Put **AnomalyZone.Update.exe** next to **Stalker-COP.exe** in the classic Steam installation with Russian localization. Run it once and allow 22 GB of free space. Click **Play** in Steam to open the launcher and check for updates. To restore the original game, verify the game files in Steam.
+Close the game and keep Steam open. If upgrading, rename the existing **AnomalyZone** folder to **Nomads** first. Put **Nomads.Update.exe** next to **Stalker-COP.exe** in the classic Steam installation with Russian localization. Run it once and allow 22 GB of free space. Click **Play** in Steam to open the launcher and check for updates. To restore the original game, verify the game files in Steam.
 
-If switching from the old external installation, clear the previous Steam launch override. The new installation uses its own AnomalyZone folder. Back up your saves before switching.
+If switching from the old external installation, clear the previous Steam launch override. The new installation uses its own Nomads folder. Back up your saves before switching.
 
 [Setup and recovery](https://github.com/ZemMezzer/anomaly-zone/blob/$Commit/tools/updater/README.md)
 
 [Client CI]($RunUrl) · Unsigned updater SHA-256
 
-$($hashes['AnomalyZone.Update.exe'])
+$($hashes['Nomads.Update.exe'])
 "@
 if (!$release) {
-    $release = Invoke-ReleaseApi 'releases' Post @{ tag_name=$tag; target_commitish=$Commit; name="anomaly-zone $Version"; body=$notes; draft=$true; prerelease=$false }
+    $release = Invoke-ReleaseApi 'releases' Post @{ tag_name=$tag; target_commitish=$Commit; name="Nomads $Version"; body=$notes; draft=$true; prerelease=$false }
 }
 if ($release.target_commitish -ne $Commit -or $release.prerelease) { throw 'Release identity conflict' }
 foreach ($name in $names) {

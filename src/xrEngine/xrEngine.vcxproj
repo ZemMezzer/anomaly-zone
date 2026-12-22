@@ -228,25 +228,25 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseR2|x64'">
     <OutDir>$(xrGameDir)bin_dbg\</OutDir>
-    <TargetName>AnomalyDX9</TargetName>
+    <TargetName>NomadsDX9</TargetName>
     <IntDir>$(xrIntDir)$(ProjectName)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseR2-AVX|x64'">
     <OutDir>$(xrGameDir)bin_dbg\</OutDir>
-    <TargetName>AnomalyDX9AVX</TargetName>
+    <TargetName>NomadsDX9AVX</TargetName>
     <IntDir>$(xrIntDir)$(ProjectName)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseR4|x64'">
     <OutDir>$(xrGameDir)bin_dbg\</OutDir>
-    <TargetName>AnomalyDX11</TargetName>
+    <TargetName>NomadsDX11</TargetName>
     <IntDir>$(xrIntDir)$(ProjectName)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ProfiledDX11|x64'">
     <OutDir>$(xrGameDir)bin_dbg\</OutDir>
-    <TargetName>AnomalyDX11</TargetName>
+    <TargetName>NomadsDX11</TargetName>
     <IntDir>$(xrIntDir)$(ProjectName)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
@@ -276,37 +276,37 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseR4-AVX|x64'">
     <OutDir>$(xrGameDir)bin_dbg\</OutDir>
-    <TargetName>AnomalyDX11AVX</TargetName>
+    <TargetName>NomadsDX11AVX</TargetName>
     <IntDir>$(xrIntDir)$(ProjectName)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseR3|x64'">
     <OutDir>$(xrGameDir)bin_dbg\</OutDir>
-    <TargetName>AnomalyDX10</TargetName>
+    <TargetName>NomadsDX10</TargetName>
     <IntDir>$(xrIntDir)$(ProjectName)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseR3-AVX|x64'">
     <OutDir>$(xrGameDir)bin_dbg\</OutDir>
-    <TargetName>AnomalyDX10AVX</TargetName>
+    <TargetName>NomadsDX10AVX</TargetName>
     <IntDir>$(xrIntDir)$(ProjectName)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseR1|x64'">
     <OutDir>$(xrGameDir)bin_dbg\</OutDir>
-    <TargetName>AnomalyDX8</TargetName>
+    <TargetName>NomadsDX8</TargetName>
     <IntDir>$(xrIntDir)$(ProjectName)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='VerifiedDX8|x64'">
     <OutDir>$(xrGameDir)bin_dbg\</OutDir>
-    <TargetName>AnomalyDX8</TargetName>
+    <TargetName>NomadsDX8</TargetName>
     <IntDir>$(xrIntDir)$(ProjectName)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseR1-AVX|x64'">
     <OutDir>$(xrGameDir)bin_dbg\</OutDir>
-    <TargetName>AnomalyDX8AVX</TargetName>
+    <TargetName>NomadsDX8AVX</TargetName>
     <IntDir>$(xrIntDir)$(ProjectName)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
@@ -1143,8 +1143,8 @@
     <ResourceCompile Include="resource.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="splash_xrcs_en.bmp" />
-    <Image Include="stalker_cs.ico" />
+    <Image Include="Nomads.bgra" />
+    <Image Include="Nomads.ico" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(SolutionDir)3rd party\imgui\imgui.vcxproj">

@@ -237,7 +237,7 @@ void xrLogger::InitLog()
 	{
 		theLogger = new xrLogger;
 		xrLogger::logData = new xr_queue <xrLogger::LogRecord>;
-		thread_spawn(LogThreadEntryStartup, "Anomaly Zone Log Thread", 0, nullptr);
+		thread_spawn(LogThreadEntryStartup, "Nomads Log Thread", 0, nullptr);
 	}	
 }
 

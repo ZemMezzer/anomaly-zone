@@ -39,12 +39,12 @@ def main(number, engine, gns, output, steam=False):
         finally:
             if archive:
                 archive.close()
-    runtime={"AnomalyDX11AVX.exe":engine.read_bytes(),"GameNetworkingSockets.dll":gns.read_bytes()}
+    runtime={"NomadsDX11AVX.exe":engine.read_bytes(),"GameNetworkingSockets.dll":gns.read_bytes()}
     if steam:
-        if b"steam_api64.dll" not in runtime["AnomalyDX11AVX.exe"].lower():
+        if b"steam_api64.dll" not in runtime["NomadsDX11AVX.exe"].lower():
             raise ValueError("Expected a Steam-enabled engine")
         runtime["steam_api64.dll"]=Path("xrRazom/bin/steam_api64.dll").read_bytes()
-    if b"SetTraitHungerRate" not in runtime["AnomalyDX11AVX.exe"]:
+    if b"SetTraitHungerRate" not in runtime["NomadsDX11AVX.exe"]:
         raise ValueError("Expected the fork's trait binding")
     for p in ["License.txt","NOTICE.txt"]+git("ls-tree","-r","--name-only",commit,"3rd party/licenses").decode().splitlines():
         runtime["licenses/"+Path(p).name]=git("show",commit+":"+p)

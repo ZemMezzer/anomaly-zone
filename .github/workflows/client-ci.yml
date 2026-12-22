@@ -104,11 +104,11 @@ jobs:
         run: |
           $dest = '_build/artifacts'
           New-Item -ItemType Directory -Path $dest | Out-Null
-          $engine = '_build/_game/bin_dbg/AnomalyDX11AVX.exe'
+          $engine = '_build/_game/bin_dbg/NomadsDX11AVX.exe'
           python tools/updater/full.py $env:PACKAGE_VERSION $engine _build/GameNetworkingSockets.dll "$dest/client.json" --steam
           if ($LASTEXITCODE) { throw 'Packaging failed' }
           Copy-Item "_build/ip-$env:PACKAGE_VERSION/*.zip" $dest
-          Copy-Item _build/updater/AnomalyZone.Update.exe $dest
+          Copy-Item _build/updater/Nomads.Update.exe $dest
           python tools/updater/verify.py $dest $env:GITHUB_SHA $engine --steam
           if ($LASTEXITCODE) { throw 'Package verification failed' }
           Get-ChildItem $dest -File | Get-FileHash | ForEach-Object {
@@ -120,7 +120,7 @@ jobs:
         id: artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: anomaly-zone-dx11-avx-${{ env.PACKAGE_VERSION }}-run-${{ github.run_number }}-${{ github.run_attempt }}
+          name: nomads-dx11-avx-${{ env.PACKAGE_VERSION }}-run-${{ github.run_number }}-${{ github.run_attempt }}
           path: _build/artifacts/
           if-no-files-found: error
           compression-level: 0

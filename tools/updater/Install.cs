@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Web.Script.Serialization;
 
-namespace AnomalyZone {
+namespace Nomads {
 internal sealed class BaseRule {
     public string path { get;set; }
     public string sha256 { get;set; }

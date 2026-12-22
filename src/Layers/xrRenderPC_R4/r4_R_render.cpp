@@ -22,6 +22,7 @@ Fmatrix ui_3d_icon_full_transform_saved;
 extern CRender::_stats g_prof_stats_tagged;
 #endif
 
+#include "az_lab.inl"
 void CRender::render_menu()
 {
 	PIX_EVENT(render_menu);
@@ -33,6 +34,7 @@ void CRender::render_menu()
 	// Main Render
 	{
 		Target->u_setrt(Target->rt_Generic_0, 0, 0, HW.pBaseZB); // LDR RT
+		if (g_pGamePersistent && g_pGamePersistent->m_pMainMenu && g_pGamePersistent->m_pMainMenu->IsActive()) drawMenuBackground();
 		g_pGamePersistent->OnRenderPPUI_main(); // PP-UI
 	}
 
@@ -81,6 +83,7 @@ void CRender::Render()
 
 	rmNormal();
 
+	if (g_pGameLevel && labRoom) releaseLabRoom();
 	bool _menu_pp = g_pGamePersistent ? g_pGamePersistent->OnRenderPPUI_query() : false;
 	if (_menu_pp)
 	{
@@ -95,6 +98,7 @@ void CRender::Render()
 		|| bMenu)
 	{
 		Target->u_setrt(Device.dwWidth, Device.dwHeight, HW.pBaseRT,NULL,NULL, HW.pBaseZB);
+		if (g_pGamePersistent && g_pGamePersistent->m_pMainMenu && g_pGamePersistent->m_pMainMenu->IsActive()) drawMenuBackground();
 		return;
 	}
 

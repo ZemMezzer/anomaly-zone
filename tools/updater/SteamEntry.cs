@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows.Forms;
 
-namespace AnomalyZone {
+namespace Nomads {
 internal static class SteamEntry {
     internal static bool IsGame(string dir) {
         return File.Exists(Path.Combine(dir,"Stalker-COP.exe")) &&
@@ -19,7 +19,12 @@ internal static class SteamEntry {
             && (info.ProductName??"").IndexOf("Call Of Pripyat",StringComparison.OrdinalIgnoreCase)>=0;
     }
     static bool LauncherFile(string path) {
-        return File.Exists(path) && FileVersionInfo.GetVersionInfo(path).ProductName=="Anomaly Zone";
+        if(!File.Exists(path)) return false;
+        var product=FileVersionInfo.GetVersionInfo(path).ProductName;
+        return product=="Nomads" || product=="Anomaly Zone";
+    }
+    internal static string GameRoot(string dir) {
+        return Path.Combine(dir,"Nomads");
     }
     internal static void Change(string dir,string installer) {
         string bin=Path.Combine(dir,"bin"), target=Path.Combine(bin,"xrEngine.exe");
@@ -46,10 +51,15 @@ internal static class SteamEntry {
                 File.Delete(old);
         } catch(IOException) {} catch(UnauthorizedAccessException) {}
     }
+    internal static string EngineFile(string root) {
+        string path=Path.Combine(root,"bin","NomadsDX11AVX.exe");
+        string legacy=Path.Combine(root,"bin","AnomalyDX11AVX.exe");
+        return !File.Exists(path) && File.Exists(legacy) ? legacy : path;
+    }
     internal static void Configure(string dir) {
         string exe=Path.Combine(dir,"bin","xrEngine.exe");
         bool installed=LauncherFile(exe);
-        string root=Path.Combine(dir,"AnomalyZone");
+        string root=GameRoot(dir);
         if(!installed && !Original(exe)) {
             throw new IOException("Проверьте оригинальные файлы ЗП в Steam. Существующие файлы сохранены.");
         }
@@ -60,9 +70,9 @@ internal static class SteamEntry {
             using(var setup=new Window(root,true,new[]{"--install",exe}))
                 if(setup.ShowDialog()!=DialogResult.OK) return;
         }
-        if(!File.Exists(Path.Combine(root,"bin","AnomalyDX11AVX.exe")) ||
+        if(!File.Exists(EngineFile(root)) ||
            !File.Exists(Path.Combine(root,".anomaly-zone","installed.json")))
-            throw new IOException("Проверьте содержимое папки AnomalyZone.");
+            throw new IOException("Проверьте файлы Nomads в папке «"+root+"».");
         if(!installed || Digest(exe)!=Digest(Application.ExecutablePath))
             Change(dir,Application.ExecutablePath);
         RemoveLegacyCopy(dir);
@@ -70,7 +80,7 @@ internal static class SteamEntry {
             using(var updates=new Window(root,true)) updates.ShowDialog();
             return;
         }
-        MessageBox.Show("Установка завершена. Нажмите «Играть» в Steam.","Anomaly Zone");
+        MessageBox.Show("Установка завершена. Нажмите «Играть» в Steam.","Nomads");
     }
     internal static bool IsEntry(string exe) {
         if(!Path.IsPathRooted(exe) || !File.Exists(exe) ||
@@ -85,7 +95,7 @@ internal static class SteamEntry {
             || !bin.Name.Equals("bin",StringComparison.OrdinalIgnoreCase)) return false;
         if(!IsEntry(exe))
             throw new IOException("Проверьте файлы классического «Зова Припяти» в Steam.");
-        root=Path.Combine(bin.Parent.FullName,"AnomalyZone");
+        root=GameRoot(bin.Parent.FullName);
         var command=new string[args.Length+2];
         command[0]="--launch";
         command[1]=exe;

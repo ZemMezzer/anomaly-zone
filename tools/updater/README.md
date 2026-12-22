@@ -1,4 +1,4 @@
-# Installing and updating anomaly-zone
+# Installing and updating Nomads
 
 Use the launcher built from this branch on Windows x64 with .NET Framework 4.8, the x64 Visual C++ runtime, AVX and DX11. The new installer requires a published client manifest with `steamAppId 41700` and `dbLayout 2`.
 
@@ -6,7 +6,7 @@ Use the launcher built from this branch on Windows x64 with .NET Framework 4.8, 
 
 Follow the [Steam setup instructions](../../README.md#start-playing). Release builds download the encrypted base after Steam verification. Downloads start automatically in the updater window. The installer downloads large files in parallel ranges and verifies each file against the authenticated resource manifest before writing it. It stages the installation in a separate directory and moves fsgame.ltx last.
 
-The frozen base contains 66 database files and nine support files. The engine reads 4,586 shared resources from classic Call of Pripyat. The base excludes another 551 discarded resources. Four project-specific configs come from zone_configs.db0. To rebuild the ZIP from an approved base directory run `python tools/updater/build_base.py ROOT AnomalyZone-Base-1.zip`. The builder rejects extra database files and mismatched hashes. Keep this ZIP separate from Git and client release packages.
+The frozen base contains 66 database files and nine support files. The engine reads 4,586 shared resources from classic Call of Pripyat. The base excludes another 551 discarded resources. Four project-specific configs come from zone_configs.db0. To rebuild the ZIP from an approved base directory run `python tools/updater/build_base.py ROOT Nomads-Base-1.zip`. The builder rejects extra database files and mismatched hashes. Keep this ZIP separate from Git and client release packages.
 
 ## Existing installations
 
@@ -16,7 +16,7 @@ Replace the original 0.1.0 updater once to enable release discovery and support 
 
 ## Steam launcher
 
-Run the released updater beside Stalker-COP.exe while Steam is running. The first installation checks Steam ownership, installs the mod in AnomalyZone and replaces bin/xrEngine.exe only after installation succeeds. Run the installer again to refresh the launcher and check for updates. To restore the original game, verify the installed files of classic Call of Pripyat in Steam. Steam replaces the launcher in bin/xrEngine.exe. The separate AnomalyZone folder and your saves remain in place.
+Before upgrading, rename the existing AnomalyZone folder to Nomads. Run the released updater beside Stalker-COP.exe while Steam is running. The first installation checks Steam ownership, installs the mod in Nomads and replaces bin/xrEngine.exe only after installation succeeds. Run the installer again to refresh the launcher and check for updates. To restore the original game, verify the installed files of classic Call of Pripyat in Steam. Steam replaces the launcher in bin/xrEngine.exe. The separate mod folder and your saves remain in place.
 
 Clear the old --launch override when switching from the external launcher. Steam Play opens the launcher and checks both the client and resource versions. Auto-start is opt-in and waits for a successful check with no updates pending. Hold Shift to bypass auto-start. Steam passes -dbg through and the launcher also accepts -debug. Legacy external installations remain supported.
 
@@ -37,7 +37,7 @@ Use the same Visual Studio and GNS prerequisites as the direct IP build. Install
 ~~~powershell
 ./tools/setup_steamworks.ps1 -Sdk C:/SDK/steamworks_sdk_165.zip
 ./tools/updater/SteamBuild.ps1 -GnsHeaders C:/GNS/include/steam
-python tools/updater/full.py 0.1.1 _build/_game/bin_dbg/AnomalyDX11AVX.exe "3rd party/gns/bin/x64/GameNetworkingSockets.dll" _build/client.json --steam
+python tools/updater/full.py 0.1.1 _build/_game/bin_dbg/NomadsDX11AVX.exe "3rd party/gns/bin/x64/GameNetworkingSockets.dll" _build/client.json --steam
 ~~~
 
 ## Continuous integration

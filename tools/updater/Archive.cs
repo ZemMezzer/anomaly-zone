@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace AnomalyZone {
+namespace Nomads {
 public class Variant { public string before, after; public string[] remove; }
 public class Archive {
     public string path;

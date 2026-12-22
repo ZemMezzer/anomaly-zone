@@ -468,7 +468,16 @@ void CMainMenu::OnRender()
 			render_reshade_effects();
 	}
 
-	const bool render_pp_ui = OnRenderPPUI_query();
+	if (strstr(Core.Params, "-x8capture") && !g_pGameLevel) {
+        static u32 first = GetTickCount();
+        static int step = 0;
+        if (step < 2 && GetTickCount()-first > 7000u + step*2100u) {
+            ++step;
+            Render->Screenshot();
+        }
+        if (step == 2 && GetTickCount()-first > 9800u) { ++step; Console->Execute("quit"); }
+    }
+    const bool render_pp_ui = OnRenderPPUI_query();
 	if (render_pp_ui)
     CUI3dStatic::PrepareAtlas();
 	Render->Render();

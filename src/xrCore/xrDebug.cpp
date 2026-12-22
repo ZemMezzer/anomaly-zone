@@ -100,7 +100,7 @@ void xrDebug::backend(const char* reason, const char* expression, const char* ar
 	xr_sprintf(dlgLine, "%d", line);
 	INT_PTR res = -1;
 #ifdef XRCORE_STATIC
-    MessageBox(NULL, tmp, "Anomaly Zone error", MB_OK | MB_ICONERROR | MB_SYSTEMMODAL);
+    MessageBox(NULL, tmp, "Nomads error", MB_OK | MB_ICONERROR | MB_SYSTEMMODAL);
 #else
 	res = DialogBox
 	(

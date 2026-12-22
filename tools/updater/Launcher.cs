@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace AnomalyZone {
+namespace Nomads {
 sealed class Launcher : Form {
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
     static readonly Color Gold=Color.FromArgb(232,184,99), Slate=Color.FromArgb(38,45,43);
@@ -25,7 +25,7 @@ sealed class Launcher : Form {
         root=directory;
         args=command;
         prefs=Path.Combine(root,"appdata","launcher.ini");
-        Text="Anomaly Zone";
+        Text="Nomads";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Font=new Font("Segoe UI",10);
         AutoScaleMode=AutoScaleMode.Dpi;
@@ -38,7 +38,7 @@ sealed class Launcher : Form {
         ClientSize=new Size(550,425);
         DoubleBuffered=true;
         main=Page(); settings=Page(); settings.Visible=false;
-        ButtonAt(main,"Играть в Anomaly Zone",0,0,494,48,()=>StartGame(),true);
+        ButtonAt(main,"Играть в Nomads",0,0,494,48,()=>StartGame(),true);
         update=ButtonAt(main,"Проверить обновления",0,60,237,40,()=>{
             using(var window=new Window(root,true)) window.ShowDialog(this);
             CheckUpdates(false);
@@ -50,7 +50,7 @@ sealed class Launcher : Form {
             ForeColor=Color.FromArgb(166,175,168),Font=new Font("Segoe UI",9),Bounds=new Rectangle(0,151,494,38)});
         settings.Controls.Add(new Label {Text="Настройки запуска",Font=new Font("Segoe UI",15,FontStyle.Bold),
             Bounds=new Rectangle(0,0,490,38)});
-        skip=Option(settings,"Пропускать заставки Anomaly Zone",47);
+        skip=Option(settings,"Пропускать заставки Nomads",47);
         ButtonAt(settings,"Открыть сохранения",0,96,238,40,()=>OpenFolder("savedgames"));
         ButtonAt(settings,"Открыть журналы",248,96,246,40,()=>OpenFolder("logs"));
         ButtonAt(settings,"Назад",0,158,494,43,()=>ShowSettings(false),true);
@@ -135,7 +135,7 @@ sealed class Launcher : Form {
         using(var label=new Font("Segoe UI",12,FontStyle.Bold,GraphicsUnit.Pixel))
         using(var accent=new SolidBrush(Gold)) {
             g.DrawString("S . T . A . L . K . E . R .",label,accent,26,45);
-            g.DrawString("ANOMALY ZONE",title,Brushes.WhiteSmoke,24,65);
+            g.DrawString("NOMADS",title,Brushes.WhiteSmoke,24,65);
             g.FillRectangle(accent,29,119,60,3);
         }
     }
@@ -161,7 +161,7 @@ sealed class Launcher : Form {
         try {
             if(Environment.GetEnvironmentVariable("SteamAppId")!="41700" || args.Length<2 || !SteamEntry.IsEntry(args[1]))
                 throw new IOException("Откройте классический «Зов Припяти» в Steam.");
-            string exe=Path.Combine(root,"bin","AnomalyDX11AVX.exe");
+            string exe=SteamEntry.EngineFile(root);
             if(!File.Exists(exe)) throw new IOException("Файл игры не найден. Проверьте обновления.");
             var info=new ProcessStartInfo(exe,GameArguments(args,skip.Checked)) {
                 WorkingDirectory=root,UseShellExecute=false

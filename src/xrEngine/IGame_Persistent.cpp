@@ -177,7 +177,7 @@ xr_task_group prefetch_task;
 #ifndef _EDITOR
 void IGame_Persistent::Prefetch()
 {
-	Msg("* [Anomaly Zone]: Prefetching Data");
+	Msg("* [Nomads]: Prefetching Data");
 	// prefetch game objects & models
 	float p_time = 1000.f * Device.GetTimerGlobal()->GetElapsed_sec();
 	size_t mem_0 = Memory.mem_usage();
@@ -259,7 +259,7 @@ void IGame_Persistent::Prefetch()
 		ObjectPool.prefetch();
 	}
 
-	Msg("* [Anomaly Zone]: Prefetched Data");
+	Msg("* [Nomads]: Prefetched Data");
 	p_time = 1000.f * Device.GetTimerGlobal()->GetElapsed_sec() - p_time;
 	size_t p_mem = Memory.mem_usage() - mem_0;
 

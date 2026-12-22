@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference="Stop"
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $Client=(Resolve-Path $Client).Path
-$exe="AnomalyDX11AVX.exe"
+$exe="NomadsDX11AVX.exe"
 $build="$repo/_build/_game/bin_dbg/$exe"
 if(!(Test-Path $build)){throw "Build DX11-AVX first"}
 if(Get-Process steam -ErrorAction Ignore){throw "Run this LAN test with Steam closed"}

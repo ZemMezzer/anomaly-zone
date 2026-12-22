@@ -75,18 +75,18 @@ $XrrLegacyLoose = @(
 # differ only in which renderer project the solution builds, so the eight configs
 # cost two real compiles - Release and Release-AVX - plus renderer deltas.
 $XrrExeMap = [ordered]@{
-    'DX8'          = 'AnomalyDX8.exe'
-    'DX8-AVX'      = 'AnomalyDX8AVX.exe'
-    'DX9'          = 'AnomalyDX9.exe'
-    'DX9-AVX'      = 'AnomalyDX9AVX.exe'
-    'DX10'         = 'AnomalyDX10.exe'
-    'DX10-AVX'     = 'AnomalyDX10AVX.exe'
-    'DX11'         = 'AnomalyDX11.exe'
-    'DX11-AVX'     = 'AnomalyDX11AVX.exe'
-    'Release'      = 'AnomalyDX11.exe'
-    'Release-AVX'  = 'AnomalyDX11AVX.exe'
+    'DX8'          = 'NomadsDX8.exe'
+    'DX8-AVX'      = 'NomadsDX8AVX.exe'
+    'DX9'          = 'NomadsDX9.exe'
+    'DX9-AVX'      = 'NomadsDX9AVX.exe'
+    'DX10'         = 'NomadsDX10.exe'
+    'DX10-AVX'     = 'NomadsDX10AVX.exe'
+    'DX11'         = 'NomadsDX11.exe'
+    'DX11-AVX'     = 'NomadsDX11AVX.exe'
+    'Release'      = 'NomadsDX11.exe'
+    'Release-AVX'  = 'NomadsDX11AVX.exe'
     'VerifiedDX11' = 'VerifiedDX11.exe'
-    'ProfiledDX11' = 'AnomalyDX11.exe'
+    'ProfiledDX11' = 'NomadsDX11.exe'
 }
 $XrrAllConfigs = @('DX8', 'DX8-AVX', 'DX9', 'DX9-AVX', 'DX10', 'DX10-AVX', 'DX11', 'DX11-AVX')
 

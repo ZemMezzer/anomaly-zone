@@ -42,7 +42,7 @@ extern "C" void XR_EARLY_INIT();
 
 
 //---------------------------------------------------------------------
-#define ANOMALY_ZONE_VERSION "Anomaly Zone v1.5.3"
+#define NOMADS_TITLE "Nomads"
 ENGINE_API CInifile* pGameIni = NULL;
 BOOL g_bIntroFinished = FALSE;
 extern void Intro(void* fn);
@@ -678,7 +678,7 @@ void Startup()
 		Msg("[ReShade]: ReShade not installed or version too old - didn't load compatibility addon");
 
 	// Main cycle
-	Msg("* [Anomaly Zone]: Starting Main Loop");
+	Msg("* [Nomads]: Starting Main Loop");
 	//Memory.mem_usage();
 
 	Device.Run();
@@ -1059,46 +1059,47 @@ int APIENTRY WinMain_impl(HINSTANCE hInstance,
     g_dedicated_server = true;
 #endif // DEDICATED_SERVER
 
-	// Title window. xrRazom: its template sets the foreground, so -no_focus skips it.
-	if (!strstr(GetCommandLine(), "-no_focus"))
+	// The embedded logo contains top-down, premultiplied BGRA pixels.
+	// Keep the window hidden until its per-pixel alpha is ready.
+	if (!strstr(GetCommandLine(), "-no_focus") && !strstr(GetCommandLine(), "-nosplash"))
 	{
-    logoWindow = CreateDialog(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_STARTUP), 0, logDlgProc);
-   
-	HWND logoPicture = GetDlgItem(logoWindow, IDC_STATIC_LOGO);
-	RECT logoRect;
-	GetWindowRect(logoPicture, &logoRect);
-	int splashW = logoRect.right - logoRect.left;
-	int splashH = logoRect.bottom - logoRect.top;
-
-	u32 screenW, screenH;
-	int monX, monY;
-	GetMonitorResolution(screenW, screenH);
-	GetMonitorPosition(monX, monY);
-	int x = monX + (screenW - splashW) / 2;
-	int y = monY + (screenH - splashH) / 2;
-
-    // verdatim: set the size of the splash window to be zero when the flag "-nosplashwindow" is given
-    if (strstr(xr_strdup(GetCommandLine()), "-nosplashwindow")) {
-        splashW = int(0);
-        splashH = int(0);
-    }
-
-
-	SetWindowPos(
-		logoWindow,
-#ifndef DEBUG
-        HWND_TOP,
-#else
-        HWND_NOTOPMOST,
-#endif // NDEBUG
-		x,
-		y,
-		splashW,
-		splashH,
-		SWP_SHOWWINDOW
-	);
-	
-	UpdateWindow(logoWindow);
+		constexpr int width = 500, height = 250;
+		constexpr DWORD bytes = width * height * 4;
+		HMODULE module = GetModuleHandle(NULL);
+		HRSRC resource = FindResource(module, MAKEINTRESOURCE(IDB_BITMAP1), RT_RCDATA);
+		if (resource && SizeofResource(module, resource) == bytes)
+		{
+			HGLOBAL loaded = LoadResource(module, resource);
+			const void* pixels = loaded ? LockResource(loaded) : nullptr;
+			BITMAPINFO info = {};
+			info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+			info.bmiHeader.biWidth = width;
+			info.bmiHeader.biHeight = -height;
+			info.bmiHeader.biPlanes = 1;
+			info.bmiHeader.biBitCount = 32;
+			HDC dc = CreateCompatibleDC(nullptr);
+			void* bits = nullptr;
+			HBITMAP bitmap = dc && pixels ? CreateDIBSection(dc, &info, DIB_RGB_COLORS, &bits, nullptr, 0) : nullptr;
+			if (bitmap)
+			{
+				CopyMemory(bits, pixels, bytes);
+				HGDIOBJ old = SelectObject(dc, bitmap);
+				u32 screenW, screenH;
+				int monX, monY;
+				GetMonitorResolution(screenW, screenH);
+				GetMonitorPosition(monX, monY);
+				POINT dest = { monX + (int(screenW) - width) / 2, monY + (int(screenH) - height) / 2 };
+				POINT origin = {};
+				SIZE size = { width, height };
+				BLENDFUNCTION alpha = { AC_SRC_OVER, 0, 255, AC_SRC_ALPHA };
+				logoWindow = CreateDialog(module, MAKEINTRESOURCE(IDD_STARTUP), nullptr, logDlgProc);
+				if (logoWindow && UpdateLayeredWindow(logoWindow, nullptr, &dest, &size, dc, &origin, 0, &alpha, ULW_ALPHA))
+					ShowWindow(logoWindow, SW_SHOWNOACTIVATE);
+				SelectObject(dc, old);
+				DeleteObject(bitmap);
+			}
+			if (dc) DeleteDC(dc);
+		}
 	}
 
 	// AVI
@@ -1120,11 +1121,11 @@ int APIENTRY WinMain_impl(HINSTANCE hInstance,
 	// g_temporary_stuff = &trivial_encryptor::decode;
 
 	compute_build_id();
-	Core._initialize("Anomaly Zone", NULL, TRUE, fsgame[0] ? fsgame : NULL);
+	Core._initialize("Nomads", NULL, TRUE, fsgame[0] ? fsgame : NULL);
 	renderdoc_initialize();
 
 	InitSettings();
-	Msg(ANOMALY_ZONE_VERSION);
+	Msg(NOMADS_TITLE);
 
 	{
 		FS_FileSet fset;
@@ -1290,7 +1291,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
                      int nCmdShow)
 {
     // Steam supplies the original game directory as cwd for %command%.
-    // Keep mod files, saves and logs under the separate Anomaly Zone install.
+    // Keep mod files, saves and logs under the separate Nomads install.
     wchar_t exe[MAX_PATH]{};
     DWORD length = GetModuleFileNameW(nullptr, exe, MAX_PATH);
     auto* slash = length && length < MAX_PATH ? wcsrchr(exe, L'\\') : nullptr;
@@ -1299,7 +1300,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
     if (bin) *bin = 0;
     if (!bin || !SetCurrentDirectoryW(exe) || GetFileAttributesW(L"fsgame.ltx") == INVALID_FILE_ATTRIBUTES)
     {
-        MessageBoxA(nullptr, "Start the game from the Anomaly Zone bin directory.", "Anomaly Zone", MB_ICONERROR);
+        MessageBoxA(nullptr, "Start the game from the Nomads bin directory.", "Nomads", MB_ICONERROR);
         return 1;
     }
 
@@ -1309,7 +1310,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 
     if (const char* error = xrr_steam_admit())
     {
-        MessageBoxA(nullptr, error, "Anomaly Zone - Steam", MB_ICONERROR);
+        MessageBoxA(nullptr, error, "Nomads - Steam", MB_ICONERROR);
         return 1;
     }
 	// Enable per-monitor DPI awareness so GetMonitorInfo returns real pixel sizes.

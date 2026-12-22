@@ -560,9 +560,11 @@ void CRender::create()
 	Device.ModelDefferClear = xr_make_delegate(Models, &CModelPool::DeleteQueuedDeffer);
 }
 
+extern void releaseLabRoom();
 void CRender::destroy()
 {
 	m_bMakeAsyncSS = false;
+	releaseLabRoom();
 	FluidManager.Destroy();
 	GMBase.destroy();
 
@@ -577,6 +579,7 @@ void CRender::destroy()
 
 void CRender::reset_begin()
 {
+	releaseLabRoom();
 	//AVO: let's reload details while changed details options on vid_restart
 	if (b_loaded && ((dm_current_size != dm_size) || (ps_r__Detail_density != ps_current_detail_density) || (
 		ps_r__Detail_height != ps_current_detail_height)))
@@ -596,6 +599,7 @@ void CRender::reset_end()
 
 	Target = xr_new<CRenderTarget>();
 
+	releaseLabRoom();
 	//AVO: let's reload details while changed details options on vid_restart
 	if (b_loaded && ((dm_current_size != dm_size) || (ps_r__Detail_density != ps_current_detail_density) || (
 		ps_r__Detail_height != ps_current_detail_height)))

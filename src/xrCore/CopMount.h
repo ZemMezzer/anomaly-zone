@@ -103,7 +103,7 @@ template<class Bind>
 void mount(CLocatorAPI& fs, Bind bind)
 {
     const auto root = locate(steam_path());
-    CHECK_OR_EXIT(!root.empty(), "Install S.T.A.L.K.E.R.: Call of Pripyat (classic, Steam 41700) before starting Anomaly Zone.");
+    CHECK_OR_EXIT(!root.empty(), "Install S.T.A.L.K.E.R.: Call of Pripyat (classic, Steam 41700) before starting Nomads.");
     CHECK_OR_EXIT(file_exists(root + "\\localization\\xrussian.db"), "Install the Russian language pack for Call of Pripyat in Steam.");
     static const char* const entries[] = {
 #include "CopResources.inc"

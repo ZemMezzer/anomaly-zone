@@ -13,7 +13,7 @@ if ($Online) {
 }
 try {
 if ($Online) { [IO.File]::WriteAllBytes($secretFile,$key) }
-& $csc /target:winexe "/win32icon:$PSScriptRoot\AnomalyZone.ico" "/out:$Output\AnomalyZone.Update.exe" @common @ui
+& $csc /target:winexe "/win32icon:$PSScriptRoot\Nomads.ico" "/out:$Output\Nomads.Update.exe" @common @ui
 if ($LASTEXITCODE) { throw 'Updater compilation failed' }
 } finally {
     if ($Online) {
@@ -28,4 +28,4 @@ if ($Test) {
     & "$Output\Tests.exe"
     if ($LASTEXITCODE) { throw 'Tests failed' }
 }
-Get-FileHash -LiteralPath "$Output\AnomalyZone.Update.exe"
+Get-FileHash -LiteralPath "$Output\Nomads.Update.exe"

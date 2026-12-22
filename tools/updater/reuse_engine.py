@@ -14,7 +14,7 @@ INPUTS = ("src", "sdk", "lib", "3rd party",
           "xrRazom/bin", ".gitmodules", ".gitattributes", "tools/updater/SteamBuild.ps1",
           "tools/updater/PrepareSteam.ps1", "tools/updater/sdk_payload.py",
           ".github/workflows/client-ci.yml")
-ENGINE = "bin/AnomalyDX11AVX.exe"
+ENGINE = "bin/NomadsDX11AVX.exe"
 STEAM = "bin/steam_api64.dll"
 
 
@@ -67,7 +67,7 @@ def restore(repo, key, root):
                     raise ValueError("Runtime checksum mismatch")
                 binaries[name] = data
 
-    for name, dest in ((ENGINE, "_build/_game/bin_dbg/AnomalyDX11AVX.exe"),
+    for name, dest in ((ENGINE, "_build/_game/bin_dbg/NomadsDX11AVX.exe"),
                        (STEAM, "xrRazom/bin/steam_api64.dll")):
         path = root / dest
         path.parent.mkdir(parents=True, exist_ok=True)

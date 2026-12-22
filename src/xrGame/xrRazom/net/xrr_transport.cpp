@@ -127,7 +127,7 @@ const char* xrr_steam_admit()
     else if (!apps->BIsSubscribedApp(cop))
         failure = "Your Steam account has no active license for Call of Pripyat (classic).";
     else if (!apps->BIsAppInstalled(cop))
-        failure = "Install Call of Pripyat (classic) in Steam to play Anomaly Zone.";
+        failure = "Install Call of Pripyat (classic) in Steam to play Nomads.";
 
     if (failure)
         SteamAPI_Shutdown();

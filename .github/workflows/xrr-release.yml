@@ -139,14 +139,14 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force _build\pdb | Out-Null
-          foreach ($pdb in Get-ChildItem _build\_game\bin_dbg\Anomaly*.pdb) {
+          foreach ($pdb in Get-ChildItem _build\_game\bin_dbg\NomadsDX*.pdb) {
             Compress-Archive -LiteralPath $pdb.FullName -DestinationPath "_build\pdb\xrRazom-$env:FULL_VERSION-$($pdb.BaseName)-pdb.zip"
           }
 
       - uses: actions/upload-artifact@v4
         with:
           name: exe-${{ matrix.name }}
-          path: _build/_game/bin_dbg/Anomaly*.exe
+          path: _build/_game/bin_dbg/NomadsDX*.exe
           if-no-files-found: error
           retention-days: 3
 

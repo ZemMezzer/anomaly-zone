@@ -5,10 +5,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Reflection;
-[assembly:AssemblyProduct("Anomaly Zone")]
-[assembly:AssemblyTitle("Anomaly Zone")]
+[assembly:AssemblyProduct("Nomads")]
+[assembly:AssemblyTitle("Nomads Updater")]
 [assembly:AssemblyVersion("2.0.0.0")]
-namespace AnomalyZone {
+namespace Nomads {
 class Window : Form {
     static readonly Color PanelColor=Color.FromArgb(37,43,40), Gold=Color.FromArgb(238,183,95);
     Label current,latest,summary,status;
@@ -36,7 +36,7 @@ class Window : Form {
         embedded=fromLauncher;
         Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.Dpi;
         AutoScaleDimensions=new SizeF(96,96);
-        Text=Application.ProductName;
+        Text=Application.ProductName+" Updater";
         Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.FromArgb(20,24,22);ForeColor=Color.FromArgb(237,238,228);
         ClientSize=new Size(674,507);StartPosition=FormStartPosition.CenterScreen;
@@ -106,7 +106,7 @@ class Window : Form {
         } finally {busy=false;progress.Visible=false;}
     }
     void Choose() {
-        using(var d=new FolderBrowserDialog{Description="Выберите папку с AnomalyLauncher.exe или fsgame.ltx",ShowNewFolderButton=false}) {
+        using(var d=new FolderBrowserDialog{Description="Выберите папку Nomads с файлом fsgame.ltx",ShowNewFolderButton=false}) {
             if(d.ShowDialog()==DialogResult.OK) SelectFolder(d.SelectedPath);
         }
     }
@@ -166,7 +166,7 @@ class Window : Form {
         return MessageBox.Show(this,s,Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;
     }
     void Apply() {
-        if(plan==null||!Confirm("Установить версию "+plan.release.Display()+" для Anomaly Zone?\n\nDX11 AVX · "+Transport()+".\n\nФайлы в списке будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
+        if(plan==null||!Confirm("Установить версию "+plan.release.Display()+" для Nomads?\n\nDX11 AVX · "+Transport()+".\n\nФайлы в списке будут заменены. Резервная копия останется в папке .anomaly-zone."))return;
         var p=plan;plan=null;
         Run(()=>client.Apply(p),()=>{changes.Items.Clear();summary.Text="Установлена версия "+p.release.Display();status.Text="Запускайте игру через Steam. При первом запуске очистите кэш шейдеров.";});
     }
@@ -191,12 +191,12 @@ class Window : Form {
             }
             bool launch=args.Length>0 && args[0]=="--launch";
             if((args.Length==0 || launch) && !File.Exists(Path.Combine(root,"fsgame.ltx"))) {
-                if(!launch) throw new IOException("Поместите AnomalyZone.Update.exe в папку классического «Зова Припяти» рядом со Stalker-COP.exe.");
+                if(!launch) throw new IOException("Поместите Nomads.Update.exe в папку классического «Зова Припяти» рядом со Stalker-COP.exe.");
                 using(var setup=new Window(root,true,args)) if(setup.ShowDialog()!=DialogResult.OK)return;
             }
             if(launch) {Launcher.Run(args,root);return;}
             Application.Run(new Window(args.Length==0?root:args[0]));
-        } catch(Exception e) { MessageBox.Show(e.Message,"Anomaly Zone",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
+        } catch(Exception e) { MessageBox.Show(e.Message,"Nomads",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
     }
 }
 }
