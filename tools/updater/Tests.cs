@@ -40,6 +40,12 @@ class Tests {
         Assert(Launcher.GameArguments(new[]{"--launch","engine","-dbg"},false,false)=="-dbg");
         Assert(Launcher.GameArguments(new[]{"--launch","engine","-debug","-load","saved game"},false,false)=="-dbg -load \"saved game\"");
         Assert(Launcher.GameArguments(new[]{"--launch","engine","-debug"},true,false)=="-debug");
+        var launchPlan=new Plan {release=new Manifest {steamAppId=41700,version="0.7.2",resourceVersion="1.0.1"},changes=new Change[0]};
+        Assert(!Launcher.CanAutoStart(false,launchPlan,launchPlan.release.Display()));
+        Assert(Launcher.CanAutoStart(true,launchPlan,launchPlan.release.Display()));
+        Assert(!Launcher.CanAutoStart(true,launchPlan,"0.7.2 / DB 1.0.0"));
+        launchPlan.changes=new[]{new Change()};
+        Assert(!Launcher.CanAutoStart(true,launchPlan,launchPlan.release.Display()));
         string root=Path.Combine(Path.GetTempPath(),"az-test-"+Guid.NewGuid().ToString("N"));
         string game=root+@"\gamedata\", state=root+@"\.anomaly-zone\";
         Reject(()=>Client.DownloadPacket("https://example.invalid/base.azg",28,n=>{}));

@@ -14,7 +14,7 @@ Anomaly Zone requires **S.T.A.L.K.E.R. Call of Pripyat** (classic, Steam 41700) 
 
 1. Install classic Call of Pripyat with Russian files and keep Steam open. Close the game.
 2. Place AnomalyZone.Update.exe beside Stalker-COP.exe and run it. The installer verifies ownership, downloads the game into AnomalyZone and backs up bin/xrEngine.exe as bin/xrEngine.original.exe before installing the launcher.
-3. Click **Play** in Steam. Clear any old Anomaly Zone launch override once. Hold Shift for the original game, settings and updates. Optional Steam launch arguments `-dbg` or `-debug` enable debug mode.
+3. Click **Play** in Steam. Clear any old Anomaly Zone launch override once. The launcher checks for updates when it opens. Use Shift to bypass optional auto-start. Optional Steam launch arguments `-dbg` or `-debug` enable debug mode.
 4. Choose **Play** and **Start Expedition**. Set the world rules, then create a character or pick an existing one. To return later, select a saved expedition from the list.
 
 For co-op, everyone should install **the same release**. One player opens the expedition and hosts the session. Joining players choose their characters before entering the host's world. The host needs to stay in the game for the session to continue.

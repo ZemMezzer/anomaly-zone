@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace AnomalyZone {
@@ -16,6 +17,8 @@ sealed class Launcher : Form {
     readonly string[] args;
     readonly CheckBox auto, skip;
     readonly Panel main, settings;
+    readonly Label status;
+    readonly Button update;
     Process child;
 
     public Launcher(string[] command,string directory) {
@@ -45,13 +48,14 @@ sealed class Launcher : Form {
         main=Page(); settings=Page(); settings.Visible=false;
         ButtonAt(main,"Играть в Anomaly Zone",0,0,494,48,()=>StartGame(false),true);
         ButtonAt(main,"Играть в оригинальный «Зов Припяти»",0,58,494,45,()=>StartGame(true));
-        ButtonAt(main,"Проверить обновления",0,115,237,40,()=>{
+        update=ButtonAt(main,"Проверить обновления",0,115,237,40,()=>{
             using(var window=new Window(root,true)) window.ShowDialog(this);
+            CheckUpdates(false);
         });
         ButtonAt(main,"Настройки",247,115,137,40,()=>ShowSettings(true));
         ButtonAt(main,"Выход",394,115,100,40,Close);
         auto=Option(main,"Всегда запускать Anomaly Zone",173);
-        main.Controls.Add(new Label {Text="Удерживайте Shift при запуске в Steam, чтобы вернуть меню.",
+        main.Controls.Add(status=new Label {Text="Проверка обновлений…",
             ForeColor=Color.FromArgb(166,175,168),Font=new Font("Segoe UI",9),Bounds=new Rectangle(0,206,494,30)});
         settings.Controls.Add(new Label {Text="Настройки запуска",Font=new Font("Segoe UI",15,FontStyle.Bold),
             Bounds=new Rectangle(0,0,490,38)});
@@ -59,7 +63,6 @@ sealed class Launcher : Form {
         ButtonAt(settings,"Открыть сохранения",0,96,238,40,()=>OpenFolder("savedgames"));
         ButtonAt(settings,"Открыть журналы",248,96,246,40,()=>OpenFolder("logs"));
         ButtonAt(settings,"Назад",0,174,494,43,()=>ShowSettings(false),true);
-        auto.Checked=true;
         try {
             if(File.Exists(prefs)) foreach(var line in File.ReadAllLines(prefs)) {
                 if(line=="auto=1" || line=="auto=0") auto.Checked=line=="auto=1";
@@ -96,13 +99,13 @@ sealed class Launcher : Form {
         var option=new CheckBox {Text=text,Bounds=new Rectangle(0,y,490,29),Cursor=Cursors.Hand};
         page.Controls.Add(option);return option;
     }
-    void ButtonAt(Panel page,string text,int x,int y,int w,int h,Action action,bool primary=false) {
+    Button ButtonAt(Panel page,string text,int x,int y,int w,int h,Action action,bool primary=false) {
         var b=new Button { Text=text,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand,
             Font=new Font("Segoe UI",primary?12:10,primary?FontStyle.Bold:FontStyle.Regular),
             Bounds=new Rectangle(x,y,w,h),BackColor=primary?Gold:Slate,ForeColor=primary?BackColor:ForeColor };
         b.FlatAppearance.BorderSize=0;
         b.Click+=(s,e)=>{try {action();}catch(Exception err){Warn(err.Message);}};
-        page.Controls.Add(b);
+        page.Controls.Add(b);return b;
     }
     protected override void OnPaint(PaintEventArgs e) {
         base.OnPaint(e);
@@ -178,10 +181,40 @@ sealed class Launcher : Form {
             return true;
         } catch(Exception e) {Warn(e.Message);return false;}
     }
+    internal static bool CanAutoStart(bool enabled,Plan plan,string installed) {
+        return enabled && plan.release.steamAppId==41700 &&
+            plan.changes.Length==0 && installed==plan.release.Display();
+    }
+    async void CheckUpdates(bool startup) {
+        bool launch=startup && auto.Checked;
+        update.Enabled=false;
+        status.Text="Проверка обновлений…";
+        try {
+            var client=new Client(root);
+            if(client.Pending) {
+                status.Text="Установка прервана. Откройте проверку обновлений для восстановления.";
+                return;
+            }
+            var plan=await Task.Run(()=>client.Check());
+            if(IsDisposed || Disposing || child!=null) return;
+            var installed=client.Installed;
+            bool current=plan.changes.Length==0 && installed==plan.release.Display();
+            status.Text=current ? "Установлена актуальная версия "+installed :
+                "Доступно обновление "+plan.release.Display();
+            if(current && auto.Checked) status.Text+="   ·   Shift для меню";
+            if(CanAutoStart(launch && auto.Checked && main.Visible,plan,installed))
+                StartGame(false);
+        } catch(Exception) {
+            if(!IsDisposed) status.Text="Не удалось проверить обновления. Повторите проверку вручную.";
+        } finally {
+            if(!IsDisposed) update.Enabled=true;
+        }
+    }
     public static void Run(string[] command,string directory) {
         bool shift=(GetAsyncKeyState(0x10)&0x8000)!=0;
         using(var form=new Launcher(command,directory)) {
-            if(!form.auto.Checked || shift || !form.StartGame(false)) Application.Run(form);
+            form.Shown+=(s,e)=>form.CheckUpdates(!shift);
+            Application.Run(form);
             // Keep the Steam launch process alive for the entire game session.
             if(form.child!=null) using(form.child) {
                 form.child.WaitForExit();

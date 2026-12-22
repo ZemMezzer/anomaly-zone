@@ -54,16 +54,7 @@ internal static class SteamEntry {
         bool installed=LauncherFile(exe);
         string root=Path.Combine(dir,"AnomalyZone");
         string backup=Path.Combine(dir,"bin",BackupName);
-        if(installed) {
-            var choice=MessageBox.Show("Обновить лаунчер Anomaly Zone?\n\nДа — обновить.\nНет — вернуть оригинальный движок.\nОтмена — ничего не менять.",
-                "Anomaly Zone",MessageBoxButtons.YesNoCancel,MessageBoxIcon.Question);
-            if(choice==DialogResult.Cancel) return;
-            if(choice==DialogResult.No) {
-                Change(dir,Application.ExecutablePath,true);
-                MessageBox.Show("Оригинальный движок восстановлен.","Anomaly Zone");
-                return;
-            }
-        } else if(!Original(exe) || (File.Exists(backup) && Digest(backup)!=Digest(exe))) {
+        if(!installed && (!Original(exe) || (File.Exists(backup) && Digest(backup)!=Digest(exe)))) {
             throw new IOException("Проверьте оригинальные файлы ЗП в Steam. Существующие файлы сохранены.");
         }
         Directory.CreateDirectory(root);
@@ -76,7 +67,12 @@ internal static class SteamEntry {
         if(!File.Exists(Path.Combine(root,"bin","AnomalyDX11AVX.exe")) ||
            !File.Exists(Path.Combine(root,".anomaly-zone","installed.json")))
             throw new IOException("Проверьте содержимое папки AnomalyZone.");
-        Change(dir,Application.ExecutablePath,false);
+        if(!installed || Digest(exe)!=Digest(Application.ExecutablePath))
+            Change(dir,Application.ExecutablePath,false);
+        if(installed) {
+            using(var updates=new Window(root,true)) updates.ShowDialog();
+            return;
+        }
         MessageBox.Show("Установка завершена. Нажмите «Играть» в Steam.","Anomaly Zone");
     }
     internal static bool Route(string exe,ref string root,ref string[] args) {

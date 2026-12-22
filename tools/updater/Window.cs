@@ -184,6 +184,11 @@ class Window : Form {
                 if(Environment.GetEnvironmentVariable("SteamAppId")!="41700")
                     throw new IOException("Нажмите «Играть» в Steam для классического «Зова Припяти».");
                 Directory.CreateDirectory(root);
+            } else if(args.Length==1 && args[0]=="--restore" && SteamEntry.IsGame(root)) {
+                if(MessageBox.Show("Вернуть оригинальный движок «Зова Припяти»?",Application.ProductName,
+                    MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes)
+                    SteamEntry.Change(root,Application.ExecutablePath,true);
+                return;
             } else if(args.Length==0 && SteamEntry.IsGame(root)) {
                 if(!ResourceFeed.Available) throw new IOException("Для установки нужен релизный Updater.");
                 SteamEntry.Configure(root);
