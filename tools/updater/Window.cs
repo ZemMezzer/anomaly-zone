@@ -32,7 +32,7 @@ class Window : Form {
         b.FlatAppearance.BorderSize=0; b.Click+=(a,e)=>handler();return b;
     }
     readonly bool embedded;
-    public Window(string path,bool fromLauncher=false) {
+    public Window(string path,bool fromLauncher=false,string[] setupArgs=null) {
         embedded=fromLauncher;
         Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.Dpi;
         AutoScaleDimensions=new SizeF(96,96);
@@ -57,7 +57,66 @@ class Window : Form {
         check=ActionButton("Проверить",308,436,150,Check);
         apply=ActionButton("Установить",470,436,178,Apply,true);
         FormClosing+=(s,e)=>{if(busy)e.Cancel=true;};
-        Shown+=(s,e)=>SelectFolder(path);
+        if(setupArgs==null) Shown+=(s,e)=>SelectFolder(path);
+        else FirstRun(path,setupArgs);
+    }
+    void FirstRun(string root,string[] args) {
+        choose.Visible=undo.Visible=check.Visible=apply.Visible=false;
+        folder.Width=622;
+        if(args.Length==0) {
+            folder.Text=Launcher.Quote(Application.ExecutablePath)+" --launch %command%";
+            current.Text="Параметры запуска Steam";
+            summary.Text="Вставьте строку в свойства «Зова Припяти» и нажмите «Играть» в Steam.";
+            changes.Visible=false;
+            ActionButton("Скопировать параметры запуска",26,206,318,delegate {
+                try { Clipboard.SetText(folder.Text); status.Text="Скопировано"; }
+                catch(Exception e) { status.Text=e.Message; }
+            },true);
+            status.Top=248;
+            ClientSize=new Size(674,292);
+            return;
+        }
+        folder.Text=root;
+        current.Text="Первая установка";
+        retryButton=ActionButton("Повторить",470,436,178,()=>DownloadBase(root,args),true);
+        retryButton.Visible=false;
+        Shown+=(s,e)=>DownloadBase(root,args);
+    }
+    Button retryButton;
+    async void DownloadBase(string root,string[] args) {
+        if(busy)return;
+        busy=true;
+        progress.Style=ProgressBarStyle.Marquee;
+        retryButton.Visible=false;
+        progress.Visible=true;
+        changes.Items.Clear();
+        summary.Text="Проверка Steam…";
+        status.Text="";
+        try {
+            IProgress<string> log=new Progress<string>(line=>{
+                if(!busy || IsDisposed)return;
+                status.Text=line;
+                changes.Items.Add(line);
+                changes.TopIndex=changes.Items.Count-1;
+            });
+            IProgress<string> version=new Progress<string>(v=>{
+                latest.Text="Версия   "+v;
+                summary.Text="Загрузка файлов игры";
+            });
+            IProgress<int> percent=new Progress<int>(n=>{
+                if(!busy || IsDisposed)return;
+                progress.Style=n<0 ? ProgressBarStyle.Marquee : ProgressBarStyle.Continuous;
+                if(n>=0)progress.Value=n;
+            });
+            await Task.Run(()=>Setup.Run(root,args,log.Report,version.Report,percent.Report));
+            busy=false;
+            DialogResult=DialogResult.OK;
+        } catch(Exception e) {
+            summary.Text="Установка прервана";
+            status.Text=e.Message;
+            retryButton.Visible=true;
+            MessageBox.Show(this,e.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        } finally {busy=false;progress.Visible=false;}
     }
     void Choose() {
         using(var d=new FolderBrowserDialog{Description="Выберите папку с AnomalyLauncher.exe или fsgame.ltx",ShowNewFolderButton=false}) {
@@ -134,7 +193,7 @@ class Window : Form {
         Application.SetCompatibleTextRenderingDefault(false);
         bool launch=args.Length>0 && args[0]=="--launch";
         if((args.Length==0 || launch) && !File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"fsgame.ltx"))) {
-            using(var setup=new Setup(args)) if(setup.ShowDialog()!=DialogResult.OK || !launch)return;
+            using(var setup=new Window(AppDomain.CurrentDomain.BaseDirectory,true,args)) if(setup.ShowDialog()!=DialogResult.OK || !launch)return;
         }
         if(launch) {Launcher.Run(args);return;}
         Application.Run(new Window(args.Length==0?AppDomain.CurrentDomain.BaseDirectory:args[0]));

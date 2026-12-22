@@ -114,7 +114,14 @@ public sealed class Client {
         if(!File.Exists(p)) return null;
         using(var s=File.OpenRead(p)) return Hash(s);
     }
-    static byte[] Download(string url,int limit) {
+    const int PartSize=8*1024*1024;
+    internal static byte[] DownloadPacket(string url,int size,Action<int> progress) {
+        if(!url.StartsWith(ResourceFeed.Url,StringComparison.Ordinal) || size<28 || size>600000028)
+            throw new InvalidDataException("Unexpected resource");
+        return Download(url,size,progress);
+    }
+    static byte[] Download(string url,int limit) { return Download(url,limit,null); }
+    static byte[] Download(string url,int limit,Action<int> progress) {
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         for(int i=0;;i++) {
             try {
@@ -134,6 +141,7 @@ public sealed class Client {
                     } else if((!url.StartsWith(Releases+"download/",StringComparison.Ordinal) && !url.StartsWith(ResourceFeed.Url,StringComparison.Ordinal))
                         || redirect.Host!="release-assets.githubusercontent.com")
                         throw new InvalidDataException("Unexpected release host");
+                    if(progress!=null && limit>PartSize) return Ranges(redirect,limit,progress);
                     return Download(redirect.AbsoluteUri,limit);
                 } else using(var stream=res.GetResponseStream())
                 using(var buffer=new MemoryStream()) {
@@ -152,6 +160,56 @@ public sealed class Client {
             }
         }
     }
+    static byte[] Ranges(Uri uri,int size,Action<int> progress) {
+        byte[] data=new byte[size];
+        int completed=0;
+        var options=new System.Threading.Tasks.ParallelOptions {MaxDegreeOfParallelism=4};
+        try {
+            System.Threading.Tasks.Parallel.For(0,(size+PartSize-1)/PartSize,options,i=>{
+                int start=i*PartSize, end=Math.Min(size,start+PartSize)-1;
+                for(int attempt=0;;attempt++) {
+                    try {
+                        var req=(HttpWebRequest)WebRequest.Create(uri);
+                        req.AllowAutoRedirect=false;
+                        req.UserAgent="AnomalyZone-Updater/2.0";
+                        req.ServicePoint.ConnectionLimit=4;
+                        req.Timeout=30000; req.ReadWriteTimeout=60000;
+                        req.AddRange(start,end);
+                        using(var res=(HttpWebResponse)req.GetResponse()) {
+                            if(res.StatusCode!=HttpStatusCode.PartialContent ||
+                               res.Headers["Content-Range"]!="bytes "+start+"-"+end+"/"+size ||
+                               res.ContentLength!=end-start+1)
+                                throw new InvalidDataException("Unexpected byte range");
+                            using(var input=res.GetResponseStream()) {
+                                for(int p=start;p<=end;) {
+                                    int n=input.Read(data,p,end-p+1);
+                                    if(n==0)throw new EndOfStreamException();
+                                    p+=n;
+                                }
+                            }
+                        }
+                        break;
+                    } catch(WebException e) {
+                        if(e.Response!=null)e.Response.Close();
+                        if(attempt>=2)throw;
+                    } catch(IOException) {
+                        if(attempt>=2)throw;
+                    }
+                    System.Threading.Thread.Sleep(700*(attempt+1));
+                }
+                lock(data) {
+                    completed+=end-start+1;
+                    progress(completed);
+                }
+            });
+            return data;
+        } catch(AggregateException errors) {
+            if(errors.Flatten().InnerExceptions.All(e=>e is InvalidDataException))
+                return Download(uri.AbsoluteUri,size);
+            throw new IOException("Не удалось загрузить часть архива.",errors);
+        }
+    }
+
     static string Read(string p) { return File.Exists(p)?File.ReadAllText(p):null; }
     static void Write(string p,string data) {
         Directory.CreateDirectory(Path.GetDirectoryName(p));

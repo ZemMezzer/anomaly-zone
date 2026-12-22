@@ -53,7 +53,7 @@ $notes = @"
 
 Install the classic Steam version of **S.T.A.L.K.E.R. Call of Pripyat** with Russian language files. Download **AnomalyZone.Update.exe** to a new empty folder outside Steam. Run it and copy the launch options into the properties of the classic game in Steam. Save any previous options first.
 
-Press **Play** in Steam, then **Install**. The launcher verifies ownership and downloads the resources. Allow 22 GB of free space. Keep your previous installation and saves separate. All co-op players should use this release.
+Press **Play** in Steam. Installation starts automatically. The launcher verifies ownership and downloads the resources. Allow 22 GB of free space. Keep your previous installation and saves separate. All co-op players should use this release.
 
 [Setup and recovery](https://github.com/ZemMezzer/anomaly-zone/blob/$Commit/tools/updater/README.md)
 

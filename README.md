@@ -14,7 +14,7 @@ Anomaly Zone requires **S.T.A.L.K.E.R. Call of Pripyat** (classic, Steam 41700) 
 
 1. Put AnomalyZone.Update.exe in a new empty mod folder outside the Steam installation. Run it once to copy the launch options.
 2. In Steam open **Properties → General → Launch Options** for the classic game. Save your previous options and paste the copied line. Click **Play**.
-3. Click **Install** to download the resources automatically. You can also select a verified local `AnomalyZone-Base-1.zip`. The launcher checks the license, checks the resource hashes and installs the mod. Choose Anomaly Zone or the original game. Hold Shift during startup to override automatic mod launch. Restore your previous launch options to remove the launcher.
+3. The updater verifies your Steam license, downloads the required files automatically and checks their hashes. Choose Anomaly Zone or the original game. Hold Shift during startup to override automatic mod launch. Restore your previous launch options to remove the launcher.
 4. Choose **Play** and **Start Expedition**. Set the world rules, then create a character or pick an existing one. To return later, select a saved expedition from the list.
 
 For co-op, everyone should install **the same release**. One player opens the expedition and hosts the session. Joining players choose their characters before entering the host's world. The host needs to stay in the game for the session to continue.

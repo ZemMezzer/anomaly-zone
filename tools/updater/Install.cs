@@ -1,9 +1,7 @@
 using System;
-using System.IO.Compression;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Web.Script.Serialization;
@@ -15,7 +13,7 @@ internal sealed class BaseRule {
     public long size { get;set; }
 }
 internal static class Install {
-    internal const string ArchiveName="AnomalyZone-Base-1.zip";
+
     const string SteamHash="e6d9bafb9a41e42fba7b21553db49f8719027af3f0deb23ff86cfc44d60e776d";
     internal static string Digest(Stream stream) {
         using(var h=SHA256.Create()) return BitConverter.ToString(h.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
@@ -23,42 +21,6 @@ internal static class Install {
     internal static BaseRule[] Rules(string resource="base.json") {
         using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(resource)))
             return new JavaScriptSerializer().Deserialize<BaseRule[]>(reader.ReadToEnd());
-    }
-    internal static void ExtractBase(string source,string stage,Action<string> status) {
-        var rules=Rules().ToDictionary(r=>r.path,StringComparer.Ordinal);
-        using(var input=File.OpenRead(source))
-        using(var zip=new ZipArchive(input,ZipArchiveMode.Read)) {
-            if(zip.Entries.Count!=rules.Count) throw new InvalidDataException("Неверный состав "+ArchiveName);
-            var seen=new HashSet<string>(StringComparer.Ordinal);
-            foreach(var entry in zip.Entries) {
-                BaseRule rule;
-                if(!rules.TryGetValue(entry.FullName,out rule) || !seen.Add(entry.FullName) || entry.Length!=rule.size)
-                    throw new InvalidDataException("Неверный состав "+ArchiveName+". Выберите проверенную базу Anomaly Zone.");
-            }
-            var buffer=new byte[1024*1024];
-            int n=0;
-            foreach(var entry in zip.Entries) {
-                var rule=rules[entry.FullName];
-                status("Распаковка и проверка   "+(++n)+" / "+rules.Count+"   "+Path.GetFileName(rule.path));
-                var dest=Path.Combine(stage,rule.path);
-                Directory.CreateDirectory(Path.GetDirectoryName(dest));
-                using(var hash=new SHA256Cng())
-                using(var data=entry.Open())
-                using(var output=new FileStream(dest,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
-                    long left=rule.size;
-                    int count;
-                    while((count=data.Read(buffer,0,buffer.Length))>0) {
-                        left-=count;
-                        if(left<0) throw new InvalidDataException(rule.path);
-                        hash.TransformBlock(buffer,0,count,null,0);
-                        output.Write(buffer,0,count);
-                    }
-                    hash.TransformFinalBlock(buffer,0,0);
-                    if(left!=0 || BitConverter.ToString(hash.Hash).Replace("-","").ToLowerInvariant()!=rule.sha256)
-                        throw new InvalidDataException("Ошибка SHA-256 в "+rule.path+". Проверьте архив базы.");
-                }
-            }
-        }
     }
     internal static void Prepare(string stage) {
         foreach(var name in new[]{"zone_configs.db0","zone_scripts.db0"})

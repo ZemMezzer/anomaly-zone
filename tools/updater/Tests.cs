@@ -38,6 +38,8 @@ class Tests {
     static void Main() {
         string root=Path.Combine(Path.GetTempPath(),"az-test-"+Guid.NewGuid().ToString("N"));
         string game=root+@"\gamedata\", state=root+@"\.anomaly-zone\";
+        Reject(()=>Client.DownloadPacket("https://example.invalid/base.azg",28,n=>{}));
+        Reject(()=>Client.DownloadPacket(ResourceFeed.Url+"empty.azg",27,n=>{}));
         var rules=Install.Rules();
         Assert(rules.Length==75 && rules.Count(x=>x.path.StartsWith("db/"))==66);
         Assert(rules.All(x=>x.sha256.Length==64 && x.size>0 && !Path.IsPathRooted(x.path) && !x.path.Contains("..")));
@@ -47,7 +49,7 @@ class Tests {
         File.WriteAllText(Path.Combine(root,"fsgame.ltx"),"old");
         Reject(()=>Setup.Publish(stage,root));
         Assert(Directory.Exists(Path.Combine(stage,"db")) && File.ReadAllText(Path.Combine(root,"fsgame.ltx"))=="old");
-        Reject(()=>Install.ExtractBase(Path.Combine(root,"fsgame.ltx"),stage,s=>{}));
+        Reject(()=>Setup.Run(root,new string[0],s=>{},s=>{},n=>{}));
         File.Delete(Path.Combine(root,"fsgame.ltx"));
         Setup.Publish(stage,root);
         Assert(Directory.Exists(Path.Combine(root,"db")) && File.ReadAllText(Path.Combine(root,"fsgame.ltx"))=="new");

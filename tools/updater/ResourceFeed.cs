@@ -63,7 +63,7 @@ internal static class ResourceFeed {
             pin.Free();
         }
     }
-    internal static void FetchBase(Client client,string stage,Action<string> report) {
+    internal static void FetchBase(string stage,Action<string> report,Action<int> percent) {
         byte[] key;
         using(var reader=new BinaryReader(App.GetManifestResourceStream("base.key"))) key=reader.ReadBytes(32);
         try {
@@ -74,7 +74,10 @@ internal static class ResourceFeed {
                 report("Загрузка и проверка базы   "+(++index)+" / "+rules.Length+"   "+Path.GetFileName(rule.path));
                 var dest=Path.Combine(stage,rule.path);
                 Directory.CreateDirectory(Path.GetDirectoryName(dest));
-                var packet=client.Fetch(prefix+rule.sha256+".azg",checked((int)rule.size+28));
+                int size=checked((int)rule.size+28);
+                percent(0);
+                var packet=Client.DownloadPacket(prefix+rule.sha256+".azg",size,n=>percent((int)(100L*n/size)));
+                percent(100);
                 var data=Open(key,packet,rule);
                 using(var file=new FileStream(dest,FileMode.CreateNew,FileAccess.Write,FileShare.None))
                     file.Write(data,0,data.Length);
