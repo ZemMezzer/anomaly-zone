@@ -16,7 +16,7 @@ Replace the original 0.1.0 updater once to enable release discovery and support 
 
 ## Steam launcher
 
-Run the released updater beside Stalker-COP.exe while Steam is running. The first installation checks Steam ownership, installs the mod in AnomalyZone and replaces bin/xrEngine.exe only after installation succeeds. The original stays at bin/xrEngine.original.exe. Run the installer again to refresh the launcher and check for updates. Use `AnomalyZone.Update.exe --restore` beside Stalker-COP.exe to restore the original after confirmation. Steam file verification can restore the original entry point. Run the installer again if that happens.
+Run the released updater beside Stalker-COP.exe while Steam is running. The first installation checks Steam ownership, installs the mod in AnomalyZone and replaces bin/xrEngine.exe only after installation succeeds. Run the installer again to refresh the launcher and check for updates. To restore the original game, verify the installed files of classic Call of Pripyat in Steam. Steam replaces the launcher in bin/xrEngine.exe. The separate AnomalyZone folder and your saves remain in place.
 
 Clear the old --launch override when switching from the external launcher. Steam Play opens the launcher and checks both the client and resource versions. Auto-start is opt-in and waits for a successful check with no updates pending. Hold Shift to bypass auto-start. Steam passes -dbg through and the launcher also accepts -debug. Legacy external installations remain supported.
 

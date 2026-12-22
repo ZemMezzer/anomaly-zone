@@ -13,7 +13,7 @@ A trip out of camp might start with a hunting contract and end with a choice. Se
 Anomaly Zone requires **S.T.A.L.K.E.R. Call of Pripyat** (classic, Steam 41700) with Russian language files, and Windows x64, DirectX 11, AVX, .NET Framework 4.8 and the x64 Visual C++ runtime. Allow 22 GB of free space and an internet connection for the initial download.
 
 1. Install classic Call of Pripyat with Russian files and keep Steam open. Close the game.
-2. Place AnomalyZone.Update.exe beside Stalker-COP.exe and run it. The installer verifies ownership, downloads the game into AnomalyZone and backs up bin/xrEngine.exe as bin/xrEngine.original.exe before installing the launcher.
+2. Place AnomalyZone.Update.exe beside Stalker-COP.exe and run it. The installer verifies ownership, downloads the game into AnomalyZone and installs the launcher as bin/xrEngine.exe. To restore the original game, verify the game files in Steam.
 3. Click **Play** in Steam. Clear any old Anomaly Zone launch override once. The launcher checks for updates when it opens. Use Shift to bypass optional auto-start. Optional Steam launch arguments `-dbg` or `-debug` enable debug mode.
 4. Choose **Play** and **Start Expedition**. Set the world rules, then create a character or pick an existing one. To return later, select a saved expedition from the list.
 

@@ -36,10 +36,10 @@ class Tests {
         }
     }
     static void Main() {
-        Assert(Launcher.GameArguments(new[]{"--launch","engine"},false,false)=="");
-        Assert(Launcher.GameArguments(new[]{"--launch","engine","-dbg"},false,false)=="-dbg");
-        Assert(Launcher.GameArguments(new[]{"--launch","engine","-debug","-load","saved game"},false,false)=="-dbg -load \"saved game\"");
-        Assert(Launcher.GameArguments(new[]{"--launch","engine","-debug"},true,false)=="-debug");
+        Assert(Launcher.GameArguments(new[]{"--launch","engine"},false)=="");
+        Assert(Launcher.GameArguments(new[]{"--launch","engine","-dbg"},false)=="-dbg");
+        Assert(Launcher.GameArguments(new[]{"--launch","engine","-debug","-load","saved game"},false)=="-dbg -load \"saved game\"");
+        Assert(Launcher.GameArguments(new[]{"--launch","engine","-debug"},true)=="-skiplogo -nointro -dbg");
         var launchPlan=new Plan {release=new Manifest {steamAppId=41700,version="0.7.2",resourceVersion="1.0.1"},changes=new Change[0]};
         Assert(!Launcher.CanAutoStart(false,launchPlan,launchPlan.release.Display()));
         Assert(Launcher.CanAutoStart(true,launchPlan,launchPlan.release.Display()));
@@ -53,6 +53,26 @@ class Tests {
         var rules=Install.Rules();
         Assert(rules.Length==75 && rules.Count(x=>x.path.StartsWith("db/"))==66);
         Assert(rules.All(x=>x.sha256.Length==64 && x.size>0 && !Path.IsPathRooted(x.path) && !x.path.Contains("..")));
+        string cop=Path.Combine(root,"cop"), bin=Path.Combine(cop,"bin");
+        Directory.CreateDirectory(bin);
+        Directory.CreateDirectory(Path.Combine(cop,"localization"));
+        File.WriteAllText(Path.Combine(cop,"Stalker-COP.exe"),"");
+        File.WriteAllText(Path.Combine(cop,"localization","xrussian.db"),"");
+        string steamExe=Path.Combine(bin,"xrEngine.exe"), old=Path.Combine(bin,"xrEngine.original.exe");
+        string launcher=typeof(Tests).Assembly.Location;
+        File.WriteAllText(steamExe,"unknown");
+        Reject(()=>SteamEntry.Change(cop,launcher));
+        Assert(File.ReadAllText(steamExe)=="unknown");
+        File.Copy(launcher,steamExe,true);
+        SteamEntry.Change(cop,launcher);
+        Assert(!File.Exists(old));
+        string routed=bin;
+        string[] options={"-debug"};
+        Assert(SteamEntry.Route(steamExe,ref routed,ref options));
+        Assert(routed==Path.Combine(cop,"AnomalyZone") && options[1]==steamExe && Launcher.GameArguments(options,false)=="-dbg");
+        File.WriteAllText(old,"unrelated");
+        SteamEntry.RemoveLegacyCopy(cop);
+        Assert(File.ReadAllText(old)=="unrelated");
         string stage=Path.Combine(root,"stage");
         Directory.CreateDirectory(Path.Combine(stage,"db"));
         File.WriteAllText(Path.Combine(stage,"fsgame.ltx"),"new");

@@ -13,7 +13,7 @@ sealed class Launcher : Form {
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
     static readonly Color Gold=Color.FromArgb(232,184,99), Slate=Color.FromArgb(38,45,43);
     readonly string root;
-    readonly string original, prefs;
+    readonly string prefs;
     readonly string[] args;
     readonly CheckBox auto, skip;
     readonly Panel main, settings;
@@ -24,14 +24,6 @@ sealed class Launcher : Form {
     public Launcher(string[] command,string directory) {
         root=directory;
         args=command;
-        if(command.Length>1 && Path.IsPathRooted(command[1]) &&
-           (String.Equals(Path.GetFileName(command[1]),"xrEngine.exe",StringComparison.OrdinalIgnoreCase) ||
-            String.Equals(Path.GetFileName(command[1]),SteamEntry.BackupName,StringComparison.OrdinalIgnoreCase))) {
-            var exe=Path.GetFullPath(command[1]);
-            var bin=Directory.GetParent(exe);
-            if(bin!=null && bin.Parent!=null && bin.Name.Equals("bin",StringComparison.OrdinalIgnoreCase)
-               && File.Exists(Path.Combine(bin.Parent.FullName,"Stalker-COP.exe"))) original=SteamEntry.OriginalPath(exe);
-        }
         prefs=Path.Combine(root,"appdata","launcher.ini");
         Text="Anomaly Zone";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -43,26 +35,25 @@ sealed class Launcher : Form {
         FormBorderStyle=FormBorderStyle.FixedSingle;
         StartPosition=FormStartPosition.CenterScreen;
         MaximizeBox=false;
-        ClientSize=new Size(550,474);
+        ClientSize=new Size(550,425);
         DoubleBuffered=true;
         main=Page(); settings=Page(); settings.Visible=false;
-        ButtonAt(main,"Играть в Anomaly Zone",0,0,494,48,()=>StartGame(false),true);
-        ButtonAt(main,"Играть в оригинальный «Зов Припяти»",0,58,494,45,()=>StartGame(true));
-        update=ButtonAt(main,"Проверить обновления",0,115,237,40,()=>{
+        ButtonAt(main,"Играть в Anomaly Zone",0,0,494,48,()=>StartGame(),true);
+        update=ButtonAt(main,"Проверить обновления",0,60,237,40,()=>{
             using(var window=new Window(root,true)) window.ShowDialog(this);
             CheckUpdates(false);
         });
-        ButtonAt(main,"Настройки",247,115,137,40,()=>ShowSettings(true));
-        ButtonAt(main,"Выход",394,115,100,40,Close);
-        auto=Option(main,"Всегда запускать Anomaly Zone",173);
+        ButtonAt(main,"Настройки",247,60,137,40,()=>ShowSettings(true));
+        ButtonAt(main,"Выход",394,60,100,40,Close);
+        auto=Option(main,"Запускать игру автоматически после проверки",118);
         main.Controls.Add(status=new Label {Text="Проверка обновлений…",
-            ForeColor=Color.FromArgb(166,175,168),Font=new Font("Segoe UI",9),Bounds=new Rectangle(0,206,494,30)});
+            ForeColor=Color.FromArgb(166,175,168),Font=new Font("Segoe UI",9),Bounds=new Rectangle(0,151,494,38)});
         settings.Controls.Add(new Label {Text="Настройки запуска",Font=new Font("Segoe UI",15,FontStyle.Bold),
             Bounds=new Rectangle(0,0,490,38)});
         skip=Option(settings,"Пропускать заставки Anomaly Zone",47);
         ButtonAt(settings,"Открыть сохранения",0,96,238,40,()=>OpenFolder("savedgames"));
         ButtonAt(settings,"Открыть журналы",248,96,246,40,()=>OpenFolder("logs"));
-        ButtonAt(settings,"Назад",0,174,494,43,()=>ShowSettings(false),true);
+        ButtonAt(settings,"Назад",0,158,494,43,()=>ShowSettings(false),true);
         try {
             if(File.Exists(prefs)) foreach(var line in File.ReadAllLines(prefs)) {
                 if(line=="auto=1" || line=="auto=0") auto.Checked=line=="auto=1";
@@ -92,7 +83,7 @@ sealed class Launcher : Form {
         }
     }
     Panel Page() {
-        var page=new Panel {Bounds=new Rectangle(28,207,494,244)};
+        var page=new Panel {Bounds=new Rectangle(28,207,494,212)};
         Controls.Add(page);return page;
     }
     CheckBox Option(Panel page,string text,int y) {
@@ -156,24 +147,24 @@ sealed class Launcher : Form {
         }
         return b.Append('\\',2*slashes).Append('"').ToString();
     }
-    internal static string GameArguments(string[] args,bool vanilla,bool skipIntro) {
-        var line=new StringBuilder(!vanilla && skipIntro?"-skiplogo -nointro ":"");
+    internal static string GameArguments(string[] args,bool skipIntro) {
+        var line=new StringBuilder(skipIntro?"-skiplogo -nointro ":"");
         for(int i=2;i<args.Length;i++) {
             string value=args[i];
-            if(!vanilla && value.Equals("-debug",StringComparison.OrdinalIgnoreCase)) value="-dbg";
+            if(value.Equals("-debug",StringComparison.OrdinalIgnoreCase)) value="-dbg";
             line.Append(value.Length>0 && value.IndexOfAny(new[]{' ','\t','"'})<0 ? value : Quote(value)).Append(' ');
         }
         return line.ToString().TrimEnd();
     }
-    bool StartGame(bool vanilla) {
+    bool StartGame() {
         if(child!=null) return false;
         try {
-            if(Environment.GetEnvironmentVariable("SteamAppId")!="41700" || original==null || !File.Exists(original))
+            if(Environment.GetEnvironmentVariable("SteamAppId")!="41700" || args.Length<2 || !SteamEntry.IsEntry(args[1]))
                 throw new IOException("Откройте классический «Зов Припяти» в Steam.");
-            string exe=vanilla?original:Path.Combine(root,"bin","AnomalyDX11AVX.exe");
+            string exe=Path.Combine(root,"bin","AnomalyDX11AVX.exe");
             if(!File.Exists(exe)) throw new IOException("Файл игры не найден. Проверьте обновления.");
-            var info=new ProcessStartInfo(exe,GameArguments(args,vanilla,skip.Checked)) {
-                WorkingDirectory=vanilla?Directory.GetParent(original).Parent.FullName:root,UseShellExecute=vanilla
+            var info=new ProcessStartInfo(exe,GameArguments(args,skip.Checked)) {
+                WorkingDirectory=root,UseShellExecute=false
             };
             child=Process.Start(info);
             if(child==null) throw new IOException("Не удалось запустить игру.");
@@ -203,7 +194,7 @@ sealed class Launcher : Form {
                 "Доступно обновление "+plan.release.Display();
             if(current && auto.Checked) status.Text+="   ·   Shift для меню";
             if(CanAutoStart(launch && auto.Checked && main.Visible,plan,installed))
-                StartGame(false);
+                StartGame();
         } catch(Exception) {
             if(!IsDisposed) status.Text="Не удалось проверить обновления. Повторите проверку вручную.";
         } finally {

@@ -11,8 +11,7 @@ internal static class Setup {
         bool standalone=args.Length==2 && args[0]=="--install";
         if(args.Length<2 || !File.Exists(args[1]) || (!standalone && Environment.GetEnvironmentVariable("SteamAppId")!="41700")
            || !File.Exists(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1])),
-                Path.GetFileName(args[1]).Equals("xrEngine.exe",StringComparison.OrdinalIgnoreCase) ||
-                Path.GetFileName(args[1]).Equals(SteamEntry.BackupName,StringComparison.OrdinalIgnoreCase) ? "../localization/xrussian.db":"localization/xrussian.db"))) {
+                Path.GetFileName(args[1]).Equals("xrEngine.exe",StringComparison.OrdinalIgnoreCase) ? "../localization/xrussian.db":"localization/xrussian.db"))) {
             throw new IOException("Запустите классический «Зов Припяти» через Steam с установленной русской локализацией.");
         }
         foreach(string entry in Directory.GetFileSystemEntries(root))

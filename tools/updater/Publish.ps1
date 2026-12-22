@@ -51,7 +51,7 @@ $release = Invoke-ReleaseApi 'releases?per_page=100' | ForEach-Object { $_ } | W
 $notes = @"
 ## Installation
 
-Close the game and keep Steam open. Put **AnomalyZone.Update.exe** next to **Stalker-COP.exe** in the classic Steam installation with Russian localization. Run it once and allow 22 GB of free space. The launcher keeps the original engine in bin/xrEngine.original.exe. Click **Play** in Steam. Hold Shift during startup to select the original game or check for updates.
+Close the game and keep Steam open. Put **AnomalyZone.Update.exe** next to **Stalker-COP.exe** in the classic Steam installation with Russian localization. Run it once and allow 22 GB of free space. Click **Play** in Steam to open the launcher and check for updates. To restore the original game, verify the game files in Steam.
 
 If switching from the old external installation, clear the previous Steam launch override. The new installation uses its own AnomalyZone folder. Back up your saves before switching.
 
