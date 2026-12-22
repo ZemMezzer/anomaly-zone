@@ -49,15 +49,11 @@ if ($latest.tag_name -notmatch '^client-(\d+\.\d+\.\d+)$') { throw 'Unexpected l
 if ([version]$Matches[1] -gt [version]$Version) { throw 'Cannot supersede a newer release' }
 $release = Invoke-ReleaseApi 'releases?per_page=100' | ForEach-Object { $_ } | Where-Object tag_name -eq $tag
 $notes = @"
-## Upgrading from 0.6.1 or earlier
+## Installation
 
-Close the game and replace **AnomalyZone.Update.exe** in your existing mod folder with the file from this release. Run it once to check for updates. The new updater tracks stable game resources and binaries separately. The first scan checks the existing databases and keeps matching files.
+Close the game and keep Steam open. Put **AnomalyZone.Update.exe** next to **Stalker-COP.exe** in the classic Steam installation with Russian localization. Run it once and allow 22 GB of free space. The launcher keeps the original engine in bin/xrEngine.original.exe. Click **Play** in Steam. Hold Shift during startup to select the original game or check for updates.
 
-## First installation
-
-Install the classic Steam version of **S.T.A.L.K.E.R. Call of Pripyat** with Russian language files. Download **AnomalyZone.Update.exe** to a new empty folder outside Steam. Run it and copy the launch options into the properties of the classic game in Steam. Save any previous options first.
-
-Press **Play** in Steam. Installation starts automatically. The launcher verifies ownership and downloads the resources. Allow 22 GB of free space. Keep your previous installation and saves separate. All co-op players should use this release.
+If switching from the old external installation, clear the previous Steam launch override. The new installation uses its own AnomalyZone folder. Back up your saves before switching.
 
 [Setup and recovery](https://github.com/ZemMezzer/anomaly-zone/blob/$Commit/tools/updater/README.md)
 

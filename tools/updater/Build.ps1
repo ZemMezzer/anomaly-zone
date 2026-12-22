@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $null = New-Item -ItemType Directory -Force -Path $Output
 $common = @('/nologo','/optimize+','/codepage:65001','/r:System.IO.Compression.dll','/r:System.Web.Extensions.dll',"$PSScriptRoot\Update.cs","$PSScriptRoot\Archive.cs","$PSScriptRoot\ResourceFeed.cs")
-$ui = @("$PSScriptRoot\Window.cs","$PSScriptRoot\Launcher.cs","$PSScriptRoot\Install.cs","$PSScriptRoot\Setup.cs",'/platform:x64',"/resource:$PSScriptRoot\base.json,base.json")
+$ui = @("$PSScriptRoot\Window.cs","$PSScriptRoot\Launcher.cs","$PSScriptRoot\SteamEntry.cs","$PSScriptRoot\Install.cs","$PSScriptRoot\Setup.cs",'/platform:x64',"/resource:$PSScriptRoot\base.json,base.json")
 # ZoneOS Start icon from zone_desktop.dds (1220, 1100, 92 x 92).
 if ($Online) {
     [byte[]]$key = if ($env:AZ_RESOURCE_KEY -match '^[0-9a-f]{64}$') { [Convert]::FromHexString($env:AZ_RESOURCE_KEY) } else { [Convert]::FromBase64String($env:AZ_RESOURCE_KEY) }

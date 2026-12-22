@@ -63,19 +63,6 @@ class Window : Form {
     void FirstRun(string root,string[] args) {
         choose.Visible=undo.Visible=check.Visible=apply.Visible=false;
         folder.Width=622;
-        if(args.Length==0) {
-            folder.Text=Launcher.Quote(Application.ExecutablePath)+" --launch %command%";
-            current.Text="Параметры запуска Steam";
-            summary.Text="Вставьте строку в свойства «Зова Припяти» и нажмите «Играть» в Steam.";
-            changes.Visible=false;
-            ActionButton("Скопировать параметры запуска",26,206,318,delegate {
-                try { Clipboard.SetText(folder.Text); status.Text="Скопировано"; }
-                catch(Exception e) { status.Text=e.Message; }
-            },true);
-            status.Top=248;
-            ClientSize=new Size(674,292);
-            return;
-        }
         folder.Text=root;
         current.Text="Первая установка";
         retryButton=ActionButton("Повторить",470,436,178,()=>DownloadBase(root,args),true);
@@ -191,12 +178,25 @@ class Window : Form {
     [STAThread] static void Main(string[] args) {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        bool launch=args.Length>0 && args[0]=="--launch";
-        if((args.Length==0 || launch) && !File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"fsgame.ltx"))) {
-            using(var setup=new Window(AppDomain.CurrentDomain.BaseDirectory,true,args)) if(setup.ShowDialog()!=DialogResult.OK || !launch)return;
-        }
-        if(launch) {Launcher.Run(args);return;}
-        Application.Run(new Window(args.Length==0?AppDomain.CurrentDomain.BaseDirectory:args[0]));
+        string root=AppDomain.CurrentDomain.BaseDirectory;
+        try {
+            if(SteamEntry.Route(Application.ExecutablePath,ref root,ref args)) {
+                if(Environment.GetEnvironmentVariable("SteamAppId")!="41700")
+                    throw new IOException("Нажмите «Играть» в Steam для классического «Зова Припяти».");
+                Directory.CreateDirectory(root);
+            } else if(args.Length==0 && SteamEntry.IsGame(root)) {
+                if(!ResourceFeed.Available) throw new IOException("Для установки нужен релизный Updater.");
+                SteamEntry.Configure(root);
+                return;
+            }
+            bool launch=args.Length>0 && args[0]=="--launch";
+            if((args.Length==0 || launch) && !File.Exists(Path.Combine(root,"fsgame.ltx"))) {
+                if(!launch) throw new IOException("Поместите AnomalyZone.Update.exe в папку классического «Зова Припяти» рядом со Stalker-COP.exe.");
+                using(var setup=new Window(root,true,args)) if(setup.ShowDialog()!=DialogResult.OK)return;
+            }
+            if(launch) {Launcher.Run(args,root);return;}
+            Application.Run(new Window(args.Length==0?root:args[0]));
+        } catch(Exception e) { MessageBox.Show(e.Message,"Anomaly Zone",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
     }
 }
 }

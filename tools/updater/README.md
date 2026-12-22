@@ -16,9 +16,9 @@ Replace the original 0.1.0 updater once to enable release discovery and support 
 
 ## Steam launcher
 
-Keep AnomalyZone.Update.exe in the mod root. Steam launch options for classic Call of Pripyat should contain <code>"D:\AnomalyZone\AnomalyZone.Update.exe" --launch %command%</code> with the actual updater path. Steam passes its original executable as the next argument. The original game can prompt for elevation. The mod uses its own directory and still verifies the Steam license.
+Run the released updater beside Stalker-COP.exe while Steam is running. The first installation checks Steam ownership, installs the mod in AnomalyZone and replaces bin/xrEngine.exe only after installation succeeds. The original stays at bin/xrEngine.original.exe. Run the installer again to refresh the launcher or restore the original. Steam file verification can restore the original entry point. Run the installer again if that happens.
 
-Run the updater without arguments in an empty mod folder to copy Steam launch options. The Steam launcher checks for compatible updates only on request. The auto-launch and intro preferences are in appdata/launcher.ini under the mod. Hold Shift while Steam starts the launcher to show the menu again.
+Clear the old --launch override when switching from the external launcher. Steam Play starts the mod directly. Hold Shift to open the menu. Steam passes -dbg through and the launcher also accepts -debug. Legacy external installations remain supported.
 
 ## Recovery
 

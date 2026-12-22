@@ -36,6 +36,10 @@ class Tests {
         }
     }
     static void Main() {
+        Assert(Launcher.GameArguments(new[]{"--launch","engine"},false,false)=="");
+        Assert(Launcher.GameArguments(new[]{"--launch","engine","-dbg"},false,false)=="-dbg");
+        Assert(Launcher.GameArguments(new[]{"--launch","engine","-debug","-load","saved game"},false,false)=="-dbg -load \"saved game\"");
+        Assert(Launcher.GameArguments(new[]{"--launch","engine","-debug"},true,false)=="-debug");
         string root=Path.Combine(Path.GetTempPath(),"az-test-"+Guid.NewGuid().ToString("N"));
         string game=root+@"\gamedata\", state=root+@"\.anomaly-zone\";
         Reject(()=>Client.DownloadPacket("https://example.invalid/base.azg",28,n=>{}));

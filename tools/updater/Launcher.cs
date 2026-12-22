@@ -11,21 +11,23 @@ namespace AnomalyZone {
 sealed class Launcher : Form {
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
     static readonly Color Gold=Color.FromArgb(232,184,99), Slate=Color.FromArgb(38,45,43);
-    readonly string root=AppDomain.CurrentDomain.BaseDirectory;
+    readonly string root;
     readonly string original, prefs;
     readonly string[] args;
     readonly CheckBox auto, skip;
     readonly Panel main, settings;
     Process child;
 
-    public Launcher(string[] command) {
+    public Launcher(string[] command,string directory) {
+        root=directory;
         args=command;
         if(command.Length>1 && Path.IsPathRooted(command[1]) &&
-           String.Equals(Path.GetFileName(command[1]),"xrEngine.exe",StringComparison.OrdinalIgnoreCase)) {
+           (String.Equals(Path.GetFileName(command[1]),"xrEngine.exe",StringComparison.OrdinalIgnoreCase) ||
+            String.Equals(Path.GetFileName(command[1]),SteamEntry.BackupName,StringComparison.OrdinalIgnoreCase))) {
             var exe=Path.GetFullPath(command[1]);
             var bin=Directory.GetParent(exe);
             if(bin!=null && bin.Parent!=null && bin.Name.Equals("bin",StringComparison.OrdinalIgnoreCase)
-               && File.Exists(Path.Combine(bin.Parent.FullName,"Stalker-COP.exe"))) original=exe;
+               && File.Exists(Path.Combine(bin.Parent.FullName,"Stalker-COP.exe"))) original=SteamEntry.OriginalPath(exe);
         }
         prefs=Path.Combine(root,"appdata","launcher.ini");
         Text="Anomaly Zone";
@@ -57,9 +59,10 @@ sealed class Launcher : Form {
         ButtonAt(settings,"Открыть сохранения",0,96,238,40,()=>OpenFolder("savedgames"));
         ButtonAt(settings,"Открыть журналы",248,96,246,40,()=>OpenFolder("logs"));
         ButtonAt(settings,"Назад",0,174,494,43,()=>ShowSettings(false),true);
+        auto.Checked=true;
         try {
             if(File.Exists(prefs)) foreach(var line in File.ReadAllLines(prefs)) {
-                if(line=="auto=1") auto.Checked=true;
+                if(line=="auto=1" || line=="auto=0") auto.Checked=line=="auto=1";
                 if(line=="skip=1") skip.Checked=true;
             }
         } catch(Exception e) { Warn(e.Message); }
@@ -150,16 +153,23 @@ sealed class Launcher : Form {
         }
         return b.Append('\\',2*slashes).Append('"').ToString();
     }
+    internal static string GameArguments(string[] args,bool vanilla,bool skipIntro) {
+        var line=new StringBuilder(!vanilla && skipIntro?"-skiplogo -nointro ":"");
+        for(int i=2;i<args.Length;i++) {
+            string value=args[i];
+            if(!vanilla && value.Equals("-debug",StringComparison.OrdinalIgnoreCase)) value="-dbg";
+            line.Append(value.Length>0 && value.IndexOfAny(new[]{' ','\t','"'})<0 ? value : Quote(value)).Append(' ');
+        }
+        return line.ToString().TrimEnd();
+    }
     bool StartGame(bool vanilla) {
         if(child!=null) return false;
         try {
             if(Environment.GetEnvironmentVariable("SteamAppId")!="41700" || original==null || !File.Exists(original))
-                throw new IOException("Откройте классический «Зов Припяти» в Steam. Проверьте наличие %command% в параметрах запуска.");
+                throw new IOException("Откройте классический «Зов Припяти» в Steam.");
             string exe=vanilla?original:Path.Combine(root,"bin","AnomalyDX11AVX.exe");
             if(!File.Exists(exe)) throw new IOException("Файл игры не найден. Проверьте обновления.");
-            var line=new StringBuilder(!vanilla && skip.Checked?"-skiplogo -nointro ":"");
-            for(int i=2;i<args.Length;i++) line.Append(args[i].Length>0 && args[i].IndexOfAny(new[]{' ','\t','"'})<0 ? args[i] : Quote(args[i])).Append(' ');
-            var info=new ProcessStartInfo(exe,line.ToString()) {
+            var info=new ProcessStartInfo(exe,GameArguments(args,vanilla,skip.Checked)) {
                 WorkingDirectory=vanilla?Directory.GetParent(original).Parent.FullName:root,UseShellExecute=vanilla
             };
             child=Process.Start(info);
@@ -168,9 +178,9 @@ sealed class Launcher : Form {
             return true;
         } catch(Exception e) {Warn(e.Message);return false;}
     }
-    public static void Run(string[] command) {
+    public static void Run(string[] command,string directory) {
         bool shift=(GetAsyncKeyState(0x10)&0x8000)!=0;
-        using(var form=new Launcher(command)) {
+        using(var form=new Launcher(command,directory)) {
             if(!form.auto.Checked || shift || !form.StartGame(false)) Application.Run(form);
             // Keep the Steam launch process alive for the entire game session.
             if(form.child!=null) using(form.child) {
