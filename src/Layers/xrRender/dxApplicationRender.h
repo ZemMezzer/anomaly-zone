@@ -23,7 +23,7 @@ private:
 	ref_geom ll_hGeom;
 
 	ref_shader sh_progress;
-	void draw_face(ref_shader& sh, Frect& coords, Frect& tex_coords, const Fvector2& tex_size, u32 color);
+	void draw_face(ref_shader& sh, Frect& coords, Frect& tex_coords, const Fvector2& tex_size, u32 topColor, u32 bottomColor);
 };
 
 #endif	//	ApplicationRender_included

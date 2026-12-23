@@ -1603,6 +1603,12 @@ void CApplication::LoadBegin()
 #endif
 		phase_timer.Start();
 		load_stage = 0;
+#ifndef DEDICATED_SERVER
+		// Present a clean first frame before world creation blocks the main loop.
+		ls_header[0] = ls_tip_number[0] = ls_tip[0] = 0;
+		if (!g_dedicated_server)
+			LoadDraw();
+#endif
 	}
 }
 
