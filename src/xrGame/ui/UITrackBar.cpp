@@ -106,12 +106,42 @@ void CUITrackBar::InitTrackBar(Fvector2 pos, Fvector2 size)
 	m_pSlider->InitButton(Fvector2().set(0.0f, 0.0f) /*(size.y - item_height)/2.0f)*/,
 	                      Fvector2().set(item_width, item_height)); //size
 	m_pSlider->InitTexture("ui_inGame2_opt_slider_box");
+    if (WindowName().size() && !xr_strcmp(WindowName().c_str(), "amber_track"))
+    {
+        // Keep the native slider as the hit target and source of the thumb position.
+        auto rect = [this](float w, float h, u32 tint)
+        {
+            auto* shape = xr_new<CUIStatic>();
+            AttachChild(shape);
+            shape->SetAutoDelete(true);
+            shape->InitTexture("ui_inGame2_white_rect");
+            shape->SetStretchTexture(true);
+            shape->SetTextureColor(tint);
+            shape->SetWndPos(Fvector2().set(0.f, (GetHeight() - h) * .5f));
+            shape->SetWndSize(Fvector2().set(w, h));
+            shape->Enable(false);
+            return shape;
+        };
+        const float width = 9.f * UI().get_current_kx();
+        m_pSlider->SetWndSize(Fvector2().set(width, size.y));
+        m_amberRail = rect(size.x, 3.f, color_rgba(118,100,73,255));
+        m_amberThumb = rect(width, 16.f, color_rgba(238,181,100,255));
+    }
 
 	SetCurrentState(S_Enabled);
 }
 
 void CUITrackBar::Draw()
 {
+    if (m_amberRail)
+    {
+        m_amberThumb->SetWndPos(Fvector2().set(m_pSlider->GetWndPos().x, (GetHeight() - m_amberThumb->GetHeight()) * .5f));
+        m_amberThumb->SetTextureColor(!IsEnabled() ? color_rgba(111,100,80,255) :
+            m_b_mouse_capturer || m_bCursorOverWindow ? color_rgba(255,216,151,255) : color_rgba(238,181,100,255));
+        m_amberRail->Draw();
+        m_amberThumb->Draw();
+        return;
+    }
 	CUI_IB_FrameLineWnd::Draw();
 	m_pSlider->Draw();
 }

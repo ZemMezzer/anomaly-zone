@@ -7,6 +7,7 @@ struct _action;
 struct _keyboard;
 class CUIColorAnimatorWrapper;
 class CUITextWnd;
+class CUIStatic;
 
 class CUIEditKeyBind : public CUIFrameLineWnd, public CUIOptionsItem
 {
@@ -17,6 +18,7 @@ class CUIEditKeyBind : public CUIFrameLineWnd, public CUIOptionsItem
 	_keyboard* m_keyboard;
 	_keyboard* m_opt_backup_value;
 	CUITextWnd* m_text;
+    CUIStatic* m_keyBackground = nullptr;
 public:
 	CUIEditKeyBind(bool bPrim);
 	virtual ~CUIEditKeyBind();

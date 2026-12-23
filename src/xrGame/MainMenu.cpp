@@ -545,6 +545,12 @@ void CMainMenu::StartStopMenu(CUIDialogWnd* pDialog, bool bDoHideIndicators)
 //pureFrame
 void CMainMenu::OnFrame()
 {
+    extern bool g_language_reload_pending;
+    if (g_language_reload_pending)
+    {
+        g_language_reload_pending = false;
+        CStringTable().ReloadLanguage();
+    }
 	if (m_Flags.test(flNeedChangeCapture))
 	{
 		m_Flags.set(flNeedChangeCapture,FALSE);

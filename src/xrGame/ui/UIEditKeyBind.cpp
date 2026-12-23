@@ -67,11 +67,27 @@ void CUIEditKeyBind::InitKeyBind(Fvector2 pos, Fvector2 size)
 {
 	InitFrameLineWnd("ui_listline2", pos, size);
 
-	m_text = xr_new<CUITextWnd>();
+	if (WindowName().size() && !xr_strcmp(WindowName().c_str(), "amber_key"))
+    {
+        m_keyBackground = xr_new<CUIStatic>();
+        AttachChild(m_keyBackground);
+        m_keyBackground->SetAutoDelete(true);
+        m_keyBackground->InitTexture("ui_inGame2_white_rect");
+        m_keyBackground->SetStretchTexture(true);
+        m_keyBackground->SetWndSize(size);
+        m_keyBackground->Enable(false);
+    }
+    m_text = xr_new<CUITextWnd>();
 	m_text->SetAutoDelete(true);
 	m_text->SetWndPos(Fvector2().set(0.0f, 0.0f));
 	m_text->SetWndSize(size);
-	m_text->SetFont(UI().Font().pFontLetterica16Russian);
+	m_text->SetFont(m_keyBackground ? UI().Font().amberBody : UI().Font().pFontLetterica16Russian);
+    if (m_keyBackground)
+    {
+        m_text->SetTextAlignment(CGameFont::alCenter);
+        m_text->SetVTextAlignment(valCenter);
+        m_text->SetTextColor(color_rgba(241,233,216,255));
+    }
 	m_text->SetTextComplexMode(false);
 	AttachChild(m_text);
 
@@ -80,8 +96,11 @@ void CUIEditKeyBind::InitKeyBind(Fvector2 pos, Fvector2 size)
 
 void CUIEditKeyBind::Draw()
 {
-	if (m_bIsEditMode)
-		DrawElements();
+	if (m_keyBackground)
+        m_keyBackground->SetTextureColor(m_bIsEditMode ? color_rgba(155,98,33,255) :
+            m_bCursorOverWindow ? color_rgba(68,54,34,255) : color_rgba(36,35,30,255));
+    else if (m_bIsEditMode)
+        DrawElements();
 
 	CUIWindow::Draw();
 }

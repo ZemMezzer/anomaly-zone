@@ -45,6 +45,8 @@ protected:
 	void UpdatePosRelativeToMouse();
 
 	CUI3tButton* m_pSlider;
+    CUIStatic* m_amberRail = nullptr;
+    CUIStatic* m_amberThumb = nullptr;
 	bool m_b_invert;
 	bool m_b_is_float;
 	bool m_b_mouse_capturer;

@@ -24,7 +24,24 @@ void CUIKeyBinding::InitFromXml(CUIXml& xml_doc, LPCSTR path)
 	AttachChild(m_scroll_wnd);
 	CUIXmlInit::InitScrollView(xml_doc, strconcat(sizeof(buf), buf, path, ":scroll_view"), 0, m_scroll_wnd);
 
-	CUIXmlInit::InitFrameWindow(xml_doc, strconcat(sizeof(buf), buf, path, ":frame"), 0, &m_frame);
+    if (xml_doc.ReadAttribInt(path, 0, "amber", 0))
+    {
+        m_frame.Show(false);
+        for (int i = 0; i < 3; ++i)
+        {
+            xr_sprintf(buf, "%s:header_%d", path, i + 1);
+            CUIXmlInit::InitWindow(xml_doc, buf, 0, &m_header[i]);
+            m_header[i].Show(false);
+            auto* title = xr_new<CUIStatic>();
+            AttachChild(title);
+            title->SetAutoDelete(true);
+            CUIXmlInit::InitStatic(xml_doc, buf, 0, title);
+        }
+        FillUpList(xml_doc, path);
+        return;
+    }
+
+    CUIXmlInit::InitFrameWindow(xml_doc, strconcat(sizeof(buf), buf, path, ":frame"), 0, &m_frame);
 	CUIXmlInit::InitFrameLine(xml_doc, strconcat(sizeof(buf), buf, path, ":header_1"), 0, &m_header[0]);
 	CUIXmlInit::InitFrameLine(xml_doc, strconcat(sizeof(buf), buf, path, ":header_2"), 0, &m_header[1]);
 	CUIXmlInit::InitFrameLine(xml_doc, strconcat(sizeof(buf), buf, path, ":header_3"), 0, &m_header[2]);
@@ -80,6 +97,7 @@ void CUIKeyBinding::FillUpList(CUIXml& xml_doc_ui, LPCSTR path_ui)
 			float item_width = m_header[1].GetWidth() - 3.0f;
 			float item_pos = m_header[1].GetWndPos().x;
 			CUIEditKeyBind* pEditKB = xr_new<CUIEditKeyBind>(true);
+            if (!m_frame.IsShown()) pEditKB->SetWindowName("amber_key");
 			pEditKB->SetAutoDelete(true);
 			pEditKB->InitKeyBind(Fvector2().set(item_pos, 0.0f), Fvector2().set(item_width, pItem->GetWndSize().y));
 			pEditKB->AssignProps(exe, "key_binding");
@@ -88,6 +106,7 @@ void CUIKeyBinding::FillUpList(CUIXml& xml_doc_ui, LPCSTR path_ui)
 			item_width = m_header[2].GetWidth() - 3.0f;
 			item_pos = m_header[2].GetWndPos().x;
 			pEditKB = xr_new<CUIEditKeyBind>(false);
+            if (!m_frame.IsShown()) pEditKB->SetWindowName("amber_key");
 			pEditKB->SetAutoDelete(true);
 			pEditKB->InitKeyBind(Fvector2().set(item_pos, 0.0f), Fvector2().set(item_width, pItem->GetWndSize().y));
 			pEditKB->AssignProps(exe, "key_binding");

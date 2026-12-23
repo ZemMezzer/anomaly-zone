@@ -38,10 +38,29 @@ extern void refresh_npc_names();
 
 // demonized: use english text if locale text string is missing
 BOOL use_english_text_for_missing_translations = TRUE;
+// A per-player preference survives DB updates. Keep system_ini readers in sync.
+static void apply_user_language()
+{
+    string_path file;
+    if (!FS.exist(file, "$app_data_root$", "axr_options.ltx") || !pSettings->section_exist("string_table"))
+        return;
+    CInifile options(file, TRUE);
+    LPCSTR lang = READ_IF_EXISTS((&options), r_string, "options", "video/hud/localization", nullptr);
+    if (!lang || (xr_strcmp(lang, "rus") && xr_strcmp(lang, "eng") && xr_strcmp(lang, "ukr")))
+        return;
+    for (auto& item : pSettings->r_section("string_table").Data)
+        if (item.first.size() && !xr_strcmp(item.first.c_str(), "language"))
+        {
+            item.second = lang;
+            break;
+        }
+}
+
 void CStringTable::Init()
 {
 	if (NULL != pData) return;
 
+	apply_user_language();
 	pData = xr_new<STRING_TABLE_DATA>();
 
 	//имя языка, если не задано (NULL), то первый <text> в <string> в XML
@@ -157,6 +176,7 @@ void CStringTable::ReparseKeyBindings()
 
 void CStringTable::ReloadLanguage()
 {
+	apply_user_language();
 	if (0 == xr_strcmp(READ_IF_EXISTS(pSettings, r_string, "string_table", "language", "eng"), *(pData->m_sLanguage)))
 		return;
 

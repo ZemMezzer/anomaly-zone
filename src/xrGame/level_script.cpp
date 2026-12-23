@@ -1772,9 +1772,11 @@ void sun_time(int hour, int minute)
 	R_ASSERT(_valid(E.sun_dir));
 }
 
+// Rebuilding the menu destroys the Lua dialog that requested the change.
+bool g_language_reload_pending = false;
 void reload_language()
 {
-	CStringTable().ReloadLanguage();
+    g_language_reload_pending = true;
 }
 
 #include "player_hud.h"
