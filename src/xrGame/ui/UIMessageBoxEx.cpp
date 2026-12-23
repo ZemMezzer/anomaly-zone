@@ -115,6 +115,9 @@ bool CUIMessageBoxEx::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {
 	if (keyboard_action == WINDOW_KEY_PRESSED)
 	{
+		if (dik == DIK_ESCAPE && m_pMessageBox->Dismiss())
+			return true;
+
 		// Ahead of the focused host field, whose Esc would clear the prefilled text instead.
 		if (dik == DIK_ESCAPE && m_pMessageBox->GetBoxStyle() == CUIMessageBox::MESSAGEBOX_DIRECT_IP)
 		{

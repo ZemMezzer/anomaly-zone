@@ -41,6 +41,7 @@ void CUIMessageBox::Clear()
 	xr_delete(m_UIButtonNo);
 	xr_delete(m_UIButtonCancel);
 	xr_delete(m_UIButtonCopy);
+	xr_delete(m_UIButtonClose);
 	xr_delete(m_UIStaticPicture);
 	xr_delete(m_UIStaticText);
 	xr_delete(m_UIEditPass);
@@ -322,8 +323,28 @@ void CUIMessageBox::InitMessageBox(LPCSTR box_template)
 		}
 		break;
 	};
+	if ((m_UIButtonCancel || m_UIButtonNo || m_eMessageBoxStyle == MESSAGEBOX_OK) &&
+		uiXml.NavigateToNode(strconcat(sizeof(str), str, box_template, ":button_close"), 0))
+	{
+		m_UIButtonClose = xr_new<CUI3tButton>();
+		AttachChild(m_UIButtonClose);
+		xml_init.Init3tButton(uiXml, str, 0, m_UIButtonClose);
+	}
 }
 
+bool CUIMessageBox::Dismiss()
+{
+	if (!m_UIButtonClose)
+		return false;
+	// Use the same callbacks as Cancel/No. Never confirm a destructive choice.
+	auto* button = m_UIButtonCancel ? m_UIButtonCancel : m_UIButtonNo;
+	if (!button && m_eMessageBoxStyle == MESSAGEBOX_OK)
+		button = m_UIButtonYesOk;
+	if (!button)
+		return false;
+	SendMessage(button, BUTTON_CLICKED, nullptr);
+	return true;
+}
 
 void CUIMessageBox::OnYesOk()
 {
@@ -357,6 +378,8 @@ void CUIMessageBox::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
 {
 	if (msg == BUTTON_CLICKED)
 	{
+		if (pWnd == m_UIButtonClose && Dismiss())
+			return;
 		switch (m_eMessageBoxStyle)
 		{
 		case MESSAGEBOX_OK:

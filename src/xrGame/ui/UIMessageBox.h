@@ -55,6 +55,7 @@ public:
 	virtual void SendMessage(CUIWindow* pWnd, s16 msg, void* pData);
 
 	void OnYesOk();
+	bool Dismiss();
 
 	virtual CUIWindow* ui_cast_window() { return this; }
 	virtual CUIStatic* ui_cast_static() { return this; }
@@ -65,6 +66,7 @@ protected:
 	CUI3tButton* m_UIButtonNo;
 	CUI3tButton* m_UIButtonCancel;
 	CUI3tButton* m_UIButtonCopy;
+	CUI3tButton* m_UIButtonClose = nullptr;
 
 	CUIStatic* m_UIStaticPicture;
 	CUITextWnd* m_UIStaticText;
