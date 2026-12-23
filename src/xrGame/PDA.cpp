@@ -18,6 +18,8 @@
 #include "ai_sounds.h"
 #include "Inventory.h"
 
+extern int g_pda_brightness;
+
 CPda::CPda(void)
 {
 	m_idOriginalOwner = u16(-1);
@@ -63,8 +65,6 @@ void CPda::Load(LPCSTR section)
 
 	m_fRadius = pSettings->r_float(section, "radius");
 	m_functor_str = READ_IF_EXISTS(pSettings, r_string, section, "play_function", "");
-	m_fDisplayBrightnessPowerSaving = READ_IF_EXISTS(pSettings, r_float, section, "power_saving_brightness", .6f);
-	m_fPowerSavingCharge = READ_IF_EXISTS(pSettings, r_float, section, "power_saving_charge", .15f);
 	m_joystick_bone = READ_IF_EXISTS(pSettings, r_string, section, "joystick_bone", nullptr);
 	m_sounds.LoadSound(section, "snd_draw", "sndShow", true);
 	m_sounds.LoadSound(section, "snd_holster", "sndHide", true);
@@ -332,22 +332,6 @@ void CPda::UpdateCL()
 					}
 				}
 			}
-
-			// Turn on "power saving" on low battery charge (dims the screen).
-			if (IsUsingCondition() && condition < m_fPowerSavingCharge)
-			{
-				if (!m_bPowerSaving)
-				{
-					::luabind::functor<void> funct;
-					if (ai().script_engine().functor("pda.on_low_battery", funct))
-						funct();
-					m_bPowerSaving = true;
-				}
-			}
-
-			// Turn off "power saving" if battery has sufficient charge.
-			else if (m_bPowerSaving)
-				m_bPowerSaving = false;
 		}
 	}
 	else
@@ -369,16 +353,8 @@ void CPda::UpdateCL()
 		float& brightness = g_pGamePersistent->pda_shader_data.pda_displaybrightness;
 		float& display = g_pGamePersistent->pda_shader_data.pda_display_factor;
 
-		// Adjust screen brightness (smooth)
-		if (m_bPowerSaving)
-		{
-			if (brightness > m_fDisplayBrightnessPowerSaving)
-				brightness -= Device.fTimeDelta / .25f;
-		}
-		else
-			brightness = 1.f;
-
-		clamp(brightness, m_fDisplayBrightnessPowerSaving, 1.f);
+		// Compensate for the nonlinear response of the emissive display.
+		brightness = sqrtf(g_pda_brightness * 0.01f);
 
 		// Screen "Glitch" factor
 		g_pGamePersistent->pda_shader_data.pda_psy_influence = m_psy_factor;

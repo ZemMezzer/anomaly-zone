@@ -85,8 +85,6 @@ protected:
 	bool m_bTurnedOff;
 	shared_str m_functor_str;
 	float m_fZoomfactor;
-	float m_fDisplayBrightnessPowerSaving;
-	float m_fPowerSavingCharge;
 	bool bButtonL;
 	bool bButtonR;
 	LPCSTR m_joystick_bone;
@@ -127,7 +125,6 @@ public:
 
 	bool m_bZoomed;
 	eDeferredEnableState m_eDeferredEnable;
-	bool m_bPowerSaving;
 	float m_psy_factor;
 	bool m_PdaEnabled;
 	float m_thumb_rot[2];

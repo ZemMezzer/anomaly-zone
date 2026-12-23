@@ -319,6 +319,7 @@ extern float g_launcher_dynamic_range_max;
 
 u32 g_dead_body_collision = 1;
 
+int g_pda_brightness = 100;
 u32 g_tracer_style = 0;
 static xr_token tracer_style_tokens[] =
 {
@@ -2559,6 +2560,7 @@ void CCC_RegisterCommands()
 	CMD3(CCC_Mask, "g_sprint_toggle", &psActorFlags, AF_SPRINT_TOGGLE);
 	CMD3(CCC_Mask, "g_lookout_toggle", &psActorFlags, AF_LOOKOUT_TOGGLE);
 	CMD3(CCC_Mask, "g_freelook_toggle", &psActorFlags, AF_FREELOOK_TOGGLE);
+	CMD4(CCC_Integer, "g_pda_brightness", &g_pda_brightness, 10, 100);
 	CMD3(CCC_Mask, "g_3d_pda", &psActorFlags, AF_3D_PDA);
 	CMD3(CCC_Mask, "g_simple_pda", &psActorFlags, AF_SIMPLE_PDA);
 	CMD1(CCC_GameDifficulty, "g_game_difficulty");
