@@ -48,6 +48,11 @@ CFontManager::CFontManager()
 	m_all_fonts.push_back(&pFontGraffiti50Russian);
 	m_all_fonts.push_back(&pFontLetterica25);
 	m_all_fonts.push_back(&pFontStat);
+	m_all_fonts.push_back(&amberSmall);
+	m_all_fonts.push_back(&amberBody);
+	m_all_fonts.push_back(&amberTitle);
+    m_all_fonts.push_back(&amberHeading);
+    m_all_fonts.push_back(&amberControl);
 
 	FONTS_VEC_IT it = m_all_fonts.begin();
 	FONTS_VEC_IT it_e = m_all_fonts.end();
@@ -71,6 +76,36 @@ void CFontManager::InitializeFonts()
 	InitializeFont(pFontLetterica25, "ui_font_letter_25");
 	InitializeFont(pFontStat, "stat_font", CGameFont::fsDeviceIndependent);
 	pFontStat->SetInterval(0.75f, 1.0f);
+
+	const auto amber = [this](CGameFont*& font, float designHeight, LPCSTR fallback)
+	{
+		const int pixels = iFloor(designHeight * Device.dwHeight / 768.f + 0.5f);
+		const int sizes[] = {14, 16, 18, 20, 22, 24, 26, 30, 36, 42, 48, 60, 72};
+		int size = sizes[0];
+		for (int candidate : sizes)
+			if (abs(candidate - pixels) <= abs(size - pixels))
+				size = candidate;
+		string_path atlas, path;
+		xr_sprintf(atlas, "ui\\nomads_load\\bahnschrift_%d", size);
+		LPCSTR prefix = pSettings->r_string("string_table", "font_prefix");
+		if ((prefix && *prefix) || !FS.exist(path, "$game_textures$", atlas, ".ini") ||
+			!FS.exist(path, "$game_textures$", atlas, ".dds"))
+		{
+			InitializeFont(font, fallback, CGameFont::fsDeviceIndependent);
+			return;
+		}
+		LPCSTR shader = pSettings->r_string("ui_font_letterica18_russian", "shader");
+		if (font)
+			font->Initialize(shader, atlas);
+		else
+			font = xr_new<CGameFont>(shader, atlas, CGameFont::fsDeviceIndependent);
+		font->SetHeight(float(size));
+	};
+	amber(amberSmall, 14.f, "ui_font_letterica16_russian");
+	amber(amberBody, 17.f, "ui_font_letterica18_russian");
+	amber(amberTitle, 23.f, "ui_font_letter_25");
+    amber(amberHeading, 28.f, "ui_font_letter_25");
+    amber(amberControl, 20.f, "ui_font_letterica18_russian");
 }
 
 LPCSTR CFontManager::GetFontTexName(LPCSTR section) { return GetFontTextureName(section); }

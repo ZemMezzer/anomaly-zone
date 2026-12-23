@@ -819,7 +819,18 @@ bool CUIXmlInit::InitFont(CUIXml& xml_doc, LPCSTR path, int index, u32& color, C
 	}
 	else
 	{
-		if (!xr_strcmp(font_name, GRAFFITI19_FONT_NAME))
+		LPCSTR role = xml_doc.ReadAttrib(path, index, "amber_font", "");
+		if (!xr_strcmp(role, "heading"))
+            pFnt = UI().Font().amberHeading;
+        else if (!xr_strcmp(role, "control"))
+            pFnt = UI().Font().amberControl;
+        else if (!xr_strcmp(role, "body"))
+			pFnt = UI().Font().amberBody;
+		else if (!xr_strcmp(role, "small"))
+			pFnt = UI().Font().amberSmall;
+		else if (!xr_strcmp(role, "title"))
+			pFnt = UI().Font().amberTitle;
+		else if (!xr_strcmp(font_name, GRAFFITI19_FONT_NAME))
 		{
 			pFnt = UI().Font().pFontGraffiti19Russian;
 		}

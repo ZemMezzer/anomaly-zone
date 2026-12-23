@@ -9,6 +9,8 @@ from PIL import Image, ImageDraw, ImageFont
 def build(folder, height):
     font = ImageFont.truetype(str(Path(os.environ["WINDIR"]) / "Fonts/bahnschrift.ttf"),
                               round(height * .81))
+    if height not in (30, 36, 48, 72):
+        font.set_variation_by_name("SemiBold")
     atlas = Image.new("L", (1024 if height <= 48 else 2048, 16 * (height + 4)))
     draw = ImageDraw.Draw(atlas)
     coords = ["[symbol_coords]", f"height = {height}"]
@@ -34,6 +36,6 @@ def build(folder, height):
 if __name__ == "__main__":
     output = Path(sys.argv[1])
     output.mkdir(parents=True, exist_ok=True)
-    for size in (30, 36, 48, 72):
+    for size in (14, 16, 18, 20, 22, 24, 26, 30, 36, 42, 48, 60, 72):
         build(output, size)
 
