@@ -24,7 +24,6 @@ namespace
         "force_slp",
         "force_slp2",
         // Replicated, it makes the other player immune too.
-        "anabiotic_in_process",
 
         // Re-derived from each machine's own actor position
         "jup_b32_scanner_can_place",

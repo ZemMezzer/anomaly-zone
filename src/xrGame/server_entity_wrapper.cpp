@@ -68,7 +68,18 @@ void CServerEntityWrapper::load(IReader& stream)
 	R_ASSERT2(M_SPAWN == ID, "Invalid packet ID (!= M_SPAWN)!");
 
 	string64 s_name;
+	const auto section_offset = net_packet.r_tell();
 	net_packet.r_stringZ(s_name);
+
+	// The stock all.spawn embeds this retired item. Spawn_Read reads the name
+	// again from the packet, so replace it there before constructing the entity.
+	if (!xr_strcmp(s_name, "drug_anabiotic"))
+	{
+		constexpr char replacement[] = "drug_coagulant";
+		static_assert(sizeof(replacement) == sizeof("drug_anabiotic"), "Keep spawn packet offsets intact");
+		memcpy(net_packet.B.data + section_offset, replacement, sizeof(replacement));
+		xr_strcpy(s_name, replacement);
+	}
 
 	m_object = F_entity_Create(s_name);
 
