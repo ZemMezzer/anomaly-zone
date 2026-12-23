@@ -334,6 +334,7 @@ private:
     {
         bool          active{ false };
         bool          accepted{ false };
+        bool          leaving{ false }; // Save confirmed, disconnect queued.
         u32           deadline_ms{ 0 };   // GetTickCount() clock; until accepted
         xr_string     nickname;
         XrrRawMessage acceptance;         // the MCM_AUTHORITY, first in the session's queue

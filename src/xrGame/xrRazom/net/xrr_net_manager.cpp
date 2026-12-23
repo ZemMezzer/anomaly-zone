@@ -789,7 +789,7 @@ void XrrNetManager::ask_join_from_world(u64 host_steam64, u16 virtual_port)
     }
     // A second invitation while the box is up takes the question over.
     m_join_question = { host_steam64, virtual_port };
-    m_join_question_box->SetText(*CStringTable().translate("st_xrr_join_trial_confirm"));
+    m_join_question_box->SetText(*CStringTable().translate(is_peering() ? "st_xrr_join_trial_guest" : "st_xrr_join_trial_confirm"));
     m_join_question_box->ShowDialog(true);
     Msg("[xrRazom] Steam join from inside the world (steam64=%llu): asking first", host_steam64);
 }
@@ -873,15 +873,32 @@ void XrrNetManager::fail_join_trial(const xr_string& reason)
     const pcstr token = 0 == strncmp(reason.c_str(), "ui_xrr_", 7) ? reason.c_str()
                                                                     : "ui_xrr_connection_failed";
     Msg("![xrRazom] join trial failed (%s): %s", reason.c_str(),
-        m_join_trial.accepted ? "after the host accepted, the world already left"
+        m_join_trial.leaving ? "the world already left"
                               : "the world is kept");
     m_link.set_hello_nickname(m_nickname.c_str());
-    // Past the acceptance the world is gone: only the menu can say why.
-    if (m_join_trial.accepted)
+    // Until disconnect is queued a failed trial keeps the current world.
+    if (m_join_trial.leaving)
         m_pending_error = token;
     else
         xrr_join_trial_failed_tip(token);
     m_join_trial = {};
+}
+
+// No session teardown from the save callback: a trial can disappear while
+// the world is being written. Only the live trial may initiate disconnect.
+static int xrr_join_save(lua_State* L, bool begin)
+{
+    if (!L) return -1;
+    lua_getglobal(L, "zone_freeplay");
+    if (!lua_istable(L, -1)) { lua_pop(L, 1); return -1; }
+    lua_getfield(L, -1, "join_save");
+    lua_remove(L, -2);
+    if (!lua_isfunction(L, -1)) { lua_pop(L, 1); return -1; }
+    lua_pushboolean(L, begin);
+    if (!xrr_lua_pcall(L, 1, 1, "zone_freeplay.join_save")) return -1;
+    const int status = lua_isnumber(L, -1) ? int(lua_tointeger(L, -1)) : -1;
+    lua_pop(L, 1);
+    return status;
 }
 
 void XrrNetManager::service_join_trial()
@@ -898,7 +915,8 @@ void XrrNetManager::service_join_trial()
         return;
     }
 
-    if (!m_join_trial.accepted)
+    const bool firstAcceptance = !m_join_trial.accepted;
+    if (firstAcceptance)
     {
         // MCM_AUTHORITY is the first message of an accepted join; anything earlier is an
         // unreliable send, dropped. Pulled one at a time, so what follows stays queued on the
@@ -929,6 +947,24 @@ void XrrNetManager::service_join_trial()
             }
             return;
         }
+        m_join_trial.deadline_ms = GetTickCount() + XRR_JOIN_TRIAL_MS;
+    }
+
+    if (!m_join_trial.leaving)
+    {
+        if (!firstAcceptance || !is_peering())
+        {
+            const int status = xrr_join_save(lua_state(), firstAcceptance);
+            if (status == 0 && static_cast<s32>(GetTickCount() - m_join_trial.deadline_ms) < 0)
+                return;
+            if (status != 1)
+            {
+                cancel_join_trial("local world save failed");
+                xrr_join_trial_tip(*CStringTable().translate("st_xrr_join_save_failed"));
+                return;
+            }
+        }
+        m_join_trial.leaving = true;
         Msg("[xrRazom] join trial: the host accepted — leaving this world");
         // Our own peers are sent home, or our own host is left, while the world still stands.
         if (is_session_active())
