@@ -1076,7 +1076,8 @@ void CGamePersistent::LoadTitle(bool change_tip, shared_str map_name)
 			tip = lookup("ls_tip_");
 		if (!tip) return;
 
-		pApp->LoadTitleInt(strings.translate("ls_header").c_str(), tmp.c_str(), tip.c_str());
+		shared_str destination = map_name.size() ? strings.translate(map_name.c_str()) : strings.translate("ls_header");
+		pApp->LoadTitleInt(destination.c_str(), tmp.c_str(), tip.c_str());
 	}
 }
 

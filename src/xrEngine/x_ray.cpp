@@ -1578,7 +1578,24 @@ void CApplication::LoadBegin()
 		//-AVO
 
 #ifndef DEDICATED_SERVER
-		_InitializeFont(pFontSystem, "ui_font_letterica18_russian", 0);
+		// Prefer the locally generated CP1251 atlas closest to the loading text size.
+		const float pixels = 30.f * _min(Device.dwWidth / 1600.f, Device.dwHeight / 900.f);
+		const int height = pixels <= 33 ? 30 : pixels <= 42 ? 36 : pixels <= 60 ? 48 : 72;
+		string_path atlas, path;
+		xr_sprintf(atlas, "ui\\nomads_load\\bahnschrift_%d", height);
+		LPCSTR prefix = pSettings->r_string("string_table", "font_prefix");
+		if ((!prefix || !*prefix) && FS.exist(path, "$game_textures$", atlas, ".ini") &&
+			FS.exist(path, "$game_textures$", atlas, ".dds"))
+		{
+			LPCSTR shader = pSettings->r_string("ui_font_letterica18_russian", "shader");
+			if (pFontSystem)
+				pFontSystem->Initialize(shader, atlas);
+			else
+				pFontSystem = xr_new<CGameFont>(shader, atlas, CGameFont::fsDeviceIndependent);
+			Msg("* Loading font: %s", atlas);
+		}
+		else
+			_InitializeFont(pFontSystem, "ui_font_letterica18_russian", CGameFont::fsDeviceIndependent);
 
 		m_pRender->LoadBegin();
 		if (psLoadingScreenEarly)

@@ -17,13 +17,13 @@ public:
 	//	?????
 	virtual void KillHW();
 private:
-	ref_shader hLevelLogo;
-	ref_shader hLevelLogo_Add;
+	ref_shader scouts, grass, foreground, shade, mark, solid;
+	u64 startedAt = 0;
+	float progress = 0.f;
 	ref_geom ll_hGeom;
-	ref_geom ll_hGeom2;
 
 	ref_shader sh_progress;
-	void draw_face(ref_shader& sh, Frect& coords, Frect& tex_coords, const Fvector2& tex_size);
+	void draw_face(ref_shader& sh, Frect& coords, Frect& tex_coords, const Fvector2& tex_size, u32 color);
 };
 
 #endif	//	ApplicationRender_included

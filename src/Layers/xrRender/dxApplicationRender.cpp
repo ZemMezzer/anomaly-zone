@@ -13,10 +13,15 @@ void dxApplicationRender::Copy(IApplicationRender& _in)
 void dxApplicationRender::LoadBegin()
 {
 	ll_hGeom.create(FVF::F_TL, RCache.Vertex.Buffer(), RCache.QuadIB);
-	sh_progress.create("hud\\default", "ui\\ui_actor_loadgame_screen");
-	hLevelLogo_Add.create("hud\\default", "ui\\ui_actor_widescreen_sidepanels.dds");
-
-	ll_hGeom2.create(FVF::F_TL, RCache.Vertex.Buffer(),NULL);
+    startedAt=GetTickCount64();
+    progress=0.f;
+    sh_progress.create("hud\\default","ui\\nomads_load\\sky");
+    scouts.create("hud\\default","ui\\nomads_load\\scouts");
+    grass.create("hud\\default","ui\\nomads_load\\grass");
+    foreground.create("hud\\default","ui\\nomads_load\\near");
+    shade.create("hud\\default","ui\\nomads_load\\shade");
+    mark.create("hud\\default","ui\\nomads_load\\logo");
+    solid.create("hud\\default","ui\\nomads_load\\solid");
 
 	//Discord
 	discord_gameinfo.loadscreen = true;
@@ -28,9 +33,9 @@ void dxApplicationRender::LoadBegin()
 
 void dxApplicationRender::destroy_loading_shaders()
 {
-	hLevelLogo.destroy();
-	sh_progress.destroy();
-	hLevelLogo_Add.destroy();
+    sh_progress.destroy();
+    scouts.destroy(); grass.destroy(); foreground.destroy();
+    shade.destroy(); mark.destroy(); solid.destroy();
 
 	//Discord
 	discord_gameinfo.loadscreen = false;
@@ -44,12 +49,9 @@ void dxApplicationRender::destroy_loading_shaders()
 	}*/
 }
 
-void dxApplicationRender::setLevelLogo(LPCSTR pszLogoName)
+void dxApplicationRender::setLevelLogo(LPCSTR)
 {
-	if (pszLogoName && pszLogoName[0])
-		hLevelLogo.create("hud\\default", pszLogoName);
-	else
-		hLevelLogo.destroy();
+    // Nomads uses the same layered artwork on every map.
 }
 
 void dxApplicationRender::KillHW()
@@ -57,7 +59,7 @@ void dxApplicationRender::KillHW()
 	ZeroMemory(&HW, sizeof(CHW));
 }
 
-u32 calc_progress_color(u32, u32, int, int);
+extern ENGINE_API BOOL g_appLoaded;
 extern bool use_reshade;
 extern void render_reshade_effects();
 
@@ -92,193 +94,57 @@ void dxApplicationRender::load_draw_internal(CApplication& owner)
 	//	HW.pContext->ClearDepthStencilView( RCache.get_ZB(), D3D_CLEAR_DEPTH|D3D_CLEAR_STENCIL, 1.0f, 0);
 #endif	//	USE_DX10
 
-	float _w = (float)Device.dwWidth;
-	float _h = (float)Device.dwHeight;
-	bool b_ws = (_w / _h) > 1.34f;
-	bool b_16x9 = b_ws && ((_w / _h) > 1.77f);
-	float ws_k = (b_16x9) ? 0.75f : 0.8333f; //16:9 or 16:10
-	float ws_w = b_ws ? (b_16x9 ? 171.0f : 102.6f) : 0.0f;
+    const float w = float(Device.dwWidth), h = float(Device.dwHeight);
+    const float scale = _min(w / 1600.f, h / 900.f);
+    const float sw = _max(w, 1.57f*h), sh = _max(h, w*0.5625f);
+    const float x = (w-sw)*0.5f, y = (h-sh)*0.5f;
+    const float pan = w * cosf(float(GetTickCount64()-startedAt)*0.00010833f);
+    auto quad = [&](ref_shader& shader, float left, float top, float width, float height, u32 color=0xffffffff)
+    {
+        Frect dest, uv;
+        dest.set(left,top,left+width,top+height);
+        uv.set(0,0,1,1);
+        draw_face(shader,dest,uv,Fvector2().set(1,1),color);
+    };
+    quad(sh_progress,x-sw*0.01f+pan*0.0055f,y-sh*0.01f,sw*1.02f,sh*1.02f);
+    const float groupH = 0.70f*h;
+    quad(scouts,w*0.65f-groupH*0.75f+pan*0.0143f,h*0.24f,groupH*1.5f,groupH);
+    quad(grass,-w*0.125f+pan*0.030f,h*0.4444f,w*1.25f,h*0.5556f);
+    quad(foreground,-w*0.125f+pan*0.052f,0,w*1.25f,h);
+    quad(shade,0,0,w,h);
+    quad(mark,w*0.05f,h*0.07f,304*scale,139*scale);
 
-	float bw = 1024.0f;
-	float bh = 768.0f;
-	Fvector2 k;
-	k.set(_w / bw, _h / bh);
+    float fraction = float(owner.load_stage) / _max(1, int(owner.max_load_stage));
+    clamp(fraction,0.f,1.f);
+    if (g_appLoaded) fraction = 1.f;
+    progress = _max(progress,fraction);
+    const u32 amber = color_rgba(232,180,101,255);
+    const float pad = w*0.06f, lineY = h*0.94f, thick = _max(2.f,3*scale);
+    quad(solid,pad,lineY,w-2*pad,thick,color_rgba(77,70,61,255));
+    if (progress>0.f) quad(solid,pad,lineY,(w-2*pad)*progress,thick,amber);
+    CGameFont* font=owner.pFontSystem;
+    font->Clear();
+    const float initialHeight = font->GetHeight();
+    font->SetHeight(30.f * scale);
+    font->SetColor(amber);
+    font->SetAligment(CGameFont::alRight);
+    font->Out(w-pad,lineY-49*scale,"%d%%",int(progress*100+0.5f));
+    font->SetColor(color_rgba(240,232,217,255));
+    font->Out(w-pad-100*scale,lineY-49*scale,"%s",owner.ls_header);
+    if (owner.ls_tip[0])
+    {
+        font->SetAligment(CGameFont::alLeft);
+        font->OutSet(pad,lineY-116*scale);
+        draw_multiline_text(font,w*0.58f,owner.ls_tip);
+    }
+    font->OnRender();
+    font->SetHeight(initialHeight);
 
-	Fvector2 tsz;
-	tsz.set(1024, 1024);
-	Frect back_tex_coords;
-	Frect back_coords;
-	Fvector2 back_size;
-	Fvector2 back_tex_size;
-
-	static float offs = -0.5f;
-
-	Fvector2 back_offset;
-	if (b_ws)
-		back_offset.set(ws_w * ws_k, 0.0f); //ws_w == 171
-	else
-		back_offset.set(0.0f, 0.0f);
-
-	//progress bar
-
-	back_tex_size.set(506, 4);
-	back_size.set(506, 4);
-	if (b_ws)
-		back_size.x *= ws_k; //ws
-
-	back_tex_coords.lt.set(0, 772);
-	back_tex_coords.rb.add(back_tex_coords.lt, back_tex_size);
-
-	back_coords.lt.set(260, 599);
-	if (b_ws)
-		back_coords.lt.x *= ws_k;
-	back_coords.lt.add(back_offset);
-
-	back_coords.rb.add(back_coords.lt, back_size);
-	back_coords.lt.mul(k);
-	back_coords.rb.mul(k);
-
-	back_tex_coords.lt.x /= tsz.x;
-	back_tex_coords.lt.y /= tsz.y;
-	back_tex_coords.rb.x /= tsz.x;
-	back_tex_coords.rb.y /= tsz.y;
-
-	u32 Offset;
-	u32 C = 0xffffffff;
-	FVF::TL* pv = NULL;
-	u32 v_cnt = 40;
-	pv = (FVF::TL*)RCache.Vertex.Lock(2 * (v_cnt + 1), ll_hGeom2.stride(), Offset);
-	FVF::TL* _pv = pv;
-	float pos_delta = back_coords.width() / v_cnt;
-	float tc_delta = back_tex_coords.width() / v_cnt;
-	u32 clr = C;
-
-	for (u32 idx = 0; idx < v_cnt + 1; ++idx)
-	{
-		clr = calc_progress_color(idx, v_cnt, owner.load_stage, owner.max_load_stage);
-		pv->set(back_coords.lt.x + pos_delta * idx + offs, back_coords.rb.y + offs, 0 + EPS_S, 1, clr,
-		        back_tex_coords.lt.x + tc_delta * idx, back_tex_coords.rb.y);
-		pv++;
-		pv->set(back_coords.lt.x + pos_delta * idx + offs, back_coords.lt.y + offs, 0 + EPS_S, 1, clr,
-		        back_tex_coords.lt.x + tc_delta * idx, back_tex_coords.lt.y);
-		pv++;
-	}
-	VERIFY(u32(pv-_pv)==2*(v_cnt+1));
-	RCache.Vertex.Unlock(2 * (v_cnt + 1), ll_hGeom2.stride());
-
-	RCache.set_Shader(sh_progress);
-	RCache.set_Geometry(ll_hGeom2);
-	RCache.Render(D3DPT_TRIANGLESTRIP, Offset, 2 * v_cnt);
-
-	//background picture
-
-	back_tex_size.set(1024, 768);
-	back_size.set(1024, 768);
-	if (b_ws)
-		back_size.x *= ws_k; //ws
-
-	back_tex_coords.lt.set(0, 0);
-	back_tex_coords.rb.add(back_tex_coords.lt, back_tex_size);
-
-	back_coords.lt.set(offs, offs);
-	back_coords.lt.add(back_offset);
-	back_coords.rb.add(back_coords.lt, back_size);
-
-	back_coords.lt.mul(k);
-	back_coords.rb.mul(k);
-	draw_face(sh_progress, back_coords, back_tex_coords, tsz);
-
-	if (b_ws) //draw additional frames (left&right)
-	{
-		//left
-		back_size.set(ws_w * ws_k, 768.0f);
-
-		if (b_16x9)
-		{
-			back_tex_coords.lt.set(0, 0);
-			back_tex_coords.rb.set(128, 768);
-		}
-		else
-		{
-			back_tex_coords.lt.set(0, 0);
-			back_tex_coords.rb.set(128, 768);
-		}
-		back_coords.lt.set(offs, offs);
-		back_coords.rb.add(back_coords.lt, back_size);
-		back_coords.lt.mul(k);
-		back_coords.rb.mul(k);
-
-		draw_face(hLevelLogo_Add, back_coords, back_tex_coords, tsz);
-
-		//right
-		if (b_16x9)
-		{
-			back_tex_coords.lt.set(128, 0);
-			back_tex_coords.rb.set(256, 768);
-		}
-		else
-		{
-			back_tex_coords.lt.set(128, 0);
-			back_tex_coords.rb.set(256, 768);
-		}
-
-		back_coords.lt.set(1024.0f - back_size.x + offs, offs);
-		back_coords.rb.add(back_coords.lt, back_size);
-		back_coords.lt.mul(k);
-		back_coords.rb.mul(k);
-
-		draw_face(hLevelLogo_Add, back_coords, back_tex_coords, tsz);
-	}
-
-
-	// Draw title
-	VERIFY(owner.pFontSystem);
-	owner.pFontSystem->Clear();
-	owner.pFontSystem->SetColor(color_rgba(103, 103, 103, 255));
-	owner.pFontSystem->SetAligment(CGameFont::alCenter);
-	back_size.set(_w / 2, 622.0f * k.y);
-	owner.pFontSystem->OutSet(back_size.x, back_size.y);
-	owner.pFontSystem->OutNext(owner.ls_header);
-	owner.pFontSystem->OutNext("");
-	owner.pFontSystem->OutNext(owner.ls_tip_number);
-
-	float fTargetWidth = 600.0f * k.x * (b_ws ? 0.8f : 1.0f);
-	draw_multiline_text(owner.pFontSystem, fTargetWidth, owner.ls_tip);
-
-	owner.pFontSystem->OnRender();
-
-	//draw level-specific screenshot
-	if (hLevelLogo)
-	{
-		Frect r;
-		r.lt.set(0, 173);
-
-		if (b_ws)
-			r.lt.x *= ws_k;
-		r.lt.add(back_offset);
-
-		r.lt.x += offs;
-		r.lt.y += offs;
-		back_size.set(1024, 399);
-
-		if (b_ws)
-			back_size.x *= ws_k; //ws 0.625
-
-		r.rb.add(r.lt, back_size);
-		r.lt.mul(k);
-		r.rb.mul(k);
-		Frect logo_tex_coords;
-		logo_tex_coords.lt.set(0, 0);
-		logo_tex_coords.rb.set(1.0f, 0.77926f);
-
-		draw_face(hLevelLogo, r, logo_tex_coords, Fvector2().set(1, 1));
-	}
 }
 
-void dxApplicationRender::draw_face(ref_shader& sh, Frect& coords, Frect& tex_coords, const Fvector2& tsz)
+void dxApplicationRender::draw_face(ref_shader& sh, Frect& coords, Frect& tex_coords, const Fvector2& tsz, u32 C)
 {
 	u32 Offset;
-	u32 C = 0xffffffff;
 	FVF::TL* pv = NULL;
 
 	tex_coords.lt.x /= tsz.x;
@@ -300,14 +166,6 @@ void dxApplicationRender::draw_face(ref_shader& sh, Frect& coords, Frect& tex_co
 	RCache.set_Shader(sh);
 	RCache.set_Geometry(ll_hGeom);
 	RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
-}
-
-u32 calc_progress_color(u32 idx, u32 total, int stage, int max_stage)
-{
-	float kk = (float(stage + 1) / float(max_stage)) * (total);
-	float f = 1 / (exp((float(idx) - kk) * 0.5f) + 1.0f);
-
-	return color_argb_f(f, 1.0f, 1.0f, 1.0f);
 }
 
 #define IsSpace(ch)       ((ch) == ' ' || (ch) == '\t' || (ch) == '\r' || (ch) == '\n' || (ch) == ',' || (ch) == '.' || (ch) == ':' || (ch) == '!')
@@ -388,7 +246,7 @@ void draw_multiline_text(CGameFont* F, float fTargetWidth, LPCSTR pszText)
 		parse_word(ch, F, curr_word_len, next_word);
 		if (curr_len + curr_word_len > fTargetWidth)
 		{
-			F->OutNext(buff);
+			F->OutNext("%s",buff);
 			curr_len = 0.0f;
 			buff[0] = 0;
 		}
@@ -401,7 +259,7 @@ void draw_multiline_text(CGameFont* F, float fTargetWidth, LPCSTR pszText)
 		if (0 == *next_word) //end of text
 		{
 			strncpy_s(buff + xr_strlen(buff), sizeof(buff) - xr_strlen(buff), ch, next_word - ch);
-			F->OutNext(buff);
+			F->OutNext("%s",buff);
 			break;
 		}
 	}
