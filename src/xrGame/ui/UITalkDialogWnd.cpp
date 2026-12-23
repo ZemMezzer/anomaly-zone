@@ -33,37 +33,52 @@ CUITalkDialogWnd::~CUITalkDialogWnd()
 void CUITalkDialogWnd::InitTalkDialogWnd()
 {
 	m_uiXml = xr_new<CUIXml>();
-	m_uiXml->Load(CONFIG_PATH, UI_PATH, TALK_XML);
-	CUIXmlInit ml_init;
+	const bool amber = FS.exist("$game_config$", "ui\\ui_nomads_talk.xml");
+	m_uiXml->Load(CONFIG_PATH, UI_PATH, amber ? "ui_nomads_talk.xml" : TALK_XML);
 
 	CUIXmlInit::InitWindow(*m_uiXml, "main", 0, this);
 
-	//	CUIXmlInit::InitStatic		(*m_uiXml, "right_character_icon", 0, &UIOurIcon);
+	if (amber)
+	{
+		CUIXml controls;
+		controls.Load(CONFIG_PATH, UI_PATH, "ui_nomads_amber.xml");
+		UICharacterInfoRight.InitCharacterInfo(m_uiXml, "partner");
+		AttachChild(&UICharacterInfoRight);
 
-	//	CUIXmlInit::InitStatic		(*m_uiXml, "left_character_icon", 0, &UIOthersIcon);
+		auto* title = xr_new<CUITextWnd>();
+		title->SetAutoDelete(true);
+		CUIXmlInit::InitTextWnd(controls, "title", 0, title);
+		CUIXmlInit::InitWindow(*m_uiXml, "title", 0, title);
+		title->SetTextColor(color_argb(255, 241, 233, 216));
+		title->SetTextST("nomads_talk_title");
+		AttachChild(title);
 
-	//	UIOurIcon.AttachChild		(&UICharacterInfoLeft);
-	//	UICharacterInfoLeft.InitCharacterInfo(Fvector2().set(0,0), UIOurIcon.GetWndSize(), "talk_character.xml");
+		m_finishBackground = xr_new<CUIStatic>();
+		m_finishBackground->SetAutoDelete(true);
+		CUIXmlInit::InitStatic(controls, "fill", 0, m_finishBackground);
+		CUIXmlInit::InitWindow(*m_uiXml, "finish", 0, m_finishBackground);
+		m_finishBackground->SetTextureColor(color_argb(255, 224, 170, 97));
+		AttachChild(m_finishBackground);
 
-	//	UIOthersIcon.AttachChild	(&UICharacterInfoRight);
-	//	UICharacterInfoRight.InitCharacterInfo(Fvector2().set(0,0), UIOthersIcon.GetWndSize(), "talk_character.xml");
+		auto exitButton = [&](LPCSTR style, LPCSTR rect, LPCSTR text)
+		{
+			auto* button = xr_new<CUI3tButton>();
+			button->SetAutoDelete(true);
+			CUIXmlInit::Init3tButton(controls, style, 0, button);
+			CUIXmlInit::InitWindow(*m_uiXml, rect, 0, button);
+			button->TextItemControl()->SetTextST(text);
+			AttachChild(button);
+			Register(button);
+			AddCallback(button, BUTTON_CLICKED, CUIWndCallback::void_function(this, &CUITalkDialogWnd::OnExitClicked));
+			return button;
+		};
+		m_finish = exitButton("primary", "finish", "nomads_talk_end");
+		m_close = exitButton("arrow", "close", "x");
+	}
 
-	//	AttachChild					(&UIOurIcon);
-	//	AttachChild					(&UIOthersIcon);
-
-	// Фрейм с нащими фразами
-	//	AttachChild					(&UIDialogFrameBottom);
-	//	CUIXmlInit::InitStatic		(*m_uiXml, "frame_bottom", 0, &UIDialogFrameBottom);
-
-	//основной фрейм диалога
-	//	AttachChild					(&UIDialogFrameTop);
-	//	CUIXmlInit::InitStatic		(*m_uiXml, "frame_top", 0, &UIDialogFrameTop);
-
-
-	//Ответы
 	UIAnswersList = xr_new<CUIScrollView>();
 	UIAnswersList->SetAutoDelete(true);
-	//	UIDialogFrameTop.AttachChild(UIAnswersList);
+
 	AttachChild(UIAnswersList);
 	CUIXmlInit::InitScrollView(*m_uiXml, "answers_list", 0, UIAnswersList);
 	UIAnswersList->SetWindowName("---UIAnswersList");
@@ -71,29 +86,20 @@ void CUITalkDialogWnd::InitTalkDialogWnd()
 	//Вопросы
 	UIQuestionsList = xr_new<CUIScrollView>();
 	UIQuestionsList->SetAutoDelete(true);
-	//	UIDialogFrameBottom.AttachChild(UIQuestionsList);
+
 	AttachChild(UIQuestionsList);
 	CUIXmlInit::InitScrollView(*m_uiXml, "questions_list", 0, UIQuestionsList);
 	UIQuestionsList->SetWindowName("---UIQuestionsList");
-
 
 	//кнопка перехода в режим торговли
 	AttachChild(&UIToTradeButton);
 	CUIXmlInit::Init3tButton(*m_uiXml, "button", 0, &UIToTradeButton);
 
-	//AttachChild					(&UIToExitButton);
-	//CUIXmlInit::Init3tButton	(*m_uiXml, "button_exit", 0, &UIToExitButton);
-
-	//m_btn_pos[0]				= UIToTradeButton.GetWndPos();
-	//m_btn_pos[1]				= UIToExitButton.GetWndPos();
-	//m_btn_pos[2].x				= (m_btn_pos[0].x+m_btn_pos[1].x)/2.0f;
-	//m_btn_pos[2].y				= m_btn_pos[0].y;
 	// шрифт для индикации имени персонажа в окне разговора
 	CUIXmlInit::InitFont(*m_uiXml, "font", 0, m_iNameTextColor, m_pNameTextFont);
 
 	CGameFont* pFont = NULL;
 	CUIXmlInit::InitFont(*m_uiXml, "font", 1, m_uOurReplicsColor, pFont);
-
 
 	SetWindowName("----CUITalkDialogWnd");
 
@@ -102,9 +108,8 @@ void CUITalkDialogWnd::InitTalkDialogWnd()
 	               CUIWndCallback::void_function(this, &CUITalkDialogWnd::OnQuestionClicked));
 	AddCallback(&UIToTradeButton, BUTTON_CLICKED,
 	            CUIWndCallback::void_function(this, &CUITalkDialogWnd::OnTradeClicked));
-	//	AddCallback					(&UIToExitButton,BUTTON_CLICKED,CUIWndCallback::void_function(this, &CUITalkDialogWnd::OnExitClicked));
-}
 
+}
 
 void CUITalkDialogWnd::Show()
 {
@@ -133,7 +138,14 @@ void CUITalkDialogWnd::OnQuestionClicked(CUIWindow* w, void*)
 
 void CUITalkDialogWnd::OnExitClicked(CUIWindow* w, void*)
 {
-	m_pParent->StopTalk();
+	if (!m_finish || !m_finish->IsShown()) return;
+	if (m_farewell.size())
+	{
+		m_ClickedQuestionID = m_farewell;
+		GetMessageTarget()->SendMessage(this, TALK_DIALOG_QUESTION_CLICKED);
+	}
+	else
+		m_pParent->StopTalk();
 }
 
 void CUITalkDialogWnd::OnTradeClicked(CUIWindow* w, void*)
@@ -174,11 +186,27 @@ void CUITalkDialogWnd::ClearAll()
 void CUITalkDialogWnd::ClearQuestions()
 {
 	UIQuestionsList->Clear();
+	m_farewell = nullptr;
+	if (m_finish)
+	{
+		m_finish->SetAccelerator(0, 0);
+		m_finish->SetAccelerator(-1, 2);
+		m_finish->SetAccelerator(-1, 3);
+	}
 }
-
 
 void CUITalkDialogWnd::AddQuestion(LPCSTR str, LPCSTR value, int number, bool b_finalizer)
 {
+	// Keep the actual dialogue action and its shortcuts, even when free exit is disabled.
+	if (m_finish && !m_farewell.size() && (!xr_strcmp(value, "actor_break_dialog") ||
+		!xr_strcmp(str, *CStringTable().translate("nomads_talk_end"))))
+	{
+		m_farewell = value;
+		if (number >= 0 && number < 10) m_finish->SetAccelerator(DIK_ESCAPE + number + 1, 0);
+		m_finish->SetAccelerator(kQUIT, 2);
+		m_finish->SetAccelerator(kUSE, 3);
+		return;
+	}
 	CUIQuestionItem* itm = xr_new<CUIQuestionItem>(m_uiXml, "question_item");
 	itm->Init(value, str);
 	++number; //zero-based index
@@ -199,7 +227,6 @@ void CUITalkDialogWnd::AddQuestion(LPCSTR str, LPCSTR value, int number, bool b_
 	UIQuestionsList->AddWindow(itm, true);
 	Register(itm);
 }
-
 
 // Keep the save layout intact. Both sides carry the partner's identity so
 // a player opening a conversation cannot end up in the previous thread.
@@ -286,6 +313,12 @@ void CUITalkDialogWnd::SetOsoznanieMode(bool b)
 void CUITalkDialogWnd::UpdateButtonsLayout(bool b_disable_break, bool trade_enabled)
 {
 	UIToTradeButton.Show(trade_enabled);
+	if (m_finish)
+	{
+		m_finish->Show(m_farewell.size() || !b_disable_break);
+		m_close->Show(m_farewell.size() || !b_disable_break);
+		m_finishBackground->Show(m_farewell.size() || !b_disable_break);
+	}
 }
 
 void CUIQuestionItem::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
@@ -297,13 +330,13 @@ CUIQuestionItem::CUIQuestionItem(CUIXml* xml_doc, LPCSTR path)
 {
 	m_text = xr_new<CUI3tButton>();
 	m_text->SetAutoDelete(true);
-	AttachChild(m_text);
 
 	string512 str;
 	CUIXmlInit xml_init;
 
 	xr_strcpy(str, path);
 	xml_init.InitWindow(*xml_doc, str, 0, this);
+	AttachChild(m_text);
 
 	m_min_height = xml_doc->ReadAttribFlt(path, 0, "min_height", 15.0f);
 
@@ -325,8 +358,14 @@ void CUIQuestionItem::Init(LPCSTR val, LPCSTR text)
 	m_s_value = val;
 	m_text->TextItemControl()->SetText(text);
 	m_text->AdjustHeightToText();
-	float new_h = _max(m_min_height, m_text->GetWndPos().y + m_text->GetHeight());
-	SetHeight(new_h);
+	if (auto* bg = FindChild("auto_static_0"))
+	{
+		m_text->SetHeight(_max(m_min_height, m_text->GetHeight() + 12.f));
+		bg->SetHeight(m_text->GetHeight());
+		SetHeight(m_text->GetHeight() + 4.f);
+	}
+	else
+		SetHeight(_max(m_min_height, m_text->GetWndPos().y + m_text->GetHeight()));
 }
 
 void CUIQuestionItem::OnTextClicked(CUIWindow* w, void*)
@@ -334,14 +373,13 @@ void CUIQuestionItem::OnTextClicked(CUIWindow* w, void*)
 	GetMessageTarget()->SendMessage(this, LIST_ITEM_CLICKED, (void*)this);
 }
 
-
 CUIAnswerItem::CUIAnswerItem(CUIXml* xml_doc, LPCSTR path)
 {
 	m_text = xr_new<CUITextWnd>();
 	m_text->SetAutoDelete(true);
 	m_name = xr_new<CUITextWnd>();
 	m_name->SetAutoDelete(true);
-	AttachChild(m_text);
+
 	AttachChild(m_name);
 
 	string512 str;
@@ -349,6 +387,7 @@ CUIAnswerItem::CUIAnswerItem(CUIXml* xml_doc, LPCSTR path)
 
 	xr_strcpy(str, path);
 	xml_init.InitWindow(*xml_doc, str, 0, this);
+	AttachChild(m_text);
 
 	m_min_height = xml_doc->ReadAttribFlt(path, 0, "min_height", 15.0f);
 	m_bottom_footer = xml_doc->ReadAttribFlt(path, 0, "bottom_footer", 0.0f);
@@ -366,6 +405,7 @@ void CUIAnswerItem::Init(LPCSTR text, LPCSTR name)
 	m_text->SetText(text);
 	m_text->AdjustHeightToText();
 	float new_h = _max(m_min_height, m_text->GetWndPos().y + m_text->GetHeight());
+	if (auto* stripe = FindChild("auto_static_0")) stripe->SetHeight(new_h);
 	new_h += m_bottom_footer;
 	SetHeight(new_h);
 }

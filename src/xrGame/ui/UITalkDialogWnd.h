@@ -46,7 +46,10 @@ public:
 
 	//	Fvector2			m_btn_pos[3];
 	CUI3tButton UIToTradeButton;
-	//	CUI3tButton			UIToExitButton;
+	shared_str m_farewell;
+	CUI3tButton* m_finish = nullptr;
+	CUI3tButton* m_close = nullptr;
+	CUIStatic* m_finishBackground = nullptr;
 
 	CUICharacterInfo UICharacterInfoLeft;
 	CUICharacterInfo UICharacterInfoRight;
