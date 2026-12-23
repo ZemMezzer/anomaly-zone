@@ -11,6 +11,7 @@ class CUICursor : public pureRender,
 	Fvector2 vPrevPos;
 	bool m_b_use_win_cursor;
 	CUIStatic* m_static;
+	CUIStatic* m_pdaCursor = nullptr;
 	void InitInternal();
 public:
 	CUICursor();

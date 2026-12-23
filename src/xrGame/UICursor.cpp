@@ -2,6 +2,8 @@
 #include "uicursor.h"
 
 #include "ui/UIStatic.h"
+#include "UIGameCustom.h"
+#include "ui/UIPdaWnd.h"
 #include "ui/UIBtnHint.h"
 #include "xrEngine/IInputReceiver.h"
 
@@ -21,6 +23,7 @@ CUICursor::CUICursor()
 //--------------------------------------------------------------------
 CUICursor::~CUICursor()
 {
+	xr_delete(m_pdaCursor);
 	xr_delete(m_static);
 	Device.seqRender.Remove(this);
 	Device.seqResolutionChanged.Remove(this);
@@ -28,6 +31,7 @@ CUICursor::~CUICursor()
 
 void CUICursor::OnScreenResolutionChanged()
 {
+	xr_delete(m_pdaCursor);
 	xr_delete(m_static);
 	InitInternal();
 }
@@ -45,6 +49,16 @@ void CUICursor::InitInternal()
 
 	m_static->SetWndSize(sz);
 	m_static->SetStretchTexture(true);
+
+	// Keep the original pointer when using an older content pack.
+	if (FS.exist("$game_textures$", "ui\\zos_cursor.dds"))
+	{
+		m_pdaCursor = xr_new<CUIStatic>();
+		m_pdaCursor->InitTextureEx("ui\\zos_cursor", "hud\\cursor");
+		m_pdaCursor->SetTextureRect(Frect().set(0.f, 0.f, 64.f, 64.f));
+		m_pdaCursor->SetWndSize(Fvector2().set(22.f * UI().get_current_kx(), 22.f));
+		m_pdaCursor->SetStretchTexture(true);
+	}
 
 	u32 screen_size_x = GetSystemMetrics(SM_CXSCREEN);
 	u32 screen_size_y = GetSystemMetrics(SM_CYSCREEN);
@@ -81,9 +95,12 @@ void CUICursor::OnRender()
 	if (curFrame == last_render_frame)
 		return;
 
-	m_static->SetWndPos(vPos);
-	m_static->Update();
-	m_static->Draw();
+	auto* gameUI = CurrentGameUI();
+	auto* cursor = m_pdaCursor && gameUI && smart_cast<CUIPdaWnd*>(gameUI->TopInputReceiver())
+		? m_pdaCursor : m_static;
+	cursor->SetWndPos(vPos);
+	cursor->Update();
+	cursor->Draw();
 
 	last_render_frame = curFrame;
 }
