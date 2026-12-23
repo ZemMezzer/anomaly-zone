@@ -53,6 +53,7 @@ CFontManager::CFontManager()
 	m_all_fonts.push_back(&amberTitle);
     m_all_fonts.push_back(&amberHeading);
     m_all_fonts.push_back(&amberControl);
+    m_all_fonts.push_back(&amberBold);
 
 	FONTS_VEC_IT it = m_all_fonts.begin();
 	FONTS_VEC_IT it_e = m_all_fonts.end();
@@ -77,7 +78,7 @@ void CFontManager::InitializeFonts()
 	InitializeFont(pFontStat, "stat_font", CGameFont::fsDeviceIndependent);
 	pFontStat->SetInterval(0.75f, 1.0f);
 
-	const auto amber = [this](CGameFont*& font, float designHeight, LPCSTR fallback)
+	const auto amber = [this](CGameFont*& font, float designHeight, LPCSTR fallback, bool bold = false)
 	{
 		const int pixels = iFloor(designHeight * Device.dwHeight / 768.f + 0.5f);
 		const int sizes[] = {14, 16, 18, 20, 22, 24, 26, 30, 36, 42, 48, 60, 72};
@@ -86,7 +87,7 @@ void CFontManager::InitializeFonts()
 			if (abs(candidate - pixels) <= abs(size - pixels))
 				size = candidate;
 		string_path atlas, path;
-		xr_sprintf(atlas, "ui\\nomads_load\\bahnschrift_%d", size);
+		xr_sprintf(atlas, "ui\\nomads_load\\bahnschrift_%s%d", bold ? "bold_" : "", size);
 		LPCSTR prefix = pSettings->r_string("string_table", "font_prefix");
 		if ((prefix && *prefix) || !FS.exist(path, "$game_textures$", atlas, ".ini") ||
 			!FS.exist(path, "$game_textures$", atlas, ".dds"))
@@ -106,6 +107,7 @@ void CFontManager::InitializeFonts()
 	amber(amberTitle, 23.f, "ui_font_letter_25");
     amber(amberHeading, 28.f, "ui_font_letter_25");
     amber(amberControl, 20.f, "ui_font_letterica18_russian");
+    amber(amberBold, 20.f, "ui_font_letterica18_russian", true);
 }
 
 LPCSTR CFontManager::GetFontTexName(LPCSTR section) { return GetFontTextureName(section); }

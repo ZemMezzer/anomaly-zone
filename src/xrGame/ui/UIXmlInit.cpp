@@ -824,6 +824,8 @@ bool CUIXmlInit::InitFont(CUIXml& xml_doc, LPCSTR path, int index, u32& color, C
             pFnt = UI().Font().amberHeading;
         else if (!xr_strcmp(role, "control"))
             pFnt = UI().Font().amberControl;
+        else if (!xr_strcmp(role, "bold"))
+            pFnt = UI().Font().amberBold;
         else if (!xr_strcmp(role, "body"))
 			pFnt = UI().Font().amberBody;
 		else if (!xr_strcmp(role, "small"))

@@ -45,6 +45,7 @@ struct CFontManager : public pureDeviceReset
 	CGameFont* amberTitle;
     CGameFont* amberHeading;
     CGameFont* amberControl;
+    CGameFont* amberBold;
 
 	void InitializeFonts();
 	void InitializeFont(CGameFont*& F, LPCSTR section, u32 flags = 0);

@@ -6,10 +6,12 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 
-def build(folder, height):
+def build(folder, height, bold=False):
     font = ImageFont.truetype(str(Path(os.environ["WINDIR"]) / "Fonts/bahnschrift.ttf"),
                               round(height * .81))
-    if height not in (30, 36, 48, 72):
+    if bold:
+        font.set_variation_by_name("Bold")
+    elif height not in (30, 36, 48, 72):
         font.set_variation_by_name("SemiBold")
     atlas = Image.new("L", (1024 if height <= 48 else 2048, 16 * (height + 4)))
     draw = ImageDraw.Draw(atlas)
@@ -28,7 +30,7 @@ def build(folder, height):
         coords.append(f"{i:03} = {x}, {y}, {x + width}")
     texture = Image.new("RGBA", atlas.size, "white")
     texture.putalpha(atlas)
-    target = folder / f"bahnschrift_{height}"
+    target = folder / f"bahnschrift_{'bold_' if bold else ''}{height}"
     texture.save(target.with_suffix(".dds"))
     target.with_suffix(".ini").write_text("\n".join(coords) + "\n", encoding="ascii")
 
@@ -38,4 +40,5 @@ if __name__ == "__main__":
     output.mkdir(parents=True, exist_ok=True)
     for size in (14, 16, 18, 20, 22, 24, 26, 30, 36, 42, 48, 60, 72):
         build(output, size)
+        build(output, size, bold=True)
 
