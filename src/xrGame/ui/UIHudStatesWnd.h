@@ -34,6 +34,8 @@ public:
 	CUITextWnd* m_fire_mode;
 	CUITextWnd* m_ui_grenade;
 	II_BriefInfo m_item_info;
+    CUIStatic* ammoPanel = nullptr;
+    CUITextWnd* ammoLabels[5] = {};
 
 	CUIStatic* m_ui_weapon_icon;
 	Frect m_ui_weapon_icon_rect;

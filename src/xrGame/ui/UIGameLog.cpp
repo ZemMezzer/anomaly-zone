@@ -32,7 +32,10 @@ CUITextWnd* CUIGameLog::AddLogMessage(LPCSTR msg)
 
 CUIPdaMsgListItem* CUIGameLog::AddPdaMessage()
 {
-	CUIPdaMsgListItem* pItem = xr_new<CUIPdaMsgListItem>();
+	// Limit the transient feed only. The PDA journal retains every entry.
+    while (m_pad->GetChildWndList().size() >= 3)
+        RemoveWindow(m_pad->GetChildWndList().front());
+    CUIPdaMsgListItem* pItem = xr_new<CUIPdaMsgListItem>();
 	pItem->InitPdaMsgListItem(Fvector2().set(GetDesiredChildWidth(), 10.0f));
 	pItem->SetColorAnimation("ui_main_msgs_short", LA_ONLYALPHA | LA_TEXTCOLOR | LA_TEXTURECOLOR);
 	AddWindow(pItem, true);

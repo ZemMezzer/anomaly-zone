@@ -32,10 +32,13 @@ void CUIStaticItem::ComputeRenderUV(Frect& uv) const
 
 	float rw = TextureRect.width();
 	float rh = TextureRect.height();
-	if (rw <= 0.0f || rh <= 0.0f || vSize.y <= 0.0f)
+	// Compare atlas pixels with the actual display area, not the 1024x768 UI grid.
+	Fvector2 pixels;
+	UI().ClientToScreenScaled(pixels, vSize.x, vSize.y);
+	if (rw <= 0.f || rh <= 0.f || pixels.x <= 0.f || pixels.y <= 0.f)
 		return;
 
-	float aspect = vSize.x / vSize.y;
+	const float aspect = pixels.x / pixels.y;
 	float vw = rw;
 	float vh = rh;
 	if (rw / rh > aspect)

@@ -26,8 +26,8 @@
 extern bool zone_observing(const CObject*);
 namespace {
 
-constexpr u32 NAME_COLOR = 0xffe6e6e6;
-constexpr u32 DIST_COLOR = 0xff909090;
+constexpr u32 NAME_COLOR = 0xfff3ecdd;
+constexpr u32 DIST_COLOR = 0xffefb663;
 
 constexpr float HEAD_OFFSET_Y = 0.30f;
 
@@ -122,8 +122,7 @@ static void xrr_render_nameplates()
 
     if (!s_show_names.load(std::memory_order_relaxed)) return;
 
-    // pFontArial14's atlas is uppercase-only.
-    CGameFont* pFont = UI().Font().pFontLetterica16Russian;
+    CGameFont* pFont = UI().Font().amberBold;
     if (!pFont) return;
 
     const float line_h = pFont->GetHeight();
@@ -159,10 +158,11 @@ static void xrr_render_nameplates()
 
         float x = 0.f, y = 0.f;
         if (!project_head(obj, kinematics, head_bone, x, y)) continue;
+        y -= 2.f * line_h;
 
         string32 dist_buf;
         const int dist = int(Device.vCameraPosition.distance_to(obj->Position()));
-        xr_sprintf(dist_buf, "%d%s", dist, m_unit.c_str());
+        xr_sprintf(dist_buf, "%d %s", dist, m_unit.c_str());
 
         // CGameFont::Out is printf-style: a '%' in a nickname used as the format crashes.
         pFont->SetAligment(CGameFont::alCenter);

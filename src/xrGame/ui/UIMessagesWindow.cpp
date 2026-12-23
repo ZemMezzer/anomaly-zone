@@ -72,6 +72,9 @@ void CUIMessagesWindow::Init(float x, float y, float width, float height)
 	if (IsGameTypeSingle())
 	{
 		CUIXmlInit::InitScrollView(xml, "sp_log_list", 0, m_pGameLog);
+        const float sx = UI().get_current_kx() * 768.f / 900.f;
+        m_pGameLog->SetWndPos(Fvector2().set(36*sx, 190.f));
+        m_pGameLog->SetWndSize(Fvector2().set(424*sx, 386.f));
 	}
 	else
 	{
@@ -119,15 +122,36 @@ void CUIMessagesWindow::AddIconedPdaMessage(GAME_NEWS_DATA* news)
 {
 	CUIPdaMsgListItem* pItem = m_pGameLog->AddPdaMessage();
 
-	LPCSTR time_str = InventoryUtilities::GetTimeAsString(news->receive_time, InventoryUtilities::etpTimeToMinutes).
-		c_str();
+	const float sy = 768.f / 900.f, sx = sy * UI().get_current_kx();
+    auto place = [=](CUIWindow& w,float x,float y,float width,float height) {
+        w.SetWndPos(Fvector2().set(x*sx,y*sy));
+        w.SetWndSize(Fvector2().set(width*sx,height*sy));
+    };
+    place(pItem->UIIcon,13,14,38,38);
+    place(pItem->UITimeText,64,14,60,19);
+    place(pItem->UICaptionText,64,12,245,20);
+    place(pItem->UIMsgText,64,35,298,22);
+    pItem->UITimeText.SetTextAlignment(CGameFont::alLeft);
+    pItem->UITimeText.SetFont(UI().Font().amberSmall);
+    pItem->UITimeText.SetTextColor(0xffc5bcac);
+    pItem->UICaptionText.SetFont(UI().Font().amberBody);
+    pItem->UICaptionText.SetTextColor(0xffefb663);
+    pItem->UICaptionText.SetEllipsis(true);
+    pItem->UIMsgText.SetFont(UI().Font().amberBody);
+    pItem->UIMsgText.SetTextColor(0xfff3ecdd);
+    pItem->UIMsgText.SetTextComplexMode(true);
+    pItem->UIMsgText.SetCutWordsMode(true);
+    auto stamp = InventoryUtilities::GetTimeAsString(news->receive_time, InventoryUtilities::etpTimeToMinutes);
+    LPCSTR time_str = stamp.c_str();
 	pItem->UITimeText.SetText(time_str);
 	pItem->UITimeText.AdjustWidthToText();
-	Fvector2 p = pItem->UICaptionText.GetWndPos();
-	p.x = pItem->UITimeText.GetWndPos().x + pItem->UITimeText.GetWidth() + 3.0f;
-	pItem->UICaptionText.SetWndPos(p);
+
 	pItem->UICaptionText.SetTextST(news->news_caption.c_str());
-	pItem->UIMsgText.SetTextST(news->news_text.c_str());
+	pItem->UICaptionText.AdjustWidthToText();
+    const float caption = _min(pItem->UICaptionText.GetWidth()+sx,245.f*sx);
+    pItem->UICaptionText.SetWidth(caption);
+    pItem->UITimeText.SetWndPos(Fvector2().set(77.f*sx+caption,14.f*sy));
+    pItem->UIMsgText.SetTextST(news->news_text.c_str());
 	pItem->UIMsgText.AdjustHeightToText();
 
 	pItem->SetColorAnimation("ui_main_msgs_short", LA_ONLYALPHA | LA_TEXTCOLOR | LA_TEXTURECOLOR,
@@ -135,7 +159,7 @@ void CUIMessagesWindow::AddIconedPdaMessage(GAME_NEWS_DATA* news)
 	pItem->UIIcon.InitTexture(news->texture_name.c_str());
 
 	float h1 = _max(pItem->UIIcon.GetHeight(), pItem->UIMsgText.GetWndPos().y + pItem->UIMsgText.GetHeight());
-	pItem->SetHeight(h1 + 3.0f);
+	pItem->SetHeight(_max(h1, 56.f*sy) + 13.f*sy);
 	pItem->addNews(news);
 
 	// demonized: on news received callback

@@ -158,6 +158,37 @@ void CUIHudStatesWnd::InitFromXml(CUIXml& xml, LPCSTR path)
 	//	m_ui_weapon_icon->Enable	( false );
 	m_ui_weapon_icon_rect = m_ui_weapon_icon->GetWndRect();
 
+    // Anchor to the safe corner in 1600x900 design units.
+    const float sy = 768.f / 900.f;
+    const float sx = sy * UI().get_current_kx();
+    ammoPanel = xr_new<CUIStatic>();
+    ammoPanel->SetAutoDelete(true);
+    AttachChild(ammoPanel);
+    ammoPanel->SetWndPos(Fvector2().set(1024.f - 181.f*sx, 768.f - 77.f*sy));
+    ammoPanel->SetWndSize(Fvector2().set(2*sx, 42*sy));
+    ammoPanel->InitTexture("ui_inGame2_white_rect");
+    ammoPanel->SetStretchTexture(true);
+    ammoPanel->SetTextureColor(0xffefb663);
+    auto label = [&](int index, float x, float y, float w, float h, CGameFont* font, u32 color, ETextAlignment align)
+    {
+        auto* label = ammoLabels[index] = xr_new<CUITextWnd>();
+        label->SetAutoDelete(true);
+        ammoPanel->AttachChild(label);
+        label->SetWndPos(Fvector2().set(x*sx, y*sy));
+        label->SetWndSize(Fvector2().set(w*sx, h*sy));
+        label->SetFont(font);
+        label->SetTextAlignment(align);
+        label->SetVTextAlignment(valCenter);
+        label->SetTextColor(color);
+        label->SetEllipsis(true);
+    };
+    label(0,-282,0,267,21,UI().Font().amberBody,0xfff3ecdd,CGameFont::alRight);
+    label(1,-282,21,267,20,UI().Font().amberSmall,0xffd4cbbb,CGameFont::alRight);
+    label(2,8,0,54,42,UI().Font().amberHeading,0xfff3ecdd,CGameFont::alCenter);
+    label(3,64,0,60,42,UI().Font().amberBody,0xffd4cbbb,CGameFont::alLeft);
+    label(4,122,0,27,42,UI().Font().amberBold,0xffefb663,CGameFont::alCenter);
+    ammoPanel->Show(false);
+
 	//	m_ui_armor_bar    = UIHelper::CreateProgressBar( xml, "progress_bar_armor", this );
 
 	//	m_progress_self = xr_new<CUIProgressShape>();
@@ -372,6 +403,7 @@ void CUIHudStatesWnd::UpdateHealth(CActor* actor)
 
 void CUIHudStatesWnd::UpdateActiveItemInfo(CActor* actor)
 {
+    ammoPanel->Show(false);
 	PIItem item = actor->inventory().ActiveItem();
 #ifdef STATIONARYMGUN_NEW
 	CWeaponStatMgun *stm = smart_cast<CWeaponStatMgun *>(actor->Holder());
@@ -386,6 +418,29 @@ void CUIHudStatesWnd::UpdateActiveItemInfo(CActor* actor)
 		}
 
 		item->GetBriefInfo(m_item_info);
+
+        if (auto* gun = smart_cast<CWeaponMagazined*>(item); gun && m_item_info.cur_ammo.size())
+        {
+            m_ui_weapon_icon->Show(false);
+            m_ui_weapon_cur_ammo->Show(false);
+            m_ui_weapon_fmj_ammo->Show(false);
+            m_ui_weapon_ap_ammo->Show(false);
+            m_ui_weapon_third_ammo->Show(false);
+            m_ui_grenade->Show(false);
+            m_fire_mode->Show(false);
+            ammoPanel->Show(true);
+            ammoLabels[0]->SetText(m_item_info.name.size() ? *m_item_info.name : "");
+            ammoLabels[1]->SetText(item->NameShort());
+            ammoLabels[2]->SetText(*m_item_info.cur_ammo);
+            ammoLabels[2]->SetTextColor(gun->GetAmmoElapsed() <= 3 ? 0xffff8068 : 0xfff3ecdd);
+            const auto& reserve = gun->m_ammoType == 0 ? m_item_info.fmj_ammo :
+                gun->m_ammoType == 1 ? m_item_info.ap_ammo : m_item_info.third_ammo;
+            string64 count;
+            xr_sprintf(count, "/ %s", reserve.size() ? *reserve : "--");
+            ammoLabels[3]->SetText(count);
+            ammoLabels[4]->SetText(m_item_info.fire_mode.size() ? *m_item_info.fire_mode : "");
+            return;
+        }
 
 		//		UIWeaponBack.SetText		( str_name.c_str() );
 		m_fire_mode->SetText(m_item_info.fire_mode.c_str());

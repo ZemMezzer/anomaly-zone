@@ -195,6 +195,8 @@ void CUIScrollView::UpdateScroll()
 {
 	Fvector2 w_pos = m_pad->GetWndPos();
 	m_VScrollBar->SetHeight(GetHeight());
+	// Lua can resize the viewport after XML initialization. Keep the thumb and limits in sync.
+	m_VScrollBar->SetPageSize(iFloor(GetHeight()));
 	m_VScrollBar->SetRange(0, iFloor(m_pad->GetHeight() * Scroll2ViewV()));
 
 	m_VScrollBar->SetScrollPos(iFloor(-w_pos.y));

@@ -39,15 +39,16 @@ void CUICursor::OnScreenResolutionChanged()
 void CUICursor::InitInternal()
 {
 	m_static = xr_new<CUIStatic>();
-	m_static->InitTextureEx("ui\\ui_ani_cursor", "hud\\cursor");
-	Frect rect;
-	rect.set(0.0f, 0.0f, 40.0f, 40.0f);
-	m_static->SetTextureRect(rect);
-	Fvector2 sz;
-	sz.set(rect.rb);
-	sz.x *= UI().get_current_kx();
-
-	m_static->SetWndSize(sz);
+	// The pointer artwork uses a 32-unit viewBox with its tip at (2, 2).
+	const bool amber = FS.exist("$game_textures$", "ui\\amber\\cursor.dds");
+	const float extent = amber ? 128.f : 40.f;
+	const float height = amber ? 32.f * UI_BASE_HEIGHT / 900.f : 40.f;
+	const float width = height * UI().get_current_kx();
+	m_static->InitTextureEx(amber ? "ui\\amber\\cursor" : "ui\\ui_ani_cursor", "hud\\cursor");
+	m_static->SetTextureRect(Frect().set(0.f, 0.f, extent, extent));
+	m_static->SetWndSize(Fvector2().set(width, height));
+	if (amber)
+		m_static->SetTextureOffset(-width / 16.f, -height / 16.f);
 	m_static->SetStretchTexture(true);
 
 	// Keep the original pointer when using an older content pack.

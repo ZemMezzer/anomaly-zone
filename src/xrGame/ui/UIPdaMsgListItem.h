@@ -8,9 +8,11 @@ class CUIPdaMsgListItem : public CUIColorAnimConrollerContainer
 {
 	typedef CUIColorAnimConrollerContainer inherited;
 private:
-	GAME_NEWS_DATA* news;
+	GAME_NEWS_DATA* news = nullptr;
+    CUIStatic backdrop, stripe;
 public:
 	virtual ~CUIPdaMsgListItem();
+    void Draw() override;
 	void InitPdaMsgListItem(const Fvector2& size);
 	virtual void SetFont(CGameFont* pFont);
 
