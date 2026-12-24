@@ -128,6 +128,9 @@ void CUIDragDropReferenceList::ReloadReferences(CInventoryOwner* pActor)
 	for (u8 i = 0; i < m_container->CellsCapacity().x; i++)
 	{
 		CUIStatic* ref = m_references[i];
+		// Old saves and user.ltx may reference items removed by a content update.
+		if (ACTOR_DEFS::g_quick_use_slots[i][0] && !pSettings->section_exist(ACTOR_DEFS::g_quick_use_slots[i]))
+			ACTOR_DEFS::g_quick_use_slots[i][0] = 0;
 		LPCSTR item_name = ACTOR_DEFS::g_quick_use_slots[i];
 		if (item_name && xr_strlen(item_name))
 		{

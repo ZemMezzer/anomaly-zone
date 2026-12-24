@@ -4584,3 +4584,6 @@
 "textures/wm/wm_bullet_glass03.dds\tresources/resources.db4\t150847404\t87536\t3422914368\t0f5a1c75cd2ffaeff34c542a31baf56e14ca4b08efa4fd6947071a945ea6788e",
 "textures/wm/wm_bullet_glass04.dds\tresources/resources.db4\t150934940\t87536\t876589092\ta6567233e11bc6d9e77bba8566b8eef7dfe6953f3cab4b538777aa3607fc25a0",
 "textures/wpn/wpn_crosshair_bino.thm\tresources/resources.db4\t207912778\t138\t1081131989\tb88d0ffeca3d14683ba37cea5fe14748668fd674cc7273d7051f21fcfe8f5c09",
+"meshes/dynamics/devices/dev_vodka/dev_vodka.ogf\tresources/resources.db0\t168459906\t12004\t2308786217\t834e0b33dc93889fdae80b3d19d005d15f57d8a0a0a51db0697d3963dab08c0f",
+"textures/prop/prop_voda1.dds\tresources/resources.db3\t310446106\t87536\t2380254835\t6d099f2991be163bd87b7ffe1e666130535b7700731a0df38c8c3a525ed579d9",
+"textures/ui/nomads/cop_inventory.dds\tresources/resources.db3\t486308017\t2097280\t2156321385\t7f2a28f184effdfb6ba1e8fbc37f4b4b8e43341cf87601b1be384659abea34ab",

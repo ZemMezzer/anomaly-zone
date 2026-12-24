@@ -981,6 +981,10 @@ ENGINE_API bool g_dedicated_server = false;
 
 #endif // DEDICATED_SERVER
 
+#if defined(STATIC_RENDERER_R4) && !defined(DEDICATED_SERVER)
+#include "NomadsIconRender.inl"
+#endif
+
 int APIENTRY WinMain_impl(HINSTANCE hInstance,
                           HINSTANCE hPrevInstance,
                           char* lpCmdLine,
@@ -1059,9 +1063,21 @@ int APIENTRY WinMain_impl(HINSTANCE hInstance,
     g_dedicated_server = true;
 #endif // DEDICATED_SERVER
 
+    bool exportIcons = false;
+#if defined(STATIC_RENDERER_R4) && !defined(DEDICATED_SERVER)
+    for (const char* arg = lpCmdLine; (arg = strstr(arg, "-render_icons")) != nullptr; ++arg)
+    {
+        if ((arg == lpCmdLine || isspace((unsigned char)arg[-1])) &&
+            (!arg[13] || isspace((unsigned char)arg[13])))
+        {
+            exportIcons = true;
+            break;
+        }
+    }
+#endif
 	// The embedded logo contains top-down, premultiplied BGRA pixels.
 	// Keep the window hidden until its per-pixel alpha is ready.
-	if (!strstr(GetCommandLine(), "-no_focus") && !strstr(GetCommandLine(), "-nosplash"))
+	if (!exportIcons && !strstr(GetCommandLine(), "-no_focus") && !strstr(GetCommandLine(), "-nosplash"))
 	{
 		constexpr int width = 500, height = 250;
 		constexpr DWORD bytes = width * height * 4;
@@ -1121,10 +1137,31 @@ int APIENTRY WinMain_impl(HINSTANCE hInstance,
 	// g_temporary_stuff = &trivial_encryptor::decode;
 
 	compute_build_id();
+    // Core startup itself can construct local static shared_str values. The final
+    // shared_str releases its pool reference before its interned value, so keep
+    // an export-only owner alive until those destructors have all completed.
+    static decltype(g_pStringContainer) iconStringPool;
 	Core._initialize("Nomads", NULL, TRUE, fsgame[0] ? fsgame : NULL);
+    if (exportIcons) iconStringPool = g_pStringContainer;
 	renderdoc_initialize();
 
 	InitSettings();
+#if defined(STATIC_RENDERER_R4) && !defined(DEDICATED_SERVER)
+    if (exportIcons)
+    {
+        const int result = NomadsIcons::run();
+        xrr_net_global_shutdown();
+        xrr_steam_shutdown();
+        destroySettings();
+        // No gameplay console shutdown on this path. Drop cached sections before xrMemory.
+        CInifile::InvalidateCache();
+        Core._destroy();
+#ifdef NO_MULTI_INSTANCES
+        CloseHandle(hCheckPresenceMutex);
+#endif
+        return result;
+    }
+#endif
 	Msg(NOMADS_TITLE);
 
 	{
@@ -1348,9 +1385,10 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 
 	DllMainXrCore(NULL, DLL_THREAD_ATTACH, NULL);
 
+	int exitCode = 0;
 	__try
 	{
-		WinMain_impl(hInstance, hPrevInstance, lpCmdLine, nCmdShow);
+		exitCode = WinMain_impl(hInstance, hPrevInstance, lpCmdLine, nCmdShow);
 	}
 	__except (stack_overflow_exception_filter(GetExceptionCode()))
 	{
@@ -1362,7 +1400,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 	DllMainXrCore(NULL, DLL_PROCESS_DETACH, NULL);
 	//DllMainOpenAL32(NULL, DLL_PROCESS_DETACH, NULL);
 
-	return (0);
+	return exitCode;
 }
 
 LPCSTR _GetFontTexName(LPCSTR section) { return GetFontTextureName(section); }

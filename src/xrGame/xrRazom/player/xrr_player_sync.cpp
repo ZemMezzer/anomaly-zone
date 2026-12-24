@@ -1102,12 +1102,12 @@ static void send_use_gesture(XrrNetManager& net, pcstr section)
     {
         motion = "xrr_use_eat"; dur = 2.0f;
     }
-    else if (medical && (has("glucose") || has("morphine") || has("analgetic")
-             || has("rebirth") || has("adrenaline") || has("stimpack") || has("salicidic")))
+    else if (medical && (has("glucose") || has("analgetic")
+             || has("adrenaline") || has("stimpack") || has("salicidic")))
     {                                                               // IsDrugs
         motion = "xrr_use_drug"; dur = 3.5f;
     }
-    else if (medical && (has("bandage") || has("jgut")))            // IsBandages
+    else if (medical && has("bandage"))            // IsBandages
     {
         motion = "xrr_use_bandage"; dur = 4.0f;
     }

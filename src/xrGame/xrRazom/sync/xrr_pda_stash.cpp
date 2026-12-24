@@ -33,8 +33,7 @@ namespace XrrPdaSync
 // sync, or a static zone gets a duplicate marker.
 bool is_bed_section(pcstr sec)
 {
-    return sec && (0 == std::strcmp(sec, "ph_sleepbag")
-                || 0 == std::strcmp(sec, "ph_tent"));
+    return sec && 0 == std::strcmp(sec, "ph_sleepbag");
 }
 
 namespace
@@ -47,7 +46,7 @@ namespace
         "treasure_all_opened",
         // Vanilla-defined, unused by vanilla scripts; GAMMA's Quick Release marks player backpacks with it.
         "treasure_player",
-        // Deployed tents/sleeping bags.
+        // Deployed sleeping bags.
         "ui_pda2_actor_sleep_location",
     };
 

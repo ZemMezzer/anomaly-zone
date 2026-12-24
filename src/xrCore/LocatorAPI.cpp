@@ -867,7 +867,13 @@ void CLocatorAPI::_initialize(u32 flags, LPCSTR target_folder, LPCSTR fs_name)
 			update_path(full, "$game_data$", name);
 			const auto* old = exist(full);
 			if (old && old->vfs == u32(-1)) return; // Loose overrides win.
-			CHECK_OR_EXIT(!old || (old->size_real == size && old->crc == crc), name);
+			// Only the two known Anomaly bottle assets yield to the verified retail versions.
+			const bool retail_bottle = old && (
+				(!xr_strcmp(name, "meshes\\dynamics\\devices\\dev_vodka\\dev_vodka.ogf") &&
+					old->size_real == 16188 && old->crc == 3079492145u) ||
+				(!xr_strcmp(name, "textures\\prop\\prop_voda1.dds") &&
+					old->size_real == 131200 && old->crc == 4244634691u));
+			CHECK_OR_EXIT(!old || retail_bottle || (old->size_real == size && old->crc == crc), name);
 			Register(full, vfs, crc, offset, size, size, 0);
 		});
 
