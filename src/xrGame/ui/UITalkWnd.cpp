@@ -239,6 +239,11 @@ void CUITalkWnd::Update()
 
 void CUITalkWnd::Draw()
 {
+	// Keep the conversation and NPC lock alive while a modal dialog owns input.
+	if (auto* holder = GetHolder())
+		if (auto* top = holder->TopInputReceiver(); top && top != this)
+			return;
+
 	inherited::Draw();
 }
 
