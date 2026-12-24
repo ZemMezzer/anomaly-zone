@@ -84,6 +84,8 @@ void CRender::Render()
 	rmNormal();
 
 	if (g_pGameLevel && labRoom) releaseLabRoom();
+	else if (labRoom && labRoom->stationPlaying && (!g_pGamePersistent || !g_pGamePersistent->m_pMainMenu ||
+		!g_pGamePersistent->m_pMainMenu->IsActive())) labRoom->stopStation();
 	bool _menu_pp = g_pGamePersistent ? g_pGamePersistent->OnRenderPPUI_query() : false;
 	if (_menu_pp)
 	{
