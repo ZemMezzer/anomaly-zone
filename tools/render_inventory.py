@@ -60,17 +60,30 @@ for k,r in sorted(items.items()):
     signature=(model.lower().removesuffix('.ogf'),r[1],*r[5:7],*r[10:14],r[18]!='-',pose)
     keys[k]=groups.setdefault(signature,k)
 targets=set(groups.values())
+# WP_BINOC forces a side view. Use the same mesh and grid via its animation
+# section for the export only, keeping inventory keys and atlas ordering stable.
+render_keys={}
+for k in targets:
+    if items[k][1]=='WP_BINOC' and items[k][4:7]==items['anim_binoc'][4:7]:
+        render_keys[k]='anim_binoc'
+
 
 manifest=work/'icon_render.ltx'
 before=manifest.read_bytes() if manifest.is_file() else None
 try:
-    manifest.write_text(''.join((k+' '+views.get(k,'')).strip()+'\n' for k in sorted(targets)),encoding='ascii')
+    manifest.write_text(''.join((render_keys.get(k,k)+' '+views.get(k,'')).strip()+'\n' for k in sorted(targets)),encoding='ascii')
     rc=run('' if args.png else '-icons_dds')
 finally:
     if before is None:manifest.unlink(missing_ok=True)
     else:manifest.write_bytes(before)
 log=max((work/'logs').glob('*.log'),key=lambda p:p.stat().st_mtime).read_text(encoding='cp1251',errors='replace')
 saved=set(re.findall(r'\[icons\] ([\w.-]+) \d+x\d+ \(',log))
+for k,source in render_keys.items():
+    if source in saved:
+        for ext in (['dds','png'] if args.png else ['dds']):
+            (out/(k+'.'+ext)).write_bytes((out/(source+'.'+ext)).read_bytes())
+        saved.add(k)
+saved.intersection_update(targets)
 missing=targets-saved
 print('Sections',len(items),'selected',len(keys),'unique',len(groups),'rendered',len(saved),'skipped',Counter(skipped.values()),'seconds',round(time.perf_counter()-start,2),flush=True)
 (work/'coverage.json').write_text(json.dumps(dict(keys=keys,skipped=skipped,missing=sorted(missing)),indent=1))

@@ -105,8 +105,12 @@ public:
     {
         if (target && device)
         {
-            target->SetRoot(nullptr);
-            device->Commit();
+            // Commit is asynchronous. Keep the target alive until DWM consumes the detach.
+            HRESULT hr = target->SetRoot(nullptr);
+            if (SUCCEEDED(hr)) hr = device->Commit();
+            if (SUCCEEDED(hr)) hr = device->WaitForCommitCompletion();
+            if (FAILED(hr)) Msg("! [Nomads] loading composition detach failed: 0x%08X", unsigned(hr));
+            else Msg("* [Nomads] loading composition detached");
         }
         root.Reset();
         target.Reset();

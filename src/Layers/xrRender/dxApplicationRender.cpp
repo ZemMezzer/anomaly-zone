@@ -35,6 +35,15 @@ void dxApplicationRender::LoadBegin()
 		updateDiscordPresence();*/
 }
 
+// End the independent window overlay even when no precache renderer was registered.
+// The game keeps drawing the complete loading frame through precache and user input.
+void dxApplicationRender::LoadEnd()
+{
+#if defined(USE_DX11)
+    loadingComposition.stop();
+#endif
+}
+
 void dxApplicationRender::destroy_loading_shaders()
 {
 #if defined(USE_DX11)
@@ -106,7 +115,7 @@ void dxApplicationRender::load_draw_internal(CApplication& owner)
     const float sw = _max(w, 1.57f*h), sh = _max(h, w*0.5625f);
     const float x = (w-sw)*0.5f, y = (h-sh)*0.5f;
 #if defined(USE_DX11)
-    if (!g_appLoaded || load_screen_renderer.IsActive()) loadingComposition.begin(w,h,sw,sh,x,y,scale);
+    if (!g_appLoaded) loadingComposition.begin(w,h,sw,sh,x,y,scale);
     else loadingComposition.stop();
 #endif
     // Use the same period and easing when falling back to the game renderer.
