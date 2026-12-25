@@ -1,4 +1,5 @@
 #include "stdafx.h"
+void bind_fog_lights();
 #include "../../xrEngine/igame_persistent.h"
 #include "../../xrEngine/environment.h"
 
@@ -296,6 +297,7 @@ void CRenderTarget::phase_combine()
 
 		// Draw
 		RCache.set_Element(s_combine->E[0]);
+
 		//RCache.set_Geometry			(g_combine_VP		);
 		RCache.set_Geometry(g_combine);
 
@@ -320,6 +322,7 @@ void CRenderTarget::phase_combine()
 			if (RImplementation.o.dx10_msaa_opt)
 			{
 				RCache.set_Element(s_combine_msaa[0]->E[0]);
+
 				RCache.set_Stencil(TRUE, D3DCMP_EQUAL, 0x81, 0x81, 0);
 				RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
 			}
@@ -328,6 +331,7 @@ void CRenderTarget::phase_combine()
 				for (u32 i = 0; i < RImplementation.o.dx10_msaa_samples; ++i)
 				{
 					RCache.set_Element(s_combine_msaa[i]->E[0]);
+
 					StateManager.SetSampleMask(u32(1) << i);
 					RCache.set_Stencil(TRUE, D3DCMP_EQUAL, 0x81, 0x81, 0);
 					RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
@@ -758,6 +762,7 @@ void CRenderTarget::phase_combine()
 				// look at blender_combine.cpp
 			else RCache.set_Element(s_combine_msaa[0]->E[bDistort ? 4 : 2]); // look at blender_combine.cpp
 		}
+		bind_fog_lights();
 		RCache.set_c("e_barrier", ps_r2_aa_barier.x, ps_r2_aa_barier.y, ps_r2_aa_barier.z, 0);
 		RCache.set_c("e_weights", ps_r2_aa_weight.x, ps_r2_aa_weight.y, ps_r2_aa_weight.z, 0);
 		RCache.set_c("e_kernel", ps_r2_aa_kernel, ps_r2_aa_kernel, ps_r2_aa_kernel, 0);

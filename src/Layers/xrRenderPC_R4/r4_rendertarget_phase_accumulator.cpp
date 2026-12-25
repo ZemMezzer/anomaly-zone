@@ -1,5 +1,53 @@
 #include "stdafx.h"
 
+extern Flags32 ps_nomads_atmosphere;
+namespace
+{
+	// One visible local cone and one warm radial emitter per view. Copy light
+	// data during accumulation so no game objects survive into the combine pass.
+	struct FogEmitter
+	{
+		Fvector4 center, color, axis;
+		float score;
+	};
+	FogEmitter fogLights[2] = {};
+}
+
+void consider_fog_light(const light& source)
+{
+	if (!ps_nomads_atmosphere.test(8u) || source.range < 1.f) return;
+	const bool cone = source.flags.type == IRender_Light::SPOT;
+	const Fcolor& c = source.color;
+	if (!cone && (c.r < .15f || c.r < c.b * 1.4f || c.g < .12f * c.r)) return;
+	Fvector pos;
+	Device.mView.transform_tiny(pos, source.position);
+	const float range = _min(source.range, cone ? 24.f : 8.f);
+	const float d2 = pos.square_magnitude();
+	if (pos.z < -range || d2 > 1600.f || (!cone && d2 < .64f)) return;
+	FogEmitter& dst = fogLights[cone ? 0 : 1];
+	const float score = (c.r + c.g + c.b) * range / (1.f + d2);
+	if (score <= dst.score) return;
+	dst.score = score;
+	dst.center.set(pos.x, pos.y, pos.z, range);
+	dst.color.set(c.r, c.g, c.b, _min(1.f, (1600.f - d2) / 700.f));
+	if (cone)
+	{
+		Fvector dir;
+		Device.mView.transform_dir(dir, source.direction);
+		dst.axis.set(dir.x, dir.y, dir.z, cosf(source.cone * .5f));
+	}
+}
+
+void bind_fog_lights()
+{
+	RCache.set_c("fog_cone_pos", fogLights[0].center);
+	RCache.set_c("fog_cone_color", fogLights[0].color);
+	RCache.set_c("fog_cone_axis", fogLights[0].axis);
+	RCache.set_c("fog_fire_pos", fogLights[1].center);
+	RCache.set_c("fog_fire_color", fogLights[1].color);
+}
+
+
 void CRenderTarget::phase_accumulator()
 {
 	// Targets
@@ -21,6 +69,7 @@ void CRenderTarget::phase_accumulator()
 	{
 		// initial setup
 		dwAccumulatorClearMark = Device.dwFrame;
+		ZeroMemory(fogLights, sizeof(fogLights));
 
 		// clear
 		if (!RImplementation.o.dx10_msaa)

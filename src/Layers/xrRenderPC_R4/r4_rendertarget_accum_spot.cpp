@@ -1,4 +1,5 @@
 #include "stdafx.h"
+void consider_fog_light(const light& source);
 #include "../xrRender/du_cone.h"
 #include "..\xrRender\CHudInitializer.h"
 
@@ -9,6 +10,7 @@ void CRenderTarget::accum_spot(light* L)
 	PROF_EVENT("CRenderTarget::accum_spot", PROF_CAT(Rendering));
 	phase_accumulator();
 	RImplementation.stats.l_visible ++;
+	consider_fog_light(*L);
 
 	// *** assume accumulator already setup ***
 	// *****************************	Mask by stencil		*************************************

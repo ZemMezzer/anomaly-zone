@@ -1,10 +1,12 @@
 #include "stdafx.h"
+void consider_fog_light(const light& source);
 
 void CRenderTarget::accum_point(light* L)
 {
 	PROF_EVENT("CRenderTarget::accum_point", PROF_CAT(Rendering));
 	phase_accumulator();
 	RImplementation.stats.l_visible ++;
+	consider_fog_light(*L);
 
 	ref_shader shader = L->s_point;
 	ref_shader* shader_msaa = L->s_point_msaa;
