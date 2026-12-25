@@ -50,6 +50,18 @@ void CDetailManager::hw_Load_Geom()
 	// Analyze batch-size
 	hw_BatchSize = (u32(HW.Caps.geometry.dwRegisters) - c_hdr) / c_size;
 	clamp(hw_BatchSize, (u32)0, (u32)64);
+#ifdef USE_DX11
+	// Keep the replicated layout only if a custom pass still indexes by vertex ID.
+	bool singleMesh = true;
+	for (auto* object : objects)
+		for (u32 lod = 0; lod < 2; ++lod)
+			for (auto& pass : object->shader->E[lod]->passes)
+				if (!pass->constants || !pass->constants->get("grass_instances_256"))
+					singleMesh = false;
+	if (singleMesh)
+		hw_BatchSize = 1;
+	Msg("* [DETAILS] Grass geometry copies: %u", hw_BatchSize);
+#endif
 	Msg("* [DETAILS] VertexConsts(%d), Batch(%d)", u32(HW.Caps.geometry.dwRegisters), hw_BatchSize);
 
 	// Pre-process objects

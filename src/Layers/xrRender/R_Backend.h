@@ -442,7 +442,11 @@ public:
 	ICF void set_c(shared_str& n, int A) { if (ctable) set_c(ctable->get(n), A); }
 #endif	//	USE_DX10
 
+#if defined(USE_DX10) || defined(USE_DX11)
+	ICF void Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, u32 startI, u32 PC, u32 instances = 1);
+#else
 	ICF void Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, u32 startI, u32 PC);
+#endif
 	ICF void Render(D3DPRIMITIVETYPE T, u32 startV, u32 PC);
 
 #ifdef USE_DX11

@@ -98,6 +98,8 @@ void CDetailManager::hw_Render(light* L)
 	Fvector4 wave, prev_wave;
 	Fvector4 consts;
 
+	const u32 firstCall = RCache.stat.calls;
+	const u32 firstVerts = RCache.stat.verts;
 	// Wave0
 	consts.set(scale, scale, ps_r__Detail_l_aniso, ps_r__Detail_l_ambient);
 	//wave.set				(1.f/5.f,		1.f/7.f,	1.f/3.f,	Device.fTimeGlobal*swing_current.speed);
@@ -136,6 +138,12 @@ void CDetailManager::hw_Render(light* L)
 		prev_dir1.set(dir1);
 		prev_dir2.set(dir2);
 	}
+
+	// Optional QA counters for the full grass pass (including both wind groups).
+	static const bool grassStats = strstr(Core.Params, "-grass_stats") != nullptr;
+	if (grassStats && Device.dwFrame % 240 == 0)
+		Msg("* [GRASS] frame=%u phase=%u draws=%u vertices=%u", Device.dwFrame,
+			u32(RImplementation.phase), RCache.stat.calls - firstCall, RCache.stat.verts - firstVerts);
 
 	RCache.set_CullMode(CULL_CCW);
 }
@@ -260,31 +268,30 @@ void CDetailManager::hw_Render_dump(const Fvector4& consts, const Fvector4& wave
 					}
 				}
 
-				Fvector4* c_ExData = 0;
+				// The reflected name identifies the shader layout, including its capacity.
+				static shared_str instanceArray("grass_instances_256");
+				const bool instanced = RCache.get_c(instanceArray) != nullptr;
+				const u32 capacity = instanced ? 256u : hw_BatchSize;
+				auto mapArray = [&](shared_str& name, u32 rows) -> Fvector4*
 				{
-					void* pExtraData;
-					RCache.get_ConstantDirect(strExData, hw_BatchSize * sizeof(Fvector4), &pExtraData, 0, 0);
-					c_ExData = (Fvector4*)pExtraData;
-				}
-				VERIFY(c_ExData);
-
-				//ref_constant constArray = RCache.get_c(strArray);
-				//VERIFY(constArray);
-
-				//u32			c_base				= x_array->vs.index;
-				//Fvector4*	c_storage			= RCache.get_ConstantCache_Vertex().get_array_f().access(c_base);
-				Fvector4* c_storage = 0;
-				//	Map constants to memory directly
-				{
-					void* pVData;
-					RCache.get_ConstantDirect(strArray,
-					                          hw_BatchSize * sizeof(Fvector4) * 4,
-					                          &pVData, 0, 0);
-					c_storage = (Fvector4*)pVData;
-				}
-				VERIFY(c_storage);
+					void* data = nullptr;
+					RCache.get_ConstantDirect(name, capacity * rows * sizeof(Fvector4), &data, nullptr, nullptr);
+					return static_cast<Fvector4*>(data);
+				};
+				Fvector4* c_ExData = instanced ? nullptr : mapArray(strExData, 1);
+				Fvector4* c_storage = mapArray(instanced ? instanceArray : strArray, 4);
+				R_ASSERT(c_storage);
 
 				u32 dwBatch = 0;
+				auto flushBatch = [&]()
+				{
+					const u32 copies = instanced ? 1u : dwBatch;
+					Device.Statistic->RenderDUMP_DT_Count += dwBatch;
+					RCache.Render(D3DPT_TRIANGLELIST, vOffset, 0, copies * Object.number_vertices,
+						iOffset, copies * Object.number_indices / 3, instanced ? dwBatch : 1u);
+					RCache.stat.r.s_details.add(dwBatch * Object.number_vertices);
+					dwBatch = 0;
+				};
 
 				xr_vector<SlotItemVec*>::iterator _vI = vis.begin();
 				xr_vector<SlotItemVec*>::iterator _vE = vis.end();
@@ -335,45 +342,18 @@ void CDetailManager::hw_Render_dump(const Fvector4& consts, const Fvector4& wave
 						if (c_ExData)
 							c_ExData[dwBatch].set(Instance.normal.x, Instance.normal.y, Instance.normal.z, Instance.alpha);
 
-						//RCache.set_ca(&*constArray, base+3, s,				s,				s,				h		);
-						dwBatch ++;
-						if (dwBatch == hw_BatchSize)
+						if (++dwBatch == capacity)
 						{
-							// flush
-							Device.Statistic->RenderDUMP_DT_Count += dwBatch;
-							u32 dwCNT_verts = dwBatch * Object.number_vertices;
-							u32 dwCNT_prims = (dwBatch * Object.number_indices) / 3;
-							//RCache.get_ConstantCache_Vertex().b_dirty				=	TRUE;
-							//RCache.get_ConstantCache_Vertex().get_array_f().dirty	(c_base,c_base+dwBatch*4);
-							RCache.Render(D3DPT_TRIANGLELIST, vOffset, 0, dwCNT_verts, iOffset, dwCNT_prims);
-							RCache.stat.r.s_details.add(dwCNT_verts);
-
-							// restart
-							dwBatch = 0;
-
-							//	Remap constants to memory directly (just in case anything goes wrong)
-							{
-								void* pVData;
-								RCache.get_ConstantDirect(strArray,
-								                          hw_BatchSize * sizeof(Fvector4) * 4,
-								                          &pVData, 0, 0);
-								c_storage = (Fvector4*)pVData;
-							}
-							VERIFY(c_storage);
+							flushBatch();
+							c_storage = mapArray(instanced ? instanceArray : strArray, 4);
+							R_ASSERT(c_storage);
+							if (c_ExData)
+								c_ExData = mapArray(strExData, 1);
 						}
 					}
 				}
-				// flush if nessecary
 				if (dwBatch)
-				{
-					Device.Statistic->RenderDUMP_DT_Count += dwBatch;
-					u32 dwCNT_verts = dwBatch * Object.number_vertices;
-					u32 dwCNT_prims = (dwBatch * Object.number_indices) / 3;
-					//RCache.get_ConstantCache_Vertex().b_dirty				=	TRUE;
-					//RCache.get_ConstantCache_Vertex().get_array_f().dirty	(c_base,c_base+dwBatch*4);
-					RCache.Render(D3DPT_TRIANGLELIST, vOffset, 0, dwCNT_verts, iOffset, dwCNT_prims);
-					RCache.stat.r.s_details.add(dwCNT_verts);
-				}
+					flushBatch();
 			}
 			// Clean up
 			// KD: we must not clear vis on r2 since we want details shadows
