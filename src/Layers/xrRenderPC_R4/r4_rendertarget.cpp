@@ -1339,6 +1339,15 @@ CRenderTarget::CRenderTarget()
 
 	// Menu
 	s_menu.create("distort");
+	string_path rearPath;
+	if (FS.exist(rearPath, "$game_shaders$", "r3\\finish_rear.s"))
+	{
+		rt_rear.create("$user$finish_rear", 256, 144, D3DFMT_A8R8G8B8);
+		rt_rear_z.create("$user$finish_rear_z", 256, 144, D3DFMT_D24S8);
+		s_rear_static.create("finish_rear");
+		s_rear_tree.create("finish_rear_tree");
+		rear_disabled = strstr(Core.Params, "-nomads_no_rear") != nullptr;
+	}
 	g_menu.create(FVF::F_TL, RCache.Vertex.Buffer(), RCache.QuadIB);
 
 	//

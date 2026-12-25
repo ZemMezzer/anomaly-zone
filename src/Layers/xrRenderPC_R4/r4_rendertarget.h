@@ -229,6 +229,11 @@ public:
 	Fvector3 Position_previous;
 	//bool RVelocity;
 
+	ref_rt rt_rear, rt_rear_z;
+	ref_shader s_rear_static, s_rear_tree;
+	u32 rear_stamp = 0;
+	bool rear_empty = false;
+	bool rear_disabled = false;
 	ref_rt rt_tempzb; // Redotix99: for 3D Shader Based Scopes
 
 	ref_shader s_ssfx_dumb;

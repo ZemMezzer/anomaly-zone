@@ -23,6 +23,7 @@ extern CRender::_stats g_prof_stats_tagged;
 #endif
 
 #include "az_lab.inl"
+#include "finish_rear.inl"
 void CRender::render_menu()
 {
 	PIX_EVENT(render_menu);
@@ -129,6 +130,7 @@ void CRender::Render()
 	ViewBase.CreateFromMatrix(Device.mFullTransform, FRUSTUM_P_LRTB + FRUSTUM_P_FAR);
     HOM.MT_RENDER();
 
+	updateRearView(*Target, Visuals);
 	Target->phase_scene_prepare();
 
 

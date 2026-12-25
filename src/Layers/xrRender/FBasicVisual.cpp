@@ -70,6 +70,26 @@ void dxRender_Visual::Load(const char* N, IReader* data, u32)
 		string256 fnT, fnS;
 		data->r_stringZ(fnT, sizeof(fnT));
 		data->r_stringZ(fnS, sizeof(fnS));
+		#ifdef USE_DX11
+		// The same transparent sheet is also used by a G36 reflex sight.
+		// Select magnified HUD optics only, leaving reticle passes untouched.
+		if (N && !_stricmp(fnS, "models\\lfo_glass_lens_weapons"))
+		{
+			LPCSTR glass = nullptr;
+			if (!_stricmp(fnT, "wpn\\wpn_addons\\wpn_addon_scope_susat\\wpn_addon_crosshair_susat_lens_a"))
+				glass = "finish_glass_susat";
+			else if (!_stricmp(fnT, "wpn\\wpn_addons\\wpn_addon_lfo_lens"))
+			{
+				if (strstr(N, "_acog"))
+					glass = "finish_glass_acog";
+				else if (strstr(N, "wpn_g36k_hud"))
+					glass = "finish_glass_g36k";
+			}
+			string_path probe, path;
+			if (glass && FS.exist(probe, "$game_shaders$", strconcat(sizeof(path), path, "r3\\", glass, ".s")))
+				xr_strcpy(fnS, glass);
+		}
+#endif
 		dbg_shader_def = fnS;
 		dbg_texture_def = fnT;
 		ResetShaderTexture();

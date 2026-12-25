@@ -102,6 +102,12 @@ ShaderElement* CRender::rimp_select_sh_static(dxRender_Visual* pVisual, float cd
 	return pVisual->shader->E[id]._get();
 }
 
+Fmatrix nomadsRearVP;
+static class cl_rear_projection : public R_constant_setup
+{
+	virtual void setup(R_constant* C) { RCache.set_c(C, nomadsRearVP); }
+} binder_rear_projection;
+
 static class cl_parallax : public R_constant_setup
 {
 	virtual void setup(R_constant* C)
@@ -530,6 +536,8 @@ void CRender::create()
 
 	// constants
 	CResourceManager* RM = dxRenderDeviceRender::Instance().Resources;
+	nomadsRearVP.identity();
+	RM->RegisterConstantSetup("m_rear_vp", &binder_rear_projection);
 	RM->RegisterConstantSetup("parallax", &binder_parallax);
 	RM->RegisterConstantSetup("water_intensity", &binder_water_intensity);
 	RM->RegisterConstantSetup("sun_shafts_intensity", &binder_sun_shafts_intensity);

@@ -97,6 +97,29 @@ void uber_deffer(CBlender_Compile& C, bool hq, LPCSTR _vspec, LPCSTR _pspec, BOO
 	// Uber-construct
 #if defined(USE_DX10) || defined(USE_DX11)
 #	ifdef USE_DX11
+	// Only opt in at material compilation. Other models retain the stock pass.
+	string_path finish;
+	bool useFinish = false;
+	if (!DO_NOT_WRITE && !lmap && (!strcmp(_vspec, "model") || !strcmp(_vspec, "model_hud")) &&
+		(!strcmp(_pspec, "base") || !strcmp(_pspec, "base_hud")) &&
+		!(bump && hq && RImplementation.o.dx11_enable_tessellation && C.TessMethod != 0) &&
+		(!_strnicmp(fname, "wpn\\", 4) || !_strnicmp(fname, "weapons\\", 8) ||
+		 !_strnicmp(fname, "act\\act_arm_", 12)))
+	{
+		string_path probe, path;
+		strconcat(sizeof(finish), finish, "nomads_finish\\", fname);
+		if (FS.exist(probe, "$game_textures$", finish, ".dds"))
+		{
+			string256 wrapper;
+			strconcat(sizeof(wrapper), wrapper, "finish_", ps);
+			strconcat(sizeof(path), path, "r3\\", wrapper, ".ps");
+			if (FS.exist(probe, "$game_shaders$", path))
+			{
+				xr_strcpy(ps, wrapper);
+				useFinish = true;
+			}
+		}
+	}
 	if (bump && hq && RImplementation.o.dx11_enable_tessellation && C.TessMethod != 0)
 	{
 		char hs[256], ds[256]; // = "DX11\\tess", ds[256] = "DX11\\tess";
@@ -168,6 +191,10 @@ void uber_deffer(CBlender_Compile& C, bool hq, LPCSTR _vspec, LPCSTR _pspec, BOO
 	//C.r_Sampler		("s_bumpD",		dt,					false,	D3DTADDRESS_WRAP,	D3DTEXF_ANISOTROPIC,D3DTEXF_LINEAR,	D3DTEXF_ANISOTROPIC);
 	//C.r_Sampler		("s_detail",	dt,					false,	D3DTADDRESS_WRAP,	D3DTEXF_ANISOTROPIC,D3DTEXF_LINEAR,	D3DTEXF_ANISOTROPIC);
 	C.r_dx10Texture("s_base", C.L_textures[0]);
+#	ifdef USE_DX11
+	if (useFinish)
+		C.r_dx10Texture("s_nomads_finish", finish);
+#	endif
 	C.r_dx10Texture("s_bumpX", fnameB); // should be before base bump
 	C.r_dx10Texture("s_bump", fnameA);
 	C.r_dx10Texture("s_bumpD", dt);
