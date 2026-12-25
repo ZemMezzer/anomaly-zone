@@ -179,6 +179,11 @@ void CDetailManager::hw_Render_dump(const Fvector4& consts, const Fvector4& wave
 	u32 vOffset = 0;
 	u32 iOffset = 0;
 
+	// Sector membership and light range are invariant across the whole pass.
+	const bool localShadow = RImplementation.phase == CRender::PHASE_SMAP && L;
+	const bool outdoorVisible = RImplementation.GMBase.is_sector_visible(RImplementation.pOutdoorSector)
+		&& (!localShadow || L->GMLight.is_sector_visible(RImplementation.pOutdoorSector));
+	const float rangeSq = localShadow ? _sqr(L->range) : 0.f;
 	vis_list& list = m_visibles[var_id];
 
 	CEnvDescriptor& desc = *g_pGamePersistent->Environment().CurrentEnv;
@@ -292,17 +297,8 @@ void CDetailManager::hw_Render_dump(const Fvector4& consts, const Fvector4& wave
 					{
 						SlotItem& Instance = **_iI;
 
-						if (!RImplementation.GMBase.is_sector_visible(RImplementation.pOutdoorSector))
+						if (!outdoorVisible || (localShadow && L->position.distance_to_sqr(Instance.position) >= rangeSq))
 							continue;
-
-						if (RImplementation.phase == CRender::PHASE_SMAP && L)
-						{
-							if (!L->GMLight.is_sector_visible(RImplementation.pOutdoorSector))
-								continue;
-
-							if (L->position.distance_to_sqr(Instance.position) >= _sqr(L->range))
-								continue;
-						}
 
 						u32 base = dwBatch * 4;
 
@@ -321,7 +317,8 @@ void CDetailManager::hw_Render_dump(const Fvector4& consts, const Fvector4& wave
 							break;
 
 						// Build matrix ( 3x4 matrix, last row - color )
-						Fmatrix& M = Instance.mRotY_calculated;
+						const Fmatrix& M = Instance.mRotY;
+						scale *= Instance.scale_calculated;
 						c_storage[base + 0].set(M._11 * scale, M._21 * scale, M._31 * scale, M._41);
 						c_storage[base + 1].set(M._12 * scale, M._22 * scale, M._32 * scale, M._42);
 						c_storage[base + 2].set(M._13 * scale, M._23 * scale, M._33 * scale, M._43);
