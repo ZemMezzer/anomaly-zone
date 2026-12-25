@@ -85,10 +85,15 @@ public sealed class Client {
     }
     static readonly Dictionary<string,BaseRule> BaseFiles=Install.Rules()
         .Where(r=>r.path.StartsWith("db/")).ToDictionary(r=>r.path);
-    static bool Database(string p) {
+    internal static bool Database(string p) {
         return BaseFiles.ContainsKey(p) || Regex.IsMatch(p,
             @"\Adb/(?:configs/zone_(?:configs|scripts)|meshes/zone_(?:anims|meshes_[0-9a-f]+)|" +
-            @"textures/zone_textures_[0-9a-f]+|sounds/zone_sounds|levels/zone_levels|zone_(?:misc|shaders))\.db0\z");
+            @"textures/zone_textures_[0-9a-f]+|sounds/zone_sounds|levels/zone_levels|zone_(?:misc|shaders|room_[0-9a-f]{12}))(?:_part[0-9]{4})?\.db0\z");
+    }
+    internal static int SizeLimit(string path) {
+        if(BaseFiles.ContainsKey(path)) return 600000000;
+        // Earlier resource feeds included a single uncompressed 64 MiB DDS atlas.
+        return path=="db/textures/zone_textures_c88dacf73f50.db0" ? 64*1024*1024+4096 : 64000000;
     }
     // Layout 1 is accepted only for installed manifests and rollback journals.
     static bool LegacyDatabase(string p) {
@@ -245,7 +250,7 @@ public sealed class Client {
             if(m.format==1) f.path="gamedata/"+f.path;
             Target(f.path);
             if(!seen.Add(f.path) || !Regex.IsMatch(f.sha256??"",@"\A[0-9a-f]{64}\z")
-                || f.size<0 || f.size>(BaseFiles.ContainsKey(f.path)?600000000:64000000)) throw new InvalidDataException(f.path);
+                || f.size<0 || f.size>SizeLimit(f.path)) throw new InvalidDataException(f.path);
             if(m.resourceFeed==1 && f.pack=="resources") {
                 if(runtime || !Database(f.path) || f.source!=f.path || f.size<=0) throw new InvalidDataException(f.path);
                 continue;
@@ -313,7 +318,7 @@ public sealed class Client {
                     continue;
                 }
             }
-            if(!Database(r.path)) throw new InvalidDataException("Unknown database");
+            if(!Database(r.path)) throw new InvalidDataException("Unknown database: "+r.path);
             files.Add(new Entry{path=r.path,source=r.path,sha256=r.sha256,size=checked((int)r.size),pack="resources"});
         }
         if(required.Count!=0) throw new InvalidDataException("Incomplete resource release");

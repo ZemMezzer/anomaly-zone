@@ -493,7 +493,11 @@ _DDS:
 			//	&T_sysmem
 			//	), fn);
 
-			img_loaded_lod = get_texture_load_lod(fn);
+			// Keep close-up HUD surfaces sharp without promoting shared world weapon textures.
+			const bool hudSurface = _strnicmp(fname, "act\\act_arm_", 12) == 0 ||
+				_strnicmp(fname, "wpn\\hud\\", 8) == 0 ||
+				(_strnicmp(fname, "wpn\\", 4) == 0 && strstr(fname, "_hud"));
+			img_loaded_lod = hudSurface ? 0 : get_texture_load_lod(fn);
 
 			//	Inited to default by provided default constructor
 #ifdef USE_DX11

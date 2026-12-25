@@ -36,6 +36,13 @@ class Tests {
         }
     }
     static void Main() {
+        Assert(Client.Database("db/zone_room_41653013ae74.db0"));
+        Assert(Client.Database("db/meshes/zone_meshes_41653013ae74fd03.db0"));
+        Assert(Client.Database("db/textures/zone_textures_a_part0001.db0"));
+        Assert(!Client.Database("db/zone_room_1234.db0"));
+        Assert(!Client.Database("db/zone_room_41653013ae74/other.db0"));
+        Assert(Client.SizeLimit("db/textures/zone_textures_c88dacf73f50.db0")>67108992);
+        Assert(Client.SizeLimit("db/textures/zone_textures_d.db0")==64000000);
         Assert(Launcher.GameArguments(new[]{"--launch","engine"},false)=="");
         Assert(Launcher.GameArguments(new[]{"--launch","engine","-dbg"},false)=="-dbg");
         Assert(Launcher.GameArguments(new[]{"--launch","engine","-debug","-load","saved game"},false)=="-dbg -load \"saved game\"");

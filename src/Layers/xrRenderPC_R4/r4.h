@@ -275,7 +275,7 @@ public:
 		CopyMemory(o_hemi_cube, LT.get_hemi_cube(), CROS_impl::NUM_FACES*sizeof(float));
 	}
 	
-	IC void apply_lmaterial()
+	IC void apply_lmaterial(bool firstPerson = false)
 	{
 		RCache.bus_object.apply_static();
 		// an object's own obj_hotness skips the hot texture check, only for the draw right after apply_object
@@ -296,7 +296,21 @@ public:
 		if (!(T && T->m_is_glowing))									//--DSR-- SilencerOverheat
 			RCache.hemi.set_glowing(0.f, 0.f, 0.f, 0.f);
 
-		RCache.hemi.set_material(o_hemi, o_sun, 0, (mtl < 5 ? (mtl + .5f) / 4.f : mtl));
+		// Per draw, not per texture: the world model can share the HUD texture.
+		float surface = 0.f;
+		if (firstPerson && T && T->cName.size())
+		{
+			const char* name = T->cName.c_str();
+			if (!_strnicmp(name, "act\\act_arm_", 12))
+				surface = 1.f;
+			else if (!_strnicmp(name, "wpn\\wpn_l96\\", sizeof("wpn\\wpn_l96\\") - 1))
+				surface = 3.f;
+			else if (!_strnicmp(name, "wpn\\wpn_addons\\wpn_addon_scope_l96\\", sizeof("wpn\\wpn_addons\\wpn_addon_scope_l96\\") - 1))
+				surface = 4.f;
+			else if (!_strnicmp(name, "wpn\\", 4) || !_strnicmp(name, "weapons\\", 8))
+				surface = 2.f;
+		}
+		RCache.hemi.set_material(o_hemi, o_sun, surface, (mtl < 5 ? (mtl + .5f) / 4.f : mtl));
 		RCache.hemi.set_pos_faces(o_hemi_cube[CROS_impl::CUBE_FACE_POS_X],
 		                          o_hemi_cube[CROS_impl::CUBE_FACE_POS_Y],
 		                          o_hemi_cube[CROS_impl::CUBE_FACE_POS_Z]);

@@ -104,7 +104,11 @@ void CDSGraphManager::r_dsgraph_render_graph_sorted(R_dsgraph::mapDSGraphItems<T
 		CCustomFOVInitializer projection(item.fov);
 		RCache.set_xform_world(*item.pMatrix);
 		RImplementation.apply_object(item.pObject);
+#if RENDER == R_R4
+		RImplementation.apply_lmaterial(item.b_hud_mode && static_cast<const void*>(&graph) == &RGraph.mapHUD);
+#else
 		RImplementation.apply_lmaterial();
+#endif
 		//if (item.b_hud_mode)
 		//{
 		//	//new feature

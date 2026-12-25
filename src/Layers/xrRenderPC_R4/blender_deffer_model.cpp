@@ -2,6 +2,7 @@
 #pragma hdrstop
 
 #include "../xrRender/uber_deffer.h"
+#include "../xrRender/dxRenderDeviceRender.h"
 #include "Blender_deffer_model.h"
 
 CBlender_deffer_model::CBlender_deffer_model()
@@ -104,6 +105,7 @@ void CBlender_deffer_model::Compile(CBlender_Compile& C)
 		switch (C.iElement)
 		{
 		case SE_R2_NORMAL_HQ: // deffer
+		{
 			if (bUseATOC)
 			{
 				uber_deffer(C, true, "model", "base_atoc", bAref, 0, true);
@@ -116,7 +118,27 @@ void CBlender_deffer_model::Compile(CBlender_Compile& C)
 				C.r_End();
 			}
 
-			if (C.HudElement)
+			// Opt in only for opaque, non-tessellated models with a masked micro-normal pair.
+			string_path micro, mask, path;
+			const bool microCandidate = !C.HudElement && !bAref && !C.TessMethod &&
+				!C.bDetail_Diffuse && !C.bDetail_Bump && !C.bUseSteepParallax &&
+				ps_r2_ls_flags.test(R2FLAG_DETAIL_BUMP) && !C.L_textures.empty() &&
+				_strnicmp(*C.L_textures[0], "act\\act_arm_", 12) == 0 &&
+				DEV->m_textures_description.GetBumpName(C.L_textures[0]).size();
+			if (microCandidate)
+			{
+				strconcat(sizeof(micro), micro, *C.L_textures[0], "_micro");
+				strconcat(sizeof(mask), mask, micro, "_mask");
+			}
+			if (microCandidate && FS.exist(path, "$game_textures$", micro, ".dds") &&
+				FS.exist(path, "$game_textures$", mask, ".dds") &&
+				FS.exist(path, "$game_shaders$", "r3\\deffer_micro_bump-hq.ps"))
+			{
+				uber_deffer(C, true, "model", "micro", FALSE, 0, true);
+				C.r_dx10Texture("s_micro", micro);
+				C.r_dx10Texture("s_micro_mask", mask);
+			}
+			else if (C.HudElement)
 			{
 				uber_deffer(C, true, "model_hud", "base_hud", bAref, 0, true);
 				C.r_dx10Texture("s_hud_rain", "fx\\hud_rain");
@@ -129,6 +151,7 @@ void CBlender_deffer_model::Compile(CBlender_Compile& C)
 			if (bUseATOC) C.RS.SetRS(D3DRS_ZFUNC, D3DCMP_EQUAL);
 			C.r_End();
 			break;
+		}
 		case SE_R2_NORMAL_LQ: // deffer
 			if (bUseATOC)
 			{

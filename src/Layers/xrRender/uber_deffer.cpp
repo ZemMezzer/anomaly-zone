@@ -96,9 +96,31 @@ void uber_deffer(CBlender_Compile& C, bool hq, LPCSTR _vspec, LPCSTR _pspec, BOO
 
 	// Uber-construct
 #if defined(USE_DX10) || defined(USE_DX11)
+	// Select material wrappers at shader compilation, never per frame.
+	bool layered = false;
+	string_path layerA, layerB;
+#ifdef USE_DX11
+	const bool terrain = !strcmp(_pspec, "impl");
+	if (!DO_NOT_WRITE)
+	{
+		string_path wrapper, probe, shaderPath;
+		strconcat(sizeof(wrapper), wrapper, "nomads_", ps);
+		strconcat(sizeof(shaderPath), shaderPath, "r3\\", wrapper, ".ps");
+		if (FS.exist(probe, "$game_shaders$", shaderPath))
+		{
+			strconcat(sizeof(layerA), layerA, "nomads_layers\\", fname, "_a");
+			strconcat(sizeof(layerB), layerB, "nomads_layers\\", fname, "_b");
+			layered = !terrain && FS.exist(probe, "$game_textures$", layerA, ".dds")
+				&& FS.exist(probe, "$game_textures$", layerB, ".dds");
+			if (terrain || layered)
+				xr_strcpy(ps, wrapper);
+		}
+	}
+#endif
 #	ifdef USE_DX11
 	if (bump && hq && RImplementation.o.dx11_enable_tessellation && C.TessMethod != 0)
 	{
+		layered = false;
 		char hs[256], ds[256]; // = "DX11\\tess", ds[256] = "DX11\\tess";
 		char params[256] = "(";
 
@@ -168,6 +190,11 @@ void uber_deffer(CBlender_Compile& C, bool hq, LPCSTR _vspec, LPCSTR _pspec, BOO
 	//C.r_Sampler		("s_bumpD",		dt,					false,	D3DTADDRESS_WRAP,	D3DTEXF_ANISOTROPIC,D3DTEXF_LINEAR,	D3DTEXF_ANISOTROPIC);
 	//C.r_Sampler		("s_detail",	dt,					false,	D3DTADDRESS_WRAP,	D3DTEXF_ANISOTROPIC,D3DTEXF_LINEAR,	D3DTEXF_ANISOTROPIC);
 	C.r_dx10Texture("s_base", C.L_textures[0]);
+	if (layered)
+	{
+		C.r_dx10Texture("s_nomads_a", layerA);
+		C.r_dx10Texture("s_nomads_b", layerB);
+	}
 	C.r_dx10Texture("s_bumpX", fnameB); // should be before base bump
 	C.r_dx10Texture("s_bump", fnameA);
 	C.r_dx10Texture("s_bumpD", dt);
