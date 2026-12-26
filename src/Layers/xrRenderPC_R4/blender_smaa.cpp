@@ -1,4 +1,6 @@
 #include "stdafx.h"
+extern bool nomadsTemporalInstalled;
+extern Flags32 ps_nomads_graphics;
 
 #include "blender_smaa.h"
 
@@ -54,9 +56,25 @@ CBlender_ssfx_taa::~CBlender_ssfx_taa()
 void CBlender_ssfx_taa::Compile(CBlender_Compile& C)
 {
 	IBlender::Compile(C);
-	switch (C.iElement)
-	{
-	case 0: // Motion Vectors
+	if (nomadsTemporalInstalled)
+    {
+        if (C.iElement > 1) return;
+        const bool resolve = C.iElement == 0;
+        C.r_Pass("stub_screen_space", resolve ? "nomads_resolve" : "nomads_sharpen", FALSE, FALSE, FALSE);
+        C.r_dx10Texture("s_current", resolve ? r2_RT_generic0 : r2_RT_ssfx_prev_frame);
+        C.r_dx10Texture("s_position", r2_RT_P);
+        if (resolve)
+        {
+            C.r_dx10Texture("s_previous", r2_RT_ssfx_prev_frame);
+            C.r_dx10Texture("s_previous_depth", r2_RT_ssfx_prevPos);
+        }
+        C.r_dx10Sampler("smp_rtlinear");
+        C.r_End();
+        return;
+    }
+    switch (C.iElement)
+    {
+    case 0: // Motion Vectors
 		C.r_Pass("stub_screen_space", "ssfx_taa_prepare", FALSE, FALSE, FALSE);
 
 		

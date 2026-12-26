@@ -1,4 +1,6 @@
 #include "stdafx.h"
+extern bool nomadsTemporalInstalled;
+extern Flags32 ps_nomads_graphics;
 #include "../xrRender/resourcemanager.h"
 #include "blender_light_occq.h"
 #include "blender_light_mask.h"
@@ -600,9 +602,9 @@ CRenderTarget::CRenderTarget()
 		// Gate private history targets on installed passes, not runtime sliders.
 		// A slider can be enabled later without recreating the device.
 		const auto& ssfx = RImplementation.o;
-		if (ssfx.ssfx_taa)
+		if (ssfx.ssfx_taa || nomadsTemporalInstalled)
 		{
-			rt_ssfx_taa.create(r2_RT_ssfx_taa, w, h, D3DFMT_A16B16G16R16F, SampleCount);
+			if (!nomadsTemporalInstalled) rt_ssfx_taa.create(r2_RT_ssfx_taa, w, h, D3DFMT_A16B16G16R16F, SampleCount);
 			rt_ssfx_prev_frame.create(r2_RT_ssfx_prev_frame, w, h,
 				ssfx.dx11_hdr10 ? D3DFMT_A16B16G16R16F : D3DFMT_A8R8G8B8);
 		}
@@ -713,7 +715,7 @@ CRenderTarget::CRenderTarget()
 		s_ssfx_fog_scattering.create(b_ssfx_fog_scattering, "ssfx_fog_scattering");
 	if (RImplementation.o.ssfx_motionblur)
 		s_ssfx_motion_blur.create(b_ssfx_motion_blur, "ssfx_motion_blur");
-	if (RImplementation.o.ssfx_taa)
+	if (RImplementation.o.ssfx_taa || nomadsTemporalInstalled)
 		s_ssfx_taa.create(b_ssfx_taa, "ssfx_taa");
 	if (RImplementation.o.ssfx_rain)
 		s_ssfx_rain.create(b_ssfx_rain, "ssfx_rain");

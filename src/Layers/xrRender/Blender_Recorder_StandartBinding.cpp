@@ -1100,6 +1100,28 @@ static class cl_nomads_atmosphere : public R_constant_setup
 	}
 } binder_nomads_atmosphere;
 
+extern Flags32 ps_nomads_graphics;
+static class cl_nomads_sky : public R_constant_setup
+{
+    void setup(R_constant* C) override
+    {
+        const auto* E = g_pGamePersistent ? g_pGamePersistent->Environment().CurrentEnv : nullptr;
+        const float coverage = E ? .50f + .5f * E->clouds_color.w : 0.f;
+        // Integrate the wind once per frame, keeping cloud and shadow positions
+        // continuous during weather transitions.
+        static u32 lastFrame = 0;
+        static float offsetX = 0.f, offsetZ = 0.f;
+        if (E && lastFrame != RDEVICE.dwFrame)
+        {
+            lastFrame = RDEVICE.dwFrame;
+            float travel = _min(RDEVICE.fTimeDelta, .1f) * _min(5.f, .65f + .26f * E->wind_velocity);
+            offsetX -= _sin(E->wind_direction) * travel;
+            offsetZ += _cos(E->wind_direction) * travel;
+        }
+        RCache.set_c(C, ps_nomads_graphics.test(2u) ? coverage : 0.f,
+            ps_nomads_graphics.test(4u) ? 1.f : 0.f, offsetX, offsetZ);
+    }
+} binder_nomads_sky;
 extern u32 ps_nomads_wet;
 extern Flags32 ps_nomads_edges;
 static class cl_nomads_surface : public R_constant_setup
@@ -1602,7 +1624,8 @@ void CBlender_Compile::SetMapping()
 	r_Constant("ssfx_hud_hemi", &ssfx_hud_hemi);
 	r_Constant("nomads_atmosphere", &binder_nomads_atmosphere);
 	r_Constant("nomads_lighting", &binder_nomads_lighting);
-	r_Constant("nomads_surface", &binder_nomads_surface);
+	r_Constant("nomads_sky", &binder_nomads_sky);
+    r_Constant("nomads_surface", &binder_nomads_surface);
 	r_Constant("ssfx_il_setup", &ssfx_il);
 	r_Constant("ssfx_il_setup2", &ssfx_il_setup1);
 	r_Constant("ssfx_ao_setup", &ssfx_ao);

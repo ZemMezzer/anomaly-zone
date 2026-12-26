@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "r4.h"
+bool nomadsTemporalInstalled = false;
 #include "../xrRender/fbasicvisual.h"
 #include "../../xrEngine/xr_object.h"
 #include "../../xrEngine/CustomHUD.h"
@@ -506,7 +507,8 @@ void CRender::create()
 	o.ssfx_sss = hasPixels({"ssfx_sss", "ssfx_sss_blur", "ssfx_sss_ext", "ssfx_sss_ext_combine"});
 	o.ssfx_bloom = hasPixels({"ssfx_bloom", "ssfx_bloom_combine", "ssfx_bloom_flares",
 		"ssfx_bloom_downsample", "ssfx_bloom_upsample"});
-	o.ssfx_taa = hasPixels({"ssfx_taa", "ssfx_taa_prepare", "ssfx_taa_sharp"});
+	nomadsTemporalInstalled = hasPixels({"nomads_resolve", "nomads_sharpen"});
+    o.ssfx_taa = hasPixels({"ssfx_taa", "ssfx_taa_prepare", "ssfx_taa_sharp"});
 	o.ssfx_fog = hasPixels({"ssfx_fog_scattering", "ssfx_fog_scattering_blur"});
 	o.ssfx_motionblur = hasPixels({"ssfx_motion_blur"});
 	o.ssfx_motionvectors = FS.exist(fn, "$game_shaders$", "r3\\screenspace_mvectors", ".h")

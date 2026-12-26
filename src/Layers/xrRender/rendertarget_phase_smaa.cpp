@@ -1,4 +1,6 @@
 #include "stdafx.h"
+extern bool nomadsTemporalInstalled;
+extern Flags32 ps_nomads_graphics;
 
 
 void CRenderTarget::phase_smaa()
@@ -104,6 +106,45 @@ void CRenderTarget::phase_smaa()
 
 void CRenderTarget::phase_ssfx_taa()
 {
+    if (nomadsTemporalInstalled)
+    {
+        extern float ps_nomads_sharp;
+        static u32 lastFrame = 0;
+        static float lastFov = 0.f;
+        const bool valid = lastFrame && Device.dwFrame - lastFrame == 1 &&
+            _abs(Device.fFOV-lastFov)<2.f && Position_previous.distance_to(Device.vCameraPosition)<3.f;
+        lastFrame = Device.dwFrame;
+        lastFov = Device.fFOV;
+        for (int pass=0; pass<2; ++pass)
+        {
+            u_setrt(pass ? rt_Generic_0 : rt_Generic, nullptr, nullptr, nullptr);
+            RCache.set_CullMode(CULL_NONE);
+            RCache.set_Stencil(FALSE);
+            u32 off = 0;
+            auto* v = (FVF::TL*)RCache.Vertex.Lock(4,g_combine->vb_stride,off);
+            const float width = float(Device.dwWidth), height = float(Device.dwHeight);
+            for (int i=0;i<4;++i)
+            {
+                float u=float(i>>1), t=float(1-(i&1));
+                v[i].set(width*u,height*t,EPS_S,1.f,0xffffffff,u,t);
+            }
+            RCache.Vertex.Unlock(4,g_combine->vb_stride);
+            RCache.set_Element(s_ssfx_taa->E[pass]);
+            if (!pass) RCache.set_c("taa_prev", Matrix_previous);
+            RCache.set_c("taa_state", valid ? 1.f : 0.f, ps_nomads_sharp, Device.mProject._31, Device.mProject._32);
+            RCache.set_Geometry(g_combine);
+            RCache.Render(D3DPT_TRIANGLELIST,off,0,4,0,2);
+            if (!pass)
+            {
+                auto* dst = rt_ssfx_prev_frame->pTexture->surface_get();
+                auto* src = rt_Generic->pTexture->surface_get();
+                HW.pContext->CopyResource(dst,src);
+                _RELEASE(src);
+                _RELEASE(dst);
+            }
+        }
+        return;
+    }
 	u32 Offset = 0;
 	Fvector2 p0, p1;
 

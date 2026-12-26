@@ -1,4 +1,6 @@
 #include "stdafx.h"
+extern bool nomadsTemporalInstalled;
+extern Flags32 ps_nomads_graphics;
 #include "../../xrEngine/igame_persistent.h"
 #include "../xrRender/FBasicVisual.h"
 #include "../../xrEngine/customhud.h"
@@ -131,6 +133,19 @@ void CRender::Render()
     HOM.MT_RENDER();
 
 	updateRearView(*Target, Visuals);
+    // Jitter the main scene only, after visibility and optical probes.
+    const bool temporal = nomadsTemporalInstalled && ps_nomads_graphics.test(1u) && !Device.m_SecondViewport.IsSVPFrame();
+    const Fmatrix savedProjection = Device.mProject, savedFull = Device.mFullTransform;
+    if (temporal)
+    {
+        static const float halton[8][2] = {{0,-.16667f},{-.25f,.16667f},{.25f,-.38889f},{-.375f,-.05556f},
+            {.125f,.27778f},{-.125f,-.27778f},{.375f,.05556f},{-.4375f,.38889f}};
+        const auto& j = halton[Device.dwFrame % 8];
+        Device.mProject._31 += (j[0]+.0546875f)*1.6f/Device.dwWidth;
+        Device.mProject._32 += j[1]*1.6f/Device.dwHeight;
+        Device.mFullTransform.mul(Device.mProject, Device.mView);
+        RCache.set_xform_project(Device.mProject);
+    }
 	Target->phase_scene_prepare();
 
 
@@ -366,6 +381,12 @@ void CRender::Render()
 	{
 		PIX_EVENT_C(DEFER_LIGHT_COMBINE, dx10_marker_lights);
 		Target->phase_combine();
+        if (temporal)
+        {
+            Device.mProject = savedProjection;
+            Device.mFullTransform = savedFull;
+            RCache.set_xform_project(savedProjection);
+        }
 	}
 
 	if (Details)

@@ -42,6 +42,8 @@ xr_token sunshafts_mode_token [ ] = {
 	{0, 0}
 };
 
+Flags32 ps_nomads_graphics = {7u};
+float ps_nomads_sharp = .28f;
 u32 ps_nomads_wet = 3;
 Flags32 ps_nomads_edges = {1u};
 u32 ps_smaa_quality = 3;
@@ -1617,6 +1619,10 @@ void xrRender_initconsole()
 	CMD3(CCC_Token, "r2_smaa", &ps_smaa_quality, smaa_quality_token);
 	CMD3(CCC_Token, "r4_wet_quality", &ps_nomads_wet, smaa_quality_token);
 	CMD3(CCC_Mask, "r4_fine_edges", &ps_nomads_edges, 1u);
+    CMD3(CCC_Mask, "r4_temporal", &ps_nomads_graphics, 1u);
+    CMD3(CCC_Mask, "r4_cloud_volume", &ps_nomads_graphics, 2u);
+    CMD3(CCC_Mask, "r4_material_light", &ps_nomads_graphics, 4u);
+    CMD4(CCC_Float, "r4_temporal_sharp", &ps_nomads_sharp, 0.f, 1.f);
 	CMD3(CCC_Mask,		"r2_gi",				&ps_r2_ls_flags,			R2FLAG_GI);
 	CMD4(CCC_Float,		"r2_gi_clip",			&ps_r2_GI_clip,				EPS,	0.1f	);
 	CMD4(CCC_Integer,	"r2_gi_depth",			&ps_r2_GI_depth,			1,		5		);

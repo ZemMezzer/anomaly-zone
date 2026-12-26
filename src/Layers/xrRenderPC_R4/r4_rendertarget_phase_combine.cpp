@@ -1,4 +1,6 @@
 #include "stdafx.h"
+extern bool nomadsTemporalInstalled;
+extern Flags32 ps_nomads_graphics;
 void bind_fog_lights();
 #include "../../xrEngine/igame_persistent.h"
 #include "../../xrEngine/environment.h"
@@ -643,7 +645,15 @@ void CRenderTarget::phase_combine()
         RCache.set_Stencil(FALSE);
     }
 
-	if (RImplementation.o.ssfx_taa && ps_ssfx_taa.x > 0)
+	if (nomadsTemporalInstalled)
+    {
+        if (ps_nomads_graphics.test(1u) && !Device.m_SecondViewport.IsSVPFrame())
+        {
+            phase_ssfx_taa();
+            ssfx_PrevPos_Requiered = true;
+        }
+    }
+    else if (RImplementation.o.ssfx_taa && ps_ssfx_taa.x > 0)
 	{
 		PIX_EVENT(phase_ssfx_taa);
 		phase_ssfx_taa();
