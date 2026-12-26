@@ -280,7 +280,7 @@ IC void CBackend::Compute(UINT ThreadGroupCountX, UINT ThreadGroupCountY, UINT T
 }
 #endif
 
-IC void CBackend::Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, u32 startI, u32 PC)
+IC void CBackend::Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, u32 startI, u32 PC, u32 instances)
 {
 	//VERIFY(vs);
 	//HW.pDevice->VSSetShader(vs);
@@ -299,8 +299,8 @@ IC void CBackend::Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, 
 #endif
 
 	stat.calls++;
-	stat.verts += countV;
-	stat.polys += PC;
+	stat.verts += countV * instances;
+	stat.polys += PC * instances;
 
 	ApplyPrimitieTopology(Topology);
 
@@ -323,7 +323,10 @@ IC void CBackend::Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, 
 	constants.flush();
 	//	Msg("DrawIndexed: Start");
 	//	Msg("iIndexCount=%d, startI=%d, baseV=%d", iIndexCount, startI, baseV);
-	HW.pContext->DrawIndexed(iIndexCount, startI, baseV);
+	if (instances > 1)
+		HW.pContext->DrawIndexedInstanced(iIndexCount, instances, startI, baseV, 0);
+	else
+		HW.pContext->DrawIndexed(iIndexCount, startI, baseV);
 	//	Msg("DrawIndexed: End\n");
 
 	PGO(Msg("PGO:DIP:%dv/%df",countV,PC));

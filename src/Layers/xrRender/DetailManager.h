@@ -76,7 +76,17 @@ public:
 		// один кустик
 		float scale;
 		Fmatrix mRotY;
-		Fmatrix mRotY_calculated;
+		// Keep the unscaled terrain basis. Only the visibility scale changes per update.
+		float scale_calculated;
+
+		Fmatrix scaled_transform() const
+		{
+			Fmatrix result = mRotY;
+			result.i.mul(scale_calculated);
+			result.j.mul(scale_calculated);
+			result.k.mul(scale_calculated);
+			return result;
+		}
 		u32 vis_ID; // индекс в visibility списке он же тип [не качается, качается1, качается2]
 		float c_hemi;
 		float c_sun;

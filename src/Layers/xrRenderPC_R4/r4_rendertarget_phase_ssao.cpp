@@ -162,7 +162,7 @@ void CRenderTarget::phase_downsamp()
 		set_viewport(HW.pContext, float(Device.dwWidth), float(Device.dwHeight));
 }
 
-void CRenderTarget::phase_ssfx_ao()
+bool CRenderTarget::phase_ssfx_ao()
 {
 	PIX_EVENT(phase_ssfx_ao);
 
@@ -210,8 +210,16 @@ void CRenderTarget::phase_ssfx_ao()
 	RCache.set_Geometry(g_combine);
 	RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
 
-	// Save AO frame
-	HW.pContext->CopyResource(rt_ssfx_ao->pTexture->surface_get(), rt_ssfx_temp->pTexture->surface_get());
+	// Spatial AO does not sample history. Keep the temporal path for other SSFX packs.
+	const bool needsPosition = RCache.get_c("s_prev_pos") != nullptr;
+	if (RCache.get_c("ssfx_ao"))
+	{
+		auto* dst = rt_ssfx_ao->pTexture->surface_get();
+		auto* src = rt_ssfx_temp->pTexture->surface_get();
+		HW.pContext->CopyResource(dst, src);
+		_RELEASE(src);
+		_RELEASE(dst);
+	}
 
 	//scale_X = w / (ScaleFactor * 2.0f);
 	//scale_Y = h / (ScaleFactor * 2.0f);
@@ -302,10 +310,11 @@ void CRenderTarget::phase_ssfx_ao()
 	RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
 
 	set_viewport_size(HW.pContext, w, h);
+	return needsPosition;
 }
 
 
-void CRenderTarget::phase_ssfx_il()
+bool CRenderTarget::phase_ssfx_il()
 {
 
 	//Constants
@@ -351,8 +360,16 @@ void CRenderTarget::phase_ssfx_il()
 	RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
 
 
-	// Save AO frame
-	HW.pContext->CopyResource(rt_ssfx_il->pTexture->surface_get(), rt_ssfx_temp2->pTexture->surface_get());
+	// Only temporal IL shaders need a history copy.
+	const bool needsPosition = RCache.get_c("s_prev_pos") != nullptr;
+	if (RCache.get_c("ssfx_ao"))
+	{
+		auto* dst = rt_ssfx_il->pTexture->surface_get();
+		auto* src = rt_ssfx_temp2->pTexture->surface_get();
+		HW.pContext->CopyResource(dst, src);
+		_RELEASE(src);
+		_RELEASE(dst);
+	}
 
 	//scale_X = w / ScaleFactor;
 	//scale_Y = h / ScaleFactor;
@@ -444,4 +461,5 @@ void CRenderTarget::phase_ssfx_il()
 
 
 	set_viewport_size(HW.pContext, w, h);
+	return needsPosition;
 }

@@ -50,6 +50,18 @@ void CDetailManager::hw_Load_Geom()
 	// Analyze batch-size
 	hw_BatchSize = (u32(HW.Caps.geometry.dwRegisters) - c_hdr) / c_size;
 	clamp(hw_BatchSize, (u32)0, (u32)64);
+#ifdef USE_DX11
+	// Keep the replicated layout only if a custom pass still indexes by vertex ID.
+	bool singleMesh = true;
+	for (auto* object : objects)
+		for (u32 lod = 0; lod < 2; ++lod)
+			for (auto& pass : object->shader->E[lod]->passes)
+				if (!pass->constants || !pass->constants->get("grass_instances_256"))
+					singleMesh = false;
+	if (singleMesh)
+		hw_BatchSize = 1;
+	Msg("* [DETAILS] Grass geometry copies: %u", hw_BatchSize);
+#endif
 	Msg("* [DETAILS] VertexConsts(%d), Batch(%d)", u32(HW.Caps.geometry.dwRegisters), hw_BatchSize);
 
 	// Pre-process objects
@@ -299,7 +311,7 @@ void CDetailManager::hw_Render_dump(ref_constant x_array, u32 var_id, u32 lod_id
 					u32 base = dwBatch * 4;
 
 					// Build matrix ( 3x4 matrix, last row - color )
-					Fmatrix& M = Instance.mRotY_calculated;
+					const Fmatrix M = Instance.scaled_transform();
 					c_storage[base+0].set(M._11, M._21, M._31, M._41);
 					c_storage[base+1].set(M._12, M._22, M._32, M._42);
 					c_storage[base+2].set(M._13, M._23, M._33, M._43);

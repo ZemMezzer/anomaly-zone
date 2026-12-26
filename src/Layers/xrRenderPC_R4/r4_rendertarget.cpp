@@ -1,4 +1,6 @@
 #include "stdafx.h"
+extern bool nomadsTemporalInstalled;
+extern Flags32 ps_nomads_graphics;
 #include "../xrRender/resourcemanager.h"
 #include "blender_light_occq.h"
 #include "blender_light_mask.h"
@@ -597,12 +599,15 @@ CRenderTarget::CRenderTarget()
 		rt_pp_bloom.create(r2_RT_pp_bloom, w, h, D3DFMT_A8R8G8B8);
 
 		// Screen Space Shaders Stuff
-		rt_ssfx_taa.create(r2_RT_ssfx_taa, w, h, D3DFMT_A16B16G16R16F, SampleCount); // Temp RT
-
-		if (RImplementation.o.dx11_hdr10)
-			rt_ssfx_prev_frame.create(r2_RT_ssfx_prev_frame, w, h, D3DFMT_A16B16G16R16F); // Temp RT
-		else
-			rt_ssfx_prev_frame.create(r2_RT_ssfx_prev_frame, w, h, D3DFMT_A8R8G8B8); // Temp RT
+		// Gate private history targets on installed passes, not runtime sliders.
+		// A slider can be enabled later without recreating the device.
+		const auto& ssfx = RImplementation.o;
+		if (ssfx.ssfx_taa || nomadsTemporalInstalled)
+		{
+			if (!nomadsTemporalInstalled) rt_ssfx_taa.create(r2_RT_ssfx_taa, w, h, D3DFMT_A16B16G16R16F, SampleCount);
+			rt_ssfx_prev_frame.create(r2_RT_ssfx_prev_frame, w, h,
+				ssfx.dx11_hdr10 ? D3DFMT_A16B16G16R16F : D3DFMT_A8R8G8B8);
+		}
 
 		rt_ssfx_motion_vectors.create(r2_RT_ssfx_motion_vectors, w, h, D3DFMT_A16B16G16R16F, SampleCount); // HUD mask & Velocity buffer
 		
@@ -611,11 +616,16 @@ CRenderTarget::CRenderTarget()
 		rt_ssfx_temp2.create(r2_RT_ssfx_temp2, w, h, D3DFMT_A8R8G8B8); // Temp RT
 		rt_ssfx_temp3.create(r2_RT_ssfx_temp3, w, h, D3DFMT_A8R8G8B8); // Temp RT
 
-		rt_ssfx_accum.create(r2_RT_ssfx_accum, w, h, D3DFMT_A16B16G16R16F, SampleCount); // Volumetric Acc
-		rt_ssfx_ssr.create(r2_RT_ssfx_ssr, w, h, D3DFMT_A8R8G8B8); // SSR Acc
-		rt_ssfx_water.create(r2_RT_ssfx_water, w, h, D3DFMT_A8R8G8B8); // Water Acc
-		rt_ssfx_ao.create(r2_RT_ssfx_ao, w, h, D3DFMT_A8R8G8B8); // AO Acc
-		rt_ssfx_il.create(r2_RT_ssfx_il, w, h, D3DFMT_A8R8G8B8); // IL Acc
+		if (ssfx.ssfx_taa || ssfx.ssfx_volumetric)
+			rt_ssfx_accum.create(r2_RT_ssfx_accum, w, h, D3DFMT_A16B16G16R16F, SampleCount); // Volumetric Acc
+		if (ssfx.ssfx_ssr)
+			rt_ssfx_ssr.create(r2_RT_ssfx_ssr, w, h, D3DFMT_A8R8G8B8); // SSR Acc
+		if (ssfx.ssfx_water)
+			rt_ssfx_water.create(r2_RT_ssfx_water, w, h, D3DFMT_A8R8G8B8); // Water Acc
+		if (ssfx.ssfx_ao)
+			rt_ssfx_ao.create(r2_RT_ssfx_ao, w, h, D3DFMT_A8R8G8B8); // AO Acc
+		if (ssfx.ssfx_il)
+			rt_ssfx_il.create(r2_RT_ssfx_il, w, h, D3DFMT_A8R8G8B8); // IL Acc
 
 		if (RImplementation.o.ssfx_sss)
 		{
@@ -705,7 +715,7 @@ CRenderTarget::CRenderTarget()
 		s_ssfx_fog_scattering.create(b_ssfx_fog_scattering, "ssfx_fog_scattering");
 	if (RImplementation.o.ssfx_motionblur)
 		s_ssfx_motion_blur.create(b_ssfx_motion_blur, "ssfx_motion_blur");
-	if (RImplementation.o.ssfx_taa)
+	if (RImplementation.o.ssfx_taa || nomadsTemporalInstalled)
 		s_ssfx_taa.create(b_ssfx_taa, "ssfx_taa");
 	if (RImplementation.o.ssfx_rain)
 		s_ssfx_rain.create(b_ssfx_rain, "ssfx_rain");
@@ -1331,6 +1341,15 @@ CRenderTarget::CRenderTarget()
 
 	// Menu
 	s_menu.create("distort");
+	string_path rearPath;
+	if (FS.exist(rearPath, "$game_shaders$", "r3\\finish_rear.s"))
+	{
+		rt_rear.create("$user$finish_rear", 256, 144, D3DFMT_A8R8G8B8);
+		rt_rear_z.create("$user$finish_rear_z", 256, 144, D3DFMT_D24S8);
+		s_rear_static.create("finish_rear");
+		s_rear_tree.create("finish_rear_tree");
+		rear_disabled = strstr(Core.Params, "-nomads_no_rear") != nullptr;
+	}
 	g_menu.create(FVF::F_TL, RCache.Vertex.Buffer(), RCache.QuadIB);
 
 	//

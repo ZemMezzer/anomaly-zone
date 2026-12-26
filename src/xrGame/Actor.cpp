@@ -1283,6 +1283,12 @@ void CActor::UpdateCL()
 
 			g_pGamePersistent->m_pGShaderConstants->hud_fov_params.x = pWeapon->CurrentZoomFactor();
 			g_pGamePersistent->m_pGShaderConstants->hud_fov_params.y = pWeapon->GetEffectiveMinScopeZoomFactor();
+			// Magnified optics with transparent glass do not set the scope addon bit.
+			LPCSTR section = pWeapon->cNameSect().c_str();
+			const bool optical = pWeapon->IsScopeAttached() || strstr(section, "_acog") ||
+				!strncmp(section, "wpn_l85", 7) || !strcmp(section, "wpn_g36k");
+			g_pGamePersistent->m_pGShaderConstants->hud_fov_params.z =
+				HUDview() && optical && strncmp(section, "wpn_binoc", 9) ? 1.f : 0.f;
 		}
 	}
 #ifdef STATIONARYMGUN_NEW

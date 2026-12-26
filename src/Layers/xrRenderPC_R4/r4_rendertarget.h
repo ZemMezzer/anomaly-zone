@@ -229,6 +229,11 @@ public:
 	Fvector3 Position_previous;
 	//bool RVelocity;
 
+	ref_rt rt_rear, rt_rear_z;
+	ref_shader s_rear_static, s_rear_tree;
+	u32 rear_stamp = 0;
+	bool rear_empty = false;
+	bool rear_disabled = false;
 	ref_rt rt_tempzb; // Redotix99: for 3D Shader Based Scopes
 
 	ref_shader s_ssfx_dumb;
@@ -465,8 +470,8 @@ public:
 	void phase_ssfx_volumetric_blur(); // Volumetric Blur
 	void phase_ssfx_water_blur(); // Water Blur
 	void phase_ssfx_water_waves(); // Water Waves
-	void phase_ssfx_ao(); // AO
-	void phase_ssfx_il(); // IL
+	bool phase_ssfx_ao(); // Returns whether AO needs the previous position buffer.
+	bool phase_ssfx_il(); // Returns whether IL samples previous positions.
 	void set_viewport_size(ID3DDeviceContext* dev, float w, float h);
 
 	// HDR10

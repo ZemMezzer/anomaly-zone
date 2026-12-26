@@ -1,4 +1,7 @@
 #include "stdafx.h"
+extern bool nomadsTemporalInstalled;
+extern Flags32 ps_nomads_graphics;
+void bind_fog_lights();
 #include "../../xrEngine/igame_persistent.h"
 #include "../../xrEngine/environment.h"
 
@@ -123,15 +126,13 @@ void CRenderTarget::phase_combine()
 
 			if (RImplementation.o.ssfx_ao && ps_ssfx_ao.y > 0)
 			{
-				ssfx_PrevPos_Requiered = true;
-				phase_ssfx_ao(); // [SSFX] - New AO Phase
+				ssfx_PrevPos_Requiered |= phase_ssfx_ao();
 			}
 
 			if (RImplementation.o.ssfx_il && ps_ssfx_il.y > 0)
 			{
 				PIX_EVENT(phase_ssfx_il);
-				ssfx_PrevPos_Requiered = true;
-				phase_ssfx_il(); // [SSFX] - New IL Phase
+				ssfx_PrevPos_Requiered |= phase_ssfx_il();
 			}
 		}
 	}
@@ -298,6 +299,7 @@ void CRenderTarget::phase_combine()
 
 		// Draw
 		RCache.set_Element(s_combine->E[0]);
+
 		//RCache.set_Geometry			(g_combine_VP		);
 		RCache.set_Geometry(g_combine);
 
@@ -322,6 +324,7 @@ void CRenderTarget::phase_combine()
 			if (RImplementation.o.dx10_msaa_opt)
 			{
 				RCache.set_Element(s_combine_msaa[0]->E[0]);
+
 				RCache.set_Stencil(TRUE, D3DCMP_EQUAL, 0x81, 0x81, 0);
 				RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
 			}
@@ -330,6 +333,7 @@ void CRenderTarget::phase_combine()
 				for (u32 i = 0; i < RImplementation.o.dx10_msaa_samples; ++i)
 				{
 					RCache.set_Element(s_combine_msaa[i]->E[0]);
+
 					StateManager.SetSampleMask(u32(1) << i);
 					RCache.set_Stencil(TRUE, D3DCMP_EQUAL, 0x81, 0x81, 0);
 					RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
@@ -641,7 +645,15 @@ void CRenderTarget::phase_combine()
         RCache.set_Stencil(FALSE);
     }
 
-	if (RImplementation.o.ssfx_taa && ps_ssfx_taa.x > 0)
+	if (nomadsTemporalInstalled)
+    {
+        if (ps_nomads_graphics.test(1u) && !Device.m_SecondViewport.IsSVPFrame())
+        {
+            phase_ssfx_taa();
+            ssfx_PrevPos_Requiered = true;
+        }
+    }
+    else if (RImplementation.o.ssfx_taa && ps_ssfx_taa.x > 0)
 	{
 		PIX_EVENT(phase_ssfx_taa);
 		phase_ssfx_taa();
@@ -650,7 +662,11 @@ void CRenderTarget::phase_combine()
 	if (ssfx_PrevPos_Requiered)
 	{
 		PIX_EVENT(copy_prev_pos);
-		HW.pContext->CopyResource(rt_ssfx_prevPos->pTexture->surface_get(), rt_Position->pTexture->surface_get());
+		auto* dst = rt_ssfx_prevPos->pTexture->surface_get();
+		auto* src = rt_Position->pTexture->surface_get();
+		HW.pContext->CopyResource(dst, src);
+		_RELEASE(src);
+		_RELEASE(dst);
 	}
 
 	// PP enabled ?
@@ -756,6 +772,7 @@ void CRenderTarget::phase_combine()
 				// look at blender_combine.cpp
 			else RCache.set_Element(s_combine_msaa[0]->E[bDistort ? 4 : 2]); // look at blender_combine.cpp
 		}
+		bind_fog_lights();
 		RCache.set_c("e_barrier", ps_r2_aa_barier.x, ps_r2_aa_barier.y, ps_r2_aa_barier.z, 0);
 		RCache.set_c("e_weights", ps_r2_aa_weight.x, ps_r2_aa_weight.y, ps_r2_aa_weight.z, 0);
 		RCache.set_c("e_kernel", ps_r2_aa_kernel, ps_r2_aa_kernel, ps_r2_aa_kernel, 0);

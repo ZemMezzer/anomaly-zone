@@ -296,7 +296,7 @@ public:
 		if (!(T && T->m_is_glowing))									//--DSR-- SilencerOverheat
 			RCache.hemi.set_glowing(0.f, 0.f, 0.f, 0.f);
 
-		RCache.hemi.set_material(o_hemi, o_sun, 0, (mtl < 5 ? (mtl + .5f) / 4.f : mtl));
+		RCache.hemi.set_material(o_hemi, o_sun, T ? float(T->m_rainSurface) : 0.f, (mtl < 5 ? (mtl + .5f) / 4.f : mtl));
 		RCache.hemi.set_pos_faces(o_hemi_cube[CROS_impl::CUBE_FACE_POS_X],
 		                          o_hemi_cube[CROS_impl::CUBE_FACE_POS_Y],
 		                          o_hemi_cube[CROS_impl::CUBE_FACE_POS_Z]);

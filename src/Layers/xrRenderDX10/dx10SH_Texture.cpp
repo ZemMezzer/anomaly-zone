@@ -493,6 +493,23 @@ void CTexture::apply_normal(u32 dwStage)
 	Apply(dwStage);
 };
 
+// Static world texture families. Unknown assets never accumulate puddles.
+// Keep in sync with RAIN_* in gbuffer_stage.h.
+static u8 rain_surface(LPCSTR name)
+{
+	if (!name || !*name) return 0;
+	if (!strncmp(name, "wood\\", 5)) return 4;
+	if (!strncmp(name, "mtl\\", 4)) return 5;
+	if (!strncmp(name, "terrain\\", 8)) return 1;
+	const bool ground = !strncmp(name, "grnd\\grnd_", 10);
+	if (!ground && strncmp(name, "ston\\ston_", 10) && strncmp(name, "crete\\crete_", 12)) return 0;
+	if (strstr(name, "glass")) return 0;
+	if (strstr(name, "asphalt") || strstr(name, "asfalt") || strstr(name, "grnd_road_c")) return 2;
+	if (strstr(name, "concrete") || strstr(name, "beton")) return 3;
+	if (ground && (strstr(name, "_dirt") || strstr(name, "_land") || strstr(name, "_zemlya"))) return 1;
+	return 0;
+}
+
 void CTexture::Preload()
 {
 	if (!Core.ParamsData.test(ECoreParams::r4_dev))
@@ -502,6 +519,8 @@ void CTexture::Preload()
 	if (!m_bumpmap.equal(bump)) m_bumpmap = bump;
 	}
 	m_material = DEV->m_textures_description.GetMaterial(cName);
+	const u8 surface = rain_surface(cName.c_str());
+	if (m_rainSurface != surface) m_rainSurface = surface;
 }
 
 void CTexture::Load()

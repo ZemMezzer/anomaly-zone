@@ -3670,6 +3670,8 @@
 "textures/$alphadxt1.thm\tresources/resources.db0\t447208235\t138\t3957250510\tad62b43cdd9f8527bc595de305811df496d9788bdcc0f99be52c6754e34d0684",
 "textures/$shadertest.dds\tresources/resources.db0\t447214127\t65664\t3514507984\td818f0f4dc0828908e759b2f2f2ae4fd624cc9b9a7e64e2bb449bb6e468adc50",
 "textures/$shadertest.thm\tresources/resources.db0\t447279791\t138\t510109421\t82a1ca511c850815391ef81ca41dc7ecbbc80d113dc91b237cbf3626f0114668",
+"textures/act/act_arm_1_exo.dds\tresources/resources.db0\t450076921\t2796344\t3515386344\t6d72ee67941f54b09d3e0dc10b0e55e5c51cbf5580028a84c3530f2131b6d006",
+"textures/act/act_arm_1_exo.thm\tresources/resources.db0\t452873265\t160\t1346332135\tb8c454d16ff5c846b308d412425ec73e8e9f7d004391e3bda68b6a88a4367696",
 "textures/act/act_arm_1_exo_bump#.dds\tresources/resources.db0\t452873425\t1398256\t3561018434\t37386dc970ddf1b6474e47301daa0a7cc340885573a4f1c5f8e7ea93b87fcab0",
 "textures/act/act_arm_1_exo_bump.dds\tresources/resources.db0\t454271681\t1398256\t2851957894\t1116a1970adde4d34df54cb9d87015ce89f1d802cabea0add3b7ef6ccc2622bf",
 "textures/act/act_burer.dds\tresources/resources.db0\t465458329\t699192\t3403552837\ta0427f07c6a973e253e334442bb034e8b01d61dc0317bd0bc4ad33cd97b59c39",

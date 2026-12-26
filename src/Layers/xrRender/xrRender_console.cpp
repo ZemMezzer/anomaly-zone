@@ -42,6 +42,10 @@ xr_token sunshafts_mode_token [ ] = {
 	{0, 0}
 };
 
+Flags32 ps_nomads_graphics = {7u};
+float ps_nomads_sharp = .28f;
+u32 ps_nomads_wet = 3;
+Flags32 ps_nomads_edges = {1u};
 u32 ps_smaa_quality = 3;
 xr_token smaa_quality_token[] = {
 	{ "off", 0 },
@@ -435,6 +439,8 @@ Fvector4 ps_ssfx_sss = { 1.0f, 1.0f, 1.0f, 0.0f }; // Dir Len, Omni Len, Grass s
 
 float ps_ssfx_hud_hemi = 0.15f; // HUD Hemi Offset
 
+Flags32 ps_nomads_atmosphere = {0x0f};
+Flags32 ps_nomads_lighting = {0x0f}; // contact, penumbra, diffuse bounce, interior fill
 int ps_ssfx_il_quality = 32; // IL Samples
 Fvector4 ps_ssfx_il = { 6.66f, 1.0f, 1.0f, 5.0f }; // Res, Int, Vibrance, Blur
 Fvector4 ps_ssfx_il_setup1 = { 150.0f, 1.0f, 0.5f, 0.0f }; // Distance, HUD, Flora, -
@@ -1611,6 +1617,12 @@ void xrRender_initconsole()
 	CMD3(CCC_Mask, "r2_mblur_enabled", &ps_r2_anomaly_flags, R2_AN_FLAG_MBLUR);
 	CMD3(CCC_Mask, "r__lens_flares", &ps_r2_anomaly_flags, R2_AN_FLAG_FLARES);
 	CMD3(CCC_Token, "r2_smaa", &ps_smaa_quality, smaa_quality_token);
+	CMD3(CCC_Token, "r4_wet_quality", &ps_nomads_wet, smaa_quality_token);
+	CMD3(CCC_Mask, "r4_fine_edges", &ps_nomads_edges, 1u);
+    CMD3(CCC_Mask, "r4_temporal", &ps_nomads_graphics, 1u);
+    CMD3(CCC_Mask, "r4_cloud_volume", &ps_nomads_graphics, 2u);
+    CMD3(CCC_Mask, "r4_material_light", &ps_nomads_graphics, 4u);
+    CMD4(CCC_Float, "r4_temporal_sharp", &ps_nomads_sharp, 0.f, 1.f);
 	CMD3(CCC_Mask,		"r2_gi",				&ps_r2_ls_flags,			R2FLAG_GI);
 	CMD4(CCC_Float,		"r2_gi_clip",			&ps_r2_GI_clip,				EPS,	0.1f	);
 	CMD4(CCC_Integer,	"r2_gi_depth",			&ps_r2_GI_depth,			1,		5		);
@@ -1681,6 +1693,14 @@ void xrRender_initconsole()
 
 	CMD4(CCC_Float, "ssfx_hud_hemi", &ps_ssfx_hud_hemi, 0.0f, 1.0f);
 
+	CMD3(CCC_Mask, "r4_height_fog", &ps_nomads_atmosphere, 1u);
+	CMD3(CCC_Mask, "r4_canopy_shafts", &ps_nomads_atmosphere, 2u);
+	CMD3(CCC_Mask, "r4_air_scattering", &ps_nomads_atmosphere, 4u);
+	CMD3(CCC_Mask, "r4_local_fog_light", &ps_nomads_atmosphere, 8u);
+	CMD3(CCC_Mask, "r4_contact_shadows", &ps_nomads_lighting, 1u);
+	CMD3(CCC_Mask, "r4_soft_sun_shadows", &ps_nomads_lighting, 2u);
+	CMD3(CCC_Mask, "r4_indirect_bounce", &ps_nomads_lighting, 4u);
+	CMD3(CCC_Mask, "r4_interior_lighting", &ps_nomads_lighting, 8u);
 	CMD4(CCC_Integer, "ssfx_il_quality", &ps_ssfx_il_quality, 16, 64);
 	CMD4(CCC_Vector4, "ssfx_il", &ps_ssfx_il, Fvector4().set(0, 0, 0, 0), Fvector4().set(8, 10, 3, 6));
 	CMD4(CCC_Vector4, "ssfx_il_setup1", &ps_ssfx_il_setup1, Fvector4().set(0, 0, 0, 0), Fvector4().set(300, 1, 1, 1));

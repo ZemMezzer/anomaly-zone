@@ -306,6 +306,7 @@ void CBlender_ssfx_ao::Compile(CBlender_Compile& C)
 
 	case 3:	// IL
 		C.r_Pass("stub_screen_space", "ssfx_il", FALSE, FALSE, FALSE);
+		C.r_dx10Texture("s_diffuse", r2_RT_albedo);
 
 		C.r_dx10Texture("s_accumulator", r2_RT_accum);
 		C.r_dx10Texture("s_position", r2_RT_P);
