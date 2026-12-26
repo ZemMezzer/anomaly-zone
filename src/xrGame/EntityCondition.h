@@ -190,7 +190,10 @@ public:
 
 	CWound* AddWound(float hit_power, ALife::EHitType hit_type, u16 element);
 
-	IC void SetCanBeHarmedState(bool CanBeHarmed) { m_bCanBeHarmed = CanBeHarmed; }
+	// Host-controlled, re-applied by the roster on spawn. Latch until recovery.
+    bool clan_protected = false;
+    bool clan_downed = false;
+    IC void SetCanBeHarmedState(bool CanBeHarmed) { m_bCanBeHarmed = CanBeHarmed; }
 	IC bool CanBeHarmed() const { return OnServer() && m_bCanBeHarmed; };
 	virtual bool ApplyInfluence(const SMedicineInfluenceValues& V, const shared_str& sect);
 	virtual bool ApplyBooster(const SBooster& B, const shared_str& sect);

@@ -8,6 +8,9 @@
 
 #include "pch_script.h"
 #include "script_game_object.h"
+#include "entity_alive.h"
+#include "EntityCondition.h"
+
 #include "alife_space.h"
 #include "script_entity_space.h"
 #include "movement_manager_space.h"
@@ -37,6 +40,16 @@
 #include "WeaponBinoculars.h"
 
 using namespace luabind;
+
+static void set_clan_protection(CScriptGameObject* obj, bool enabled)
+{
+    if (!obj || !obj->is_valid()) return;
+    auto* entity = smart_cast<CEntityAlive*>(&obj->object());
+    if (!entity) return;
+    auto& c = entity->conditions();
+    c.clan_protected = enabled;
+    if (!enabled) c.clan_downed = false;
+}
 
 class_<CScriptGameObject> script_register_game_object2(class_<CScriptGameObject> &&instance)
 {
@@ -750,6 +763,7 @@ class_<CScriptGameObject> script_register_game_object2(class_<CScriptGameObject>
 		.def("reset_scope_ui", &CScriptGameObject::reset_scope_ui)
 #endif
 
+		.def("set_clan_protection", &set_clan_protection)
 		.def("set_can_be_harmed", SAFE_WRAP(&CScriptGameObject::SetCanBeHarmed))
 		.def("can_be_harmed", SAFE_WRAP(&CScriptGameObject::CanBeHarmed))
 

@@ -321,7 +321,13 @@ void CEntityCondition::UpdateCondition()
 	{
 		m_fDeltaHealth /= m_traitHealthPool;
 		float curr_health = GetHealth();
-		if (curr_health > m_fKillHitTreshold && curr_health + m_fDeltaHealth < 0)
+		// Keep native armour, bone multipliers, bleeding and radiation.
+		if (clan_protected && (clan_downed || curr_health + m_fDeltaHealth <= 0.05f))
+		{
+			clan_downed = true;
+			SetHealth(0.05f);
+		}
+		else if (curr_health > m_fKillHitTreshold && curr_health + m_fDeltaHealth < 0)
 		{
 			SetHealth(m_fLastChanceHealth);
 			m_fInvulnerableTime = Device.fTimeGlobal + m_fInvulnerableTimeDelta;
