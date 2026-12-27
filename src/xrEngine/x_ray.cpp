@@ -1327,6 +1327,36 @@ int APIENTRY WinMain(HINSTANCE hInstance,
                      char* lpCmdLine,
                      int nCmdShow)
 {
+// Browser and Chromium children share this executable. Never initialize the game in a child.
+    const bool zoneHost = __argc == 4 && !strcmp(__argv[1], "--zoneos-host");
+    bool chromiumChild = false;
+    for (int i = 1; i < __argc; ++i)
+        if (!strncmp(__argv[i], "--type=", 7)) chromiumChild = true;
+    if (zoneHost || chromiumChild)
+    {
+        wchar_t dir[MAX_PATH], dll[MAX_PATH], channel[96] = {};
+        DWORD pid = 0;
+        if (zoneHost)
+        {
+            unsigned long long stamp = 0;
+            if (sscanf_s(__argv[2], "Local\\NomadsUI_%lu_%llu", &pid, &stamp) != 2 ||
+                !pid || pid != strtoul(__argv[3], nullptr, 10)) return 2;
+            swprintf_s(channel, L"Local\\NomadsUI_%lu_%llu", pid, stamp);
+        }
+        const DWORD len = GetModuleFileNameW(nullptr, dir, MAX_PATH);
+        if (!len || len >= MAX_PATH || !wcsrchr(dir, L'\\')) return 3;
+        wcsrchr(dir, L'\\')[1] = 0;
+        if (wcslen(dir) + 22 >= MAX_PATH) return 3;
+        wcscat_s(dir, L"webui");
+        swprintf_s(dll, L"%s\\NomadsWeb.dll", dir);
+        if (!SetDllDirectoryW(dir)) return 4;
+        HMODULE module = LoadLibraryExW(dll, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+        if (!module) return 5;
+        using Entry = int (WINAPI*)(HINSTANCE, const wchar_t*, const wchar_t*, DWORD);
+        auto run = reinterpret_cast<Entry>(GetProcAddress(module, "RunZoneOS"));
+        return run ? run(hInstance, dir, zoneHost ? channel : nullptr, pid) : 6;
+    }
+
     // Steam supplies the original game directory as cwd for %command%.
     // Keep mod files, saves and logs under the separate Nomads install.
     wchar_t exe[MAX_PATH]{};

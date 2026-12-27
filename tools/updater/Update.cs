@@ -94,9 +94,12 @@ public sealed class Client {
     static bool LegacyDatabase(string p) {
         return Regex.IsMatch(p,@"\Adb/addons/az_[a-z0-9_]+\.db0\z");
     }
+    static bool WebRuntime(string p) {
+        return Regex.IsMatch(p,@"\Abin/webui/(?:(?:NomadsWeb|libcef|chrome_elf|d3dcompiler_47|dxcompiler|dxil|libEGL|libGLESv2|vk_swiftshader|vulkan-1)\.dll|vk_swiftshader_icd\.json|v8_context_snapshot\.bin|icudtl\.dat|LICENSE\.txt|(?:resources|chrome_100_percent|chrome_200_percent|locales/(?:en-US|ru)(?:_FEMININE|_MASCULINE|_NEUTER)?)\.pak)\z");
+    }
     static void Target(string p) {
         Validate(p);
-        if(Database(p) || LegacyDatabase(p)) return;
+        if(Database(p) || LegacyDatabase(p) || WebRuntime(p)) return;
         if(p.StartsWith("gamedata/",StringComparison.Ordinal)) {
             if(p.Equals("gamedata/configs/localization.ltx",StringComparison.OrdinalIgnoreCase)
                 || p.Equals("gamedata/configs/axr_options.ltx",StringComparison.OrdinalIgnoreCase))
@@ -245,14 +248,14 @@ public sealed class Client {
             if(m.format==1) f.path="gamedata/"+f.path;
             Target(f.path);
             if(!seen.Add(f.path) || !Regex.IsMatch(f.sha256??"",@"\A[0-9a-f]{64}\z")
-                || f.size<0 || f.size>(BaseFiles.ContainsKey(f.path)?600000000:64000000)) throw new InvalidDataException(f.path);
+                || f.size<0 || f.size>(BaseFiles.ContainsKey(f.path)?600000000:f.path=="bin/webui/libcef.dll"?320000000:64000000)) throw new InvalidDataException(f.path);
             if(m.resourceFeed==1 && f.pack=="resources") {
                 if(runtime || !Database(f.path) || f.source!=f.path || f.size<=0) throw new InvalidDataException(f.path);
                 continue;
             }
             if(m.resourceFeed==1 && !f.path.StartsWith("bin/")) throw new InvalidDataException(f.path);
             if(m.format==2 && (m.packs==null || !Regex.IsMatch(f.pack??"",@"\A(runtime|content)-\d{2}\.zip\z")
-                || !m.packs.ContainsKey(f.pack) || m.packs[f.pack]<1 || m.packs[f.pack]>(BaseFiles.ContainsKey(f.path)?605000000:67000000)))
+                || !m.packs.ContainsKey(f.pack) || m.packs[f.pack]<1 || m.packs[f.pack]>(BaseFiles.ContainsKey(f.path)?605000000:f.path=="bin/webui/libcef.dll"?330000000:67000000)))
                 throw new InvalidDataException(f.path);
             if(f.path.StartsWith("bin/")) {
                 if(m.format!=2 || f.source!=f.path || !f.pack.StartsWith("runtime-")) throw new InvalidDataException(f.path);

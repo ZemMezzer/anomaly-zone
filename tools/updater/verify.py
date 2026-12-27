@@ -1,5 +1,6 @@
 """Verify the client artifact against its manifest and the current engine build."""
 import hashlib
+from web_runtime import WEB, CEF
 import json
 from pathlib import Path
 import sys
@@ -17,11 +18,14 @@ def check(folder, commit, engine, steam=False):
     names = set()
     for item in manifest["files"]:
         path = item["path"]
-        if path.casefold() in names or not re.fullmatch(
+        if path.casefold() in names or path not in WEB and not re.fullmatch(
                 r"bin/(?:NomadsDX11AVX\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|licenses/[A-Za-z0-9_. #+-]+\.txt)", path):
             raise ValueError(f"Invalid or duplicate target {path}")
         names.add(path.casefold())
         entries[path] = item
+    for path, src in WEB.items():
+        if path not in entries or entries[path]["sha256"] != hashlib.sha256(src.read_bytes()).hexdigest():
+            raise ValueError(f"Missing or incorrect WebUI file: {path}")
     exe = "bin/NomadsDX11AVX.exe"
     if entries[exe]["sha256"] != hashlib.sha256(engine.read_bytes()).hexdigest():
         raise ValueError("Packaged engine differs from build output")
@@ -38,6 +42,7 @@ def check(folder, commit, engine, steam=False):
     for path in entries:
         if path.lower().endswith((".lib", ".pdb", ".zip")) or (path.lower().endswith(".h") and not path.startswith("gamedata/shaders/")):
             raise ValueError(f"Unexpected build input {path}")
+    entries_cef_pack = entries[CEF]["pack"]
     packs = manifest["packs"]
     if set(packs) != {p.name for p in folder.glob("*.zip")}:
         raise ValueError("Archive list mismatch")
@@ -45,7 +50,7 @@ def check(folder, commit, engine, steam=False):
         archive = folder / name
         if not re.fullmatch(r"runtime-[0-9]{2}\.zip", name):
             raise ValueError(name)
-        limit = 67000000
+        limit = 330_000_000 if name == entries_cef_pack else 67_000_000
         if archive.stat().st_size != size or not 0 < size <= limit:
             raise ValueError(f"Invalid archive size for {name}")
         with ZipFile(archive) as package:

@@ -132,6 +132,22 @@ class Tests {
         Reject(()=>c.Check());
         exe.path=exe.source="bin/NomadsDX11AVX.exe";
         Assert(c.Check().changes.Length==1);
+        var browser=Item("browser","dll");
+        browser.path=browser.source="bin/webui/libcef.dll";
+        browser.size=275873792;
+        browser.pack="runtime-02.zip";
+        m.packs[browser.pack]=120000000;
+        m.files=new[]{exe,dll,core,steam,browser};
+        Assert(c.Check().changes.Length==2);
+        browser.path=browser.source="bin/webui/NomadsWeb.dll";
+        Reject(()=>c.Check());
+        browser.size=3;
+        m.packs[browser.pack]=500;
+        Assert(c.Check().changes.Length==2);
+        browser.path=browser.source="bin/webui/NomadsWeb.exe";
+        Reject(()=>c.Check());
+        m.packs.Remove(browser.pack);
+        m.files=new[]{exe,dll,core,steam};
         var scripts=Item("scripts","test");
         scripts.path=scripts.source="db/configs/zone_scripts.db0";
         var cfg=Item("cfg","test");
@@ -192,6 +208,26 @@ class Tests {
         Assert(first.changes.Length==68 && first.bundles.Count==0);
         channel.Apply(first);
         Assert(channel.Check().changes.Length==0);
+        // Exercise real runtime archives against a temporary installation and mock DB feed.
+        string artifacts=Environment.GetEnvironmentVariable("AZ_TEST_CLIENT");
+        if(!String.IsNullOrEmpty(artifacts)) {
+            string temp=Path.Combine(root,"runtime");
+            Directory.CreateDirectory(temp);
+            var staged=new Client(temp,true);
+            staged.Resource=channel.Resource;
+            staged.Fetch=(url,max)=>{
+                if(url==ResourceFeed.Latest) return channel.Fetch(url,max);
+                return File.ReadAllBytes(Path.Combine(artifacts,Path.GetFileName(url)));
+            };
+            staged.Apply(staged.Check());
+            Assert(staged.Check().changes.Length==0);
+            Assert(File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.dll")));
+            Assert(File.Exists(Path.Combine(temp,"bin/webui/libcef.dll")));
+            Assert(!File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.exe")));
+            staged.Undo();
+            Assert(!File.Exists(Path.Combine(temp,"bin/webui/libcef.dll")));
+            Console.WriteLine("Runtime install and rollback passed");
+        }
         // Upgrade an existing combined client without reinstalling any matching DB.
         var combined=codec.Deserialize<Manifest>(first.json);
         combined.resourceFeed=0;

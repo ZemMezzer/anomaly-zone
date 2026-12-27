@@ -139,7 +139,7 @@ static void mapSpot(Channel* c,lua_State* L)
 void tick()
 {
     Channel* c=connection();
-    if (!strstr(Core.Params,"-nomads_webui")) return;
+    if (strstr(Core.Params,"-native_pda")) return;
     lua_State* L=ai().script_engine().lua();
     if (!L) return;
     lua_pushliteral(L,"zoneos_surface");
@@ -276,7 +276,7 @@ static Frect bounds(CUIPdaWnd* pda)
 static bool prepare()
 {
     active=false;
-    if (!strstr(Core.Params,"-nomads_webui")) return false;
+    if (strstr(Core.Params,"-native_pda")) return false;
     const bool frame=render();
     Channel* c=connection();
     active=frame && c && c->shellReady && surface!=0;

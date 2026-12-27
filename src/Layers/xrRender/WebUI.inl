@@ -1,4 +1,4 @@
-// Included by dxUIRender.cpp. The optional helper owns Chromium, not the game.
+// Included by dxUIRender.cpp. The optional browser process owns Chromium, not the game.
 #include "../../WebUI/Channel.h"
 namespace webui {
 static Channel* channel;
@@ -35,9 +35,6 @@ static bool start()
     wchar_t path[MAX_PATH], name[96], cmd[2 * MAX_PATH];
     const DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
     if (!n || n >= MAX_PATH || !wcsrchr(path, L'\\')) return false;
-    wcsrchr(path, L'\\')[1] = 0;
-    if (wcslen(path) + 32 >= MAX_PATH) return false;
-    wcscat_s(path, L"webui\\NomadsWeb.exe");
     swprintf_s(name, L"Local\\NomadsUI_%lu_%llu", GetCurrentProcessId(), GetTickCount64());
     mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, sizeof(Channel), name);
     if (!mapping || GetLastError() == ERROR_ALREADY_EXISTS) return false;
@@ -78,18 +75,18 @@ static bool start()
         readAtlas("ui\\zonehunt.dds",channel->hunt);
     }
     started=GetTickCount64();
-    swprintf_s(cmd, L"\"%s\" %s %lu", path, name, GetCurrentProcessId());
+    swprintf_s(cmd, L"\"%s\" --zoneos-host %s %lu", path, name, GetCurrentProcessId());
     STARTUPINFOW si = {};
     si.cb = sizeof(si);
     PROCESS_INFORMATION pi = {};
     if (!CreateProcessW(path, cmd, nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi))
     {
-        Msg("! WebUI: cannot launch helper (%lu)", GetLastError());
+        Msg("! WebUI: cannot launch browser process (%lu)", GetLastError());
         return false;
     }
     CloseHandle(pi.hThread);
     process = pi.hProcess;
-    Msg("* WebUI: helper pid %lu", pi.dwProcessId);
+    Msg("* WebUI: browser process pid %lu", pi.dwProcessId);
     return true;
 }
 #endif

@@ -100,6 +100,9 @@ jobs:
           if (!$sdk) { throw 'Windows SDK not found' }
           ./tools/updater/SteamBuild.ps1 -GnsHeaders _build/gns/include/steam -WindowsSdk $sdk.Name
 
+      - name: Build ZoneOS runtime (also on engine cache hits)
+        run: ./tools/updater/BuildWebUI.ps1
+
       - name: Package and verify the client
         run: |
           $dest = '_build/artifacts'
@@ -111,6 +114,9 @@ jobs:
           Copy-Item _build/updater/Nomads.Update.exe $dest
           python tools/updater/verify.py $dest $env:GITHUB_SHA $engine --steam
           if ($LASTEXITCODE) { throw 'Package verification failed' }
+          $env:AZ_TEST_CLIENT = (Resolve-Path $dest).Path
+          & ./_build/updater/Tests.exe
+          if ($LASTEXITCODE) { throw 'Runtime install test failed' }
           Get-ChildItem $dest -File | Get-FileHash | ForEach-Object {
             "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)"
           } | Set-Content "$dest/SHA256SUMS" -Encoding ascii

@@ -83,19 +83,19 @@ private:
     IMPLEMENT_REFCOUNTING(Surface);
 };
 
-int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR args,int) {
+extern "C" __declspec(dllexport) int WINAPI RunZoneOS(HINSTANCE instance, const wchar_t* dir, const wchar_t* name, DWORD pid) {
     CefMainArgs mainArgs(instance);
     int result=CefExecuteProcess(mainArgs,new Renderer(),nullptr);
     if (result>=0) return result;
-    wchar_t name[96];
-    unsigned long pid;
-    if (swscanf_s(args,L"%95s %lu",name,96u,&pid)!=2) return 2;
+    if (!name || !pid) return 2;
     HANDLE parent=OpenProcess(SYNCHRONIZE,FALSE,pid);
     HANDLE mapping=OpenFileMappingW(FILE_MAP_ALL_ACCESS,FALSE,name);
     if (!parent || !mapping) return 3;
     auto data=(Channel*)MapViewOfFile(mapping,FILE_MAP_ALL_ACCESS,0,0,sizeof(Channel));
     if (!data) return 4;
     CefSettings settings;
+    CefString(&settings.resources_dir_path)=dir;
+    CefString(&settings.locales_dir_path)=std::wstring(dir)+L"\\locales";
     // Isolated prototype. Only the compiled, CSP-restricted page is supported.
     settings.no_sandbox=true;
     settings.windowless_rendering_enabled=true;

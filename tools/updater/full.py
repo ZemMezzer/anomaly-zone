@@ -1,5 +1,7 @@
 """Build the DX11 AVX channel from this fork's Git tree and staged runtime."""
 import hashlib
+from itertools import chain
+from web_runtime import runtime_files
 import json
 from pathlib import Path
 import zipfile
@@ -48,7 +50,7 @@ def main(number, engine, gns, output, steam=False):
         raise ValueError("Expected the fork's trait binding")
     for p in ["License.txt","NOTICE.txt"]+git("ls-tree","-r","--name-only",commit,"3rd party/licenses").decode().splitlines():
         runtime["licenses/"+Path(p).name]=git("show",commit+":"+p)
-    packs("runtime",(("bin/"+k,"bin/"+k,v) for k,v in runtime.items()))
+    packs("runtime", chain((("bin/"+k,"bin/"+k,v) for k,v in runtime.items()), runtime_files()))
     sizes={p.name:p.stat().st_size for p in sorted(dest.glob("*.zip"))}
     payload=dict(format=2,version=number,commit=commit,packs=sizes,files=entries)
     payload["dbLayout"]=2
