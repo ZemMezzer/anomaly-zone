@@ -192,8 +192,8 @@ sealed class Launcher : Form {
 
     static IOException LaunchError() {
         int code=Marshal.GetLastWin32Error();
-        return new IOException("Не удалось запустить игру с обычными правами ("+code+
-            "). Закройте Steam и запустите его и игру без прав администратора.");
+        return new IOException("Could not start the game with standard user privileges (Windows error "+code+
+            "). Exit Steam, then restart Steam and the game without administrator privileges.");
     }
     internal static bool HasFullToken() {
         using(var user=System.Security.Principal.WindowsIdentity.GetCurrent()) return HasFullToken(user.Token);
@@ -213,7 +213,7 @@ sealed class Launcher : Form {
         readonly Process managed;
         readonly Microsoft.Win32.SafeHandles.SafeProcessHandle handle;
         internal GameProcess(Process process) {
-            if(process==null) throw new IOException("Не удалось запустить игру.");
+            if(process==null) throw new IOException("Could not start the game.");
             managed=process;
         }
         internal GameProcess(IntPtr process) {
@@ -254,7 +254,7 @@ sealed class Launcher : Form {
         var hwnd=GetShellWindow();
         uint pid;
         if(hwnd==IntPtr.Zero || GetWindowThreadProcessId(hwnd,out pid)==0)
-            throw new IOException("Для запуска игры откройте Проводник Windows.");
+            throw new IOException("Open Windows Explorer before starting the game.");
         IntPtr shell=OpenProcess(CreateProcessAccess|QueryLimitedInformation,false,pid);
         if(shell==IntPtr.Zero) throw LaunchError();
         IntPtr list=IntPtr.Zero,value=IntPtr.Zero,bytes=IntPtr.Zero;
@@ -266,7 +266,7 @@ sealed class Launcher : Form {
                 using(var desktop=new System.Security.Principal.WindowsIdentity(token))
                 using(var current=System.Security.Principal.WindowsIdentity.GetCurrent()) {
                     if(!current.User.Equals(desktop.User) || HasFullToken(token))
-                        throw new IOException("Запустите Steam и игру от имени текущего пользователя без прав администратора.");
+                        throw new IOException("Run Steam and the game as the current Windows user without administrator privileges.");
                 }
             } finally { CloseHandle(token); }
             InitializeProcThreadAttributeList(IntPtr.Zero,1,0,ref bytes);
@@ -298,14 +298,14 @@ sealed class Launcher : Form {
         if(child!=null) return false;
         try {
             if(Environment.GetEnvironmentVariable("SteamAppId")!="41700" || args.Length<2 || !SteamEntry.IsEntry(args[1]))
-                throw new IOException("Откройте классический «Зов Припяти» в Steam.");
+                throw new IOException("Launch S.T.A.L.K.E.R.: Call of Pripyat (classic) from your Steam library.");
             string exe=SteamEntry.EngineFile(root);
-            if(!File.Exists(exe)) throw new IOException("Файл игры не найден. Проверьте обновления.");
+            if(!File.Exists(exe)) throw new IOException("Game executable not found. Check for updates.");
             var info=new ProcessStartInfo(exe,GameArguments(args,skip.Checked)) {
                 WorkingDirectory=root,UseShellExecute=false
             };
             child=StartEngine(info);
-            if(child==null) throw new IOException("Не удалось запустить игру.");
+            if(child==null) throw new IOException("Could not start the game.");
             if(Visible) Close();
             return true;
         } catch(Exception e) {Warn(e.Message);return false;}
@@ -321,7 +321,7 @@ sealed class Launcher : Form {
         try {
             var client=new Client(root);
             if(client.Pending) {
-                status.Text="Установка прервана. Откройте проверку обновлений для восстановления.";
+                status.Text="Installation interrupted. Check for updates to resume.";
                 return;
             }
             var plan=await Task.Run(()=>client.Check());
@@ -334,7 +334,7 @@ sealed class Launcher : Form {
             if(CanAutoStart(launch && auto.Checked && main.Visible,plan,installed))
                 StartGame();
         } catch(Exception) {
-            if(!IsDisposed) status.Text="Не удалось проверить обновления. Повторите проверку вручную.";
+            if(!IsDisposed) status.Text="Could not check for updates. Try again manually.";
         } finally {
             if(!IsDisposed) update.Enabled=true;
         }

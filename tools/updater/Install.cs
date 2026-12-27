@@ -25,7 +25,7 @@ internal static class Install {
     internal static void Prepare(string stage) {
         foreach(var name in new[]{"zone_configs.db0","zone_scripts.db0"})
             if(!File.Exists(Path.Combine(stage,"db","configs",name)))
-                throw new InvalidDataException("Отсутствует обязательный архив "+name);
+                throw new InvalidDataException("Missing required archive: "+name);
         foreach(string dir in new[]{"logs","savedgames","screenshots","shaders_cache"})
             Directory.CreateDirectory(Path.Combine(stage,"appdata",dir));
     }
@@ -49,16 +49,16 @@ internal static class Install {
     }
     static void CheckSteam(string dll) {
         if(Environment.GetEnvironmentVariable("SteamAppId")!="41700")
-            throw new IOException("Начните установку через «Зов Припяти» в Steam.");
+            throw new IOException("Start installation through Call of Pripyat in Steam.");
         using(var file=File.OpenRead(dll)) {
-            if(Digest(file)!=SteamHash) throw new InvalidDataException("Неверная версия Steam API.");
+            if(Digest(file)!=SteamHash) throw new InvalidDataException("Incorrect Steam API version.");
             var mod=LoadLibraryEx(dll,IntPtr.Zero,0x900);
-            if(mod==IntPtr.Zero) throw new IOException("Не удалось загрузить Steam API.");
+            if(mod==IntPtr.Zero) throw new IOException("Could not load the Steam API.");
             try {
                 var shutdown=Bind<Shutdown>(mod,"Shutdown");
                 var error=Marshal.AllocHGlobal(1024);
                 try {
-                    if(Bind<Init>(mod,"InitFlat")(error)!=0) throw new IOException("Не удалось подключиться к Steam.");
+                    if(Bind<Init>(mod,"InitFlat")(error)!=0) throw new IOException("Could not connect to Steam.");
                 } finally {Marshal.FreeHGlobal(error);}
                 try {
                     var apps=Bind<Api>(mod,"SteamApps_v009")();
@@ -66,16 +66,16 @@ internal static class Install {
                     if(apps==IntPtr.Zero || utils==IntPtr.Zero || Bind<AppId>(mod,"ISteamUtils_GetAppID")(utils)!=41700
                        || Bind<Check>(mod,"ISteamApps_BIsSubscribedApp")(apps,41700)==0
                        || Bind<Check>(mod,"ISteamApps_BIsAppInstalled")(apps,41700)==0)
-                        throw new IOException("Установите лицензионный «Зов Припяти» через Steam.");
+                        throw new IOException("Install a licensed copy of Call of Pripyat through Steam.");
                 } finally { shutdown(); }
             } finally {FreeLibrary(mod);}
         }
     }
     internal static void VerifyLicense(Client client,Plan plan,string stage) {
         if(plan.release.dbLayout!=2 || plan.release.steamAppId!=41700 || plan.release.files.Any(f=>f.path=="bin/steam_appid.txt"))
-            throw new IOException("Для версии «Зов Припяти» пока нет совместимого релиза.");
+            throw new IOException("No compatible release is available for Call of Pripyat yet.");
         var steam=plan.release.files.Single(f=>f.path=="bin/steam_api64.dll");
-        if(steam.sha256!=SteamHash) throw new IOException("Обновите установщик Steam.");
+        if(steam.sha256!=SteamHash) throw new IOException("Update the Nomads installer for Steam.");
         client.StagePack(plan,steam.pack);
         CheckSteam(Path.Combine(stage,".anomaly-zone/cache/bin/steam_api64.dll"));
     }

@@ -7,16 +7,16 @@ using System.Windows.Forms;
 namespace Nomads {
 internal static class Setup {
     internal static void Run(string root,string[] args,Action<string> report,Action<string> version,Action<int> percent) {
-        if(!ResourceFeed.Available)throw new IOException("Для установки скачайте Nomads.Update.exe из релиза.");
+        if(!ResourceFeed.Available)throw new IOException("Download Nomads.Update.exe from the release to install the game.");
         bool standalone=args.Length==2 && args[0]=="--install";
         if(args.Length<2 || !File.Exists(args[1]) || (!standalone && Environment.GetEnvironmentVariable("SteamAppId")!="41700")
            || !File.Exists(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1])),
                 Path.GetFileName(args[1]).Equals("xrEngine.exe",StringComparison.OrdinalIgnoreCase) ? "../localization/xrussian.db":"localization/xrussian.db"))) {
-            throw new IOException("Запустите классический «Зов Припяти» через Steam с установленной русской локализацией.");
+            throw new IOException("Launch Call of Pripyat (classic) through Steam with Russian language files installed.");
         }
         foreach(string entry in Directory.GetFileSystemEntries(root))
             if(!entry.Equals(Application.ExecutablePath,StringComparison.OrdinalIgnoreCase))
-                throw new IOException("Поместите установщик в отдельную пустую папку. Найден "+Path.GetFileName(entry));
+                throw new IOException("Place the installer in an empty folder. Found "+Path.GetFileName(entry));
         string stage=Path.Combine(root,".install-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(stage);
         try {
@@ -34,7 +34,7 @@ internal static class Setup {
             }
             long required=plan.Bytes+512L*1024*1024;
             if(new DriveInfo(Path.GetPathRoot(stage)).AvailableFreeSpace<required)
-                throw new IOException("Недостаточно места для установки. Требуется "+Math.Ceiling(required/1073741824.0)+" ГБ.");
+                throw new IOException("Insufficient disk space. Required: "+Math.Ceiling(required/1073741824.0)+" GB.");
             version(plan.release.Display());
             plan.bundles.UnionWith(plan.release.packs.Keys);
             c.Status=s=>{if(s.StartsWith("Загрузка"))report(s);};

@@ -99,7 +99,7 @@ class Window : Form {
             busy=false;
             DialogResult=DialogResult.OK;
         } catch(Exception e) {
-            summary.Text="Установка прервана";
+            summary.Text="Installation interrupted";
             status.Text=e.Message;
             retryButton.Visible=true;
             MessageBox.Show(this,e.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
@@ -182,16 +182,16 @@ class Window : Form {
         try {
             if(SteamEntry.Route(Application.ExecutablePath,ref root,ref args)) {
                 if(Environment.GetEnvironmentVariable("SteamAppId")!="41700")
-                    throw new IOException("Нажмите «Играть» в Steam для классического «Зова Припяти».");
+                    throw new IOException("Click Play in Steam for Call of Pripyat (classic).");
                 Directory.CreateDirectory(root);
             } else if(args.Length==0 && SteamEntry.IsGame(root)) {
-                if(!ResourceFeed.Available) throw new IOException("Для установки нужен релизный Updater.");
+                if(!ResourceFeed.Available) throw new IOException("Installation requires the release build of Nomads Updater.");
                 SteamEntry.Configure(root);
                 return;
             }
             bool launch=args.Length>0 && args[0]=="--launch";
             if((args.Length==0 || launch) && !File.Exists(Path.Combine(root,"fsgame.ltx"))) {
-                if(!launch) throw new IOException("Поместите Nomads.Update.exe в папку классического «Зова Припяти» рядом со Stalker-COP.exe.");
+                if(!launch) throw new IOException("Place Nomads.Update.exe next to Stalker-COP.exe in the Call of Pripyat (classic) folder.");
                 using(var setup=new Window(root,true,args)) if(setup.ShowDialog()!=DialogResult.OK)return;
             }
             if(launch) {Launcher.Run(args,root);return;}

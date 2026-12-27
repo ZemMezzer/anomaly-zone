@@ -32,11 +32,11 @@ internal static class SteamEntry {
            || (File.GetAttributes(bin)&FileAttributes.ReparsePoint)!=0
            || (File.GetAttributes(target)&FileAttributes.ReparsePoint)!=0
            || !(LauncherFile(target) || Original(target)))
-            throw new IOException("Проверьте установку классического «Зова Припяти» в Steam.");
+            throw new IOException("Check the installation of Call of Pripyat (classic) in Steam.");
         string tmp=Path.Combine(bin,Guid.NewGuid().ToString("N")+".tmp");
         try {
             File.Copy(installer,tmp);
-            if(Digest(tmp)!=Digest(installer)) throw new IOException("Ошибка копирования лаунчера.");
+            if(Digest(tmp)!=Digest(installer)) throw new IOException("Could not copy the launcher.");
             File.Replace(tmp,target,null);
         } finally { File.Delete(tmp); }
     }
@@ -61,18 +61,18 @@ internal static class SteamEntry {
         bool installed=LauncherFile(exe);
         string root=GameRoot(dir);
         if(!installed && !Original(exe)) {
-            throw new IOException("Проверьте оригинальные файлы ЗП в Steam. Существующие файлы сохранены.");
+            throw new IOException("Verify the original Call of Pripyat files in Steam. Existing files have been preserved.");
         }
         Directory.CreateDirectory(root);
         if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0)
-            throw new IOException("Папка установки не должна быть ссылкой.");
+            throw new IOException("The installation directory cannot be a symbolic link or junction.");
         if(!File.Exists(Path.Combine(root,"fsgame.ltx"))) {
             using(var setup=new Window(root,true,new[]{"--install",exe}))
                 if(setup.ShowDialog()!=DialogResult.OK) return;
         }
         if(!File.Exists(EngineFile(root)) ||
            !File.Exists(Path.Combine(root,".anomaly-zone","installed.json")))
-            throw new IOException("Проверьте файлы Nomads в папке «"+root+"».");
+            throw new IOException("Check the Nomads files in "+root+".");
         if(!installed || Digest(exe)!=Digest(Application.ExecutablePath))
             Change(dir,Application.ExecutablePath);
         RemoveLegacyCopy(dir);
@@ -94,7 +94,7 @@ internal static class SteamEntry {
         if(!Path.GetFileName(exe).Equals("xrEngine.exe",StringComparison.OrdinalIgnoreCase)
             || !bin.Name.Equals("bin",StringComparison.OrdinalIgnoreCase)) return false;
         if(!IsEntry(exe))
-            throw new IOException("Проверьте файлы классического «Зова Припяти» в Steam.");
+            throw new IOException("Verify the files for Call of Pripyat (classic) in Steam.");
         root=GameRoot(bin.Parent.FullName);
         var command=new string[args.Length+2];
         command[0]="--launch";

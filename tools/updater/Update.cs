@@ -60,21 +60,21 @@ public sealed class Client {
         if (!fresh && (!File.Exists(Path.Combine(root,"fsgame.ltx")) || !Directory.Exists(Path.Combine(root,"bin"))
             || !File.Exists(Path.Combine(root,"db","configs","scripts.db0"))
             || !File.Exists(Path.Combine(root,"db","levels","level_l01_escape.db0"))))
-            throw new IOException("Выберите корневую папку Nomads. Проверьте наличие архивов db.");
+            throw new IOException("Select the Nomads root folder containing the db archives.");
         Safe(root);
     }
     static void Safe(string file) {
         try {
             if ((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)
-                throw new IOException("Символическая ссылка в пути: "+file);
+                throw new IOException("Symbolic link in path: "+file);
         } catch(FileNotFoundException) {} catch(DirectoryNotFoundException) {}
     }
     static void Validate(string relative) {
-        if (String.IsNullOrEmpty(relative) || relative.Length>235) throw new InvalidDataException("Некорректный путь.");
+        if (String.IsNullOrEmpty(relative) || relative.Length>235) throw new InvalidDataException("Invalid path.");
         foreach(string piece in relative.Split('/')) {
             if (!Regex.IsMatch(piece,@"\A[a-zA-Z0-9_.() #+-]+\z") || piece.EndsWith(".") || piece.EndsWith(" ")
                 || Regex.IsMatch(piece,@"^(CON|NUL|PRN|AUX|COM\d|LPT\d)(\.|$)",RegexOptions.IgnoreCase))
-                throw new InvalidDataException("Недопустимый путь: "+relative);
+                throw new InvalidDataException("Path not allowed: "+relative);
         }
     }
     string Resolve(string relative) {
@@ -155,11 +155,11 @@ public sealed class Client {
                     return Download(redirect.AbsoluteUri,limit);
                 } else using(var stream=res.GetResponseStream())
                 using(var buffer=new MemoryStream()) {
-                    if(res.StatusCode!=HttpStatusCode.OK || res.ContentLength>limit) throw new InvalidDataException("Ошибка загрузки из GitHub.");
+                    if(res.StatusCode!=HttpStatusCode.OK || res.ContentLength>limit) throw new InvalidDataException("GitHub download failed.");
                     byte[] block=new byte[65536];
                     int n;
                     while((n=stream.Read(block,0,block.Length))>0) {
-                        if(buffer.Length+n>limit) throw new InvalidDataException("Превышен размер файла.");
+                        if(buffer.Length+n>limit) throw new InvalidDataException("File size limit exceeded.");
                         buffer.Write(block,0,n);
                     }
                     return buffer.ToArray();
@@ -216,7 +216,7 @@ public sealed class Client {
         } catch(AggregateException errors) {
             if(errors.Flatten().InnerExceptions.All(e=>e is InvalidDataException))
                 return Download(uri.AbsoluteUri,size);
-            throw new IOException("Не удалось загрузить часть архива.",errors);
+            throw new IOException("Could not download part of the archive.",errors);
         }
     }
 
@@ -240,7 +240,7 @@ public sealed class Client {
         var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if(m==null || (m.format!=1 && m.format!=2) || !Regex.IsMatch(m.commit??"",@"\A[0-9a-f]{40}\z")
             || !Regex.IsMatch(m.version??"",@"\A\d+\.\d+\.\d+\z") || m.files==null || m.files.Length==0)
-            throw new InvalidDataException("Неизвестный формат обновления.");
+            throw new InvalidDataException("Unknown update format.");
         if(m.dbLayout!=0 && ((m.dbLayout!=1 && m.dbLayout!=2) || m.format!=2 || (m.archives!=null && m.archives.Length>0)))
             throw new InvalidDataException("Unsupported database layout");
         foreach(var f in m.files) {
@@ -275,11 +275,11 @@ public sealed class Client {
             throw new InvalidDataException("Incompatible resource channel");
         // Read legacy paths only from local install records, never from an incoming release.
         if(runtime && seen.Contains("bin/AnomalyDX11AVX.exe"))
-            throw new InvalidDataException("Для установки требуется выпуск Nomads.");
+            throw new InvalidDataException("Installation requires a Nomads release.");
         if(m.format==2 && (seen.Contains("bin/NomadsDX11AVX.exe")==seen.Contains("bin/AnomalyDX11AVX.exe") || !seen.Contains("bin/GameNetworkingSockets.dll")
             || (!(runtime && m.resourceFeed==1) && (m.dbLayout==1 ? !seen.Contains("db/addons/az_scripts.db0") || !seen.Contains("db/addons/az_configs.db0")
                   : m.dbLayout==2 ? !seen.Contains("db/configs/zone_scripts.db0") || !seen.Contains("db/configs/zone_configs.db0")
-                                : !seen.Contains("gamedata/scripts/xrr_core.script"))))) throw new InvalidDataException("Неполная сборка.");
+                                : !seen.Contains("gamedata/scripts/xrr_core.script"))))) throw new InvalidDataException("Incomplete build.");
         if(seen.Contains("bin/steam_appid.txt") && !seen.Contains("bin/steam_api64.dll"))
             throw new InvalidDataException("Incomplete Steam runtime");
         foreach(var a in m.archives??new Archive[0]) {
@@ -327,20 +327,20 @@ public sealed class Client {
         plan.release=Parse(plan.json);
     }
     public Plan Check() {
-        if(Pending) throw new IOException("Сначала восстановите прерванное обновление.");
+        if(Pending) throw new IOException("Recover the interrupted update first.");
         Status("Получение списка файлов…");
         var p=new Plan();
         p.previous=Read(Local("installed.json"));
         p.json=Encoding.UTF8.GetString(Fetch(Latest,4194304));
         p.release=Parse(p.json,true);
-        if(p.release.format!=2) throw new InvalidDataException("Нужен полный канал клиента.");
+        if(p.release.format!=2) throw new InvalidDataException("A full client release is required.");
         var old=p.previous==null?null:Parse(p.previous);
         if(old!=null && new Version(old.version)>new Version(p.release.version))
-            throw new IOException("Установленная версия новее опубликованной.");
+            throw new IOException("The installed version is newer than the published release.");
         if(p.release.dbLayout==1 || (old!=null && old.dbLayout>p.release.dbLayout))
-            throw new IOException("Для этой установки требуется выпуск с архивами db.");
+            throw new IOException("This installation requires a release with db archives.");
         if(old!=null && old.steamAppId==41700 && p.release.steamAppId!=41700)
-            throw new IOException("Для версии Steam пока нет совместимого обновления.");
+            throw new IOException("No compatible update is available for the Steam version yet.");
         if(p.release.resourceFeed==1) AddResources(p,old);
         var changes=new List<Change>();
         var paths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -359,7 +359,7 @@ public sealed class Client {
         if(old!=null) foreach(var f in old.files) {
             if(paths.Contains(f.path)) continue;
             if(BaseFiles.ContainsKey(f.path))
-                throw new InvalidDataException("В выпуске отсутствует обновлённый базовый архив "+f.path);
+                throw new InvalidDataException("The release is missing the updated base archive: "+f.path);
             string hash=Digest(Game(f.path));
             if(hash==null) continue;
             if(hash==f.sha256) changes.Add(new Change{path=f.path,before=hash});
@@ -391,13 +391,13 @@ public sealed class Client {
             try { name=process.ProcessName; } catch(InvalidOperationException) { continue; }
             if(name.StartsWith("NomadsDX",StringComparison.OrdinalIgnoreCase)
                || name.StartsWith("AnomalyDX",StringComparison.OrdinalIgnoreCase)
-               || name=="VerifiedDX11") throw new IOException("Сначала закройте игру.");
+               || name=="VerifiedDX11") throw new IOException("Close the game first.");
         }
         Directory.CreateDirectory(Resolve(State));
         return new FileStream(Local("lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
     }
     static void Expect(string path,string hash) {
-        if(Digest(path)!=hash) throw new IOException("Файл изменился: "+path);
+        if(Digest(path)!=hash) throw new IOException("File changed: "+path);
     }
     void Stage(Entry f,string commit,string dest) {
         if(Digest(dest)==f.sha256) return;
@@ -405,7 +405,7 @@ public sealed class Client {
         Save(f,Fetch(url,f.size),dest);
     }
     void Save(Entry f,byte[] data,string dest) {
-        if(data.Length!=f.size || Hash(new MemoryStream(data))!=f.sha256) throw new InvalidDataException("Ошибка SHA-256: "+f.path);
+        if(data.Length!=f.size || Hash(new MemoryStream(data))!=f.sha256) throw new InvalidDataException("SHA-256 mismatch for "+f.path);
         Directory.CreateDirectory(Path.GetDirectoryName(dest));
         string tmp=Local(Guid.NewGuid().ToString("N"));
         try { File.WriteAllBytes(tmp,data); Replace(tmp,dest); } finally { File.Delete(tmp); }
@@ -446,7 +446,7 @@ public sealed class Client {
     }
     public void Apply(Plan plan) {
         using(Lock()) {
-            if(Pending || Read(Local("installed.json"))!=plan.previous) throw new IOException("Повторите проверку.");
+            if(Pending || Read(Local("installed.json"))!=plan.previous) throw new IOException("Check for updates again.");
             string id=Guid.NewGuid().ToString("N");
             var files=plan.release.files.ToDictionary(f=>f.path);
             var journal=new Journal{format=2,changes=plan.changes,previous=plan.previous,priorLast=Read(Local("last"))};
@@ -504,7 +504,7 @@ public sealed class Client {
         }
     }
     void Restore(string id) {
-        if(!Regex.IsMatch(id??"",@"\A[0-9a-f]{32}\z")) throw new IOException("Нет копии для отката.");
+        if(!Regex.IsMatch(id??"",@"\A[0-9a-f]{32}\z")) throw new IOException("No backup is available for rollback.");
         var j=codec.Deserialize<Journal>(File.ReadAllText(Local(id+"/journal.json")));
         if(j.format==0) foreach(var c in j.changes) c.path="gamedata/"+c.path;
         if(j.previous!=null) Parse(j.previous);

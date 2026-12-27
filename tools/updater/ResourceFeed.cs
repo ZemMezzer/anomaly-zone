@@ -40,7 +40,7 @@ internal static class ResourceFeed {
     [DllImport("bcrypt.dll")] static extern int BCryptDestroyKey(IntPtr handle);
     [DllImport("bcrypt.dll")] static extern int BCryptCloseAlgorithmProvider(IntPtr alg,int flags);
     static void Validate(int result) {
-        if(result!=0) throw new InvalidDataException("Не удалось проверить зашифрованные ресурсы.");
+        if(result!=0) throw new InvalidDataException("Could not verify the encrypted resources.");
     }
     internal static byte[] Open(byte[] key,byte[] packet,BaseRule rule) {
         if(key.Length!=32 || packet.LongLength!=rule.size+28) throw new InvalidDataException(rule.path);
@@ -58,7 +58,7 @@ internal static class ResourceFeed {
             int written;
             Validate(BCryptDecrypt(handle,IntPtr.Add(ptr,28),data.Length,ref info,IntPtr.Zero,0,data,data.Length,out written,0));
             if(written!=data.Length || Install.Digest(new MemoryStream(data))!=rule.sha256)
-                throw new InvalidDataException("Ошибка SHA-256 в "+rule.path);
+                throw new InvalidDataException("SHA-256 mismatch for "+rule.path);
             return data;
         } finally {
             if(handle!=IntPtr.Zero) BCryptDestroyKey(handle);
