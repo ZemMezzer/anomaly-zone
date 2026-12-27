@@ -41,15 +41,24 @@ class Tests {
             Assert(Environment.GetEnvironmentVariable("NOMADS_LAUNCH_TEST")=="inherited");
             Assert(Environment.CurrentDirectory==AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\'));
             Assert(!Launcher.HasFullToken());
+            Environment.ExitCode=17;
             return;
         }
         Environment.SetEnvironmentVariable("NOMADS_LAUNCH_TEST","inherited");
-        using(var probe=Launcher.StartEngine(new System.Diagnostics.ProcessStartInfo(
+        var probeInfo=new System.Diagnostics.ProcessStartInfo(
             typeof(Tests).Assembly.Location,"--launch-probe \"saved game\"") {
-            WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory,UseShellExecute=false,CreateNoWindow=true
-        })) {
-            Assert(probe.WaitForExit(15000) && probe.ExitCode==0);
+              WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory,UseShellExecute=false,CreateNoWindow=true
+        };
+        using(var probe=Launcher.StartEngine(probeInfo)) {
+            Assert(probe.WaitForExit(15000) && probe.ExitCode==17);
             Console.WriteLine("Launcher child process passed");
+        }
+        // CI may have no desktop. Exercise this path explicitly on interactive machines.
+        if(Environment.GetEnvironmentVariable("NOMADS_TEST_DESKTOP")=="1") {
+            using(var probe=Launcher.StartFromDesktop(probeInfo)) {
+                Assert(probe.WaitForExit(15000) && probe.ExitCode==17);
+                Console.WriteLine("Desktop launch passed");
+            }
         }
         Assert(Launcher.GameArguments(new[]{"--launch","engine"},false)=="");
         Assert(Launcher.GameArguments(new[]{"--launch","engine","-dbg"},false)=="-dbg");
