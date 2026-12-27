@@ -2,7 +2,7 @@
 from pathlib import Path
 
 ROOT = Path("_build/zoneos/Release")
-FILES = """NomadsWeb.dll libcef.dll chrome_elf.dll d3dcompiler_47.dll dxcompiler.dll dxil.dll
+FILES = """NomadsWeb.exe libcef.dll chrome_elf.dll d3dcompiler_47.dll dxcompiler.dll dxil.dll
 libEGL.dll libGLESv2.dll vk_swiftshader.dll vk_swiftshader_icd.json vulkan-1.dll
 v8_context_snapshot.bin chrome_100_percent.pak chrome_200_percent.pak icudtl.dat
 resources.pak LICENSE.txt""".split()

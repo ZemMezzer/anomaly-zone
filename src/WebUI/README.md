@@ -1,9 +1,11 @@
 # Nomads WebUI
 
 The DX11 PDA can display a trusted, local HTML page with CSS and JavaScript.
-The engine starts its own executable in browser and Chromium subprocess modes.
-Only these processes load bin/webui/NomadsWeb.dll. Use -native_pda for fallback.
-The normal PDA is drawn until a frame arrives and if the helper is unavailable.
+The game launches bin/webui/NomadsWeb.exe once for ZoneOS. CEF children
+use the helper executable too. The helper has no Steam entry point. App windows
+are DOM elements on one page. A local mapping carries input, RPC and pixels.
+The helper monitors the parent process. The game retries once after helper exit,
+renderer termination or a 15 second first-frame timeout, then uses the native PDA.
 
 ## Build on Windows x64
 
@@ -23,13 +25,13 @@ Build src/engine.sln with DX11-AVX x64. For packaging use tools/updater/BuildWeb
 (optionally -Archive with the pinned tar.xz). It stages _build/zoneos/Release.
 Ship only files listed in tools/updater/web_runtime.py under bin/webui.
 Existing installations need the updated installer once to accept WebUI files.
-Rebuild the DLL after changing demo.html. No CEF files are required in gamedata.
+Rebuild the helper after changing demo.html. No CEF files are required in gamedata.
 
 ## Resource and bridge contract
 
 Pack configs/webui/index.html and scripts/nomads_webui.script from the shared overlay
 and scripts/zone_desktop.script and scripts/zos.script from the client overlay.
-Deploy the engine and helper together. Both must agree on Channel.h.
+Deploy the engine and WebUI EXE together. Both must agree on Channel.h.
 The page is one UTF-8 bundle under 1 MiB. The game supplies allowlisted DDS assets,
 current-level terrain, map locations and news. Lua validates requests for app data
 and actions. The original registry, settings and game saves remain authoritative.
@@ -40,22 +42,23 @@ The native PDA remains available during startup and as a fallback.
 
 ## QA
 
-Launch without extra arguments. Check the VFS page and DX11 shared texture in the log.
+Launch without extra arguments. Check the helper PID, first HTML frame and desktop readiness in the log.
 Test both g_3d_pda modes. Open several windows, move and resize one, minimize another,
 pan the map, close the PDA and reopen. Check stacking, geometry, minimized windows
 and map centering. Check pinning, mail notifications and installing an app.
 
 * -zoneos_smoke simulates pointer input through CUIPdaWnd.
-* -webui_cpu forces BGRA shared-memory transport for comparison.
+Check the process tree through startup, window changes and exit. Only the helper may launch Chromium children. No second game should start.
 * -webui_bench logs game PDA draws and page updates every two seconds.
 
 ## Limits
 
 Chromium sandboxing is **off**. Use only reviewed game bundles. Do not expose
 arbitrary websites, external navigation, user-generated code or privileged bindings.
-CEF runs windowless at up to 30 fps at 1120 x 716. OnAcceleratedPaint copies the
-temporary CEF surface to a DX11 keyed-mutex texture. The game uses a non-blocking
-copy to its local texture. On initialization failure the game retries with CPU
-transport. This is GPU-to-GPU copying, not zero-copy.
-No native select popups or video compatibility testing yet.
-CEF profiles and logs use %TEMP%/NomadsWebUI-<game PID>.
+CEF runs windowless at up to 30 fps at 1120 x 716. OnPaint writes BGRA frames to the mapping for DX11 upload.
+Check %TEMP%/NomadsWebUI-<game PID>.startup.log for initialization milestones
+and the adjacent .log for Chromium diagnostics. Profiles include the start tick.
+Update the Steam launcher before deploying this runtime. Older updaters only
+accept the DLL. Test upgrade and rollback by setting AZ_TEST_PREVIOUS_CLIENT
+to the old DLL package directory and AZ_TEST_CLIENT to the new EXE package
+directory when running tools/updater/Build.ps1 -Test.

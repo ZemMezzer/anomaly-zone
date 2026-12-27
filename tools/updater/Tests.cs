@@ -145,6 +145,8 @@ class Tests {
         m.packs[browser.pack]=500;
         Assert(c.Check().changes.Length==2);
         browser.path=browser.source="bin/webui/NomadsWeb.exe";
+        Assert(c.Check().changes.Length==2);
+        browser.path=browser.source="bin/webui/Other.exe";
         Reject(()=>c.Check());
         m.packs.Remove(browser.pack);
         m.files=new[]{exe,dll,core,steam};
@@ -219,13 +221,25 @@ class Tests {
                 if(url==ResourceFeed.Latest) return channel.Fetch(url,max);
                 return File.ReadAllBytes(Path.Combine(artifacts,Path.GetFileName(url)));
             };
+            string previousRuntime=Environment.GetEnvironmentVariable("AZ_TEST_PREVIOUS_CLIENT");
+            if(!String.IsNullOrEmpty(previousRuntime)) {
+                string currentRuntime=artifacts;
+                artifacts=previousRuntime;
+                staged.Apply(staged.Check());
+                Assert(File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.dll")));
+                artifacts=currentRuntime;
+            }
             staged.Apply(staged.Check());
             Assert(staged.Check().changes.Length==0);
-            Assert(File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.dll")));
+            Assert(!File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.dll")));
             Assert(File.Exists(Path.Combine(temp,"bin/webui/libcef.dll")));
-            Assert(!File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.exe")));
+            Assert(File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.exe")));
             staged.Undo();
-            Assert(!File.Exists(Path.Combine(temp,"bin/webui/libcef.dll")));
+            Assert(!File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.exe")));
+            bool upgraded=!String.IsNullOrEmpty(previousRuntime);
+            Assert(File.Exists(Path.Combine(temp,"bin/webui/libcef.dll"))==upgraded);
+            Assert(File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.dll"))==upgraded);
+            if(upgraded) Console.WriteLine("Legacy DLL migration and rollback passed");
             Console.WriteLine("Runtime install and rollback passed");
         }
         // Upgrade an existing combined client without reinstalling any matching DB.

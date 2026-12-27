@@ -4,6 +4,14 @@
 class Renderer final : public CefApp, public CefRenderProcessHandler {
     CefRefPtr<CefMessageRouterRendererSide> router;
 public:
+
+    void OnBeforeCommandLineProcessing(const CefString&, CefRefPtr<CefCommandLine> options) override {
+        // Keep the offscreen surface independent of the game's DX11 device.
+        options->AppendSwitch("disable-gpu");
+        options->AppendSwitch("disable-breakpad");
+        options->AppendSwitch("disable-crash-reporter");
+        options->AppendSwitch("disable-background-networking");
+    }
     CefRefPtr<CefRenderProcessHandler> GetRenderProcessHandler() override { return this; }
     void OnWebKitInitialized() override {
         router=CefMessageRouterRendererSide::Create(CefMessageRouterConfig());

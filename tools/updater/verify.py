@@ -23,6 +23,10 @@ def check(folder, commit, engine, steam=False):
             raise ValueError(f"Invalid or duplicate target {path}")
         names.add(path.casefold())
         entries[path] = item
+    if "webui\\NomadsWeb.exe".encode("utf-16-le") not in engine.read_bytes():
+        raise ValueError("Engine lacks the dedicated WebUI helper path")
+    if b"steam_api64.dll" in WEB["bin/webui/NomadsWeb.exe"].read_bytes().lower():
+        raise ValueError("WebUI must not depend on Steam")
     for path, src in WEB.items():
         if path not in entries or entries[path]["sha256"] != hashlib.sha256(src.read_bytes()).hexdigest():
             raise ValueError(f"Missing or incorrect WebUI file: {path}")

@@ -95,7 +95,7 @@ public sealed class Client {
         return Regex.IsMatch(p,@"\Adb/addons/az_[a-z0-9_]+\.db0\z");
     }
     static bool WebRuntime(string p) {
-        return Regex.IsMatch(p,@"\Abin/webui/(?:(?:NomadsWeb|libcef|chrome_elf|d3dcompiler_47|dxcompiler|dxil|libEGL|libGLESv2|vk_swiftshader|vulkan-1)\.dll|vk_swiftshader_icd\.json|v8_context_snapshot\.bin|icudtl\.dat|LICENSE\.txt|(?:resources|chrome_100_percent|chrome_200_percent|locales/(?:en-US|ru)(?:_FEMININE|_MASCULINE|_NEUTER)?)\.pak)\z");
+        return Regex.IsMatch(p,@"\Abin/webui/(?:NomadsWeb\.exe|(?:NomadsWeb|libcef|chrome_elf|d3dcompiler_47|dxcompiler|dxil|libEGL|libGLESv2|vk_swiftshader|vulkan-1)\.dll|vk_swiftshader_icd\.json|v8_context_snapshot\.bin|icudtl\.dat|LICENSE\.txt|(?:resources|chrome_100_percent|chrome_200_percent|locales/(?:en-US|ru)(?:_FEMININE|_MASCULINE|_NEUTER)?)\.pak)\z");
     }
     static void Target(string p) {
         Validate(p);
