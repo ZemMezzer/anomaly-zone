@@ -7,6 +7,7 @@
 #include "Page.h"
 
 #include "Bridge.h"
+#include "AmberAssets.h"
 
 using namespace webui;
 class Surface final : public CefClient, public CefRenderHandler, public CefLifeSpanHandler,
@@ -83,7 +84,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int) {
     CefMainArgs mainArgs(instance);
     const int result=CefExecuteProcess(mainArgs,new Renderer(),nullptr);
     if (result>=0) return result;
-    if (__argc!=4 || wcscmp(__wargv[1],L"--zoneos-host")) return 2;
+    if (__argc!=4 || wcscmp(__wargv[1],L"--amber-host-v2")) return 2;
     DWORD pid=0;
     unsigned long long stamp=0;
     if (swscanf_s(__wargv[2],L"Local\\NomadsUI_%lu_%llu",&pid,&stamp)!=2 ||
@@ -145,8 +146,20 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int) {
     window.shared_texture_enabled=false;
     CefBrowserSettings config;
     config.windowless_frame_rate=30;
-    const bool packed=data->pageSize>0 && data->pageSize<=maxPage;
-    std::string url="data:text/html;base64,"+CefURIEncode(CefBase64Encode(packed?data->html:page,packed?data->pageSize:sizeof(page)-1),false).ToString();
+    std::string url="https://amber.invalid/index.html";
+    if (data->assetBytes) {
+        CefRefPtr<AmberAssets> assets=new AmberAssets();
+        if (!assets->open(name,data->assetBytes) ||
+            !CefRegisterSchemeHandlerFactory("https","amber.invalid",assets)) {
+            stage("assets-failed");
+            assets=nullptr;
+            CefShutdown();
+            return 7;
+        }
+        stage("assets",data->assetBytes);
+    } else {
+        url="data:text/html;base64,"+CefURIEncode(CefBase64Encode(page,sizeof(page)-1),false).ToString();
+    }
     CefRefPtr<Surface> client=new Surface(data,url);
     auto browser=CefBrowserHost::CreateBrowserSync(window,client,url,config,nullptr,nullptr);
     if (!browser) { stage("browser-failed"); CefShutdown(); return 6; }

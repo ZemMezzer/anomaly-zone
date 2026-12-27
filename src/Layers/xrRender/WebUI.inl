@@ -26,6 +26,69 @@ static void measure()
     frames=0; sample=now; lastFrame=uploaded;
 }
 
+// Snapshot the virtual directory once. Chromium never opens arbitrary game files.
+// Each entry is a little-endian byte count, NUL-terminated relative path and bytes.
+static HANDLE resources;
+static bool loadResources(const wchar_t* name)
+{
+    string_path root;
+    FS.update_path(root, "$game_config$", "webui\\");
+    auto* files = FS.file_list_open(root, FS_ListFiles);
+    if (!files) return true; // Built-in demo for the standalone benchmark.
+    struct Asset { const char* path; u32 size; };
+    xr_vector<Asset> assets;
+    unsigned long long total = 0;
+    bool index = false;
+    for (auto path : *files)
+    {
+        if (!*path || strstr(path, "..") || strpbrk(path, ":/") || *path == '\\' ||
+            strlen(root) + strlen(path) >= sizeof(string_path)) continue;
+        string_path file;
+        strconcat(sizeof(file), file, root, path);
+        int size = FS.file_length(file);
+        if (size <= 0) continue;
+        assets.push_back({path, u32(size)});
+        total += sizeof(u32) + strlen(path) + 1 + size;
+        if (!strcmp(path, "index.html")) index = true;
+    }
+    bool ok = false;
+    if (index && total <= MAXDWORD)
+    {
+        wchar_t key[128];
+        swprintf_s(key,L"%s.assets",name);
+        resources = CreateFileMappingW(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,DWORD(total),key);
+        if (resources && GetLastError() != ERROR_ALREADY_EXISTS)
+        {
+            auto* base = static_cast<char*>(MapViewOfFile(resources,FILE_MAP_WRITE,0,0,SIZE_T(total)));
+            if (base)
+            {
+                char* out = base;
+                for (const auto& asset : assets)
+                {
+                    string_path file;
+                    strconcat(sizeof(file), file, root, asset.path);
+                    IReader* reader = FS.r_open(file);
+                    if (!reader) break;
+                    if (reader->length() != asset.size) { FS.r_close(reader); break; }
+                    memcpy(out, &asset.size, sizeof(asset.size));
+                    out += sizeof(asset.size);
+                    for (const char* p=asset.path; *p; ++p) *out++ = *p=='\\' ? '/' : *p;
+                    *out++ = 0;
+                    reader->r(out, asset.size);
+                    FS.r_close(reader);
+                    out += asset.size;
+                }
+                ok = SIZE_T(out-base) == total;
+                UnmapViewOfFile(base);
+            }
+        }
+    }
+    FS.file_list_close(files);
+    if (ok) channel->assetBytes = DWORD(total);
+    Msg("* AmberUI: %u files, %lu bytes", unsigned(assets.size()), channel->assetBytes);
+    return ok;
+}
+
 static bool start()
 {
     attempted = true;
@@ -43,22 +106,7 @@ static bool start()
     channel=static_cast<Channel*>(MapViewOfFile(mapping,FILE_MAP_ALL_ACCESS,0,0,sizeof(Channel)));
     if (!channel) return false;
     channel->benchmark = strstr(Core.Params,"-webui_bench") != nullptr;
-    string_path file;
-    FS.update_path(file,"$game_config$","webui\\index.html");
-    if (FS.exist(file))
-    {
-        IReader* reader = FS.r_open(file);
-        if (reader)
-        {
-            if (reader->length() && reader->length() <= maxPage)
-            {
-                channel->pageSize = (LONG)reader->length();
-                reader->r(channel->html,channel->pageSize);
-                Msg("* WebUI: VFS page %ld bytes",channel->pageSize);
-            }
-            FS.r_close(reader);
-        }
-    }
+    if (!loadResources(name)) return false;
     auto readAtlas=[](const char* name, auto& bytes)
     {
         string_path path;
@@ -69,14 +117,14 @@ static bool start()
         if (source->length()==sizeof(bytes)) source->r(bytes,sizeof(bytes));
         FS.r_close(source);
     };
-    if (channel->pageSize)
+    if (channel->assetBytes)
     {
         readAtlas("ui\\zone_desktop.dds",channel->desktop);
         readAtlas("ui\\zos_web.dds",channel->browserIcon);
         readAtlas("ui\\zonehunt.dds",channel->hunt);
     }
     started=GetTickCount64();
-    swprintf_s(cmd,L"\"%s\" --zoneos-host %s %lu",path,name,GetCurrentProcessId());
+    swprintf_s(cmd,L"\"%s\" --amber-host-v2 %s %lu",path,name,GetCurrentProcessId());
     STARTUPINFOW si={};
     si.cb=sizeof(si);
     PROCESS_INFORMATION pi={};
@@ -162,6 +210,7 @@ static void shutdown()
     uploaded = 0;
 #endif
     if (channel) { InterlockedExchange(&channel->stop,1); UnmapViewOfFile(channel); channel=nullptr; }
+    if (resources) { CloseHandle(resources); resources=nullptr; }
     if (mapping) { CloseHandle(mapping); mapping=nullptr; }
     if (process) { CloseHandle(process); process=nullptr; }
     attempted=false;

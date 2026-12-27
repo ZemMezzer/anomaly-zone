@@ -29,10 +29,28 @@ Rebuild the helper after changing demo.html. No CEF files are required in gameda
 
 ## Resource and bridge contract
 
-Pack configs/webui/index.html and scripts/nomads_webui.script from the shared overlay
+Pack the entire configs/webui/ directory and scripts/nomads_webui.script from the shared overlay
 and scripts/zone_desktop.script and scripts/zos.script from the client overlay.
 Deploy the engine and WebUI EXE together. Both must agree on Channel.h.
-The page is one UTF-8 bundle under 1 MiB. The game supplies allowlisted DDS assets,
+AmberUI v2 snapshots nonempty files below configs/webui/ through the game VFS
+at startup. A separate named mapping holds the exact byte count of that snapshot.
+The desktop loads at https://amber.invalid/index.html through a local CEF handler.
+Only exact GET paths in that snapshot are served. Missing resources return 404.
+Use lowercase ASCII filenames, relative resource links and no query strings.
+Supported types are HTML, JS/MJS, CSS, JSON, WebP, SVG, JPEG, PNG and WOFF2.
+Keep scripts external and respect the document's same-origin content policy.
+
+Place an app under apps/<id>/ in the resources repository. See apps/snake/ for
+the module contract. Register the id in desktop.js, provide index.html, app.css
+and app.js, and export mount(root, shadow). Use root.dispose for timers and
+document listeners. A module is cached across reopens, so keep game state inside
+mount. Shared layouts live in apps/lists, apps/games and apps/tools.
+The VFS snapshot loads once per helper start. Chromium requests app modules
+on demand. Restart the game after updating the archives.
+
+Deploy both executables before distributing the split resource tree. The v2
+host switch prevents mixed channel layouts from being interpreted as valid.
+The game supplies allowlisted DDS assets,
 current-level terrain, map locations and news. Lua validates requests for app data
 and actions. The original registry, settings and game saves remain authoritative.
 

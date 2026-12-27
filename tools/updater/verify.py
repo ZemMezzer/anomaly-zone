@@ -25,6 +25,9 @@ def check(folder, commit, engine, steam=False):
         entries[path] = item
     if "webui\\NomadsWeb.exe".encode("utf-16-le") not in engine.read_bytes():
         raise ValueError("Engine lacks the dedicated WebUI helper path")
+    protocol = "--amber-host-v2".encode("utf-16-le")
+    if protocol not in engine.read_bytes() or protocol not in WEB["bin/webui/NomadsWeb.exe"].read_bytes():
+        raise ValueError("AmberUI requires matching v2 engine and helper binaries")
     if b"steam_api64.dll" in WEB["bin/webui/NomadsWeb.exe"].read_bytes().lower():
         raise ValueError("WebUI must not depend on Steam")
     for path, src in WEB.items():
