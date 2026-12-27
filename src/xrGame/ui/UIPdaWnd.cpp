@@ -332,6 +332,10 @@ void CUIPdaWnd::Show(bool status)
 
 void CUIPdaWnd::Update()
 {
+	// Cancel a latched sprint when the PDA takes keyboard focus mid-run.
+	if (IsShown() && webui::typing() && Actor())
+		Actor()->StopSprint();
+
 	inherited::Update();
 	if (m_pActiveDialog)
 		m_pActiveDialog->Update();

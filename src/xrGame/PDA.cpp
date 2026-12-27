@@ -444,10 +444,7 @@ bool CPda::Action(u16 cmd, u32 flags)
 		{
 			m_bZoomed = !m_bZoomed;
 			if (m_bZoomed)
-			{
 				pda->Enable(true);
-				Actor()->StopSprint();
-			}
 			else if (psActorFlags.test(AF_SIMPLE_PDA))
 				pda->Enable(false);
 			return true;
@@ -461,7 +458,6 @@ bool CPda::Action(u16 cmd, u32 flags)
 			{
 				pda->Enable(true);
 				if (psActorFlags.test(AF_SIMPLE_PDA)) m_bZoomed = true;
-				Actor()->StopSprint();
 				return true;
 			}
 		}
@@ -473,7 +469,6 @@ bool CPda::Action(u16 cmd, u32 flags)
 			{
 				pda->Enable(!pda->IsEnabled());
 				if (m_bZoomed && !pda->IsEnabled()) m_bZoomed = false;
-				if (pda->IsEnabled()) Actor()->StopSprint();
 				return true;
 			}
 		}
