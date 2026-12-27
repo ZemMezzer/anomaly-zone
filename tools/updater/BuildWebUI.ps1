@@ -1,5 +1,21 @@
 param([string]$Archive)
 $ErrorActionPreference='Stop'
+function Find-WebUIToolchain($Instances, $Generators) {
+    foreach ($vs in ($Instances | Sort-Object { [version]$_.installationVersion } -Descending)) {
+        $major=([version]$vs.installationVersion).Major
+        if ($major -lt 17) { continue }
+        $generator=$Generators | Where-Object { $_ -like "Visual Studio $major *" } | Select-Object -First 1
+        if ($generator) {
+            return @('-G', $generator, '-A', 'x64', "-DCMAKE_GENERATOR_INSTANCE=$($vs.installationPath)")
+        }
+    }
+    throw "No compatible Visual Studio C++ x64 installation and CMake generator. VS: $($Instances.installationVersion -join ', '); generators: $($Generators -join ', ')"
+}
+$vswhere=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+$instances=& $vswhere -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -format json -utf8 | ConvertFrom-Json
+$capabilities=& cmake -E capabilities | ConvertFrom-Json
+$toolchain=Find-WebUIToolchain $instances $capabilities.generators.name
+Write-Host "WebUI toolchain: $toolchain"
 $root=(Resolve-Path "$PSScriptRoot\..\..").Path
 $version='150.0.26+g3457369+chromium-150.0.7871.323'
 $name="cef_binary_$($version)_windows64_minimal.tar.xz"
@@ -22,7 +38,7 @@ function Invoke-WebUICMake {
     & cmake @args
     if ($LASTEXITCODE) { throw "CMake failed with $LASTEXITCODE" }
 }
-Invoke-WebUICMake -S $cef -B "$cef/build" -G 'Visual Studio 17 2022' -A x64 -DUSE_SANDBOX=OFF -DPROJECT_ARCH=x86_64 -DCEF_BUILD_TESTS=OFF
+Invoke-WebUICMake -S $cef -B "$cef/build" @toolchain -DUSE_SANDBOX=OFF -DPROJECT_ARCH=x86_64 -DCEF_BUILD_TESTS=OFF
 Invoke-WebUICMake --build "$cef/build" --target libcef_dll_wrapper --config Release --parallel 6
-Invoke-WebUICMake -S "$root/src/WebUI" -B "$base/zoneos" -G 'Visual Studio 17 2022' -A x64 "-DCEF_ROOT=$cef"
+Invoke-WebUICMake -S "$root/src/WebUI" -B "$base/zoneos" @toolchain "-DCEF_ROOT=$cef"
 Invoke-WebUICMake --build "$base/zoneos" --config Release
