@@ -156,6 +156,66 @@ sealed class Launcher : Form {
         }
         return line.ToString().TrimEnd();
     }
+    // CEF exits with 38 and relaunches itself if it inherits an elevated
+    // token. Keep the engine and the named WebUI mapping at the same normal
+    // integrity as the browser. Leave installation and patching unchanged.
+    const int TokenElevationType=18, TokenLinkedToken=19, FullToken=2;
+    [StructLayout(LayoutKind.Sequential)]
+    struct Startup {
+        public int size;
+        public IntPtr reserved,desktop,title;
+        public int x,y,width,height,cols,rows,fill,flags;
+        public short show,reservedSize;
+        public IntPtr reservedBytes,input,output,error;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Started {
+        public IntPtr process,thread;
+        public int pid,tid;
+    }
+    [DllImport("advapi32.dll",SetLastError=true)]
+    static extern bool GetTokenInformation(IntPtr token,int kind,out int value,int size,out int length);
+    [DllImport("advapi32.dll",SetLastError=true,EntryPoint="GetTokenInformation")]
+    static extern bool GetLinkedToken(IntPtr token,int kind,out IntPtr value,int size,out int length);
+    [DllImport("advapi32.dll",SetLastError=true,CharSet=CharSet.Unicode)]
+    static extern bool CreateProcessAsUserW(IntPtr token,string exe,StringBuilder command,
+        IntPtr processAttrs,IntPtr threadAttrs,bool inheritHandles,int flags,IntPtr environment,
+        string cwd,ref Startup startup,out Started started);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+
+    static IOException LaunchError() {
+        int code=Marshal.GetLastWin32Error();
+        return new IOException("Не удалось запустить игру с обычными правами ("+code+
+            "). Закройте Steam и запустите его и игру без прав администратора.");
+    }
+    internal static bool HasFullToken() {
+        using(var user=System.Security.Principal.WindowsIdentity.GetCurrent()) return HasFullToken(user.Token);
+    }
+    static bool HasFullToken(IntPtr token) {
+        int kind,length;
+        if(!GetTokenInformation(token,TokenElevationType,out kind,sizeof(int),out length)) throw LaunchError();
+        return kind==FullToken;
+    }
+    internal static Process StartEngine(ProcessStartInfo info) {
+        using(var user=System.Security.Principal.WindowsIdentity.GetCurrent()) {
+            int length;
+            if(!HasFullToken(user.Token)) return Process.Start(info);
+            IntPtr limited;
+            if(!GetLinkedToken(user.Token,TokenLinkedToken,out limited,IntPtr.Size,out length))
+                throw LaunchError();
+            try {
+                var startup=new Startup {size=Marshal.SizeOf(typeof(Startup))};
+                Started started;
+                var command=new StringBuilder(Quote(info.FileName)+" "+info.Arguments);
+                // Inherit the existing Steam environment, never synthesize an app ID.
+                if(!CreateProcessAsUserW(limited,info.FileName,command,IntPtr.Zero,IntPtr.Zero,
+                       false,info.CreateNoWindow ? 0x08000000 : 0,IntPtr.Zero,info.WorkingDirectory,ref startup,out started))
+                    throw LaunchError();
+                try { return Process.GetProcessById(started.pid); }
+                finally { CloseHandle(started.thread); CloseHandle(started.process); }
+            } finally { CloseHandle(limited); }
+        }
+    }
     bool StartGame() {
         if(child!=null) return false;
         try {
@@ -166,7 +226,7 @@ sealed class Launcher : Form {
             var info=new ProcessStartInfo(exe,GameArguments(args,skip.Checked)) {
                 WorkingDirectory=root,UseShellExecute=false
             };
-            child=Process.Start(info);
+            child=StartEngine(info);
             if(child==null) throw new IOException("Не удалось запустить игру.");
             if(Visible) Close();
             return true;

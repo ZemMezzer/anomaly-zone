@@ -100,7 +100,7 @@ jobs:
           if (!$sdk) { throw 'Windows SDK not found' }
           ./tools/updater/SteamBuild.ps1 -GnsHeaders _build/gns/include/steam -WindowsSdk $sdk.Name
 
-      - name: Build ZoneOS runtime (also on engine cache hits)
+      - name: Build AmberUI runtime
         run: ./tools/updater/BuildWebUI.ps1
 
       - name: Package and verify the client

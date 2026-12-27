@@ -35,7 +35,22 @@ class Tests {
             return stream.ToArray();
         }
     }
-    static void Main() {
+    static void Main(string[] args) {
+        if(args.Length>0 && args[0]=="--launch-probe") {
+            Assert(args.Length==2 && args[1]=="saved game");
+            Assert(Environment.GetEnvironmentVariable("NOMADS_LAUNCH_TEST")=="inherited");
+            Assert(Environment.CurrentDirectory==AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\'));
+            Assert(!Launcher.HasFullToken());
+            return;
+        }
+        Environment.SetEnvironmentVariable("NOMADS_LAUNCH_TEST","inherited");
+        using(var probe=Launcher.StartEngine(new System.Diagnostics.ProcessStartInfo(
+            typeof(Tests).Assembly.Location,"--launch-probe \"saved game\"") {
+            WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory,UseShellExecute=false,CreateNoWindow=true
+        })) {
+            Assert(probe.WaitForExit(15000) && probe.ExitCode==0);
+            Console.WriteLine("Launcher child process passed");
+        }
         Assert(Launcher.GameArguments(new[]{"--launch","engine"},false)=="");
         Assert(Launcher.GameArguments(new[]{"--launch","engine","-dbg"},false)=="-dbg");
         Assert(Launcher.GameArguments(new[]{"--launch","engine","-debug","-load","saved game"},false)=="-dbg -load \"saved game\"");
