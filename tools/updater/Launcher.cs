@@ -19,7 +19,7 @@ sealed class Launcher : Form {
     readonly Panel main, settings;
     readonly Label status;
     readonly Button update;
-    GameProcess child;
+    Process child;
 
     public Launcher(string[] command,string directory) {
         root=directory;
@@ -156,142 +156,25 @@ sealed class Launcher : Form {
         }
         return line.ToString().TrimEnd();
     }
-    // CEF exits with 38 and relaunches itself if it inherits an elevated
-    // token. Keep the engine and the named WebUI mapping at the same normal
-    // integrity as the browser. Leave installation and patching unchanged.
-    const int TokenElevationType=18, FullToken=2;
-    [StructLayout(LayoutKind.Sequential)]
-    struct Startup {
-        public int size;
-        public IntPtr reserved,desktop,title;
-        public int x,y,width,height,cols,rows,fill,flags;
-        public short show,reservedSize;
-        public IntPtr reservedBytes,input,output,error,attributes;
-    }
-    [StructLayout(LayoutKind.Sequential)]
-    struct Started {
-        public IntPtr process,thread;
-        public int pid,tid;
-    }
     [DllImport("advapi32.dll",SetLastError=true)]
     static extern bool GetTokenInformation(IntPtr token,int kind,out int value,int size,out int length);
-    [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
-    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint pid);
-    [DllImport("kernel32.dll",SetLastError=true)] static extern IntPtr OpenProcess(int access,bool inherit,uint pid);
-    [DllImport("advapi32.dll",SetLastError=true)] static extern bool OpenProcessToken(IntPtr process,int access,out IntPtr token);
-    [DllImport("kernel32.dll",SetLastError=true)]
-    static extern bool InitializeProcThreadAttributeList(IntPtr list,int count,int flags,ref IntPtr size);
-    [DllImport("kernel32.dll",SetLastError=true)]
-    static extern bool UpdateProcThreadAttribute(IntPtr list,int flags,IntPtr key,IntPtr value,IntPtr size,IntPtr prev,IntPtr length);
-    [DllImport("kernel32.dll")] static extern void DeleteProcThreadAttributeList(IntPtr list);
-    [DllImport("kernel32.dll",SetLastError=true,CharSet=CharSet.Unicode,ExactSpelling=true)]
-    static extern bool CreateProcessW(string exe,StringBuilder command,
-        IntPtr processAttrs,IntPtr threadAttrs,bool inheritHandles,int flags,IntPtr environment,
-        string cwd,ref Startup startup,out Started started);
-    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
-
-    static IOException LaunchError() {
-        int code=Marshal.GetLastWin32Error();
-        return new IOException("Could not start the game with standard user privileges (Windows error "+code+
-            "). Exit Steam, then restart Steam and the game without administrator privileges.");
-    }
     internal static bool HasFullToken() {
-        using(var user=System.Security.Principal.WindowsIdentity.GetCurrent()) return HasFullToken(user.Token);
-    }
-    static bool HasFullToken(IntPtr token) {
-        int kind,length;
-        if(!GetTokenInformation(token,TokenElevationType,out kind,sizeof(int),out length)) throw LaunchError();
-        return kind==FullToken;
-    }
-    // Retain the actual creation handle, even if the game exits before
-    // the launcher gets to wait for it. A reopened PID can already be gone.
-    internal sealed class GameProcess : IDisposable {
-        [DllImport("kernel32.dll",SetLastError=true)]
-        static extern uint WaitForSingleObject(Microsoft.Win32.SafeHandles.SafeProcessHandle handle,int timeout);
-        [DllImport("kernel32.dll",SetLastError=true)]
-        static extern bool GetExitCodeProcess(Microsoft.Win32.SafeHandles.SafeProcessHandle handle,out int code);
-        readonly Process managed;
-        readonly Microsoft.Win32.SafeHandles.SafeProcessHandle handle;
-        internal GameProcess(Process process) {
-            if(process==null) throw new IOException("Could not start the game.");
-            managed=process;
-        }
-        internal GameProcess(IntPtr process) {
-            handle=new Microsoft.Win32.SafeHandles.SafeProcessHandle(process,true);
-        }
-        internal bool WaitForExit(int timeout=-1) {
-            if(managed!=null) return managed.WaitForExit(timeout);
-            uint result=WaitForSingleObject(handle,timeout);
-            if(result==258) return false;
-            if(result!=0) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
-            return true;
-        }
-        internal int ExitCode {
-            get {
-                if(managed!=null) return managed.ExitCode;
-                int code;
-                if(!GetExitCodeProcess(handle,out code))
-                    throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
-                return code;
-            }
-        }
-        public void Dispose() {
-            if(managed!=null) managed.Dispose();
-            if(handle!=null) handle.Dispose();
+        using(var user=System.Security.Principal.WindowsIdentity.GetCurrent()) {
+            int elevated,length;
+            if(!GetTokenInformation(user.Token,20,out elevated,sizeof(int),out length))
+                throw new System.ComponentModel.Win32Exception();
+            return elevated!=0;
         }
     }
-    internal static GameProcess StartEngine(ProcessStartInfo info) {
-        if(!HasFullToken()) return new GameProcess(Process.Start(info));
-        return StartFromDesktop(info);
+    internal const string AdminWarning="Running Nomads as administrator is not supported.\n\nPlease restart Steam and the game without administrator privileges.";
+    internal static void RequireStandardUser(bool elevated) {
+        if(elevated) throw new InvalidOperationException(AdminWarning);
     }
-
-    // Use the desktop shell's ordinary privileges, keeping the launcher's Steam
-    // environment and a waitable child. TokenLinkedToken may be identification-only.
-    // https://devblogs.microsoft.com/oldnewthing/20190425-00/?p=102443
-    internal static GameProcess StartFromDesktop(ProcessStartInfo info) {
-        const int CreateProcessAccess=0x80, QueryLimitedInformation=0x1000, QueryToken=8;
-        const int ExtendedStartupInfoPresent=0x80000, CreateNoWindow=0x8000000;
-        var hwnd=GetShellWindow();
-        uint pid;
-        if(hwnd==IntPtr.Zero || GetWindowThreadProcessId(hwnd,out pid)==0)
-            throw new IOException("Open Windows Explorer before starting the game.");
-        IntPtr shell=OpenProcess(CreateProcessAccess|QueryLimitedInformation,false,pid);
-        if(shell==IntPtr.Zero) throw LaunchError();
-        IntPtr list=IntPtr.Zero,value=IntPtr.Zero,bytes=IntPtr.Zero;
-        bool initialized=false;
-        try {
-            IntPtr token;
-            if(!OpenProcessToken(shell,QueryToken,out token)) throw LaunchError();
-            try {
-                using(var desktop=new System.Security.Principal.WindowsIdentity(token))
-                using(var current=System.Security.Principal.WindowsIdentity.GetCurrent()) {
-                    if(!current.User.Equals(desktop.User) || HasFullToken(token))
-                        throw new IOException("Run Steam and the game as the current Windows user without administrator privileges.");
-                }
-            } finally { CloseHandle(token); }
-            InitializeProcThreadAttributeList(IntPtr.Zero,1,0,ref bytes);
-            if(bytes==IntPtr.Zero) throw LaunchError();
-            list=Marshal.AllocHGlobal(bytes);
-            initialized=InitializeProcThreadAttributeList(list,1,0,ref bytes);
-            if(!initialized) throw LaunchError();
-            value=Marshal.AllocHGlobal(IntPtr.Size);
-            Marshal.WriteIntPtr(value,shell);
-            var parentProcess=new IntPtr(0x20000);
-            if(!UpdateProcThreadAttribute(list,0,parentProcess,value,new IntPtr(IntPtr.Size),IntPtr.Zero,IntPtr.Zero))
-                throw LaunchError();
-            var startup=new Startup {size=Marshal.SizeOf(typeof(Startup)),attributes=list};
-            Started started;
-            var command=new StringBuilder(Quote(info.FileName)+" "+info.Arguments);
-            int flags=ExtendedStartupInfoPresent | (info.CreateNoWindow ? CreateNoWindow : 0);
-            if(!CreateProcessW(info.FileName,command,IntPtr.Zero,IntPtr.Zero,false,flags,
-                               IntPtr.Zero,info.WorkingDirectory,ref startup,out started)) throw LaunchError();
-            CloseHandle(started.thread);
-            return new GameProcess(started.process);
-        } finally {
-            if(initialized) DeleteProcThreadAttributeList(list);
-            Marshal.FreeHGlobal(value);
-            Marshal.FreeHGlobal(list);
-            CloseHandle(shell);
+    internal static Process StartEngine(ProcessStartInfo info) {
+        try { return Process.Start(info); }
+        catch(System.ComponentModel.Win32Exception e) {
+            if(e.NativeErrorCode!=740) throw;
+            throw new IOException(AdminWarning+"\n\nDisable 'Run this program as an administrator' in the Compatibility settings for "+Path.GetFileName(info.FileName)+".",e);
         }
     }
     bool StartGame() {

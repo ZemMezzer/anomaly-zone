@@ -180,6 +180,9 @@ class Window : Form {
         Application.SetCompatibleTextRenderingDefault(false);
         string root=AppDomain.CurrentDomain.BaseDirectory;
         try {
+            // Only game launches require a standard token. Keep setup and repair available.
+            if(SteamEntry.IsEntry(Application.ExecutablePath) || (args.Length>0 && args[0]=="--launch"))
+                Launcher.RequireStandardUser(Launcher.HasFullToken());
             if(SteamEntry.Route(Application.ExecutablePath,ref root,ref args)) {
                 if(Environment.GetEnvironmentVariable("SteamAppId")!="41700")
                     throw new IOException("Click Play in Steam for Call of Pripyat (classic).");
@@ -196,7 +199,7 @@ class Window : Form {
             }
             if(launch) {Launcher.Run(args,root);return;}
             Application.Run(new Window(args.Length==0?root:args[0]));
-        } catch(Exception e) { MessageBox.Show(e.Message,"Nomads",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
+        } catch(Exception e) { Environment.ExitCode=1; MessageBox.Show(e.Message,"Nomads",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
     }
 }
 }

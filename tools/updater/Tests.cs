@@ -35,6 +35,7 @@ class Tests {
             return stream.ToArray();
         }
     }
+    [STAThread]
     static void Main(string[] args) {
         if(args.Length>0 && args[0]=="--launch-probe") {
             Assert(args.Length==2 && args[1]=="saved game");
@@ -44,21 +45,20 @@ class Tests {
             Environment.ExitCode=17;
             return;
         }
+        Launcher.RequireStandardUser(false);
+        bool blocked=false;
+        try { Launcher.RequireStandardUser(true); }
+        catch(InvalidOperationException e) { blocked=e.Message.Contains("administrator") && e.Message.Contains("Steam"); }
+        Assert(blocked);
+        Console.WriteLine("Launch privilege policy passed");
         Environment.SetEnvironmentVariable("NOMADS_LAUNCH_TEST","inherited");
         var probeInfo=new System.Diagnostics.ProcessStartInfo(
             typeof(Tests).Assembly.Location,"--launch-probe \"saved game\"") {
               WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory,UseShellExecute=false,CreateNoWindow=true
         };
-        using(var probe=Launcher.StartEngine(probeInfo)) {
+        if(!Launcher.HasFullToken()) using(var probe=Launcher.StartEngine(probeInfo)) {
             Assert(probe.WaitForExit(15000) && probe.ExitCode==17);
             Console.WriteLine("Launcher child process passed");
-        }
-        // CI may have no desktop. Exercise this path explicitly on interactive machines.
-        if(Environment.GetEnvironmentVariable("NOMADS_TEST_DESKTOP")=="1") {
-            using(var probe=Launcher.StartFromDesktop(probeInfo)) {
-                Assert(probe.WaitForExit(15000) && probe.ExitCode==17);
-                Console.WriteLine("Desktop launch passed");
-            }
         }
         Assert(Launcher.GameArguments(new[]{"--launch","engine"},false)=="");
         Assert(Launcher.GameArguments(new[]{"--launch","engine","-dbg"},false)=="-dbg");

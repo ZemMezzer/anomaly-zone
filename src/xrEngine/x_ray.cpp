@@ -1327,6 +1327,24 @@ int APIENTRY WinMain(HINSTANCE hInstance,
                      char* lpCmdLine,
                      int nCmdShow)
 {
+#ifndef DEDICATED_SERVER
+    // Also guard direct starts and installations with an older Steam launcher.
+    HANDLE token = nullptr;
+    TOKEN_ELEVATION elevation{};
+    DWORD returned = 0;
+    const bool checkedToken = OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token) &&
+        GetTokenInformation(token, TokenElevation, &elevation, sizeof(elevation), &returned);
+    if (token) CloseHandle(token);
+    if (!checkedToken || elevation.TokenIsElevated)
+    {
+        MessageBoxW(nullptr, checkedToken
+            ? L"Running Nomads as administrator is not supported.\n\nPlease restart Steam and the game without administrator privileges."
+            : L"Could not verify Windows user privileges. Nomads cannot start.",
+            L"Nomads", MB_OK | MB_ICONWARNING);
+        return 1;
+    }
+#endif
+
     // Steam supplies the original game directory as cwd for %command%.
     // Keep mod files, saves and logs under the separate Nomads install.
     wchar_t exe[MAX_PATH]{};
