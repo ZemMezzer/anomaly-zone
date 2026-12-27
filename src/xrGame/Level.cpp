@@ -1077,6 +1077,7 @@ BOOL mt_TaskManager = FALSE;
 extern std::atomic<u32> g_prof_stalker_updates;
 extern std::atomic<u32> g_prof_binder_updates;
 #endif
+namespace webui { void tick(); }
 void CLevel::OnFrame()
 {
 	PROF_EVENT("CLevel::OnFrame()", PROF_CAT(GameLogic));
@@ -1156,6 +1157,7 @@ void CLevel::OnFrame()
         }
 	}
 
+	webui::tick();
 	xrr_tick();  // xrRazom: main-thread dispatch pump, ahead of the object update
 
 	// Inherited update

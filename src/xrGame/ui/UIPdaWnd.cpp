@@ -34,6 +34,7 @@
 #include "../xrEngine/XR_IOConsole.h"
 #include "ui\UIProgressBar.h"
 #include "player_hud.h"
+#include "PdaWeb.inl"
 #include "../xrRazom/bridge/xrr_bridge_core.h"  // xrRazom
 
 u32 g_pda_info_state = 0;
@@ -56,6 +57,8 @@ CUIPdaWnd::CUIPdaWnd()
 
 CUIPdaWnd::~CUIPdaWnd()
 {
+	webui::hide();
+    xr_delete(webui::panel);
 	delete_data(pUITaskWnd);
 	delete_data(pUIRankingWnd);
 	delete_data(pUILogsWnd);
@@ -204,7 +207,17 @@ void CUIPdaWnd::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
 // xrRazom: the tag key pings the PDA map in a co-op session. Consumes press and release.
 bool CUIPdaWnd::TryMapPing(int dik, bool press)
 {
-	if (get_binded_action(dik) != kXRR_TAG || m_pActiveDialog != pUITaskWnd || !xrr_session_active())
+	if (webui::active && webui::surface==1)
+    {
+        if (get_binded_action(dik)!=kXRR_TAG || !xrr_session_active()) return false;
+        // Forward the configured ping as a reserved browser key, including mouse bindings.
+        if (press && !webui::typing()) {
+            webui::send(VK_F24,1,webui::KeyDown,0);
+            webui::send(VK_F24,0xc0000001,webui::KeyUp,0);
+        }
+        return true;
+    }
+    if (get_binded_action(dik) != kXRR_TAG || m_pActiveDialog != pUITaskWnd || !xrr_session_active())
 		return false;
 	if (press)
 		pUITaskWnd->GetMapWnd()->PingAtCursor();
@@ -243,7 +256,15 @@ bool CUIPdaWnd::OnMouseAction(float x, float y, EUIMessages mouse_action)
 		break;
 	}
 	}
-	CUIDialogWnd::OnMouseAction(x, y, mouse_action);
+    // Update thumb animation and its button sounds before routing to Chromium.
+    if (webui::mouse(this, x, y, mouse_action))
+    {
+        if (!psActorFlags.test(AF_3D_PDA) && (mouse_action == WINDOW_LBUTTON_DOWN || mouse_action == WINDOW_RBUTTON_DOWN))
+            if (auto* device = Actor()->GetPDA())
+                device->PlaySound("sndButtonPress", Actor()->Position());
+        return true;
+    }
+    CUIDialogWnd::OnMouseAction(x, y, mouse_action);
 	return true; //always true because StopAnyMove() == false
 }
 
@@ -278,6 +299,8 @@ void CUIPdaWnd::MouseMovement(float x, float y)
 
 void CUIPdaWnd::Show(bool status)
 {
+	webui::openedAt = status ? GetTickCount64() : 0;
+    if (!status) { webui::active = false; webui::hide(); }
 	inherited::Show(status);
 	if (status)
 	{
@@ -432,10 +455,18 @@ void CUIPdaWnd::Draw()
 		return;
 
 	dwPDAFrame = Device.dwFrame;
-
-	inherited::Draw();
-	//.	DrawUpdatedSections();
-	DrawHint();
+	if (webui::prepare())
+	{
+		// The 3D screen samples beyond the desktop bounds. Cover its margins before copying the backbuffer.
+		if (UIMainPdaFrame->IsShown())
+			UIMainPdaFrame->DrawTexture();
+	}
+	else
+	{
+		inherited::Draw();
+		DrawHint();
+	}
+	webui::draw(this);
 	UINoice->Draw(); // over all
 }
 
@@ -524,10 +555,16 @@ void CUIPdaWnd::Enable(bool status)
 	inherited::Enable(status);
 }
 
+bool CUIPdaWnd::OnKeyboardHold(int dik)
+{
+	return webui::typing() || inherited::OnKeyboardHold(dik);
+}
+
 bool CUIPdaWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {
 	if (IsShown() && (keyboard_action == WINDOW_KEY_PRESSED || keyboard_action == WINDOW_KEY_RELEASED))
 	{
+		if (webui::active && webui::key(dik, keyboard_action == WINDOW_KEY_PRESSED)) return true;
 		// xrRazom: ahead of the 3D PDA, which would take every key.
 		if (TryMapPing(dik, keyboard_action == WINDOW_KEY_PRESSED))
 			return true;

@@ -167,6 +167,7 @@ class CRelationMapLocation : public CMapLocation
 protected:
 	bool IsVisible() const { return m_b_visible; };
 public:
+	bool VisibleOnLevelMap() const { return IsVisible() && m_b_levelmap_visible; }
 	CRelationMapLocation(const shared_str& type, u16 object_id, u16 pInvOwnerActorID);
 	virtual ~CRelationMapLocation();
 	virtual LPCSTR CurrentSpotType() { return m_curr_spot_name.c_str(); }
