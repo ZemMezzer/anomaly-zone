@@ -79,6 +79,7 @@ public:
 	virtual bool OnMouseAction(float x, float y, EUIMessages mouse_action);
 	void MouseMovement(float x, float y);
 	virtual void Enable(bool status);
+	virtual bool OnKeyboardHold(int dik) override;
 	virtual bool OnKeyboardAction(int dik, EUIMessages keyboard_action);
 	bool TryMapPing(int dik, bool press);
 

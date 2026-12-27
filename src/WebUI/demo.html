@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;font:22px 'Segoe UI',sans-serif;color:#18374d;background:linear-gradient(#fff,#bdcfdd);height:100vh}
+header{background:linear-gradient(#247dc0,#0c4777 52%,#07325b 53%,#145c96);color:white;padding:14px 28px}
+b{color:#ffca50}main{margin:48px;border:1px solid #829eb2;background:white;box-shadow:0 5px 12px #1234}
+h1{background:linear-gradient(112deg,#113650,#245d85);padding:28px;color:white;margin:0;border-bottom:4px solid #f6b83d}
+section{padding:28px}button{font:600 24px 'Segoe UI';background:linear-gradient(#399beb,#04548d);color:white;border:1px solid #123f60;border-radius:5px;padding:16px 42px;cursor:pointer}button:hover{background:#1879b4}button:active{background:#103858}
+p{border-bottom:1px solid #aabcd0;padding-bottom:15px}span{float:right}output{color:#15597c;margin-left:24px}
+</style>
+<header><b>☢</b> &nbsp; Пуск &nbsp; | &nbsp; ZoneOS <span>Диагностика КПК</span></header>
+<main><h1>Nomads WebUI</h1><section><p>Экран КПК <span>1120 × 716</span></p><p>Курсор <span id="xy">Перемести мышь</span></p><p>Прокрутка <span id="wheel">0</span></p>
+<button id="clicker">Проверить нажатие</button><output id="out">Нажатий: 0</output></section></main>
+<script>
+let count=0;onmousemove=e=>xy.textContent=e.clientX+' × '+e.clientY
+onwheel=e=>wheel.textContent=Number(wheel.textContent)+Math.sign(e.deltaY)
+clicker.onclick=()=>{document.title='nomads-click';out.textContent='Нажатий: '+ ++count;clicker.textContent='Нажато'}
+</script>

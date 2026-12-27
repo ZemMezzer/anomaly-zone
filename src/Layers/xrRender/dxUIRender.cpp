@@ -4,6 +4,8 @@
 #include "dxUIShader.h"
 #include "dxRenderDeviceRender.h"
 
+#include "WebUI.inl"
+
 dxUIRender UIRenderImpl;
 
 void dxUIRender::CreateUIGeom()
@@ -15,6 +17,7 @@ void dxUIRender::CreateUIGeom()
 void dxUIRender::DestroyUIGeom()
 {
 
+    webui::shutdown();
     for (auto& it : g_UIShadersCache)
         it.second.destroy();
     g_UIShadersCache.clear();

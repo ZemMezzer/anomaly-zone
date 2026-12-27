@@ -166,6 +166,8 @@ extern string_path g_last_saved_game;
 // A focused edit box takes its keys ahead of every bind, script callback and engine key. Only presses
 // diverted here divert their release, so a key held before the field took focus still releases normally.
 static std::bitset<CInput::COUNT_KB_BUTTONS> s_keys_pressed_into_text_field;
+namespace webui { bool textKey(int dik, bool press); }
+static std::bitset<CInput::COUNT_KB_BUTTONS> s_webKeys;
 
 static bool is_kb_key(int key)
 {
@@ -187,6 +189,13 @@ void CLevel::IR_OnKeyboardPress(int key)
 {
 	if (Device.dwPrecacheFrame)
 		return;
+
+	// In 3D mode the PDA can receive mouse input without being the top keyboard dialog.
+	if (bReady && !g_bDisableAllInput && is_kb_key(key) && get_binded_action(key) != kSCREENSHOT && webui::textKey(key, true))
+	{
+		s_webKeys.set(key);
+		return;
+	}
 
 	bool b_ui_exist = (!!CurrentGameUI());
 
@@ -590,6 +599,12 @@ void CLevel::IR_OnKeyboardPress(int key)
 
 void CLevel::IR_OnKeyboardRelease(int key)
 {
+	if (is_kb_key(key) && s_webKeys[key])
+	{
+		s_webKeys.reset(key);
+		webui::textKey(key, false);
+		return;
+	}
 	if (get_binded_action(key) == kXRR_VOICE_PTT) xrr_voice_ptt(false);  // xrRazom
 
 	if (!bReady) return;
@@ -635,6 +650,7 @@ void CLevel::IR_OnKeyboardRelease(int key)
 
 void CLevel::IR_OnKeyboardHold(int key)
 {
+	if (is_kb_key(key) && s_webKeys[key]) return;
 	if (is_kb_key(key) && bReady && is_text_field_receiving_keys())
 	{
 		CurrentGameUI()->IR_UIOnKeyboardHold(key);
@@ -707,6 +723,7 @@ void CLevel::IR_OnMouseStop(int /**axis/**/, int /**value/**/)
 void CLevel::IR_OnActivate()
 {
 	s_keys_pressed_into_text_field.reset();
+	s_webKeys.reset();
 	if (!pInput) return;
 	int i;
 	for (i = 0; i < CInput::COUNT_KB_BUTTONS; i++)

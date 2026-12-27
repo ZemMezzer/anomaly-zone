@@ -209,10 +209,12 @@ CUIDialogWnd* CDialogHolder::TopInputReceiver()
 };
 
 // The flag, not only the capture chain: CaptureFocus(false) clears the flag but leaves the chain on the box.
+namespace webui { bool typing(); }
 bool CDialogHolder::IsTextInputFocused()
 {
 	CUIDialogWnd* TIR = TopInputReceiver();
 	if (!TIR || !TIR->IR_process()) return false;
+	if (webui::typing()) return true;
 	CUICustomEdit* edit = smart_cast<CUICustomEdit*>(TIR->GetKeyboardFocus());
 	return edit && edit->HasInputFocus();
 }
