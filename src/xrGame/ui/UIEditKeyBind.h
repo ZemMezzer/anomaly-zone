@@ -32,10 +32,12 @@ public:
 	virtual bool IsChangedOptValue() const; // backup!=current
 
 	void SetValue();
+    LPCSTR AmberLabel() const;
 	virtual void OnMessage(LPCSTR message);
 
 	// CUIWindow methods
 	void InitKeyBind(Fvector2 pos, Fvector2 size);
+	virtual void Update() override;
 	virtual void Draw();
 	virtual bool OnMouseDown(int mouse_btn);
 	virtual void OnFocusLost();

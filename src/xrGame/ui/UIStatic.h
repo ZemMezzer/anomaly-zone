@@ -78,7 +78,9 @@ public:
 
 	virtual void SetTextureOffset(float x, float y) { m_TextureOffset.set(x, y); }
 	Fvector2 GetTextureOffeset() const { return m_TextureOffset; }
-	void TextureOn() { m_bTextureEnable = true; }
+	bool TextureEnabled() const { return m_bTextureEnable; }
+    CUILines* ExistingText() const { return m_pTextControl; }
+    void TextureOn() { m_bTextureEnable = true; }
 	void TextureOff() { m_bTextureEnable = false; }
 
 

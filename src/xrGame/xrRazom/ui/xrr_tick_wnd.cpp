@@ -2,7 +2,12 @@
 #include "pch_script.h"
 
 #include "ui/UIWindow.h"
+#include "ui/UITextureMaster.h"
+#include "../core/xrr_lua_call.h"
+#include "../sync/xrr_voice.h"
 #include "ai_space.h"
+
+namespace gameui { bool submit(const char*, const xr_string&); }
 #include "script_engine.h"
 
 // XrrTickWnd: a HUD-render-list parent whose children update in C++ every frame
@@ -21,6 +26,45 @@ class CXrrTickWnd : public CUIWindow
 
 public:
     CXrrTickWnd(u32 period_ms, pcstr tick_fn) : m_tick_fn(tick_fn), m_period_ms(period_ms) {}
+
+    // HUD data has no interactive controls or dialog token.
+    xr_string hud;
+    bool amber = false;
+
+    void AmberPage(pcstr name, pcstr data)
+    {
+        amber = true;
+        hud.clear();
+        if (name && !strcmp(name, "hud") && data && strlen(data) < 32768)
+        {
+            hud = "page\t0\t";
+            hud += data;
+        }
+    }
+
+    pcstr IconRegion(pcstr name)
+    {
+        auto icon = CUITextureMaster::FindItem(name);
+        if (!icon.file.size()) return "";
+        const char* path = icon.file.c_str();
+        const char* slash = strrchr(path, '\\');
+        const auto& r = icon.rect;
+        sprintf_s(region, "%s,%d,%d,%d,%d", slash ? slash + 1 : path, int(2*r.left), int(2*r.top),
+            int(2*r.width()), int(2*r.height()));
+        return region;
+    }
+    char region[320] = {};
+
+    int VoiceState(pcstr peer)
+    {
+        return peer && *peer ? int(xrr_voice_talk_state(xrr_str_to_u64(peer))) : int(xrr_voice_mic_state());
+    }
+
+    void Draw() override
+    {
+        if (!amber) inherited::Draw();
+        else if (!hud.empty()) gameui::submit("hud", hud);
+    }
 
     void Update() override
     {
@@ -43,5 +87,8 @@ void xrr_tick_wnd_script_register(lua_State* L)
     [
         class_<CXrrTickWnd, CUIWindow>("XrrTickWnd")
             .def(constructor<u32, pcstr>())
+            .def("AmberPage", &CXrrTickWnd::AmberPage)
+            .def("IconRegion", &CXrrTickWnd::IconRegion)
+            .def("VoiceState", &CXrrTickWnd::VoiceState)
     ];
 }

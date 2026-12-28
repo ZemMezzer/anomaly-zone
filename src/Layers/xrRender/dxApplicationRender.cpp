@@ -1,6 +1,11 @@
 #include "stdafx.h"
 
 #include "dxApplicationRender.h"
+#include "../../WebUI/Channel.h"
+namespace gameui {
+    bool present(const char*,const xr_string&,bool);
+    webui::Channel* connection();
+}
 #include "NomadsLoadingComposition.h"
 #include "../../xrEngine/GameFont.h"
 
@@ -111,6 +116,37 @@ void dxApplicationRender::load_draw_internal(CApplication& owner)
 #endif	//	USE_DX10
 
     const float w = float(Device.dwWidth), h = float(Device.dwHeight);
+    float fraction = float(owner.load_stage) / _max(1, int(owner.max_load_stage));
+    clamp(fraction,0.f,1.f);
+    if (g_appLoaded) fraction = 1.f;
+    progress = _max(progress,fraction);
+#if defined(USE_DX11)
+    if (!g_dedicated_server)
+    {
+        xr_string data=std::to_string(int(progress*100+0.5f)).c_str();
+        for (const char* value : {static_cast<const char*>(owner.ls_header),static_cast<const char*>(owner.ls_tip)})
+        {
+            data+='\t';
+            static const char hex[]="0123456789abcdef";
+            for (auto p=reinterpret_cast<const unsigned char*>(value); p && *p; ++p) {
+                data+=hex[*p>>4];
+                data+=hex[*p&15];
+            }
+        }
+        if (gameui::present("loading",data,false))
+        {
+            loadingComposition.stop();
+            ref_shader page;
+            page.create("hud\\default","$user$amber_ui");
+            Frect dest,uv;
+            dest.set(0,0,w,h);
+            auto c=gameui::connection();
+            uv.set(0,1,float(c->pixelWidth()),float(c->pixelHeight()));
+            draw_face(page,dest,uv,Fvector2().set(uv.x2,uv.y2),0xffffffff,0xffffffff);
+        }
+        return;
+    }
+#endif
     const float scale = _min(w / 1600.f, h / 900.f);
     const float sw = _max(w, 1.57f*h), sh = _max(h, w*0.5625f);
     const float x = (w-sw)*0.5f, y = (h-sh)*0.5f;
@@ -144,11 +180,6 @@ void dxApplicationRender::load_draw_internal(CApplication& owner)
     draw_face(solid,fadeRect,fadeUV,Fvector2().set(1,1),color_rgba(0,0,0,0),color_rgba(0,0,0,255));
     quad(solid,0,h*0.77f,w,h*0.23f+1.f,color_rgba(0,0,0,255));
     quad(mark,w*0.05f,h*0.07f,304*scale,139*scale);
-
-    float fraction = float(owner.load_stage) / _max(1, int(owner.max_load_stage));
-    clamp(fraction,0.f,1.f);
-    if (g_appLoaded) fraction = 1.f;
-    progress = _max(progress,fraction);
     const u32 amber = color_rgba(232,180,101,255);
     const float pad = w*0.06f, lineY = h*0.94f, thick = _max(2.f,3*scale);
     quad(solid,pad,lineY,w-2*pad,thick,color_rgba(77,70,61,255));

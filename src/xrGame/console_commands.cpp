@@ -3250,9 +3250,6 @@ void CCC_RegisterCommands()
 	CMD3(CCC_String, "slot_2", g_quick_use_slots[2], 32);
 	CMD3(CCC_String, "slot_3", g_quick_use_slots[3], 32);
 
-	psDeviceFlags2.set(rsKeypress, TRUE);
-	CMD3(CCC_Mask, "keypress_on_start", &psDeviceFlags2, rsKeypress);
-
 	//Discord
 	psDeviceFlags2.set(rsDiscord, TRUE);
 	CMD3(CCC_DiscordStatus, "discord_status", &psDeviceFlags2, rsDiscord);

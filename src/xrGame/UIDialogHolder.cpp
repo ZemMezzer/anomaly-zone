@@ -178,8 +178,10 @@ void CDialogHolder::RemoveDialogToRender(CUIWindow* pDialog)
 }
 
 
+namespace gameui { void beginBatch(); void endBatch(); }
 void CDialogHolder::DoRenderDialogs(CUIWindow* skip)
 {
+    gameui::beginBatch();
     m_b_in_render = true;
 	xr_vector<dlgItem>::iterator it = m_dialogsToRender.begin();
 	for (; it != m_dialogsToRender.end(); ++it)
@@ -187,6 +189,7 @@ void CDialogHolder::DoRenderDialogs(CUIWindow* skip)
 		if ((*it).enabled && (*it).wnd && (*it).wnd->IsShown() && (*it).wnd != skip)
 			(*it).wnd->Draw();
 	}
+    gameui::endBatch();
     m_b_in_render = false;
 }
 

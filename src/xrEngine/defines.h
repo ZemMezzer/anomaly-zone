@@ -60,7 +60,7 @@ enum
 	rsNoScale = (1 << 3),
 	rsFxaa = (1 << 4),
 	rsDiscord = (1 << 5),
-	rsKeypress = (1 << 6),
+	// Bit 6 reserved for the retired loading prompt.
 	rsCODPickup = (1 << 7),
 	rsFeelGrenade = (1 << 8),
 	rsOptShadowGeom = (1 << 9),

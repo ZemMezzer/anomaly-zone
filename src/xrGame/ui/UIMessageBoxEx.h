@@ -9,6 +9,8 @@ class CUIMessageBoxEx : public CUIDialogWnd, public CUIWndCallback
 public:
 	CUIMessageBoxEx();
 	virtual ~CUIMessageBoxEx();
+    void Draw() override;
+    void Update() override;
 	void SetText(LPCSTR text);
 	LPCSTR GetText();
 	virtual void InitMessageBox(LPCSTR xml_template);
@@ -35,4 +37,5 @@ public:
 	virtual CUIWindow* ui_cast_window() { return this; }
 
 	CUIMessageBox* m_pMessageBox;
+    shared_str amberTitle;
 };

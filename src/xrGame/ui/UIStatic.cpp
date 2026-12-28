@@ -99,6 +99,8 @@ float CUIStatic::SetLineTo(float x1, float y1, float x2, float y2, float thickne
 	return length;
 }
 
+#include "AmberView.inl"
+
 void CUIStatic::Draw()
 {
 	PROF_EVENT("CUIStatic::Draw", PROF_CAT(UI));
@@ -378,4 +380,19 @@ void CUITextWnd::Update()
 void CUITextWnd::ColorAnimationSetTextColor(u32 color, bool only_alpha)
 {
 	SetTextColor((only_alpha) ? subst_alpha(GetTextColor(), color) : color);
+}
+
+class CUIDialogWndEx;
+namespace gameui {
+// Texture reference and UV only. CSS owns the cell dimensions.
+LPCSTR icon(CUIDialogWndEx*, CUIStatic* st) {
+    static char spec[256];
+    if (!st || st->m_TextureName.empty() || !st->IsShown()) return "";
+    auto entry=CUITextureMaster::FindItem(st->m_TextureName.c_str());
+    const char* path=entry.file.size()?entry.file.c_str():st->m_TextureName.c_str();
+    const char* base=strrchr(path,'\\');
+    const auto uv=st->GetTextureRect();
+    xr_sprintf(spec,"%.150s,%d,%d,%d,%d",base?base+1:path,int(uv.left*2),int(uv.top*2),int(uv.width()*2),int(uv.height()*2));
+    return spec;
+}
 }

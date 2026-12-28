@@ -89,7 +89,7 @@ void CRenderDevice::Reset(bool precache)
 
 	_SetupStates();
 	if (precache)
-		PreCache(20, true, false);
+		PreCache(20, true);
 	u32 tm_end = TimerAsync();
 	Msg("*** RESET [%d ms]", tm_end - tm_start);
 
@@ -181,7 +181,7 @@ bool CRenderDevice::ChangeOutputMonitor(HMONITOR hTargetMon)
 		g_pGamePersistent->Environment().bNeed_re_create_env = TRUE;
 
 	_SetupStates();
-	PreCache(20, true, false);
+	PreCache(20, true);
 
 	seqDeviceReset.Process(rp_DeviceReset);
 

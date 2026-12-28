@@ -94,12 +94,17 @@ void CUIEditKeyBind::InitKeyBind(Fvector2 pos, Fvector2 size)
 	SetEditMode(false);
 }
 
-void CUIEditKeyBind::Draw()
+void CUIEditKeyBind::Update()
 {
+    inherited::Update();
 	if (m_keyBackground)
         m_keyBackground->SetTextureColor(m_bIsEditMode ? color_rgba(155,98,33,255) :
             m_bCursorOverWindow ? color_rgba(68,54,34,255) : color_rgba(36,35,30,255));
-    else if (m_bIsEditMode)
+}
+
+void CUIEditKeyBind::Draw()
+{
+    if (!m_keyBackground && m_bIsEditMode)
         DrawElements();
 
 	CUIWindow::Draw();
@@ -266,3 +271,5 @@ void CUIEditKeyBind::OnMessage(LPCSTR message)
 	SetText("---");
 	m_keyboard = NULL;
 }
+
+LPCSTR CUIEditKeyBind::AmberLabel() const {return m_text?m_text->GetText():"";}

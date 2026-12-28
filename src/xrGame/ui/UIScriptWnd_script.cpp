@@ -16,6 +16,7 @@
 
 #include "uiscriptwnd_script.h"
 
+namespace gameui { LPCSTR icon(CUIDialogWndEx*,CUIStatic*); LPCSTR input(CUIDialogWndEx*); LPCSTR binding(CUIDialogWndEx*,CUIWindow*,int,int); void publishScript(CUIDialogWndEx*,LPCSTR,LPCSTR); }
 using namespace luabind;
 
 extern export_class script_register_ui_window1(export_class &&);
@@ -33,7 +34,11 @@ void CUIDialogWndEx::script_register(lua_State* L)
 				std::move(instance)
 			)
 		)
-		.def("Load", &BaseType::Load)
+		.def("AmberIcon",&gameui::icon)
+        .def("AmberText", &gameui::input)
+        .def("AmberPage", &gameui::publishScript)
+        .def("AmberBindings",&gameui::binding)
+        .def("Load", &BaseType::Load)
 	];
 }
 

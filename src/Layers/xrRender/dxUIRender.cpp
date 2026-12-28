@@ -5,11 +5,20 @@
 #include "dxRenderDeviceRender.h"
 
 #include "WebUI.inl"
+// One persistent game surface, independent of the in-world PDA texture.
+#define AMBER_GAME_SURFACE
+#include "WebUI.inl"
+#undef AMBER_GAME_SURFACE
 
 dxUIRender UIRenderImpl;
 
 void dxUIRender::CreateUIGeom()
 {
+#ifdef USE_DX11
+    // Let Chromium initialise in parallel with the rest of game startup.
+    if (!g_dedicated_server && !gameui::attempted && !gameui::start())
+        gameui::shutdown();
+#endif
 	hGeom_TL.create(FVF::F_TL, RCache.Vertex.Buffer(), 0);
 	hGeom_LIT.create(FVF::F_LIT, RCache.Vertex.Buffer(), 0);
 }
@@ -17,6 +26,7 @@ void dxUIRender::CreateUIGeom()
 void dxUIRender::DestroyUIGeom()
 {
 
+    gameui::shutdown();
     webui::shutdown();
     for (auto& it : g_UIShadersCache)
         it.second.destroy();

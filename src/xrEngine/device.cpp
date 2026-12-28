@@ -181,7 +181,7 @@ void CRenderDevice::End(void)
 #endif
 }
 
-void CRenderDevice::PreCache(u32 amount, bool b_draw_loadscreen, bool b_wait_user_input)
+void CRenderDevice::PreCache(u32 amount, bool b_draw_loadscreen)
 {
 #ifdef DEDICATED_SERVER
     amount = 0;
@@ -203,7 +203,7 @@ void CRenderDevice::PreCache(u32 amount, bool b_draw_loadscreen, bool b_wait_use
 
 	if (amount && b_draw_loadscreen && !load_screen_renderer.b_registered)
 	{
-		load_screen_renderer.start(b_wait_user_input);
+		load_screen_renderer.start();
 	}
 }
 
@@ -943,13 +943,13 @@ CLoadScreenRenderer::CLoadScreenRenderer()
 {
 }
 
-void CLoadScreenRenderer::start(bool b_user_input)
+void CLoadScreenRenderer::start()
 {
 	PROF_EVENT(PROF_CAT(UI));
 
 	Device.seqRender.Add(this, 0);
 	b_registered = true;
-	b_need_user_input = b_user_input;
+
 }
 
 void CLoadScreenRenderer::stop()
@@ -961,7 +961,7 @@ void CLoadScreenRenderer::stop()
 	Device.seqRender.Remove(this);
 	pApp->destroy_loading_shaders();
 	b_registered = false;
-	b_need_user_input = false;
+
 }
 
 void CLoadScreenRenderer::OnRender()

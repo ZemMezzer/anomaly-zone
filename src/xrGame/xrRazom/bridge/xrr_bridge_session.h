@@ -61,8 +61,7 @@ void xrr_apply_join_world();
 // Releases any device pause, timer and sound, while a level exists.
 void xrr_net_unpause_for_multiplayer();
 
-// Poll every frame from game_loaded; while true, do not show the "Press Any Key"
-// prompt and keep the world simulating behind the load screen.
+// Keep simulating behind the load screen until the peer is ready for automatic entry.
 bool xrr_should_hold_load();
 
 // WAIT = re-run next frame with the load screen up; ABORT = fail the load like
