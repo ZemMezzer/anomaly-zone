@@ -343,7 +343,7 @@ public:
 	bool Paused();
 
 	// Scene control
-	void PreCache(u32 amount, bool b_draw_loadscreen, bool b_wait_user_input);
+	void PreCache(u32 amount, bool b_draw_loadscreen);
 	BOOL Begin();
 	void Clear();
 	void End();
@@ -582,12 +582,11 @@ class ENGINE_API CLoadScreenRenderer : public pureRender
 {
 public:
 	CLoadScreenRenderer();
-	void start(bool b_user_input);
+	void start();
 	void stop();
 	virtual void OnRender();
 
 	bool b_registered;
-	bool b_need_user_input;
 
 	bool IsActive() const {
 		return b_registered;

@@ -183,6 +183,11 @@ void CUICustomEdit::Update()
 	inherited::Update();
 }
 
+int CUICustomEdit::CaretOffset()
+{
+    return HasInputFocus() ? int(xr_strlen(ec().str_before_cursor())) : -1;
+}
+
 void CUICustomEdit::Draw()
 {
 	Fvector2 pos, out;

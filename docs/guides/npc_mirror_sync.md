@@ -1201,8 +1201,7 @@ timeout.
 - **The join sync runs as soon as the host's level is live**, after a transition or a save load alike
   (the transition case †). A creature's join entry samples its live object, which may not have drawn its
   weapon yet; the AI stream's first extraction ships the held weapon, and the peer defers it until the
-  mirror exists. If a mid-placement artefact is ever seen, do not add a wall-clock settle (it expires at
-  the "press any key" prompt): arm from `CGamePersistent::game_loaded` or count unpaused frames.
+  mirror exists. If a mid-placement artefact is ever seen, do not add a wall-clock settle (it can expire during loading): arm from `CGamePersistent::game_loaded` or count unpaused frames.
 - **Why a transition-spawned mirror keeps its processing flag without being updated is not known.** The
   stale test in the apply path covers it.
 - **Untested:** `ENTITY_OFFLINE` with several peers; the per-peer stream's benefit with several peers

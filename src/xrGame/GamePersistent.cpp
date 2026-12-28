@@ -503,20 +503,6 @@ void CGamePersistent::WeathersUpdate()
 	}
 }
 
-bool allow_intro()
-{
-#ifdef MASTER_GOLD
-	if (g_SASH.IsRunning())
-#else	// #ifdef MASTER_GOLD
-    if (Core.ParamsData.test(ECoreParams::nointro) || g_SASH.IsRunning())
-#endif	// #ifdef MASTER_GOLD
-	{
-		return false;
-	}
-	else
-		return true;
-}
-
 bool allow_logo() // AVO: skip NVIDIA and other logos at load time
 {
 	return !Core.ParamsData.test(ECoreParams::skiplogo);
@@ -571,133 +557,25 @@ void CGamePersistent::game_loaded()
 	// xrRazom: the new Lua VM is live, so a menu opened from here on is safe.
 	xrr_clear_host_menu_block();
 
-	if (Device.dwPrecacheFrame <= 2)
-	{
-		// xrRazom: a co-op reload can start under the previous level's still-open prompt,
-		// which vanilla's input grab rules out (the VERIFY below). Left alive, that
-		// sequencer leaks when m_intro is overwritten and keeps rendering.
-		if (xrr_session_active())
-			DismissIntro("co-op reload struck while prompt was up");
-
-		if (g_pGameLevel &&
-			g_pGameLevel->bReady &&
-			(allow_intro() && psDeviceFlags2.test(rsKeypress)) &&
-			load_screen_renderer.b_need_user_input &&
-			m_game_params.m_e_game_type == eGameIDSingle)
-		{
-			VERIFY(NULL == m_intro);
-			m_intro = xr_new<CUISequencer>();
-			m_intro->Start("game_loaded");
-			Msg("intro_start game_loaded");
-			m_intro->m_on_destroy_event.bind(this, &CGamePersistent::update_game_loaded);
-
-			// demonized: Reset mouse state on loading the game
-			pInput->resetMouseState();
-
-			// demonized
-			// Callback for when loading screen happens and "Press Any Key to Continue" prompt appears
-			::luabind::functor<void> funct;
-			if (ai().script_engine().functor("_G.OnLoadingScreenKeyPrompt", funct))
-			{
-				funct();
-			}
-		}
-
-		else if (	g_pGameLevel &&
-					g_pGameLevel->bReady &&
-					m_game_params.m_e_game_type == eGameIDSingle
-				 )
-		{
-			Msg("intro_start game_loaded");
-
-            // demonized: Reset mouse state on loading the game
-            pInput->resetMouseState();
-
-			::luabind::functor<void> funct;
-			if (ai().script_engine().functor("_G.OnLoadingScreenKeyPrompt", funct))
-			{
-				funct();
-			}
-
-            // demonized
-            // Enable crash saving here
-            crash_saving::save_impl = &crash_saving::_save_impl;
-
-            // Callback for when player dismisses loading screen after "Press Any Key to Continue" pressed
-            if (ai().script_engine().functor("_G.OnLoadingScreenDismissed", funct))
-            {
-                funct();
-            }
-		}
-
-		m_intro_event = 0;
-	}
-}
-
-// The destroy event is unbound because update_game_loaded() starts the next intro
-// and fires OnLoadingScreenDismissed for a load the player never entered.
-bool CGamePersistent::DismissIntro(LPCSTR why)
-{
-	if (!m_intro)
-		return false;
-	m_intro->m_on_destroy_event.clear();
-	m_intro->Stop();
-	xr_delete(m_intro);
-	Msg("[xrRazom] press-any-key sequencer dismissed (%s)", why);
-	return true;
-}
-
-void CGamePersistent::update_game_loaded()
-{
-	xr_delete(m_intro);
-	load_screen_renderer.stop();
-	start_game_intro();
-
-	// demonized
-	// Enable crash saving here
-	crash_saving::save_impl = &crash_saving::_save_impl;
-
-	// Callback for when player dismisses loading screen after "Press Any Key to Continue" pressed
-	::luabind::functor<void> funct;
-	if (ai().script_engine().functor("_G.OnLoadingScreenDismissed", funct))
-	{
-		funct();
-	}
-}
-
-void CGamePersistent::start_game_intro()
-{
-	if (!allow_intro())
-	{
-		m_intro_event = 0;
+	if (Device.dwPrecacheFrame > 2)
 		return;
+
+	if (g_pGameLevel && g_pGameLevel->bReady && m_game_params.m_e_game_type == eGameIDSingle)
+	{
+		Msg("intro_start game_loaded");
+		pInput->resetMouseState();
+
+		// Keep the legacy Lua notification for post-load cleanup, without grabbing input.
+		::luabind::functor<void> funct;
+		if (ai().script_engine().functor("_G.OnLoadingScreenKeyPrompt", funct))
+			funct();
+
+		crash_saving::save_impl = &crash_saving::_save_impl;
+		if (ai().script_engine().functor("_G.OnLoadingScreenDismissed", funct))
+			funct();
 	}
 
-	if (g_pGameLevel && g_pGameLevel->bReady && Device.dwPrecacheFrame <= 2)
-	{
-		m_intro_event.bind(this, &CGamePersistent::update_game_intro);
-		if (0 == stricmp(m_game_params.m_new_or_load, "new"))
-		{
-			VERIFY(NULL == m_intro);
-			m_intro = xr_new<CUISequencer>();
-			m_intro->Start("intro_game");
-			Msg("intro_start intro_game");
-		}
-	}
-}
-
-void CGamePersistent::update_game_intro()
-{
-	if (m_intro && (false == m_intro->IsActive()))
-	{
-		xr_delete(m_intro);
-		Msg("intro_delete ::update_game_intro");
-		m_intro_event = 0;
-	}
-	else if (!m_intro)
-	{
-		m_intro_event = 0;
-	}
+	m_intro_event = 0;
 }
 
 extern CUISequencer* g_tutorial;

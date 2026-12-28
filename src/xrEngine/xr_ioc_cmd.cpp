@@ -416,6 +416,11 @@ void CCC_LoadCFG::Execute(LPCSTR args)
 		while (!F->eof())
 		{
 			F->r_string(str, sizeof(str));
+			// Accept old user.ltx files without registering or saving the obsolete command.
+			const char* key = str + strspn(str, " \t");
+			constexpr size_t len = sizeof("keypress_on_start") - 1;
+			if (!_strnicmp(key, "keypress_on_start", len) && (!key[len] || key[len] == ' ' || key[len] == '\t'))
+				continue;
 			if (allow(str))
 				Console->Execute(str);
 		}

@@ -33,15 +33,29 @@ private:
 class Bridge final : public CefMessageRouterBrowserSide::Handler {
     using Callback=CefMessageRouterBrowserSide::Callback;
     webui::Channel* data;
-    CefRefPtr<Callback> pending;
+    CefRefPtr<Callback> pending, subscriber;
+    int64_t subscription=0;
+    LONG delivered=0;
+    bool inFlight=false;
     int64_t id=0;
 public:
     explicit Bridge(webui::Channel* c):data(c) {}
     bool OnQuery(CefRefPtr<CefBrowser>,CefRefPtr<CefFrame> f,int64_t q,
                  const CefString& request,bool persistent,CefRefPtr<Callback> cb) override {
-        if (!f->IsMain() || persistent || request.length()>=webui::maxRequest) return false;
+        if (!f->IsMain() || request.length()>=webui::maxRequest) return false;
         const auto text=request.ToString();
-        if (text=="asset:desktop") cb->Success(data->desktop,sizeof(data->desktop));
+        if (persistent) {
+            if (!data->live() || text!="layout:subscribe" || subscriber) return false;
+            subscriber=cb;
+            subscription=q;
+            delivered=0;
+            inFlight=false;
+            return true;
+        }
+        if (text=="layout:received" && subscriber) {
+            inFlight=false;
+            cb->Success("");
+        } else if (text=="asset:desktop") cb->Success(data->desktop,sizeof(data->desktop));
         else if (text=="asset:browser") cb->Success(data->browserIcon,sizeof(data->browserIcon));
         else if (text=="asset:hunt") cb->Success(data->hunt,sizeof(data->hunt));
         else if (text=="shell:ready") {
@@ -63,8 +77,21 @@ public:
     }
     void OnQueryCanceled(CefRefPtr<CefBrowser>,CefRefPtr<CefFrame>,int64_t q) override {
         if (id==q) pending=nullptr;
+        if (subscription==q) subscriber=nullptr;
     }
     void poll() {
+        // One page at a time. During expensive DOM work the producer can
+        // overwrite the shared snapshot instead of queueing stale pages.
+        if (subscriber && !inFlight) {
+            auto live=data->live();
+            if (live && live->revision!=delivered && !InterlockedCompareExchange(&live->writing,1,0)) {
+                CefString packet(live->page);
+                delivered=live->revision;
+                InterlockedExchange(&live->writing,0);
+                inFlight=true;
+                subscriber->Success(packet);
+            }
+        }
         if (data->rpc!=2) return;
         if (pending) {
             if (!data->error && (!strcmp(data->request,"terrain") || !strncmp(data->request,"terrain:",8)) && data->mapBytes>0 && data->mapBytes<=sizeof(data->terrain))

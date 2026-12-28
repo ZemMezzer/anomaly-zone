@@ -30,7 +30,7 @@ function Start-RecoveryTest($role){
     New-Item -ItemType Junction -Path "$d/db" -Target "$Client/db" | Out-Null
     $cfg=Get-Content "$Client/appdata/user.ltx" -Encoding ansi
     $options=@{xrr_host_session="off";xrr_player_name="Test$role";xrr_host_steam="off";xrr_host_lan_port=37946;
-        xrr_voice_enable="off";keypress_on_start="off";rs_screenmode="windowed";vid_mode="1024x768";g_always_active="on"}
+        xrr_voice_enable="off";rs_screenmode="windowed";vid_mode="1024x768";g_always_active="on"}
     foreach($k in $options.Keys){$cfg=$cfg -replace "^$k .*","$k $($options[$k])"}
     $cfg|Set-Content "$d/appdata/user.ltx" -Encoding ansi
     $scripts="$d/gamedata/scripts"

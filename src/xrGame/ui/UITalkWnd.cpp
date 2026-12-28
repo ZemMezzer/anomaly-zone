@@ -38,8 +38,10 @@ CUITalkWnd::CUITalkWnd()
 	b_disable_break = false;
 }
 
+#include "AmberFields.h"
 CUITalkWnd::~CUITalkWnd()
 {
+    gameui::forget(this);
 }
 
 void CUITalkWnd::InitTalkWnd()
@@ -228,6 +230,7 @@ void CUITalkWnd::Update()
 
 	UITalkDialogWnd->UpdateButtonsLayout(b_disable_break, m_pOthersInvOwner->IsTradeEnabled());
 
+    if (IsShown()) UITalkDialogWnd->AmberConversation();
 	if (playing_sound())
 	{
 		CGameObject* pOtherGO = smart_cast<CGameObject*>(m_pOthersInvOwner);
@@ -244,11 +247,12 @@ void CUITalkWnd::Draw()
 		if (auto* top = holder->TopInputReceiver(); top && top != this)
 			return;
 
-	inherited::Draw();
+    gameui::document(this);
 }
 
 void CUITalkWnd::Show(bool status)
 {
+    gameui::forget(this);
 	inherited::Show(status);
 	if (status)
 	{

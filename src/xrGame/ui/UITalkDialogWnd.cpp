@@ -436,3 +436,38 @@ void CUIAnswerItemIconed::Init(LPCSTR text, LPCSTR name, LPCSTR texture_name)
 	m_icon->TextureOn();
 	m_icon->SetStretchTexture(true);
 }
+
+#include "AmberFields.h"
+void CUITalkDialogWnd::AmberConversation()
+{
+    if (!IsShown()) return;
+    const int action=gameui::consume(m_pParent);
+    if (action==1 && m_finish && m_finish->IsShown()) { OnExitClicked(nullptr,nullptr); return; }
+    if (action==2 && UIToTradeButton.IsShown() && UIToTradeButton.IsEnabled()) { SetTradeMode(); return; }
+    gameui::Fields data;
+    data.add(*CStringTable().translate("nomads_talk_title"));
+    data.add(UICharacterInfoRight.IconName().c_str());
+    data.add(UICharacterInfoRight.UIName().TextItemControl()->GetText());
+    data.add(UICharacterInfoRight.UICommunity().TextItemControl()->GetText());
+    data.add(m_finish && m_finish->IsShown()?m_finish->TextItemControl()->GetText():"");
+    data.add(UIToTradeButton.IsShown() && UIToTradeButton.IsEnabled()?UIToTradeButton.TextItemControl()->GetText():"");
+    if(UIAnswersList->IsShown()) for(auto w:UIAnswersList->Items()) {
+        auto a=smart_cast<CUIAnswerItem*>(w);
+        if(!a) continue;
+        data.add(a->m_name->GetText());data.add(a->m_text->GetText());
+        auto icon=smart_cast<CUIAnswerItemIconed*>(a);
+        data.add(icon && icon->m_icon?icon->m_icon->m_TextureName.c_str():"");
+        data.add(a->m_name->GetTextColor()==m_uOurReplicsColor?"1":"0");
+    }
+    data.add("@questions");
+    int id=10;
+    for(auto w:UIQuestionsList->Items()) {
+        auto q=smart_cast<CUIQuestionItem*>(w);
+        if(!q || !q->IsShown()) continue;
+        if (id++==action && q->m_text->IsEnabled()) {OnQuestionClicked(q,nullptr);return;}
+        data.add(q->m_num_text->GetText());
+        data.add(q->m_text->TextItemControl()->GetText());
+        data.add(q->m_text->IsEnabled()?"1":"0");
+    }
+    gameui::publish(m_pParent,"conversation",data.bytes.c_str());
+}

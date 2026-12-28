@@ -229,8 +229,10 @@ CUIWindow::~CUIWindow()
 }
 
 
+namespace gameui { bool document(CUIWindow*); bool mouse(CUIWindow*,float,float,EUIMessages); }
 void CUIWindow::Draw()
 {
+    if (!GetParent() && gameui::document(this)) return;
 	PROF_EVENT("CUIWindow::Draw", PROF_CAT(UI));
 	xrCriticalSectionGuard guard(csUi);
 	for (CUIWindow* W : m_ChildWndList)
@@ -390,6 +392,7 @@ void CUIWindow::GetAbsoluteRect(Frect& r)
 
 bool CUIWindow::OnMouseAction(float x, float y, EUIMessages mouse_action)
 {
+    if (!GetParent() && gameui::mouse(this,x,y,mouse_action)) return true;
 	Frect wndRect = GetWndRect();
 
 	cursor_pos.x = x;

@@ -479,7 +479,7 @@ bulk and `JOIN_BULK_COMPLETE` are in [a join, end to end](world_sync_overview.md
 
 ### The load-screen hold
 
-**Peer: "press any key" waits for the join bulk.** `CGamePersistent::game_loaded` returns at once
+**Peer: automatic entry waits for the join bulk.** `CGamePersistent::game_loaded` returns at once
 while `xrr_should_hold_load()` holds, so the load image stays until `JOIN_BULK_COMPLETE` has landed and
 the mirror spawn queue has drained; the engine runs behind it
 ([threads-timing.md](../engine/threads-timing.md#the-level-loader)). Only a peer arms it:
@@ -495,19 +495,8 @@ While it is up, the *shroud* seals the peer (`XrrNetManager::shroud_reconcile`, 
 (`xrr_intercept_level_change`): a queued request would fire a stale group transition at the release,
 and stepping back into the changer re-triggers it.
 
-**A peer's disconnect dismisses its prompt.** †`CLevel::net_Stop` (`Level_network.cpp`) runs
-`CGamePersistent::DismissIntro` while `xrr_peer_world()` still holds, as vanilla stops `g_tutorial`
-there. A prompt left alive outlives the level: `CGamePersistent::OnFrame` stops the load screen only
-once `m_intro` is gone, so the load image draws over the main menu (seqRender priority 0, after the
-menu's 4) while the menu holds input and no key reaches the prompt. The host quitting under a peer's
-prompt reaches this, and so does a lost session during the hold: `end_session` releases the hold, so
-`game_loaded` starts a prompt one frame before the `disconnect` time event runs. So does a host
-transition: a peer at its prompt is live, so the barrier lets it through. `DismissIntro` unbinds
-`update_game_loaded` first, so neither the next intro nor `OnLoadingScreenDismissed` fires. When it
-dismissed one, `net_Stop` also stops the load screen, as the key press would. Left to `OnFrame`, that
-stop lands inside the next load and arms the spawn antifreeze for it; the host transition then
-crashed the peer in `CCustomZone::shedule_Update`
-([threads-timing.md](../engine/threads-timing.md#the-level-loader)) †.
+After the hold clears, the engine runs the loading callbacks and returns control automatically.
+The legacy Lua key prompt notification remains for cleanup handlers. It never captures input.
 
 ### Join notices
 
@@ -1390,7 +1379,7 @@ in the ruck: `Take` auto-slots an item, and the restore's un-slot step undoes th
   world's first scheduler pass because `give_info` needs `db.actor`.
 - **No engine pause during the load-screen hold.** The release needs a running engine (the pump runs
   on a paused frame, but mirror spawns need live ones), and a running world hands the player a
-  caught-up world at the prompt. The player is simply not an agent until then. Game time advancing
+  caught-up world on entry. The player is simply not an agent until then. Game time advancing
 during the hold is no leak: the peer's clock is the host's. The shroud is derived
   from `behind_load_screen()` every tick, not a latch of its own, and mutes by master volume, since
   `pause_emitters` would let emitters started during the hold play.

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <timeapi.h>
 #include "include/cef_app.h"
 #include "include/cef_browser.h"
 #include "include/cef_client.h"
@@ -51,13 +52,31 @@ public:
     CefRefPtr<CefLifeSpanHandler> GetLifeSpanHandler() override { return this; }
     CefRefPtr<CefDisplayHandler> GetDisplayHandler() override { return this; }
     void GetViewRect(CefRefPtr<CefBrowser>, CefRect& rect) override {
-        rect = CefRect(0,0,width,height);
+        rect = CefRect(0,0,data_->pixelWidth(),data_->pixelHeight());
     }
-    void OnPaint(CefRefPtr<CefBrowser>, PaintElementType type, const RectList&,
+    void OnPaint(CefRefPtr<CefBrowser>, PaintElementType type, const RectList& dirty,
                  const void* pixels, int w, int h) override {
-        if (type != PET_VIEW || w!=width || h!=height) return;
-        if (InterlockedCompareExchange(&data_->lock,1,0)) { retry=true; return; }
-        memcpy(data_->bgra,pixels,sizeof(data_->bgra));
+        if (type != PET_VIEW || w!=data_->pixelWidth() || h!=data_->pixelHeight()) return;
+        if (InterlockedCompareExchange(&data_->lock,1,0)) { fullCopy=retry=true; return; }
+        auto live=data_->live();
+        if (!live || !data_->frame || dirty.empty() || fullCopy) {
+            memcpy(data_->pixels(),pixels,size_t(w)*h*4);
+            if (live) { live->left=live->top=0; live->right=w; live->bottom=h; }
+            fullCopy=false;
+        } else {
+            for (const auto& r:dirty) {
+                if (r.x<0 || r.y<0 || r.width<=0 || r.height<=0 || r.width>w-r.x || r.height>h-r.y) continue;
+                for (int y=r.y;y<r.y+r.height;++y) {
+                    const size_t offset=(size_t(y)*w+r.x)*4;
+                    memcpy(data_->pixels()+offset,static_cast<const char*>(pixels)+offset,size_t(r.width)*4);
+                }
+                if (!live->right) { live->left=r.x; live->top=r.y; }
+                if (r.x<live->left) live->left=r.x;
+                if (r.y<live->top) live->top=r.y;
+                if (r.x+r.width>live->right) live->right=r.x+r.width;
+                if (r.y+r.height>live->bottom) live->bottom=r.y+r.height;
+            }
+        }
         InterlockedIncrement(&data_->frame);
         InterlockedExchange(&data_->lock,0);
     }
@@ -74,7 +93,7 @@ public:
         router->RemoveHandler(&bridge);
         closed=true;
     }
-    bool closed=false, retry=false;
+    bool closed=false, retry=false, fullCopy=false;
 private:
     Channel* data_;
     IMPLEMENT_REFCOUNTING(Surface);
@@ -97,9 +116,17 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int) {
     HANDLE parent=OpenProcess(SYNCHRONIZE,FALSE,pid);
     HANDLE mapping=OpenFileMappingW(FILE_MAP_ALL_ACCESS,FALSE,name);
     if (!parent || !mapping) return 3;
-    auto data=static_cast<Channel*>(MapViewOfFile(mapping,FILE_MAP_ALL_ACCESS,0,0,sizeof(Channel)));
+    auto data=static_cast<Channel*>(MapViewOfFile(mapping,FILE_MAP_ALL_ACCESS,0,0,0));
     CloseHandle(mapping);
     if (!data) return 4;
+    MEMORY_BASIC_INFORMATION region{};
+    if (!VirtualQuery(data,&region,sizeof(region)) || region.RegionSize<sizeof(Channel)) return 4;
+    if (data->overlay) {
+        const int w=data->pixelWidth(),h=data->pixelHeight();
+        if (!validExtent(w,h)) return 4;
+        const size_t extra=(data->mapBytes==nativeVersion || data->mapBytes==liveVersion)?sizeof(Live):0;
+        if (region.RegionSize<sizeof(Channel)+size_t(w)*h*4+extra) return 4;
+    }
     CefSettings settings;
     CefString(&settings.resources_dir_path)=dir;
     CefString(&settings.locales_dir_path)=std::wstring(dir)+L"\\locales";
@@ -111,6 +138,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int) {
     auto len=GetTempPathW(MAX_PATH,temp);
     if (!len || len>=MAX_PATH) return 5;
     std::wstring root=std::wstring(temp)+L"NomadsWebUI-"+std::to_wstring(pid);
+    if (data->overlay) root+=L"-game";
     // A recycled PID must not reuse a crashed browser's profile.
     const auto profile=root+L"-"+std::to_wstring(GetTickCount64());
     CefString(&settings.root_cache_path)=profile;
@@ -145,7 +173,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int) {
     window.SetAsWindowless(nullptr);
     window.shared_texture_enabled=false;
     CefBrowserSettings config;
-    config.windowless_frame_rate=30;
+    config.windowless_frame_rate=data->overlay?60:30;
+    if (data->overlay) config.background_color=CefColorSetARGB(0,0,0,0);
     std::string url="https://amber.invalid/index.html";
     if (data->assetBytes) {
         CefRefPtr<AmberAssets> assets=new AmberAssets();
@@ -168,6 +197,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int) {
     auto host=browser->GetHost();
     bool visible=false, down=false;
     DWORD lastClick=0; int lastX=0,lastY=0,clickCount=1;
+    const bool fineTimer=data->overlay && timeBeginPeriod(1)==TIMERR_NOERROR;
     while (!client->closed && !data->stop && !data->failed && WaitForSingleObject(parent,0)==WAIT_TIMEOUT) {
         CefDoMessageLoopWork();
         if (client->closed) break;
@@ -217,8 +247,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int) {
             }
             else host->SendMouseMoveEvent(m,e.action==Leave);
         }
-        Sleep(visible?5:30);
+        Sleep(data->overlay?(visible?1:8):(visible?5:30));
     }
+    if (fineTimer) timeEndPeriod(1);
     if (!client->closed) host->CloseBrowser(true);
     while (!client->closed) { CefDoMessageLoopWork(); Sleep(5); }
     host=nullptr; browser=nullptr; client=nullptr;

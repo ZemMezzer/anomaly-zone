@@ -253,7 +253,7 @@ PROTECT_API void CRenderDevice::Create()
 	//////////////////////////////////////////////////////////////////////////
 	_Create(fname);
 
-	PreCache(0, false, false);
+	PreCache(0, false);
 
 	//SECUROM_MARKER_SECURITY_OFF(4)
 }

@@ -59,6 +59,7 @@ public:
 	void AddIconedAnswer(LPCSTR caption, LPCSTR text, LPCSTR texture_name, LPCSTR templ_name);
 	void ClearAll();
 	void ClearQuestions();
+    void AmberConversation();
 
 	void SetOsoznanieMode(bool b);
 	void SetTradeMode();
@@ -104,6 +105,7 @@ class CUIAnswerItem : public CUIWindow
 {
 	typedef CUIWindow inherited;
 
+	friend class CUITalkDialogWnd;
 	float m_min_height;
 	float m_bottom_footer;
 	CUITextWnd* m_text;
@@ -118,7 +120,8 @@ public:
 class CUIAnswerItemIconed : public CUIAnswerItem
 {
 	typedef CUIAnswerItem inherited;
-	CUIStatic* m_icon;
+	friend class CUITalkDialogWnd;
+    CUIStatic* m_icon;
 
 public:
 	CUIAnswerItemIconed(CUIXml* xml_doc, LPCSTR path);

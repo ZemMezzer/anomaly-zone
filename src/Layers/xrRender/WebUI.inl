@@ -1,6 +1,29 @@
 // Chromium runs only in the dedicated helper. The game uploads CPU frames.
 #include "../../WebUI/Channel.h"
+#ifdef AMBER_GAME_SURFACE
+namespace gameui {
+using webui::Channel;
+using webui::capacity;
+static webui::Extent targetSize()
+{
+    if (webui::validExtent(int(Device.dwWidth),int(Device.dwHeight)+1))
+        return {int(Device.dwWidth),int(Device.dwHeight)+1};
+    return {webui::overlayWidth,webui::overlayHeight+1};
+}
+constexpr bool overlay=true;
+constexpr auto textureName="$user$amber_ui";
+constexpr auto assetRoot="amber\\";
+static unsigned presented;
+static LARGE_INTEGER clickTime;
+static unsigned clickFrame;
+unsigned revision() { return presented; }
+#else
 namespace webui {
+constexpr DWORD mappingSize=sizeof(Channel);
+constexpr bool overlay=false;
+constexpr auto textureName="$user$nomads_web";
+constexpr auto assetRoot="webui\\";
+#endif
 static Channel* channel;
 static HANDLE mapping, process;
 static bool attempted, retried;
@@ -32,9 +55,9 @@ static HANDLE resources;
 static bool loadResources(const wchar_t* name)
 {
     string_path root;
-    FS.update_path(root, "$game_config$", "webui\\");
+    FS.update_path(root, "$game_config$", assetRoot);
     auto* files = FS.file_list_open(root, FS_ListFiles);
-    if (!files) return true; // Built-in demo for the standalone benchmark.
+    if (!files) return !overlay; // Built-in demo for the standalone benchmark.
     struct Asset { const char* path; u32 size; };
     xr_vector<Asset> assets;
     unsigned long long total = 0;
@@ -100,12 +123,22 @@ static bool start()
     wchar_t directory[MAX_PATH];
     wcscpy_s(directory,path);
     swprintf_s(path,L"%swebui\\NomadsWeb.exe",directory);
-    swprintf_s(name,L"Local\\NomadsUI_%lu_%llu",GetCurrentProcessId(),GetTickCount64());
-    mapping=CreateFileMappingW(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,sizeof(Channel),name);
+    swprintf_s(name,L"Local\\NomadsUI_%lu_%llu",GetCurrentProcessId(),GetTickCount64()*2+(overlay?1:0));
+#ifdef AMBER_GAME_SURFACE
+    const auto extent=targetSize();
+    const DWORD mappingSize=DWORD(sizeof(Channel)+extent.w*extent.h*4+sizeof(webui::Live));
+#endif
+    mapping=CreateFileMappingW(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,mappingSize,name);
     if (!mapping || GetLastError()==ERROR_ALREADY_EXISTS) return false;
-    channel=static_cast<Channel*>(MapViewOfFile(mapping,FILE_MAP_ALL_ACCESS,0,0,sizeof(Channel)));
+    channel=static_cast<Channel*>(MapViewOfFile(mapping,FILE_MAP_ALL_ACCESS,0,0,mappingSize));
     if (!channel) return false;
-    channel->benchmark = strstr(Core.Params,"-webui_bench") != nullptr;
+    channel->overlay=overlay;
+#ifdef AMBER_GAME_SURFACE
+    channel->extent=extent;
+    channel->mapBytes=webui::nativeVersion;
+    Msg("* AmberUI: native surface %dx%d",extent.w,extent.h-1);
+#endif
+    channel->benchmark = !overlay && strstr(Core.Params,"-webui_bench") != nullptr;
     if (!loadResources(name)) return false;
     auto readAtlas=[](const char* name, auto& bytes)
     {
@@ -117,7 +150,7 @@ static bool start()
         if (source->length()==sizeof(bytes)) source->r(bytes,sizeof(bytes));
         FS.r_close(source);
     };
-    if (channel->assetBytes)
+    if (!overlay && channel->assetBytes)
     {
         readAtlas("ui\\zone_desktop.dds",channel->desktop);
         readAtlas("ui\\zos_web.dds",channel->browserIcon);
@@ -142,6 +175,11 @@ static bool start()
 bool render()
 {
 #ifdef USE_DX11
+#ifdef AMBER_GAME_SURFACE
+    const auto target=targetSize();
+    if (channel && (channel->pixelWidth()!=target.w || channel->pixelHeight()!=target.h))
+        shutdown();
+#endif
     if (!attempted && !start())
     {
         shutdown();
@@ -166,18 +204,30 @@ bool render()
     if (!gpu)
     {
         D3D11_TEXTURE2D_DESC desc = {};
-        desc.Width = width;
-        desc.Height = height;
+        desc.Width = channel->pixelWidth();
+        desc.Height = channel->pixelHeight();
         desc.MipLevels = desc.ArraySize = desc.SampleDesc.Count = 1;
         desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
         desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
         if (FAILED(HW.pDevice->CreateTexture2D(&desc, nullptr, &gpu))) return false;
-        view = dxRenderDeviceRender::Instance().Resources->_CreateTexture("$user$nomads_web");
+        view = dxRenderDeviceRender::Instance().Resources->_CreateTexture(textureName);
         view->surface_set(gpu);
     }
     if (uploaded != channel->frame && !InterlockedCompareExchange(&channel->lock, 1, 0))
     {
-        HW.pContext->UpdateSubresource(gpu, 0, nullptr, channel->bgra, width * 4, 0);
+        auto live=channel->live();
+        const UINT pitch=channel->pixelWidth()*4;
+        if (live && uploaded && live->right>live->left && live->bottom>live->top &&
+            live->left>=0 && live->top>=0 && live->right<=channel->pixelWidth() && live->bottom<=channel->pixelHeight()) {
+            const D3D11_BOX box={UINT(live->left),UINT(live->top),0,UINT(live->right),UINT(live->bottom),1};
+            HW.pContext->UpdateSubresource(gpu,0,&box,channel->pixels()+box.top*pitch+box.left*4,pitch,0);
+        } else HW.pContext->UpdateSubresource(gpu,0,nullptr,channel->pixels(),pitch,0);
+        if (live) live->left=live->top=live->right=live->bottom=0;
+#ifdef AMBER_GAME_SURFACE
+        // The DOM stamps a revision outside the sampled area, in its first pixel.
+        memcpy(&presented,channel->pixels(),sizeof(presented));
+        presented &= 0xffffff;
+#endif
         if (!uploaded) Msg("* WebUI: first HTML frame uploaded");
         uploaded = channel->frame;
         InterlockedExchange(&channel->lock, 0);
@@ -198,6 +248,12 @@ void send(int x, int y, int action, int delta)
     LONG i = channel->head;
     LONG next = (i+1)%capacity;
     if (next == channel->tail) return;
+#ifdef AMBER_GAME_SURFACE
+    if (action==webui::Up && strstr(Core.Params,"-amber_trace")) {
+        QueryPerformanceCounter(&clickTime);
+        clickFrame=presented;
+    }
+#endif
     channel->input[i] = { x,y,action,delta };
     InterlockedExchange(&channel->head, next);
 }
@@ -213,6 +269,121 @@ static void shutdown()
     if (resources) { CloseHandle(resources); resources=nullptr; }
     if (mapping) { CloseHandle(mapping); mapping=nullptr; }
     if (process) { CloseHandle(process); process=nullptr; }
+#ifdef AMBER_GAME_SURFACE
+    presented=0;
+#endif
     attempted=false;
 }
 }
+
+#ifdef AMBER_GAME_SURFACE
+namespace gameui {
+void command(unsigned,int,const char*);
+static unsigned serial=0;
+static xr_string prior;
+static unsigned dispatchAction(const char* payload)
+{
+    char* end=nullptr;
+    unsigned seen=strtoul(payload,&end,10);
+    if (seen==serial && *end==':' && !strncmp(prior.c_str(),"page\t",5)) {
+        unsigned token=strtoul(end+1,&end,10);
+        if (*end==':' && token==strtoul(prior.c_str()+5,nullptr,10)) {
+            unsigned action=strtoul(end+1,&end,10);
+            if (action<=65535 && (!*end || *end==':'))
+                command(token,int(action),*end?end+1:nullptr);
+        }
+    }
+    return seen;
+}
+// Consume a click before the dialog update, without waiting for the next draw pass.
+void pumpAction()
+{
+    auto c=connection();
+    if (!c || c->rpc!=1 || strncmp(c->request,"action:",7)) return;
+    c->request[webui::maxRequest-1]=0;
+    dispatchAction(c->request+7);
+    c->reply[0]=0;
+    c->error=0;
+    InterlockedExchange(&c->rpc,2);
+}
+bool present(const char* key,const xr_string& rows,bool resume)
+{
+    // A precache frame may render the level before the full-screen loading page.
+    // Keep the HUD from replacing the pending page between these two passes.
+    static u32 loadingFrame = u32(-10);
+    if (!strcmp(key,"loading")) loadingFrame = Device.dwFrame;
+    else if (!strcmp(key,"hud") && Device.dwFrame-loadingFrame <= 1) return false;
+    const bool painted=render();
+    auto c=connection();
+    if (!c || rows.size()+strlen(key)+32>=webui::maxReply) return false;
+    static xr_string screen;
+    static unsigned opening=0,continuity=0;
+    static bool dialog=false;
+    static ULONGLONG changed=0,opened=0;
+    const auto now=GetTickCount64();
+    if (resume || screen!=key || rows!=prior) {
+        if (screen!=key || resume) {
+            Msg("* AmberUI: layout %s",key);
+            const bool nextDialog=strcmp(key,"loading") && strcmp(key,"hud");
+            // Keep painting the last complete dialog until its replacement arrives.
+            // Do not carry gameplay, loading or a closed menu across a new session.
+            const bool keep=dialog && nextDialog && !resume && painted && revision()>=continuity;
+            screen=key;
+            opening=serial%0xfffffe+1;
+            if (!keep || opening<=serial) continuity=opening;
+            dialog=nextDialog;
+            opened=now;
+        }
+        prior=rows;
+        serial=serial%0xfffffe+1;
+        changed=now;
+    }
+    auto live=c->live();
+    if (live && unsigned(live->revision)!=serial && !InterlockedCompareExchange(&live->writing,1,0)) {
+        sprintf_s(live->page,"%u\t%s\n%s",serial,key,prior.c_str());
+        InterlockedExchange(&live->revision,serial);
+        InterlockedExchange(&live->writing,0);
+    }
+    if (c->rpc==1) {
+        c->request[webui::maxRequest-1]=0;
+        c->error=0;
+        c->reply[0]=0;
+        if (!strncmp(c->request,"action:",7)) {
+            dispatchAction(c->request+7);
+        } else if (!strncmp(c->request,"layout:",7)) {
+            // Older helpers poll and may piggyback a command.
+            if (dispatchAction(c->request+7)!=serial)
+                sprintf_s(c->reply,"%u\t%s\n%s",serial,key,prior.c_str());
+        } else c->error=1;
+        InterlockedExchange(&c->rpc,2);
+    }
+    // Keep the previous HTML frame of this dialog during asynchronous updates.
+    const unsigned displayed=revision();
+    if (!painted || !c->shellReady || !displayed || displayed>serial) return false;
+    if (displayed<opening) {
+        const bool keep=displayed>=continuity;
+        if (strstr(Core.Params,"-amber_trace"))
+            Msg("* AmberUI: transition %s #%u -> #%u keep=%d",key,displayed,opening,int(keep));
+        return keep;
+    }
+    static unsigned held=0;
+    if (displayed!=serial) ++held;
+    static unsigned logged=0;
+    if (logged!=displayed && strstr(Core.Params,"-amber_trace")) {
+        Msg("* AmberUI: presented %s #%u in %llu ms held=%u",key,displayed,now-(opened?opened:changed),held);
+        if (clickTime.QuadPart && clickFrame!=displayed) {
+            LARGE_INTEGER stamp,freq;
+            QueryPerformanceCounter(&stamp);
+            QueryPerformanceFrequency(&freq);
+            const double ms=(stamp.QuadPart-clickTime.QuadPart)*1000.0/freq.QuadPart;
+            if (ms<500) Msg("* AmberUI: mouse-up to revision %s %.2f ms",key,ms);
+            clickTime.QuadPart=0;
+        }
+        held=0;
+        opened=0;
+        logged=displayed;
+    }
+    return true;
+}
+}
+#endif

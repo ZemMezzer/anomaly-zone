@@ -11,7 +11,8 @@ class CUICheckButton;
 class CUIMessageBox : public CUIStatic
 {
 private:
-	typedef CUIStatic inherited;
+	friend class CUIMessageBoxEx;
+    typedef CUIStatic inherited;
 public:
 	CUIMessageBox();
 	virtual ~CUIMessageBox();
