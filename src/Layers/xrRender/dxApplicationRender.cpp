@@ -120,6 +120,13 @@ void dxApplicationRender::load_draw_internal(CApplication& owner)
     clamp(fraction,0.f,1.f);
     if (g_appLoaded) fraction = 1.f;
     progress = _max(progress,fraction);
+    const float scale = _min(w / 1600.f, h / 900.f);
+    const float sw = _max(w, 1.57f*h), sh = _max(h, w*0.5625f);
+    const float x = (w-sw)*0.5f, y = (h-sh)*0.5f;
+#if defined(USE_DX11)
+    if (!g_dedicated_server && !g_appLoaded) loadingComposition.begin(w,h,sw,sh,x,y,scale);
+    else loadingComposition.stop();
+#endif
 #if defined(USE_DX11)
     if (!g_dedicated_server)
     {
@@ -135,7 +142,6 @@ void dxApplicationRender::load_draw_internal(CApplication& owner)
         }
         if (gameui::present("loading",data,false))
         {
-            loadingComposition.stop();
             ref_shader page;
             page.create("hud\\default","$user$amber_ui");
             Frect dest,uv;
@@ -146,13 +152,6 @@ void dxApplicationRender::load_draw_internal(CApplication& owner)
         }
         return;
     }
-#endif
-    const float scale = _min(w / 1600.f, h / 900.f);
-    const float sw = _max(w, 1.57f*h), sh = _max(h, w*0.5625f);
-    const float x = (w-sw)*0.5f, y = (h-sh)*0.5f;
-#if defined(USE_DX11)
-    if (!g_appLoaded) loadingComposition.begin(w,h,sw,sh,x,y,scale);
-    else loadingComposition.stop();
 #endif
     // Use the same period and easing when falling back to the game renderer.
     const float phase=float((GetTickCount64()-startedAt)%36000)/18000.f;
