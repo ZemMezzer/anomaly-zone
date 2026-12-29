@@ -70,6 +70,9 @@ void CBlender_combine::Compile(CBlender_Compile& C)
 
 		C.r_dx10Texture("s_position", r2_RT_P);
 		C.r_dx10Texture("s_image", r2_RT_generic0);
+		C.r_dx10Texture("s_surge", "$user$surge_preview");
+		C.r_dx10Texture("s_surge_noise", "$user$surge_noise");
+		C.r_dx10Texture("s_surge_roof", "$user$surge_roof");
 		C.r_dx10Texture("s_bloom", r2_RT_bloom1);
 		C.r_dx10Texture("s_bloom_new", r2_RT_pp_bloom);
 		C.r_dx10Texture("s_distort", r2_RT_generic1);
@@ -101,6 +104,9 @@ void CBlender_combine::Compile(CBlender_Compile& C)
 
 		C.r_dx10Texture("s_position", r2_RT_P);
 		C.r_dx10Texture("s_image", r2_RT_generic0);
+		C.r_dx10Texture("s_surge", "$user$surge_preview");
+		C.r_dx10Texture("s_surge_noise", "$user$surge_noise");
+		C.r_dx10Texture("s_surge_roof", "$user$surge_roof");
 		C.r_dx10Texture("s_bloom", r2_RT_bloom1);
 		C.r_dx10Texture("s_bloom_new", r2_RT_pp_bloom);
 		C.r_dx10Texture("s_distort", r2_RT_generic1);
@@ -131,6 +137,9 @@ void CBlender_combine::Compile(CBlender_Compile& C)
 
 		C.r_dx10Texture("s_position", r2_RT_P);
 		C.r_dx10Texture("s_image", r2_RT_generic0);
+		C.r_dx10Texture("s_surge", "$user$surge_preview");
+		C.r_dx10Texture("s_surge_noise", "$user$surge_noise");
+		C.r_dx10Texture("s_surge_roof", "$user$surge_roof");
 		C.r_dx10Texture("s_bloom", r2_RT_bloom1);
 		C.r_dx10Texture("s_bloom_new", r2_RT_pp_bloom);
 		C.r_dx10Texture("s_distort", r2_RT_generic1);
@@ -162,6 +171,9 @@ void CBlender_combine::Compile(CBlender_Compile& C)
 
 		C.r_dx10Texture("s_position", r2_RT_P);
 		C.r_dx10Texture("s_image", r2_RT_generic0);
+		C.r_dx10Texture("s_surge", "$user$surge_preview");
+		C.r_dx10Texture("s_surge_noise", "$user$surge_noise");
+		C.r_dx10Texture("s_surge_roof", "$user$surge_roof");
 		C.r_dx10Texture("s_bloom", r2_RT_bloom1);
 		C.r_dx10Texture("s_bloom_new", r2_RT_pp_bloom);
 		C.r_dx10Texture("s_distort", r2_RT_generic1);
@@ -272,6 +284,9 @@ void CBlender_combine_msaa::Compile(CBlender_Compile& C)
 
 		C.r_dx10Texture("s_position", r2_RT_P);
 		C.r_dx10Texture("s_image", r2_RT_generic0);
+		C.r_dx10Texture("s_surge", "$user$surge_preview");
+		C.r_dx10Texture("s_surge_noise", "$user$surge_noise");
+		C.r_dx10Texture("s_surge_roof", "$user$surge_roof");
 		C.r_dx10Texture("s_bloom", r2_RT_bloom1);
 		C.r_dx10Texture("s_bloom_new", r2_RT_pp_bloom);
 		C.r_dx10Texture("s_distort", r2_RT_generic1_r);
@@ -303,6 +318,9 @@ void CBlender_combine_msaa::Compile(CBlender_Compile& C)
 
 		C.r_dx10Texture("s_position", r2_RT_P);
 		C.r_dx10Texture("s_image", r2_RT_generic0);
+		C.r_dx10Texture("s_surge", "$user$surge_preview");
+		C.r_dx10Texture("s_surge_noise", "$user$surge_noise");
+		C.r_dx10Texture("s_surge_roof", "$user$surge_roof");
 		C.r_dx10Texture("s_bloom", r2_RT_bloom1);
 		C.r_dx10Texture("s_bloom_new", r2_RT_pp_bloom);
 		C.r_dx10Texture("s_distort", r2_RT_generic1_r);
@@ -333,6 +351,9 @@ void CBlender_combine_msaa::Compile(CBlender_Compile& C)
 
 		C.r_dx10Texture("s_position", r2_RT_P);
 		C.r_dx10Texture("s_image", r2_RT_generic0);
+		C.r_dx10Texture("s_surge", "$user$surge_preview");
+		C.r_dx10Texture("s_surge_noise", "$user$surge_noise");
+		C.r_dx10Texture("s_surge_roof", "$user$surge_roof");
 		C.r_dx10Texture("s_bloom", r2_RT_bloom1);
 		C.r_dx10Texture("s_bloom_new", r2_RT_pp_bloom);
 		C.r_dx10Texture("s_distort", r2_RT_generic1_r);
@@ -364,6 +385,9 @@ void CBlender_combine_msaa::Compile(CBlender_Compile& C)
 
 		C.r_dx10Texture("s_position", r2_RT_P);
 		C.r_dx10Texture("s_image", r2_RT_generic0);
+		C.r_dx10Texture("s_surge", "$user$surge_preview");
+		C.r_dx10Texture("s_surge_noise", "$user$surge_noise");
+		C.r_dx10Texture("s_surge_roof", "$user$surge_roof");
 		C.r_dx10Texture("s_bloom", r2_RT_bloom1);
 		C.r_dx10Texture("s_bloom_new", r2_RT_pp_bloom);
 		C.r_dx10Texture("s_distort", r2_RT_generic1_r);

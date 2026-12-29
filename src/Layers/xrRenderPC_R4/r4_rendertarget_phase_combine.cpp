@@ -7,6 +7,7 @@ void bind_fog_lights();
 
 #include "../xrRender/dxEnvironmentRender.h"
 
+#include "SurgePreview.inl"
 #define STENCIL_CULL 0
 
 void CRenderTarget::DoAsyncScreenshot()
@@ -759,6 +760,7 @@ void CRenderTarget::phase_combine()
 		//	Set up variable
 
 
+		surgePreview::update();
 		// Draw COLOR
 		if (!RImplementation.o.dx10_msaa)
 		{
@@ -773,6 +775,7 @@ void CRenderTarget::phase_combine()
 			else RCache.set_Element(s_combine_msaa[0]->E[bDistort ? 4 : 2]); // look at blender_combine.cpp
 		}
 		bind_fog_lights();
+		surgePreview::bind();
 		RCache.set_c("e_barrier", ps_r2_aa_barier.x, ps_r2_aa_barier.y, ps_r2_aa_barier.z, 0);
 		RCache.set_c("e_weights", ps_r2_aa_weight.x, ps_r2_aa_weight.y, ps_r2_aa_weight.z, 0);
 		RCache.set_c("e_kernel", ps_r2_aa_kernel, ps_r2_aa_kernel, ps_r2_aa_kernel, 0);

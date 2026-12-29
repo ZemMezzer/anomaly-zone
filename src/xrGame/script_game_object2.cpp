@@ -199,6 +199,16 @@ void CScriptGameObject::play_cycle(LPCSTR anim)
 void CScriptGameObject::Hit(CScriptHit* tpLuaHit)
 {
 	CScriptHit& tLuaHit = *tpLuaHit;
+	if (tLuaHit.m_tHitType == CScriptHit::eHitTypeEmission)
+	{
+		// Each client evaluates its own exposure. ChangeHealth checks ownership
+		// and keeps the normal health/death path without a second network hit.
+		CActor* actor = smart_cast<CActor*>(&object());
+		if (actor && actor == g_actor && actor->g_Alive() &&
+			_valid(tLuaHit.m_fPower) && tLuaHit.m_fPower > 0.f)
+			ChangeHealth(-tLuaHit.m_fPower);
+		return;
+	}
 	NET_Packet P;
 	SHit HS;
 	HS.GenHeader(GE_HIT, object().ID());

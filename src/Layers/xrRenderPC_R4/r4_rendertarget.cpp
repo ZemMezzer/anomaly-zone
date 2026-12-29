@@ -1382,8 +1382,10 @@ void CRenderTarget::phase_ui_3d_icons_postprocess()
 	RCache.Render(D3DPT_TRIANGLELIST, offset, 0, 4, 0, 2);
 }
 
+void releaseSurgePreview();
 CRenderTarget::~CRenderTarget()
 {
+	releaseSurgePreview();
 	_RELEASE(t_ss_async);
 
 	// Textures

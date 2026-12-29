@@ -17,6 +17,10 @@ class CScriptGameObject;
 class CScriptHit
 {
 public:
+	// Local environmental damage. Never index ALife protection/wound tables
+	// with this value or serialize it in a GE_HIT packet.
+	enum { eHitTypeEmission = ALife::eHitTypeMax + 1 };
+
 	float m_fPower;
 	Fvector m_tDirection;
 	shared_str m_caBoneName;

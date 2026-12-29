@@ -226,6 +226,10 @@ float ps_r2_ls_ssm_kernel = .7f; // r2-only
 float ps_r2_ls_bloom_threshold = 1.f; // r2-only
 Fvector ps_r2_aa_barier = {.8f, .1f, 0}; // r2-only
 Fvector ps_r2_aa_weight = {.25f, .25f, 0}; // r2-only
+float ps_surge_preview_time = 0.f;
+float surge_elapsed = -1.f, surge_phase = 0.f, surge_rate = 0.f, surge_shelter = 0.f;
+u32 surge_stamp = 0;
+
 float ps_r2_aa_kernel = .5f; // r2-only
 float ps_r2_mblur = .0f; // .5f
 int ps_r2_GI_depth = 1; // 1..5
@@ -735,6 +739,28 @@ public:
 	}
 };
 
+// Transient samples from the authoritative weather timeline. Never save to user.ltx.
+class CCC_SurgeClock : public IConsole_Command
+{
+public:
+    CCC_SurgeClock(LPCSTR name) : IConsole_Command(name) {}
+    void Execute(LPCSTR args) override
+    {
+        float elapsed, phase, rate, shelter;
+        if (sscanf(args, "%f %f %f %f", &elapsed, &phase, &rate, &shelter) != 4 ||
+            !(elapsed >= 0 && phase >= 0 && phase < 35 && rate >= 0 && rate <= 5))
+        {
+            surge_elapsed = -1.f;
+            return;
+        }
+        surge_elapsed = elapsed;
+        surge_phase = phase;
+        surge_rate = rate;
+        surge_shelter = shelter > 0.f ? 1.f : 0.f;
+        surge_stamp = Device.dwTimeGlobal;
+    }
+    void Save(IWriter*) override {}
+};
 class CCC_Screenshot : public IConsole_Command
 {
 public:
@@ -1520,6 +1546,8 @@ void xrRender_initconsole()
     CMD4(CCC_Vector3, "r2_sun_lumscale_color", &ps_r2_sun_lumscale_color, Fvector3().set(0, 0, 0), Fvector3().set(1, 1, 1));
 
 	CMD3(CCC_Mask, "r2_aa", &ps_r2_ls_flags, R2FLAG_AA);
+	CMD1(CCC_SurgeClock, "r4_surge_clock");
+	if (strstr(Core.Params, "-surge_preview")) CMD4(CCC_Float, "r4_surge_preview_time", &ps_surge_preview_time, 0.f, 35.f);
 	CMD4(CCC_Float, "r2_aa_kernel", &ps_r2_aa_kernel, 0.3f, 0.7f);
 	CMD4(CCC_Float, "r2_mblur", &ps_r2_mblur, 0.0f, 1.0f);
 

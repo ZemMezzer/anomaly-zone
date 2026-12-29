@@ -147,6 +147,9 @@ void SHit::Write_Packet(NET_Packet& Packet)
 
 void SHit::ApplyScriptHit(CScriptHit* tLuaHit)
 {
+	// A before-hit callback cannot turn an existing network hit into a local emission.
+	if (tLuaHit->m_tHitType == CScriptHit::eHitTypeEmission)
+		return;
 	power = tLuaHit->m_fPower;
 	impulse = tLuaHit->m_fImpulse;
 	dir = tLuaHit->m_tDirection;
