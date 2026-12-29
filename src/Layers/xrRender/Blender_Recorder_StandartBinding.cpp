@@ -643,6 +643,12 @@ static class cl_screen_params : public R_constant_setup
 
 static cl_screen_params binder_screen_params;
 
+extern Fvector4 g_weaponSightOffset;
+static class cl_sight_offset : public R_constant_setup
+{
+	void setup(R_constant* C) override { RCache.set_c(C, g_weaponSightOffset); }
+} binder_sight_offset;
+
 static class cl_hud_params : public R_constant_setup //--#SM+#--
 {
 	virtual void setup(R_constant* C)
@@ -1583,6 +1589,7 @@ void CBlender_Compile::SetMapping()
 	r_Constant("ogse_c_screen", &binder_screen_params);
 	r_Constant("near_far_plane", &binder_near_far_plane);
 	// misc
+	r_Constant("m_sight_offset", &binder_sight_offset);
 	r_Constant("m_hud_params", &binder_hud_params);	//--#SM+#--
 	r_Constant("m_hud_fov_params", &binder_hud_fov_params);
 	r_Constant("m_script_params", &binder_script_params); //--#SM+#--

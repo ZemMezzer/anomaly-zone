@@ -4,6 +4,8 @@
 #include "stdafx.h"
 
 #include "actor.h"
+#include "CustomOutfit.h"
+#include "ActorCondition.h"
 #include "actoreffector.h"
 #include "Missile.h"
 #include "inventory.h"
@@ -264,8 +266,21 @@ void CActor::HitSector(CObject* who, CObject* weapon)
 
 void CActor::on_weapon_shot_start(CWeapon* weapon)
 {
-	//CWeaponMagazined* pWM = smart_cast<CWeaponMagazined*> (weapon);
+	const auto* outfit = GetOutfit();
+	if (outfit && outfit->m_suppressWeaponRecoil)
+	{
+		on_weapon_shot_remove(weapon);
+		return;
+	}
+
 	CameraRecoil const& camera_recoil = (IsZoomAimingMode()) ? weapon->zoom_cam_recoil : weapon->cam_recoil;
+	if (this == Actor() && cam_Active() == cam_FirstEye())
+	{
+		const float fatigue = 1.f - clampr(conditions().GetPower(), 0.f, 1.f);
+		const float stance = (mstate_real & mcCrouch) ? .8f : 1.f;
+		weapon->AddRecoil(camera_recoil, stance * (1.f + .15f * fatigue), GetShotRndSeed());
+		return;
+	}
 
 	CCameraShotEffector* effector = smart_cast<CCameraShotEffector*>(Cameras().GetCamEffector(eCEShot));
 	if (!effector)
@@ -302,6 +317,7 @@ void CActor::on_weapon_shot_update()
 
 void CActor::on_weapon_shot_remove(CWeapon* weapon)
 {
+	if (weapon) weapon->recoil = WeaponRecoil{};
 	Cameras().RemoveCamEffector(eCEShot);
 }
 
@@ -316,6 +332,7 @@ void CActor::on_weapon_shot_stop()
 
 void CActor::on_weapon_hide(CWeapon* weapon)
 {
+	if (weapon) weapon->recoil = WeaponRecoil{};
 	CCameraShotEffector* effector = smart_cast<CCameraShotEffector*>(Cameras().GetCamEffector(eCEShot));
 	if (effector && effector->IsActive())
 		effector->Reset();

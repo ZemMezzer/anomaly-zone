@@ -1124,6 +1124,17 @@ void CHudItem::Ray(SPickParam& pp)
 
 		// Transform from non-offset HUD space to world space
 		Device.hud_to_world(matrix, proj);
+		// Physical barrel aiming already includes the HUD rotation. In the
+		// default camera-ray mode apply it once, before obstruction tests.
+		if (!HUD().AimposActive())
+		{
+			if (auto* gun = smart_cast<CWeapon*>(this))
+			{
+				const auto offset = gun->recoil.barrel();
+				if (offset.x || offset.y)
+					matrix.k.mad(Device.vCameraRight, offset.x).mad(Device.vCameraTop, offset.y).normalize_safe();
+			}
+		}
 	}
 
 	// Detect wall penetration

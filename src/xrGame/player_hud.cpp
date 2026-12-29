@@ -1479,6 +1479,8 @@ void player_hud::update_ik_shoulder_reference(const Fmatrix& camera)
 	}
 }
 
+Fvector4 g_weaponSightOffset = {};
+
 void player_hud::update(const Fmatrix& cam_trans)
 {
 	if (ps_hud_ik_compensation)
@@ -1486,6 +1488,21 @@ void player_hud::update(const Fmatrix& cam_trans)
 	Fmatrix trans = cam_trans;
 	Fmatrix trans_b = cam_trans;
 	CWeapon* wep = smart_cast<CWeapon*>(Actor()->inventory().ActiveItem());
+
+	g_weaponSightOffset.set(0.f, 0.f, 0.f, 0.f);
+	// Convert world angular displacement into the narrower HUD projection.
+	if (wep && Actor()->HUDview() && Device.mProjectHud._22 > EPS)
+	{
+		const auto offset = wep->recoil.barrel();
+		if (offset.x || offset.y)
+		{
+			// Screen UV of the barrel relative to the camera axis, before the HUD projection swap.
+			g_weaponSightOffset.set(.5f * Device.mProject._11 * offset.x, -.5f * Device.mProject._22 * offset.y, 0.f, 0.f);
+			const float scale = Device.mProject._22 / Device.mProjectHud._22;
+			WeaponRecoil::tilt(trans.k, trans.j, offset.x * scale, offset.y * scale);
+			trans.i.crossproduct(trans.j, trans.k).normalize_safe();
+		}
+	}
 
 	float& control_factor = Actor()->freelook_cam_control;
 	u8 cam_freelook = Actor()->cam_freelook;

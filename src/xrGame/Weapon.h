@@ -15,6 +15,7 @@
 #include "ActorNightVision.h"
 
 #include "CameraRecoil.h"
+#include "WeaponRecoil.h"
 
 #include "NewZoomFlag.h"
 
@@ -845,6 +846,8 @@ public:
 	virtual float GetConditionToShow() const;
 
 public:
+	WeaponRecoil recoil;
+	void AddRecoil(const CameraRecoil& cam, float handling, u32 seed);
 	CameraRecoil cam_recoil; // simple mode (walk, run)
 	CameraRecoil zoom_cam_recoil; // using zoom =(ironsight or scope)
 

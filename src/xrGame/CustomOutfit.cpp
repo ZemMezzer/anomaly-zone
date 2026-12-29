@@ -126,6 +126,7 @@ void CCustomOutfit::Load(LPCSTR section)
 	m_sprintCostFactor = READ_IF_EXISTS(pSettings, r_float, section, "sprint_cost_factor", 1.f);
 	m_restRecoveryFactor = READ_IF_EXISTS(pSettings, r_float, section, "rest_recovery_factor", 1.f);
 	m_aimSwayFactor = READ_IF_EXISTS(pSettings, r_float, section, "aim_sway_factor", 1.f);
+	m_suppressWeaponRecoil = READ_IF_EXISTS(pSettings, r_bool, section, "suppress_weapon_recoil", false);
 
 	m_additional_weight = pSettings->r_float(section, "additional_inventory_weight");
 	m_additional_weight2 = pSettings->r_float(section, "additional_inventory_weight2");

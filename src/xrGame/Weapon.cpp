@@ -10,6 +10,7 @@
 #include "inventory.h"
 #include "xrserver_objects_alife_items.h"
 #include "actor.h"
+#include "CustomOutfit.h"
 #include "../xrEngine/CameraBase.h"
 #include "actoreffector.h"
 #include "level.h"
@@ -3302,36 +3303,30 @@ void CWeapon::UpdateHudAdditional(Fmatrix& trans)
 }
 
 // Добавить эффект сдвига оружия от выстрела
-void CWeapon::AddHUDShootingEffect()
+void CWeapon::AddRecoil(const CameraRecoil& cam, float handling, u32 seed)
 {
-	// xrRazom: ParentIsLocalActor, not ParentIsActor — this is the local first-person
-	// recoil shift. A peer avatar has no HUD item, so it would fall past the null check
-	// below and burn two ::Random draws per replayed shell; an NPC returns here.
-	if (IsHidden() || ParentIsLocalActor() == false)
-		return;
-
-	// Отдача назад
-	m_fBACKW_ShootingFactor = 1.0f;
-
-	// Отдача в бока
-	float fPowerMin = 0.0f;
-	attachable_hud_item* hi = HudItemData();
-	if (hi != nullptr)
-	{
-		if (!hi->m_measures.m_shooting_params.bShootShake)
-			return;
-		fPowerMin = clampr(hi->m_measures.m_shooting_params.m_min_LRUD_power, 0.0f, 0.99f);
-	}
-
-	float fPowerRnd = 1.0f - fPowerMin;
-
-	m_fLR_ShootingFactor = ::Random.randF(-fPowerRnd, fPowerRnd);
-	m_fLR_ShootingFactor += (m_fLR_ShootingFactor >= 0.0f ? fPowerMin : -fPowerMin);
-
-	m_fUD_ShootingFactor = ::Random.randF(-fPowerRnd, fPowerRnd);
-	m_fUD_ShootingFactor += (m_fUD_ShootingFactor >= 0.0f ? fPowerMin : -fPowerMin);
+	const float ammo = m_magazine.empty() ? 1.f : m_magazine.back().param_s.k_cam_dispersion;
+	const float base = cam.Dispersion * ammo * cur_silencer_koef.cam_dispersion
+		* cur_scope_koef.cam_dispersion * cur_launcher_koef.cam_dispersion;
+	const float step = cam.DispersionInc * cur_silencer_koef.cam_disper_inc
+		* cur_scope_koef.cam_disper_inc * cur_launcher_koef.cam_disper_inc;
+	const float mass = clampr(1.f + (3.5f - Weight()) * .045f, .8f, 1.12f);
+	recoil.kick(Device.dwTimeGlobal, cNameSect().c_str(), cam, base, step, handling * mass, seed);
 }
 
+void CWeapon::AddHUDShootingEffect()
+{
+	if (IsHidden() || !ParentIsLocalActor())
+		return;
+
+	const auto* outfit = Actor()->GetOutfit();
+	if (outfit && outfit->m_suppressWeaponRecoil)
+		return;
+
+	// The angular motion is shared with the fire ray. Keep only stock travel.
+	m_fBACKW_ShootingFactor = 1.f;
+	m_fLR_ShootingFactor = m_fUD_ShootingFactor = 0.f;
+}
 
 void CWeapon::SetAmmoElapsed(int ammo_count)
 {
@@ -3406,8 +3401,9 @@ void CWeapon::render_item_ui()
 	if (m_zoom_params.m_pVision)
 		m_zoom_params.m_pVision->Draw();
 
-	ZoomTexture()->Update();
-	ZoomTexture()->Draw();
+	auto* scope = ZoomTexture();
+	scope->Update();
+	scope->Draw();
 
 	//crookr
 	scope_2dtexactive = ZoomTexture()->IsShown() ? 1 : 0;

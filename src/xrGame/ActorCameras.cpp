@@ -666,7 +666,38 @@ void CActor::cam_Update(float dt, float fFOV)
 	//Alundaio -psp always
 	//if( psActorFlags.test(AF_PSP) )
 	//{
+	// Compose a temporary camera offset. Mouse input and torso angles stay untouched.
+	const Fvector look = C->vDirection, up = C->vNormal;
+	if (this == Actor() && C == cam_FirstEye() && g_Alive())
+	{
+		if (auto* gun = smart_cast<CWeapon*>(inventory().ActiveItem()))
+		{
+			gun->recoil.update(Device.dwTimeGlobal);
+			// Split once per frame so the ray and HUD consume the same remainder.
+			// Textured scopes may widen world FOV for shader zoom. Modelled
+			// magnifiers (e.g. ACOG) instead use an explicit narrow FOV.
+			auto& recoil = gun->recoil;
+			recoil.cameraShare = WeaponRecoil::defaultCameraShare;
+			if (gun->IsZoomed() && (recoil.view.x || recoil.view.y))
+			{
+				const bool magnified = gun->ZoomTexture() || (gun->GetZoomType() == 0 && gun->IsSecondVPZoomPresent()) ||
+					(gun->GetZoomFactor() > 0.f && fFOV < 45.f);
+				if (magnified)
+				{
+					const float aim = gun->IsRotatingToZoom() ? gun->GetZRotatingFactor() : 1.f;
+					recoil.cameraShare = 1.f - (1.f - aim) * (1.f - WeaponRecoil::defaultCameraShare);
+				}
+			}
+			const auto kick = recoil.camera();
+			if (kick.x || kick.y)
+				WeaponRecoil::tilt(C->vDirection, C->vNormal,
+					kick.x, kick.y);
+		}
+	}
 	Cameras().UpdateFromCamera(C);
+	const Fvector renderedLook = C->vDirection, renderedUp = C->vNormal;
+	C->vDirection = look;
+	C->vNormal = up;
 	//}else
 	//{
 	//	Cameras().UpdateFromCamera			(cameras[eacFirstEye]);
@@ -708,7 +739,11 @@ void CActor::cam_Update(float dt, float fFOV)
 
 	if (Level().CurrentEntity() == this)
 	{
+		C->vDirection = renderedLook;
+		C->vNormal = renderedUp;
 		Level().Cameras().UpdateFromCamera(C);
+		C->vDirection = look;
+		C->vNormal = up;
 		if (eacFirstEye == cam_active && !Level().Cameras().GetCamEffector(cefDemo) && !Device.m_SecondViewport.IsSVPActive())
 		{
 			Cameras().ApplyDevice(_viewport_near);

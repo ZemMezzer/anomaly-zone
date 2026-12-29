@@ -89,6 +89,7 @@ public:
 	float m_sprintCostFactor = 1.f;
 	float m_restRecoveryFactor = 1.f;
 	float m_aimSwayFactor = 1.f;
+	bool m_suppressWeaponRecoil = false;
 	float m_additional_weight;
 	float m_additional_weight2;
 
