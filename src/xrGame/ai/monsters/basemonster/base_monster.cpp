@@ -1082,6 +1082,8 @@ bool CBaseMonster::set_aura_params(LPCSTR aura_name, float linear, float quadrat
 	if (!aura) return false;
 
 	aura->set_params(linear, quadratic, max_power, max_distance);
+	if (max_power == 0.f && max_distance == 0.f)
+		aura->update_schedule(); // Stop local audio immediately when the shield engages.
 	return true;
 }
 

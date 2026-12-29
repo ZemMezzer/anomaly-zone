@@ -139,7 +139,8 @@ bool monster_aura::check_work_condition() const
 	if (!m_enable_for_dead && !m_object->g_Alive())
 		return false;
 
-	return m_enabled &&
+	// A disabled field must release its looping sound and detector as well as the PPE.
+	return m_enabled && (m_max_distance > 0.f || m_max_power > 0.f) &&
 		Actor() &&
 		Actor()->g_Alive() && !zone_observing(Actor());
 }
@@ -151,7 +152,12 @@ void monster_aura::remove_pp_effector()
 		RemoveEffector(Actor(), m_pp_index);
 		m_pp_index = 0;
 	}
-	if (m_sound._feedback()) m_sound.stop();
+	if (m_sound._feedback())
+	{
+		m_sound.stop();
+		if (strstr(Core.Params, "-trace_aura_audio"))
+			Msg("[AuraAudio] %s %s stopped, active=%d", m_object->cNameSect().c_str(), m_name, !!m_sound._feedback());
+	}
 	if (m_detect_sound._feedback()) m_detect_sound.stop();
 }
 
@@ -206,9 +212,17 @@ void monster_aura::update_schedule()
 
 	float const pp_factor = get_post_process_factor();
 
+	if (pp_factor <= 0.f)
+	{
+		remove_pp_effector();
+		return;
+	}
+
 	if (!m_sound._feedback())
 	{
 		m_sound.play_at_pos(Actor(), Fvector().set(0.f, 1.f, 0.f), sm_Looped | sm_2D);
+		if (strstr(Core.Params, "-trace_aura_audio") && m_sound._feedback())
+			Msg("[AuraAudio] %s %s started", m_object->cNameSect().c_str(), m_name);
 	}
 
 	if (m_sound._feedback())
