@@ -42,6 +42,7 @@ def main(number, engine, gns, output, steam=False):
             if archive:
                 archive.close()
     runtime={"NomadsDX11AVX.exe":engine.read_bytes(),"GameNetworkingSockets.dll":gns.read_bytes()}
+    runtime["Nomads.Editor.exe"]=engine.with_name("Nomads.Editor.exe").read_bytes()
     if steam:
         if b"steam_api64.dll" not in runtime["NomadsDX11AVX.exe"].lower():
             raise ValueError("Expected a Steam-enabled engine")

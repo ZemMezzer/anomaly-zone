@@ -104,7 +104,7 @@ public sealed class Client {
             if(p.Equals("gamedata/configs/localization.ltx",StringComparison.OrdinalIgnoreCase)
                 || p.Equals("gamedata/configs/axr_options.ltx",StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException(p);
-        } else if(!Regex.IsMatch(p,@"\Abin/((?:Nomads|Anomaly)DX11AVX\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|steam_appid\.txt|licenses/[A-Za-z0-9_.-]+\.txt)\z"))
+        } else if(!Regex.IsMatch(p,@"\Abin/((?:Nomads|Anomaly)DX11AVX\.exe|Nomads\.Editor\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|steam_appid\.txt|licenses/[A-Za-z0-9_.-]+\.txt)\z"))
             throw new InvalidDataException(p);
     }
     string Game(string p) { Target(p); return Resolve(p); }

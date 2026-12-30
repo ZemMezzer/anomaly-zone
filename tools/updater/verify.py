@@ -19,7 +19,7 @@ def check(folder, commit, engine, steam=False):
     for item in manifest["files"]:
         path = item["path"]
         if path.casefold() in names or path not in WEB and not re.fullmatch(
-                r"bin/(?:NomadsDX11AVX\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|licenses/[A-Za-z0-9_. #+-]+\.txt)", path):
+                r"bin/(?:NomadsDX11AVX\.exe|Nomads\.Editor\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|licenses/[A-Za-z0-9_. #+-]+\.txt)", path):
             raise ValueError(f"Invalid or duplicate target {path}")
         names.add(path.casefold())
         entries[path] = item
@@ -34,6 +34,9 @@ def check(folder, commit, engine, steam=False):
         if path not in entries or entries[path]["sha256"] != hashlib.sha256(src.read_bytes()).hexdigest():
             raise ValueError(f"Missing or incorrect WebUI file: {path}")
     exe = "bin/NomadsDX11AVX.exe"
+    editor = engine.with_name("Nomads.Editor.exe").read_bytes()
+    if not editor.startswith(b"MZ") or entries.get("bin/Nomads.Editor.exe",{}).get("sha256") != hashlib.sha256(editor).hexdigest():
+        raise ValueError("Missing or incorrect Nomads.Editor.exe")
     if entries[exe]["sha256"] != hashlib.sha256(engine.read_bytes()).hexdigest():
         raise ValueError("Packaged engine differs from build output")
     for path in ("bin/GameNetworkingSockets.dll","bin/licenses/License.txt"):

@@ -15,6 +15,7 @@ INPUTS = ("src", "sdk", "lib", "3rd party",
           "tools/updater/PrepareSteam.ps1", "tools/updater/sdk_payload.py",
           ".github/workflows/client-ci.yml")
 ENGINE = "bin/NomadsDX11AVX.exe"
+EDITOR = "bin/Nomads.Editor.exe"
 STEAM = "bin/steam_api64.dll"
 
 
@@ -52,11 +53,11 @@ def restore(repo, key, root):
         raise ValueError("Unexpected release tag")
     items = {i["path"]: i for i in manifest["files"]}
     binaries = {}
-    for pack in {items[name]["pack"] for name in (ENGINE, STEAM)}:
+    for pack in {items[name]["pack"] for name in (ENGINE, EDITOR, STEAM)}:
         if not re.fullmatch(r"runtime-\d+\.zip", pack):
             raise ValueError("Unexpected runtime pack")
         with ZipFile(io.BytesIO(asset(pack))) as archive:
-            for name in (ENGINE, STEAM):
+            for name in (ENGINE, EDITOR, STEAM):
                 item = items[name]
                 if item["pack"] != pack:
                     continue
@@ -68,6 +69,7 @@ def restore(repo, key, root):
                 binaries[name] = data
 
     for name, dest in ((ENGINE, "_build/_game/bin_dbg/NomadsDX11AVX.exe"),
+                       (EDITOR, "_build/_game/bin_dbg/Nomads.Editor.exe"),
                        (STEAM, "xrRazom/bin/steam_api64.dll")):
         path = root / dest
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -14,4 +14,7 @@ try {
     & $msbuild "$root\src\engine.sln" /m:3 /p:Configuration=DX11-AVX /p:Platform=x64 /p:PlatformToolset=v143 "/p:WindowsTargetPlatformVersion=$WindowsSdk" /v:minimal
     if ($LASTEXITCODE) { throw 'Steam and direct IP build failed' }
     Get-Item "$root\_build\_game\bin_dbg\NomadsDX11AVX.exe"
+    & "$root\src\Nomads.Editor\Build.cmd"
+    if ($LASTEXITCODE) { throw 'Nomads.Editor build failed' }
+    Get-Item "$root\_build\_game\bin_dbg\Nomads.Editor.exe"
 } finally { $env:CL=$old }
