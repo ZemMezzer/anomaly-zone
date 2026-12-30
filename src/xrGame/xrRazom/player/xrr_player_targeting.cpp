@@ -120,7 +120,7 @@ const CEntityAlive* xrr_pick_player_target(const CEntityAlive* current_enemy, co
     const u32 count = live_players(players, XRR_MAX_PLAYERS);
 
     for (u32 i = 0; i < count; ++i)
-        if (players[i] == current_enemy && !xrr_is_player_downed(players[i]) && qualifies(players[i], ctx))
+        if (players[i] == current_enemy && !is_incognito_actor(players[i]) && !xrr_is_player_downed(players[i]) && qualifies(players[i], ctx))
             return current_enemy;
 
     const CEntityAlive* standing = nullptr;
@@ -128,7 +128,7 @@ const CEntityAlive* xrr_pick_player_target(const CEntityAlive* current_enemy, co
     float standing_d = flt_max, downed_d = flt_max;
     for (u32 i = 0; i < count; ++i)
     {
-        if (!qualifies(players[i], ctx)) continue;
+        if (is_incognito_actor(players[i]) || !qualifies(players[i], ctx)) continue;
         const float dist_sq = from.distance_to_sqr(players[i]->Position());
         if (xrr_is_player_downed(players[i]))
         {

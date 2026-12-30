@@ -10,7 +10,7 @@ static constexpr char computeSource[] =
 #include "SurgeCompute.inl"
 ;
 struct Segment {float x,y,dx,dy,width,gain,embedded,branch;};
-struct Frame {float t,storm,wave,arc; unsigned count; float motion; unsigned pad[2];};
+struct Frame {float t,storm,wave,arc; unsigned count; float motion; unsigned overhead,pad;};
 constexpr unsigned maxSegments=8192-960;
 struct Pt {double x,y;};
 struct Renderer {
@@ -75,7 +75,7 @@ struct Renderer {
  shared_str mappedLevel;
  const CInifile* mappedIni=nullptr;
  Fvector4 bounds,rect,target;
- bool located=false,reported=false;
+ bool located=false,reported=false,overhead=false;
  static bool atlasRect(LPCSTR key,Fvector4& out){
   if(!key || !*key || !pGameIni || !pGameIni->line_exist(key,"global_rect"))return false;
   out=pGameIni->r_fvector4(key,"global_rect");
@@ -83,6 +83,11 @@ struct Renderer {
  }
  Fvector4 bearing(){
   Fvector4 direction;
+  if(overhead){
+   // Fixed east/north basis at the zenith, including at the atlas centre.
+   direction.set(0,1,0,1);
+   return direction;
+  }
   direction.set(0,1,780,0); // north at reference distance for unmapped scenes
   if(!g_pGameLevel || !g_pGameLevel->pLevel || !pGameIni)return direction;
   const shared_str level=g_pGameLevel->name();
@@ -303,7 +308,9 @@ struct Renderer {
    if(age>.13)pulse+=.58*exp(-18*(age-.13));
    active=i;origin=strikesEarly[i].x;altitude=strikesEarly[i].y;
   }
-  if(prev!=float(seconds) || clock!=elapsed){
+  const bool zenith=g_pGameLevel && g_pGameLevel->name().c_str() && !strcmp(g_pGameLevel->name().c_str(),"l13_generators");
+  if(prev!=float(seconds) || clock!=elapsed || overhead!=zenith){
+   overhead=zenith;
    elapsed=clock;
    prev=float(seconds);count=branch=0;
    double storm=smooth((t-1)/6)*(1-smooth((t-20)/4)),wave=smooth((t-16)/4.5);
@@ -313,11 +320,17 @@ struct Renderer {
    double arc=charge*storm*(.41+.12*sin(5*t)+.13*cos(t*3)+flash*.62);
    double growth=smooth((t-2)/7);
    Pt start={400+sin(t*.67+3)*10,104+133*growth};
+   if(overhead)start={400,225};
    seed=123+idx*719+int(t*6);
    if(arc>.02){
     double gain=(arc>1?1:arc)*(1-wave*.88);
-    bolt(start,{405,341},1.04,2,gain,true);
-    bolt({start.x+4,start.y},{406,341},.58,1,gain,true);
+    if(overhead){
+     // Seen along its axis, the central discharge stays inside the eye.
+     bolt(start,{412,239},1.04,2,gain,true);
+    }else{
+     bolt(start,{405,341},1.04,2,gain,true);
+     bolt({start.x+4,start.y},{406,341},.58,1,gain,true);
+    }
    }
    // Ordinary lightning is in front of the cloud, still behind scene geometry.
    if(pulse>.01){
@@ -331,7 +344,7 @@ struct Renderer {
      bolt(start,fork,1.15,3,flash*(1-wave*.7));
      bolt(fork,{start.x+sign*288,345},1.3,3,flash*(1-wave*.7));
    }
-   dispatch({float(t),float(storm),float(wave),float(arc),count,clock<0?float(t):clock*.65f,{}});
+   dispatch({float(t),float(storm),float(wave),float(arc),count,clock<0?float(t):clock*.65f,overhead?1u:0u,0u});
   }
   timing.set(float(t),float(tint),float(shape),float(charge));
   stroke.set(float(pulse),float(origin),float(altitude),0.f);

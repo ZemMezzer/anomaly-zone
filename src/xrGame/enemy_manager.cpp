@@ -81,7 +81,7 @@ int enemy_manager_useful_cache_time = 200;
 bool CEnemyManager::useful(const CEntityAlive* entity_alive) const
 {
 	PROF_EVENT("CEnemyManager::useful", PROF_CAT(AI));
-	if (!entity_alive->g_Alive() || zone_observing(entity_alive))
+	if (is_incognito_actor(entity_alive) || !entity_alive->g_Alive() || zone_observing(entity_alive))
 		return (false);
 
 	if ((entity_alive->SpatialComponent->spatial.type & STYPE_VISIBLEFORAI) != STYPE_VISIBLEFORAI)

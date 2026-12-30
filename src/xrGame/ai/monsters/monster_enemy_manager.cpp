@@ -40,7 +40,9 @@ void CMonsterEnemyManager::init_external(CBaseMonster* M)
 
 void CMonsterEnemyManager::update()
 {
-	if (m_script_enemy && (m_script_enemy->getDestroy() || !m_script_enemy->g_Alive()))
+	if (forced && is_incognito_actor(enemy))
+		forced = false;
+	if (m_script_enemy && (is_incognito_actor(m_script_enemy) || m_script_enemy->getDestroy() || !m_script_enemy->g_Alive()))
 	{
 		script_enemy();
 	}
@@ -163,6 +165,7 @@ void CMonsterEnemyManager::update()
 
 void CMonsterEnemyManager::force_enemy(const CEntityAlive* enemy)
 {
+	if (is_incognito_actor(enemy)) return;
 	this->enemy = enemy;
 	position = enemy->Position();
 	vertex = enemy->ai_location().level_vertex_id();
@@ -291,7 +294,7 @@ bool CMonsterEnemyManager::is_enemy(const CEntityAlive* obj)
 {
 	// xrRazom: during the walk-in an avatar, unlike the player behind the arena door, can
 	// lure the monster out of the pit, and bar_arena_monstr_ready then never fires.
-	if (obj && xrr_arena_walkin_ignores(obj->ID()))
+	if (obj && (is_incognito_actor(obj) || xrr_arena_walkin_ignores(obj->ID())))
 		return false;
 	return ((monster->g_Team() != obj->g_Team()) && monster->is_relation_enemy(obj) && obj->g_Alive());
 }

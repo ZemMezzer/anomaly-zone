@@ -11,7 +11,7 @@ RWTexture2D<float4> outputLayer : register(u1);
 cbuffer Frame : register(b0) {
  float clockTime, storm, wave, arc;
  uint segmentCount;
- float motionTime; float2 padding;
+ float motionTime; uint overhead, padding;
 }
 [numthreads(64,1,1)]
 void prepare(uint i:SV_GroupIndex,uint3 group:SV_GroupID){
@@ -27,7 +27,14 @@ void prepare(uint i:SV_GroupIndex,uint3 group:SV_GroupID){
   float z=radius*cos(angle), scale=470./(5.2+z);
   float b=.5+.5*sin(angle*2+h*16);
   float2 center=float2(400,340)+float2(radius*sin(angle)+.115*sin(y*3+t*.67),-y)*scale;
-  float2 size=(.52+h*.95)*scale*p.w*1.632*float2(1,.64+.14*b);
+  // On Generators project the same spiral along the vertical axis.
+  // Height now controls depth and the lower rings expand as they descend.
+  if(overhead){
+   scale=250./(1.65+y);
+   center=float2(400,225)+float2(radius*sin(angle),z)*scale;
+   z=y-1.6;
+  }
+  float2 size=(.52+h*.95)*scale*p.w*1.632*float2(1,overhead ? 1. : .64+.14*b);
   s.rect=float4(center*1.632-float2(12.8,7.2)-size*.5,size);
   float a=storm*(1-wave*.94)*(.55+.23*b)*(1-smoothstep(.8,1.,h)*.64);
   float light=max(0.,1-h/.45);
@@ -140,6 +147,7 @@ void composite(uint3 pixel:SV_DispatchThreadID,uint lane:SV_GroupIndex,uint3 gro
  float deck=smoothstep(5.,178.,cloudPos.y);
  float skirt=1.-smoothstep(48.,257.,length(offset*float2(1.,.74)));
  float opacity=lerp(.18,.92,skirt)*deck;
+ if(overhead)opacity=.92*(1.-smoothstep(118.,215.,length(cloudPos-float2(400.,225.))));
  float alpha=(1.-transmission)*opacity;
  outputLayer[pixel.xy]=float4(accum.rgb*(alpha/max(1.e-16,accum.a))+discharge,alpha);
  outputLayer[pixel.xy+uint2(0,720)]=float4(debris.rgb/max(debris.a,1.e-9),debris.a);

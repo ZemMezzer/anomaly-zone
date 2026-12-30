@@ -52,6 +52,14 @@ void CZoneEffector::Stop()
 
 void CZoneEffector::Update(float dist, float r, ALife::EHitType hit_type)
 {
+	// Stop an already running field as well as preventing a new activation.
+	if (hit_type == ALife::eHitTypeTelepatic && g_actor && g_actor->psi_screen_active &&
+		Level().CurrentEntity() == g_actor)
+	{
+		Stop();
+		return;
+	}
+
 	float min_r = r * r_min_perc;
 	float max_r = r * r_max_perc;
 

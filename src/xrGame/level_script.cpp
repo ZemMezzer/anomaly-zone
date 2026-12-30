@@ -3104,6 +3104,16 @@ bool get_arm_ik_enabled(u8 hand)
 
 #include "zone_recovery.h"
 
+static void set_psi_screen_active(bool active)
+{
+    if (g_actor) g_actor->psi_screen_active = active;
+}
+
+static void set_debug_incognito(bool active)
+{
+    if (g_actor) g_actor->debug_incognito = active;
+}
+
 void CLevel::script_register(lua_State* L)
 {
 	module(L)
@@ -3356,6 +3366,8 @@ void CLevel::script_register(lua_State* L)
 			def("get_cam_effector_length", &get_cam_effector_length),
 			def("check_cam_effector", &check_cam_effector),
 
+			def("set_psi_screen_active", &set_psi_screen_active),
+			def("set_debug_incognito", &set_debug_incognito),
 			def("add_pp_effector", &add_pp_effector),
             def("remove_pp_effector", &remove_pp_effector),
 			def("set_pp_effector_factor", &set_pp_effector_factor),

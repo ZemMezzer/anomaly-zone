@@ -966,6 +966,9 @@ private:
     bool m_visibility_changed = false;
 
 public:
+    // Transient, local script state. Never inherited by another actor or save.
+    bool psi_screen_active = false;
+    bool debug_incognito = false;
     float GetVisibility();
     void SetVisibilityValue(float value);
     void SetVisibilityFromObject(u16 who_id, float value);
@@ -983,5 +986,10 @@ IC CActorCondition& CActor::conditions() const
 }
 
 extern CActor* g_actor;
+
+inline bool is_incognito_actor(const CEntityAlive* target)
+{
+    return g_actor && target == g_actor && g_actor->debug_incognito;
+}
 CActor* Actor();
 extern const float s_fFallTime;
