@@ -49,6 +49,12 @@ if ($latest.tag_name -notmatch '^client-(\d+\.\d+\.\d+)$') { throw 'Unexpected l
 if ([version]$Matches[1] -gt [version]$Version) { throw 'Cannot supersede a newer release' }
 $release = Invoke-ReleaseApi 'releases?per_page=100' | ForEach-Object { $_ } | Where-Object tag_name -eq $tag
 $notes = @"
+## Scenario editor preview
+
+Run the updated **Nomads.Update.exe** to install **Nomads/bin/Nomads.Editor.exe**. Older launchers can still update the game and skip the editor. Right-click a surface to add an event, an entity or the player start. F5 starts a separate test expedition.
+
+The accompanying resource update also changes regular expeditions. Story quest offers are disabled and Fanatic no longer spawns in new games. Back up existing saves before updating. Task actions currently display notifications and placed props are visible only in the editor.
+
 ## Installation
 
 Close the game and keep Steam open. If upgrading, rename the existing **AnomalyZone** folder to **Nomads** first. Put **Nomads.Update.exe** next to **Stalker-COP.exe** in the classic Steam installation with Russian localization. Run it once and allow 22 GB of free space. Click **Play** in Steam to open the launcher and check for updates. To restore the original game, verify the game files in Steam.

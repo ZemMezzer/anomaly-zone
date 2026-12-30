@@ -1,7 +1,11 @@
 // Chromium runs only in the dedicated helper. The game uploads CPU frames.
 #include "../../WebUI/Channel.h"
 #ifdef AMBER_GAME_SURFACE
+#ifdef AMBER_EDITOR_SURFACE
+namespace editorui {
+#else
 namespace gameui {
+#endif
 using webui::Channel;
 using webui::capacity;
 static webui::Extent targetSize()
@@ -11,8 +15,13 @@ static webui::Extent targetSize()
     return {webui::overlayWidth,webui::overlayHeight+1};
 }
 constexpr bool overlay=true;
+#ifdef AMBER_EDITOR_SURFACE
+constexpr auto textureName="$user$editor_ui";
+constexpr auto assetRoot="editor\\";
+#else
 constexpr auto textureName="$user$amber_ui";
 constexpr auto assetRoot="amber\\";
+#endif
 static unsigned presented;
 static LARGE_INTEGER clickTime;
 static unsigned clickFrame;
@@ -276,7 +285,7 @@ static void shutdown()
 }
 }
 
-#ifdef AMBER_GAME_SURFACE
+#if defined(AMBER_GAME_SURFACE) && !defined(AMBER_EDITOR_SURFACE)
 namespace gameui {
 void command(unsigned,int,const char*);
 static unsigned serial=0;

@@ -1,5 +1,13 @@
 # Installing and updating Nomads
 
+## Scenario editor
+
+Run `Nomads\bin\Nomads.Editor.exe` with Steam open. Publish the matching Chromium UI and shader resources before rolling out the client. Close both the editor and the game before applying updates.
+
+The format 2 manifest lists the editor in the optional top-level `editor` entry. Updater 0.14.0 ignores it and continues to update the game. Run Nomads.Update.exe from 0.15.0 or later to install the editor. Its entry follows the same checks, transaction and rollback as the rest of the runtime. Keep it separate in installed.json as well.
+
+Use **New scenario** to start a project or click a saved name to reopen it. **Locations** selects mounted game levels by their native IDs. **Locations → Scenarios** returns to the project list. Back up the entire `Nomads\appdata\scenarios` directory. Layouts are stored per project and per scene and do not belong in release archives.
+
 Use the launcher built from this branch on Windows x64 with .NET Framework 4.8, the x64 Visual C++ runtime, AVX and DX11. The new installer requires a published client manifest with `steamAppId 41700` and `dbLayout 2`.
 
 ## First installation

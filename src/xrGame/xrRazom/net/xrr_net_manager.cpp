@@ -1064,6 +1064,8 @@ bool XrrNetManager::service_session_lifecycle(lua_State* L)
 // mid-game would auto-host against its own reconnect.
 void XrrNetManager::maybe_host_auto_start(lua_State* L)
 {
+    // Editor test worlds are local and have no multiplayer profile.
+    if (Core.Params && strstr(Core.Params, "-scenario_preview")) return;
     // Not under a pause: enter_session forces always-active, after which only the ESC
     // menu would release a pause taken during the load.
     if (xrr_world_entry().host_auto_attempted() || !xrr_world_ready() || Device.Paused()

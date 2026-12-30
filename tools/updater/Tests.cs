@@ -157,6 +157,19 @@ class Tests {
         exe.path=exe.source="bin/NomadsDX11AVX.exe";
         Assert(c.Check().changes.Length==1);
         var browser=Item("browser","dll");
+        browser.path=browser.source="bin/Nomads.Editor.exe";
+        browser.pack="runtime-01.zip";
+        m.editor=browser;
+        Assert(c.Check().changes.Length==2);
+        browser.path=browser.source="bin/steam_api64.dll";
+        Reject(()=>c.Check());
+        browser.path=browser.source="bin/Nomads.Editor.exe";
+        m.files=new[]{exe,dll,core,steam,browser};
+        Reject(()=>c.Check());
+        m.editor=null;
+        Assert(c.Check().changes.Length==2);
+        browser.path=browser.source="bin/NomadsXEditor.exe";
+        Reject(()=>c.Check());
         browser.path=browser.source="bin/webui/libcef.dll";
         browser.size=275873792;
         browser.pack="runtime-02.zip";
@@ -258,6 +271,7 @@ class Tests {
             Assert(!File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.dll")));
             Assert(File.Exists(Path.Combine(temp,"bin/webui/libcef.dll")));
             Assert(File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.exe")));
+            Assert(File.Exists(Path.Combine(temp,"bin/Nomads.Editor.exe")));
             staged.Undo();
             Assert(!File.Exists(Path.Combine(temp,"bin/webui/NomadsWeb.exe")));
             bool upgraded=!String.IsNullOrEmpty(previousRuntime);
