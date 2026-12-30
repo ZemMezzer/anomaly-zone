@@ -5,7 +5,7 @@
 #include "yard_axes.inl"
 #include "Project.inl"
 struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
- struct Item {int id=-1,uid=0,parent=0;float x=0,y=0,z=0,a=0,rx=0,rz=0,sx=1,sy=1,sz=1;int solid=1;bool trigger=false;xr_string label,tag,layer;};
+ struct Item {int id=-1,uid=0,parent=0;float x=0,y=0,z=0,a=0,rx=0,rz=0,sx=1,sy=1,sz=1;int solid=1;bool trigger=false;int kind=0,profile=0,behavior=0,condition=0,effect=0,once=0;xr_string payload;xr_string label,tag,layer;};
  float half(const Item& p){
   auto m=model(p.id);return YardAxes(p.a,p.rx,p.rz).half(m->w*p.sx,m->h*p.sy,m->d*p.sz);
  }
@@ -20,7 +20,7 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
  List items;
  using Exclusions=xr_set<xr_string>;
  Exclusions removed;
- struct Snapshot {List objects;Exclusions hidden;};
+ struct Snapshot {List objects;Exclusions hidden;xr_string map;Fvector start;};
  xr_vector<Snapshot> past,future;
  xr_vector<xr_string> names;
  xr_vector<int> shown;
@@ -71,7 +71,7 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
  }
  YardEditor(){
   Device.seqAppEnd.Add(this);
-  if(scenarioTest())Device.seqRender.Add(this,-10); // after ImGui (-5)
+  if(scenarioTest()||webTest())Device.seqRender.Add(this,-10); // after ImGui (-5)
   FS_FileSet files;FS.file_list(files,"$game_meshes$",FS_ListFiles,"*.ogf");
   for(auto& f:files){xr_string n=f.name.c_str();if(n.size()<5||n.size()>200)continue;
    for(char& ch:n)if(ch>='A'&&ch<='Z')ch+=32;
@@ -81,13 +81,21 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
  }
  void readLayout(){
   FILE* in=fopen(path,"rb");if(!in)return;
-  char line[1024],n[256];Item p;
+  char line[2048],n[256];Item p,logic;
   bool trigger=false;xr_string pending;int uid=0,par=0;xr_map<xr_string,int> legacy;
   while(fgets(line,sizeof(line),in)){
    if(!strncmp(line,"#exclude_npc\t",13)){
     line[strcspn(line,"\r\n")]=0;
     if(!line[13]||strlen(line+13)>240||strchr(line+13,'\t'))blockSave=true;
     else removed.insert(line+13);
+    continue;
+   }
+   if(!strncmp(line,"#logic\t",7)){
+    char arg[161]={};
+    if(sscanf(line+7,"%d%d%d%d%d%d\t%160[^\r\n]",&logic.kind,&logic.profile,&logic.behavior,&logic.condition,&logic.effect,&logic.once,arg)!=7||
+       *arg!='@'||logic.kind<1||logic.kind>3||logic.profile<0||logic.profile>4||logic.behavior<0||logic.behavior>3||
+       logic.condition<0||logic.condition>2||logic.effect<0||logic.effect>2||logic.once<0||logic.once>1)blockSave=true;
+    else logic.payload=arg+1;
     continue;
    }
    if(!strncmp(line,"#group\t",7)){line[strcspn(line,"\r\n")]=0;pending=line+7;if(pending.size()>240)blockSave=true;continue;}
@@ -98,7 +106,9 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
    bool empty=!strncmp(line,"#empty\t",7);
    if(empty)memmove(line,line+7,strlen(line+7)+1);
    else if(line[0]=='#')continue;
-   p=Item();p.trigger=trigger;trigger=false;if(p.trigger&&!empty)blockSave=true;p.uid=uid?uid:nextUid++;p.parent=par;uid=par=0;
+   p=logic;logic=Item();p.trigger=trigger;
+   if(p.trigger&&!p.kind)p.kind=1;
+   if((p.kind==1)!=p.trigger||(p.kind>=2&&empty))blockSave=true;trigger=false;if(p.trigger&&!empty)blockSave=true;p.uid=uid?uid:nextUid++;p.parent=par;uid=par=0;
    if(!pending.empty()){
     size_t begin=0;
     while(begin<pending.size()){
@@ -125,10 +135,10 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
    if(it!=names.end()){p.id=int(it-names.begin());items.push_back(p);}
    else blockSave=true;
   }
-  if(uid||trigger)blockSave=true;
+  if(uid||trigger||logic.kind)blockSave=true;
   fclose(in);validateTree();if(!items.empty())Msg("[hierarchy] restored %u parent=%d",u32(items.size()),items[0].parent);if(!items.empty())Msg("[editor] loaded %u first=%s sx=%.3f rx=%.3f",u32(items.size()),items[0].label.c_str(),items[0].sx,items[0].rx);if(blockSave)msg="Invalid layout. Saving disabled.";
  }
- void OnAppEnd()override{if(scenarioTest())Device.seqRender.Remove(this);releaseAtlas();for(auto& t:cache)xr_delete(t.second);cache.clear();xr_delete(level);}
+ void OnAppEnd()override{webStop();releasePreview();if(scenarioTest()||webTest())Device.seqRender.Remove(this);releaseAtlas();for(auto& t:cache)xr_delete(t.second);cache.clear();xr_delete(level);}
  void save(){
   if(blockSave){msg="Invalid layout. Saving disabled.";return;}
   xr_string tmp=xr_string(path)+".tmp",bak=xr_string(path)+".bak";
@@ -136,17 +146,24 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
   if(!out)return;
   fprintf(out,"# Nomads Yard 3 | x y z yaw mesh rx rz sx sy sz collision @name @tag @layer | bottom center\n");
   for(const auto& key:removed)fprintf(out,"#exclude_npc\t%s\n",key.c_str());
-  for(auto& p:items){fprintf(out,"#node\t%d\t%d%s\n",p.uid,p.parent,p.trigger?"\tbox":"");if(p.id<0)fprintf(out,"#empty\t");fprintf(out,"%.6f\t%.6f\t%.6f\t%.7f\t%s\t%.7f\t%.7f\t%.6f\t%.6f\t%.6f\t%d\t@%s\t@%s\t@%s\n",p.x,p.y,p.z,p.a,p.id<0?"-":names[p.id].c_str(),p.rx,p.rz,p.sx,p.sy,p.sz,p.solid,p.label.c_str(),p.tag.c_str(),p.layer.c_str());}
+  for(auto& p:items){
+   if(p.kind)fprintf(out,"#logic\t%d\t%d\t%d\t%d\t%d\t%d\t@%s\n",p.kind,p.profile,p.behavior,p.condition,p.effect,p.once,p.payload.c_str());
+   fprintf(out,"#node\t%d\t%d%s\n",p.uid,p.parent,p.trigger?"\tbox":"");if(p.id<0)fprintf(out,"#empty\t");fprintf(out,"%.6f\t%.6f\t%.6f\t%.7f\t%s\t%.7f\t%.7f\t%.6f\t%.6f\t%.6f\t%d\t@%s\t@%s\t@%s\n",p.x,p.y,p.z,p.a,p.id<0?"-":names[p.id].c_str(),p.rx,p.rz,p.sx,p.sy,p.sz,p.solid,p.label.c_str(),p.tag.c_str(),p.layer.c_str());}
   bool bad=ferror(out)!=0;if(fclose(out)||bad)return;
   if(GetFileAttributesA(path)!=INVALID_FILE_ATTRIBUTES&&!CopyFileA(path,bak.c_str(),FALSE))return;
   if(!MoveFileExA(tmp.c_str(),path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))return;
+  if(!saveSpawn()){msg="Cannot save player start";return;}
   dirty=false;msg="Saved";Msg("[editor] saved %u",u32(items.size()));
  }
- void mark(){if(past.size()>=80)past.erase(past.begin());past.push_back({items,removed});future.clear();dirty=true;msg.clear();}
- void cancel(){placing=false;moveId=-1;dy=0;}
+ void mark(){if(past.size()>=80)past.erase(past.begin());past.push_back({items,removed,spawnMap,spawnPos});future.clear();dirty=true;msg.clear();}
+ void cancel(){placingSpawn=false;placing=false;moveId=-1;dy=0;}
  void undo(bool redo){
   auto& a=redo?future:past;auto& b=redo?past:future;
-  cancel();if(a.empty())return;b.push_back({items,removed});items=a.back().objects;removed=a.back().hidden;a.pop_back();clearPick();dirty=true;msg.clear();
+  cancel();if(a.empty())return;b.push_back({items,removed,spawnMap,spawnPos});
+  if(webActive&&(spawnMap!=a.back().map||(!spawnMap.empty()&&!spawnPos.similar(a.back().start)))){
+   spawnChanged=true;spawnMap=a.back().map;spawnPos=a.back().start;
+  }
+  items=a.back().objects;removed=a.back().hidden;a.pop_back();clearPick();dirty=true;msg.clear();
  }
  enum Mode { Free, Fly, Pan, Orbit, Dolly };
  Mode nav=Free;
@@ -214,6 +231,7 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
   x=mid.x;y=mid.y;z=mid.z;advance(-radius);
  }
  void IR_OnMouseMove(int dx,int dz)override{
+  if(webActive&&held==1){webDistance+=abs(dx)+abs(dz);if(webDistance<5)return;}
   if(nav==Pan){
    float t=2*radius/(1.56f*_max(H,1.f));
    x-=t*(dx*cosf(yaw)+dz*sinf(yaw)*sinf(pitch));
@@ -232,6 +250,7 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
  float toolLeft() const {return _max(344.f,(W+16.f-3*toolWidth()-150)*.5f);}
  bool overTools() const {return mx>=toolLeft()-5&&mx<toolLeft()+3*toolWidth()+155&&my>=10&&my<56;}
  void IR_OnMousePress(int b)override{
+  if(webActive){webPress(b);return;}
   if(page!=Editing){if(!b)left=true;return;}
   if(b==1&&mx<270&&my<dock()&&!exitAsk&&drag<0&&!right){requestMenu=true;return;}
   if(menu){if(!b)left=true;return;}
@@ -243,15 +262,17 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
   finish();typing=false;left=false;held=b;right=true;
   nav=b==2?Pan:b==0?Orbit:alt?Dolly:Fly;
  }
- void IR_OnMouseRelease(int b)override{if(!b)heldLeft=false;if(b==held){right=false;nav=Free;held=-1;}}
+ void IR_OnMouseRelease(int b)override{if(webActive){webRelease(b);return;}if(!b)heldLeft=false;if(b==held){right=false;nav=Free;held=-1;}}
  void IR_OnMouseWheel(int d)override{
   int dir=d>0?1:-1;
+  if(webActive&&!right){webMouse(webui::Scroll,dir*120);return;}
   if(page!=Editing){wheel+=dir;return;}
   if(drag>=0||(!right&&overTools()))return;
   if(nav==Fly){flySpeed*=dir>0?1.25f:.8f;clamp(flySpeed,.25f,96.f);}
   else if(!right)wheel+=dir;
  }
- void IR_OnKeyboardPress(int k)override{keys.push_back(k);}
+ void IR_OnKeyboardPress(int k)override{if(webActive)webKey(k,false);else keys.push_back(k);}
+ void IR_OnKeyboardRelease(int k)override{if(webActive)webKey(k,true);}
  bool down(int k){return IR_GetKeyState(k)!=0;}
  void start(int id,int idx=-1){
   cancel();typing=false;msg.clear();
@@ -264,6 +285,8 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
   if(pressRow>=0){if(k==DIK_ESCAPE){pressRow=-1;treeDrag=false;}return;}
   if(exitAsk){if(k==DIK_ESCAPE)exitAsk=false;return;}
   if(drag>=0){if(k==DIK_ESCAPE){items=dragBase;drag=-1;}return;}
+  if(k==DIK_F5){if(field>=0)finish();playScenario();return;}
+  if(placingSpawn&&k==DIK_ESCAPE){cancel();msg.clear();return;}
   if(field>=0){if(ctrl&&k==DIK_S){finish();save();}else input(k,ctrl);return;}
   if(ctrl&&k==DIK_S){save();return;}
   if(ctrl&&k==DIK_N&&(down(DIK_LSHIFT)||down(DIK_RSHIFT))){createEmpty(false);return;}
@@ -306,6 +329,8 @@ struct YardEditor : IInputReceiver, pureAppEnd, pureRender {
  #include "TriggerBox.inl"
  #include "Scenarios.inl"
  #include "DefaultNpcs.inl"
+ #include "Play.inl"
+ #include "Chromium.inl"
  float boxHit(const Item& p){
   auto m=model(p.id);YardAxes axes(p.a,p.rx,p.rz);
   Fvector diff;diff.set(x-p.x,y-p.y-half(p),z-p.z);

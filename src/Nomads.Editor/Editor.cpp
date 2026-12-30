@@ -41,6 +41,11 @@ void releaseLabRoom() {}
 
 #include "finish_rear.inl"
 #include "GameLevel.inl"
+#define AMBER_GAME_SURFACE
+#define AMBER_EDITOR_SURFACE
+#include "../xrRender/WebUI.inl"
+#undef AMBER_EDITOR_SURFACE
+#undef AMBER_GAME_SURFACE
 #include "yard_editor.inl"
 void CRender::render_menu()
 {

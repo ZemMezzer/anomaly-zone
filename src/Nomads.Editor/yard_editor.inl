@@ -33,9 +33,9 @@
   }
  }
  void thumbs(){
-  if(my>=dock()&&!exitAsk&&drag<0)scroll-=wheel*2;
+  if(!webActive&&my>=dock()&&!exitAsk&&drag<0)scroll-=wheel*2;
   clamp(scroll,0,_max(0,int(shown.size())-rows()));
-  int j=tileIndex();
+  int j=webActive?-1:tileIndex();
   int id=(!right&&!exitAsk&&j>=0&&j<rows()&&scroll+j<int(shown.size()))?shown[scroll+j]:-1;
   if(id!=hover)angle=-.48f;
   hover=id;angle+=.69f*_min(.06f,Device.fTimeDelta);
@@ -73,6 +73,7 @@
   HW.pContext->CopyResource(atlas,back);back->Release();
  }
  void tick(){
+  pollPreview();
   GetUICursor().Hide();
   if(!capture){IR_Capture();capture=true;mx=Device.dwWidth*.5f;my=Device.dwHeight*.5f;}
   if(quit){Console->Execute("quit");quit=false;return;}
@@ -233,7 +234,13 @@
    }
   }
   bool world=!menu&&!treeDrag&&mx>270&&my<dock()&&!panel&&!right&&!exitAsk&&!overTools();
-  if(gizmo(dl,world))world=false;
+  if(placingSpawn&&world&&left){
+   float d=hit();
+   if(d<349.f){Fvector point;point.mad(eye,ray,d);setSpawn(point);}
+   else msg="Click the ground on the map";
+   world=false;left=false;
+  }
+  if(!placingSpawn&&gizmo(dl,world))world=false;
   if(world&&wheel&&!placing&&(!ctrl||sel<0)&&!shift){
    float t=radius*(1.f-powf(.84f,float(wheel)));
    x+=ray.x*t;y+=ray.y*t;z+=ray.z*t;
@@ -272,7 +279,7 @@
    }
   }
   for(int i=0;i<(int)items.size();++i)if(i!=moveId||!visible)draw(items[i],affected(i)?1.f:0.f);
-  drawNpcs(dl);
+  drawNpcs(dl);drawSpawn(dl);
   if(visible)draw(ghost,2);
   float tw=toolWidth(),bar=toolLeft();
   rect(bar-5,10,3*tw+160,46,IM_COL32(17,21,23,252));
@@ -348,6 +355,7 @@ void runRing(){
  if(walk.scenarioTest())walk.testScenarios();
  if(walk.pending)walk.applyScene();
  walk.tick();
+ if(walk.webFrame())return;
  if(walk.page!=YardEditor::Editing){
   // RCache normally binds the back buffer on the first scene draw.
   // Dialog-only frames go straight to ImGui, which uses the current target.

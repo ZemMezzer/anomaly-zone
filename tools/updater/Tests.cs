@@ -159,7 +159,14 @@ class Tests {
         var browser=Item("browser","dll");
         browser.path=browser.source="bin/Nomads.Editor.exe";
         browser.pack="runtime-01.zip";
+        m.editor=browser;
+        Assert(c.Check().changes.Length==2);
+        browser.path=browser.source="bin/steam_api64.dll";
+        Reject(()=>c.Check());
+        browser.path=browser.source="bin/Nomads.Editor.exe";
         m.files=new[]{exe,dll,core,steam,browser};
+        Reject(()=>c.Check());
+        m.editor=null;
         Assert(c.Check().changes.Length==2);
         browser.path=browser.source="bin/NomadsXEditor.exe";
         Reject(()=>c.Check());

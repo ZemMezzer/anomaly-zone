@@ -5,7 +5,11 @@
   if(menuClick)left=false;
   bool click=left&&!exitAsk&&!right&&drag<0&&!menu;
   rect(8,8,256,dockY-16,IM_COL32(22,25,28,251));
-  text(21,20,"Hierarchy",white,18);
+  if(current>=0&&btn(13,13,66,"Play F5",true)&&click&&pressRow<0){playScenario();left=click=false;}
+  if(current>=0&&btn(82,13,58,"Spawn",placingSpawn)&&click&&pressRow<0){
+   bool set=!placingSpawn;cancel();clearPick();placingSpawn=set;
+   msg=set?"Click ground to start here. Esc cancels":"";left=click=false;
+  }
   if(current>=0&&btn(142,13,109,"Locations")&&click&&pressRow<0){
    cancel();page=Locations;notice.clear();left=click=false;
   }

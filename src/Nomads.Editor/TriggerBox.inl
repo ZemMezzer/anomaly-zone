@@ -11,7 +11,7 @@ void drawTriggers(ImDrawList* dl){
  dl->PushClipRect({265,0},{W,dock()},true);
  for(int i=0;i<int(items.size());++i){
   const auto& p=items[i];
-  if(!p.trigger)continue;
+  if(!p.trigger||!visible(p.uid))continue;
   YardAxes axes(p.a,p.rx,p.rz);
   Fvector corners[8];
   for(int j=0;j<8;++j){
@@ -24,7 +24,7 @@ void drawTriggers(ImDrawList* dl){
   }
   const bool selected=chosen(i);
   ImU32 color=insideTrigger(p,eye)?IM_COL32(98,238,146,230):
-    selected?IM_COL32(255,187,88,245):IM_COL32(90,200,237,155);
+    selected?IM_COL32(255,187,88,245):IM_COL32(193,151,255,210);
   auto screen=[&](Fvector v){return ImVec2(W*.5f+v.x*.78f*H/v.z,H*.5f-v.y*.78f*H/v.z);};
   for(int j=0;j<8;++j)for(int bit=1;bit<=4;bit*=2)if(!(j&bit)){
    Fvector a=corners[j],b=corners[j|bit];

@@ -53,7 +53,10 @@ def main(number, engine, gns, output, steam=False):
         runtime["licenses/"+Path(p).name]=git("show",commit+":"+p)
     packs("runtime", chain((("bin/"+k,"bin/"+k,v) for k,v in runtime.items()), runtime_files()))
     sizes={p.name:p.stat().st_size for p in sorted(dest.glob("*.zip"))}
-    payload=dict(format=2,version=number,commit=commit,packs=sizes,files=entries)
+    # Older updaters reject unknown executables in files. Keep the game installable.
+    editor = next(e for e in entries if e["path"] == "bin/Nomads.Editor.exe")
+    payload=dict(format=2,version=number,commit=commit,packs=sizes,editor=editor,
+                 files=[e for e in entries if e is not editor])
     payload["dbLayout"]=2
     payload["resourceFeed"]=1
     if steam:

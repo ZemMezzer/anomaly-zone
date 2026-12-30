@@ -22,6 +22,7 @@ public class Manifest {
     public string version, commit;
     public string Display() { return version+(resourceVersion==null?"":" / DB "+resourceVersion); }
     public Entry[] files;
+    public Entry editor;
     public Archive[] archives;
     public Dictionary<string,int> packs;
 }
@@ -243,6 +244,11 @@ public sealed class Client {
             throw new InvalidDataException("Unknown update format.");
         if(m.dbLayout!=0 && ((m.dbLayout!=1 && m.dbLayout!=2) || m.format!=2 || (m.archives!=null && m.archives.Length>0)))
             throw new InvalidDataException("Unsupported database layout");
+        if(m.editor!=null) {
+            if(m.format!=2 || m.editor.path!="bin/Nomads.Editor.exe")
+                throw new InvalidDataException("Invalid editor target");
+            m.files=m.files.Concat(new[]{m.editor}).ToArray();
+        }
         foreach(var f in m.files) {
             Validate(f.path); Validate(f.source);
             if(m.format==1) f.path="gamedata/"+f.path;
@@ -323,6 +329,9 @@ public sealed class Client {
         plan.release.files=files.ToArray();
         plan.release.resourceVersion=pointer.version;
         plan.release.resourceDigest=pointer.sha256;
+        // Keep installed.json readable by clients predating the optional editor.
+        if(plan.release.editor!=null)
+            plan.release.files=plan.release.files.Where(f=>f!=plan.release.editor).ToArray();
         plan.json=codec.Serialize(plan.release);
         plan.release=Parse(plan.json);
     }

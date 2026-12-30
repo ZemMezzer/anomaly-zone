@@ -52,6 +52,8 @@ def restore(repo, key, root):
     if release["tag_name"] != "client-" + manifest["version"]:
         raise ValueError("Unexpected release tag")
     items = {i["path"]: i for i in manifest["files"]}
+    if manifest.get("editor"):
+        items[EDITOR] = manifest["editor"]
     binaries = {}
     for pack in {items[name]["pack"] for name in (ENGINE, EDITOR, STEAM)}:
         if not re.fullmatch(r"runtime-\d+\.zip", pack):

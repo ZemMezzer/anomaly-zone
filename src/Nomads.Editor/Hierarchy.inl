@@ -3,7 +3,7 @@
  int treeTop=0,nextUid=1,pressRow=-1,dropRow=-1,dropMode=0;
  bool reveal=false,menu=false,requestMenu=false,treeDrag=false,inlineName=false;
  float menuX=0,menuY=0,pressX=0,pressY=0;
- float dock()const{return H-_min(206.f,_max(158.f,H*.24f));}
+ float dock()const{if(webActive)return H-(webDock?200.f:78.f);return H-_min(206.f,_max(158.f,H*.24f));}
  bool chosen(int i)const{return i==sel||extra.count(i)!=0;}
  int indexOf(int id)const{
   if(id)for(int i=0;i<int(items.size());++i)if(items[i].uid==id)return i;return -1;

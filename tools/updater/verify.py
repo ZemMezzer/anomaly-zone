@@ -16,7 +16,9 @@ def check(folder, commit, engine, steam=False):
         raise ValueError("Expected a runtime-only Steam release")
     entries = {}
     names = set()
-    for item in manifest["files"]:
+    if manifest["editor"]["path"] != "bin/Nomads.Editor.exe":
+        raise ValueError("Expected a separate editor entry")
+    for item in [*manifest["files"], manifest["editor"]]:
         path = item["path"]
         if path.casefold() in names or path not in WEB and not re.fullmatch(
                 r"bin/(?:NomadsDX11AVX\.exe|Nomads\.Editor\.exe|GameNetworkingSockets\.dll|steam_api64\.dll|licenses/[A-Za-z0-9_. #+-]+\.txt)", path):

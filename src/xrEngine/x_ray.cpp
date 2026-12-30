@@ -1034,8 +1034,9 @@ int APIENTRY WinMain_impl(HINSTANCE hInstance,
 	if (bytes == 0)
 		return 2;
 
-	// Strip filename and focus on installation directory
+	// The editor stays open during playtests. Keep one editor and one game per install.
 	char* cut = strrchr(exePath, '\\');
+	const bool isEditor = cut && !_stricmp(cut + 1, "Nomads.Editor.exe");
 	if (cut)
 		*cut = '\0';
 
@@ -1047,7 +1048,7 @@ int APIENTRY WinMain_impl(HINSTANCE hInstance,
 
 	// Create unique mutex name  
 	string256 mutexName = {};
-	xr_sprintf(mutexName, sizeof(mutexName), STALKER_PRESENCE_MUTEX"_%08x", pathHash);
+	xr_sprintf(mutexName, sizeof(mutexName), STALKER_PRESENCE_MUTEX"_%08x%s", pathHash, isEditor ? "_editor" : "");
 
 	HANDLE hCheckPresenceMutex = CreateMutex(NULL, TRUE, mutexName);
 	if (!hCheckPresenceMutex)
@@ -1575,8 +1576,13 @@ void CApplication::OnEvent(EVENT E, u64 P1, u64 P2)
 
 			if ((FALSE == Engine.Event.Peek("KERNEL:quit")) && (FALSE == Engine.Event.Peek("KERNEL:start")))
 			{
-				Console->Execute("main_menu off");
-				Console->Execute("main_menu on");
+				if (strstr(Core.Params, "-scenario_preview"))
+					Engine.Event.Defer("KERNEL:quit");
+				else
+				{
+					Console->Execute("main_menu off");
+					Console->Execute("main_menu on");
+				}
 			}
 		}
 		R_ASSERT(0 != g_pGamePersistent);

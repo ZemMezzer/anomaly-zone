@@ -40,7 +40,7 @@ void initProjects(){
      FS.exist("$game_levels$",(path+"level.cform").c_str()))locations.push_back({pair[1],pair[0]});
  }
  string_path root;
- FS.update_path(root,"$app_data_root$",scenarioTest()?"editor_tests":"scenarios");
+ FS.update_path(root,"$app_data_root$",(scenarioTest()||webTest())?"editor_tests":"scenarios");
  scenarioRoot=root;
  CreateDirectoryA(root,nullptr);
  WIN32_FIND_DATAA fd;
@@ -105,7 +105,7 @@ void applyScene(){
   fclose(f);
  }
  if((!level||location!=wantedMap)&&!loadLevel(wantedMap))return;
- current=wanted;location=wantedMap;
+ current=wanted;location=wantedMap;readSpawn();
  cancel();clearPick();items.clear();past.clear();future.clear();dragBase.clear();clipItems.clear();
  folded.clear();nextUid=1;treeTop=0;pressRow=-1;drag=-1;
  treeDrag=menu=requestMenu=dirty=blockSave=typing=reveal=false;
@@ -157,7 +157,9 @@ void scenarioDialog(){
   int begin=first*columns;
   if(!count)text(24,115,"Create your first scenario to start editing.",muted);
   for(int i=begin;i<count&&i<begin+rows*columns;++i){
-   const char* name=maps?locations[i].name.c_str():scenarios[i].name.c_str();
+   xr_string label=maps?locations[i].name:scenarios[i].name;
+   if(maps&&locations[i].id==spawnMap)label+="   [Start]";
+   const char* name=label.c_str();
    float width=(w-48-(columns-1)*7)/columns;
    if(button(24+((i-begin)%columns)*(width+7),94+41*((i-begin)/columns),width,name,i==(maps?location:current)))
     requestScene(maps?current:i,maps?i:0);
@@ -194,6 +196,7 @@ void scenarioDialog(){
 int step=0;
 bool dialogVisible=false;
 void OnRender()override{
+ if(webTest()){if(webShot&&!--webShot)RImplementation.Screenshot();return;}
  if(step!=10&&step!=20&&step!=25&&step!=30&&!(step==66&&strstr(Core.Params,"-npc_test")))return;
  if(strstr(Core.Params,"-scenario_capture")){Sleep(1020);RImplementation.Screenshot();}
  if(step!=10)return;
@@ -228,6 +231,7 @@ void OnRender()override{
 }
 void testScenarios(){
  static int project=-1;
+ if(step==69&&previewProcess){Sleep(25);return;}
  ++step;
  auto fail=[&](){Msg("[scenario-test] FAILED step=%d",step);Console->Execute("quit");};
  if(step==12){
@@ -291,15 +295,24 @@ void testScenarios(){
    key(DIK_DELETE);if(!excluded(beard)){fail();return;}
    undo(false);if(excluded(beard)){fail();return;}
    undo(true);if(!excluded(beard)){fail();return;}
-   save();if(dirty){fail();return;}
+   if(strstr(Core.Params,"-play_probe")){
+    const auto* src=npcs[beard].source;Fvector pos;pos.set(src->x,src->y,src->z);
+    setSpawn(pos);readSpawn();key(DIK_F5);
+    if(!previewProcess){Msg("[preview] %s",msg.c_str());fail();return;}
+   }else save();
+   if(dirty){fail();return;}
+  }
+  if(step==70){
+   if(strstr(Core.Params,"-play_probe")&&(msg!="Playtest finished"||current!=project||beard<0||!excluded(beard))){fail();return;}
    entry=scenarios[project].name+" other";createScenario();wantedMap=location;
   }
   if(step==73){
-   if(current==project||beard<0||excluded(beard)){fail();return;}
+   if(current==project||beard<0||excluded(beard)||!spawnMap.empty()){fail();return;}
    requestScene(project,location);
   }
   if(step==77){
    if(current!=project||beard<0||!excluded(beard)||removed.size()!=1){fail();return;}
+   if(strstr(Core.Params,"-play_probe")&&spawnMap!="zaton"){fail();return;}
    selectNpc(beard,false);toggleNpc();save();
    if(dirty||!removed.empty()){fail();return;}
    Msg("[scenario-test] PASS NPC isolation, save, undo, redo, restore");Console->Execute("quit");

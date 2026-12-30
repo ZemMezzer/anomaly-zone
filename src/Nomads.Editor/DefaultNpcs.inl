@@ -81,7 +81,7 @@ float npcHit(int i){
 void drawNpcs(ImDrawList* dl){
  dl->PushClipRect({266,58},{W-8,dock()},true);
  for(int i=0;i<int(npcs.size());++i){
-  if(excluded(i))continue;
+  if(excluded(i)||!visible(-1-i))continue;
   const Item& p=npcs[i].pose;
   Fvector v;v.set(p.x-eye.x,p.y+2.12f-eye.y,p.z-eye.z);
   float dist=v.magnitude(),fwd=v.x*sn+v.z*cs,depth=fwd*cp+v.y*sp;
@@ -91,6 +91,7 @@ void drawNpcs(ImDrawList* dl){
   float py=H*.5f-(v.y*cp-fwd*sp)*.78f*H/depth;
   if(px<100||px>W+150)continue;
   draw(p,i==npcPick?1.f:0.f);
+  if(webActive&&!webLabels)continue;
   if(i!=npcPick&&(dist>28.f||(!*npcs[i].source->name&&dist>9.f)))continue;
   v.mul(1.f/dist);
   if(level->distance(eye,v,dist)<dist-.1f)continue;
